@@ -73,7 +73,7 @@ off_peak_price_factor = 0.5
 enabled = false
 
 [telegram]
-enabled = false
+enabled = true
 default_analyst = "general"
 
 [approvals]
