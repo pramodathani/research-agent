@@ -386,6 +386,26 @@ class TestClaudeCodeTurnRunner:
         ):
             asyncio.run(runner._read_response(client, _trigger()))
 
+    def test_reaching_the_turn_limit_ends_the_turn_normally(self) -> None:
+        """A turn that reaches its limit of model calls keeps Claude's last text with a note, instead of handing the turn to another backend."""
+        runner = _runner(event_bus_module.EventBus())
+        client = _FakeClient(
+            [
+                claude_agent_sdk.ResultMessage(
+                    subtype='error_max_turns',
+                    duration_ms=10,
+                    duration_api_ms=0,
+                    is_error=True,
+                    num_turns=20,
+                    session_id='s1',
+                ),
+            ]
+        )
+
+        result = asyncio.run(runner._read_response(client, _trigger()))
+
+        assert result.text.startswith('Stopped after')
+
 
 class _ChangingPromptBuilder:
     """Stands in for PromptBuilder, with a prompt the test can change.

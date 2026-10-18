@@ -100,3 +100,7 @@ The fork's session file is deleted afterwards (`_delete_fork`), so session searc
 The fork's cost is not recorded by the usage tracker; it counts against the Max subscription like any Claude Code call.
 
 `release()` was added on 2026-10-18 for Phase 1. It disconnects Claude Code but keeps the session id and the prompt fingerprint, unlike `reset()`, so the analyst's next turn resumes the same conversation in a new process.
+
+## Reaching the turn limit is not a failure (Phase 5)
+
+Claude Code ends a turn that uses up `max_turns` with a result whose subtype is `error_max_turns` and `is_error` true. This runner used to raise BackendUnavailableError for every error result, so the model router marked Claude unavailable and handed the rest of the turn to DeepSeek. The Phase 5 test project hit this in the middle of writing its India plan on 2026-10-18. The agent loop of the other backends ends such a turn normally with "Stopped after N rounds of tool calls without a final answer.", so this runner now does the same, keeping Claude's last text.

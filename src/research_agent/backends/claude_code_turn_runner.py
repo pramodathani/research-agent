@@ -41,6 +41,7 @@ from research_agent.runtime import steering_inbox as steering_inbox_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
 
+_MAXIMUM_TURNS_SUBTYPE = 'error_max_turns'
 _LOGGER = logging.getLogger(__name__)
 _API_KEY_VARIABLE = 'ANTHROPIC_API_KEY'
 _REJECTED = 'rejected'
@@ -743,6 +744,10 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
             elif isinstance(message, claude_agent_sdk.ResultMessage):
                 self.session_id = message.session_id
                 self._publish_usage(trigger, message)
+                if message.subtype == _MAXIMUM_TURNS_SUBTYPE:
+                    return turn_runner.TurnResult(
+                        text=self._stopped_text(last_text)
+                    )
                 if message.is_error:
                     raise backend_module.BackendUnavailableError(
                         f'Claude Code turn failed: {message.subtype} {message.result}'
@@ -750,6 +755,20 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
                 if message.result:
                     last_text = message.result
         return turn_runner.TurnResult(text=last_text)
+
+    def _stopped_text(self, last_text: str) -> str:
+        """Words the reply of a turn that reached its limit of model calls, as the agent loop does for the other backends.
+
+        Args:
+            last_text (str): Claude's last text in the turn, or an empty string.
+
+        Returns:
+            str: The last text, followed by a note that the turn stopped at the limit.
+        """
+        note = f'Stopped after {self._settings.maximum_rounds} rounds of tool calls without a final answer.'
+        if last_text:
+            return f'{last_text}\n\n{note}'
+        return note
 
     def _publish_stream_event(
         self,
