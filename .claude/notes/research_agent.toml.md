@@ -12,3 +12,4 @@ The `claude_sonnet` backend (Claude Sonnet 5.5 at low effort) is still configure
 - On 2026-10-18, in Phase 1, the `[[analysts]]` list became an `[analysts]` table of defaults for new analysts, with `sleep_after_minutes = 30`; the general analyst's own settings moved to `workspace/analysts/general/analyst.toml`.
 - On 2026-10-18, in Phase 1, Telegram was switched on with research-agent's own bot, @pramod_research_agent_bot.
 - The same day, push notifications were switched on, with research-agent added as a second Android app (com.pramodathani.researchagent) in the existing Firebase project trading-agent-d3ad6 and its own copy of the project's service-account key in ~/.config/research-agent/.
+- On 2026-10-18, in Phase 2, `[workbench]` set the author of analysts' commits to the user's publishing identity, Pramod Athani <pramod.athani@gmail.com>.

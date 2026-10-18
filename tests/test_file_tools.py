@@ -3,6 +3,8 @@
 import asyncio
 from pathlib import Path
 
+import pytest
+
 from research_agent.tools import edit_file_tool
 from research_agent.tools import path_policy
 from research_agent.tools import read_file_tool
@@ -234,3 +236,30 @@ class TestFileTools:
         assert (
             analyst.directory / 'notes' / 'a.md'
         ).read_text() == 'sell\nsell\n'
+
+
+class TestProjectFolderPolicy:
+    """The file tools may write anywhere inside the analyst's project folder, and nowhere new outside it."""
+
+    def test_project_folder_is_writable(self, tmp_path: Path) -> None:
+        """A file inside the project folder is writable; the folder itself, a sibling project and a path that climbs out are refused.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        analyst_directory = tmp_path / 'analysts' / 'momentum'
+        analyst_directory.mkdir(parents=True)
+        project = tmp_path / 'projects' / 'momentum'
+        project.mkdir(parents=True)
+        policy = path_policy.PathPolicy(analyst_directory, [], project)
+
+        allowed = policy.writable(str(project / 'src' / 'study.py'))
+
+        assert allowed == (project / 'src' / 'study.py').resolve()
+        for refused in (
+            str(project),
+            str(tmp_path / 'projects' / 'value' / 'study.py'),
+            str(project / '..' / 'value' / 'study.py'),
+        ):
+            with pytest.raises(path_policy.PathRefusedError):
+                policy.writable(refused)

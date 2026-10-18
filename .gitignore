@@ -17,6 +17,7 @@ frontend/dist/
 workspace/analysts/*/
 !workspace/analysts/general/
 workspace/analysts/general/*.tmp
+workspace/projects/
 workspace/analysts/*/scratch/
 workspace/analysts/*/uploads/
 workspace/analysts/*/proposals/

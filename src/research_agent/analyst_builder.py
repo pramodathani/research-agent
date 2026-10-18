@@ -201,10 +201,14 @@ class AnalystBuilder:
         store = session_store.SessionStore(
             self._layout.sessions_directory(analyst_name)
         )
+        project_directory = self._layout.project_directory(analyst_name)
+        project_directory.mkdir(parents=True, exist_ok=True)
         sandbox = bash_sandbox.BashSandbox(
             self._layout.scratch_directory(analyst_name),
             self._configuration.sandbox.hidden_paths,
             self._configuration.sandbox.passed_environment,
+            project_directory,
+            self._git_environment(),
         )
         library = skill_library.SkillLibrary(
             self._layout.installed_skills_directory,
@@ -279,6 +283,22 @@ class AnalystBuilder:
             self._sleep_after_seconds(),
             self._turn_slots,
         )
+
+    def _git_environment(self) -> dict[str, str]:
+        """git's author and committer variables for the commits analysts make, from [workbench].
+
+        Returns:
+            dict[str, str]: The variables that are set; empty when [workbench] names no author.
+        """
+        settings = self._configuration.workbench
+        environment = {}
+        if settings.git_author_name:
+            environment['GIT_AUTHOR_NAME'] = settings.git_author_name
+            environment['GIT_COMMITTER_NAME'] = settings.git_author_name
+        if settings.git_author_email:
+            environment['GIT_AUTHOR_EMAIL'] = settings.git_author_email
+            environment['GIT_COMMITTER_EMAIL'] = settings.git_author_email
+        return environment
 
     def _sleep_after_seconds(self) -> float | None:
         """How long an analyst may sit idle before it falls asleep.
@@ -507,6 +527,7 @@ class AnalystBuilder:
         policy = path_policy.PathPolicy(
             analyst_directory,
             sandbox.hidden_paths(),
+            sandbox.project_directory,
         )
         browser = browser_session.BrowserSession(
             analyst_directory / 'browser_profile',
@@ -776,6 +797,9 @@ class AnalystBuilder:
             functools.partial(
                 self._other_analyst_names, analyst_configuration.name
             ),
+            self._layout.project_directory(
+                analyst_configuration.name
+            ).resolve(),
         )
 
     def _other_analyst_names(self, analyst_name: str) -> list[str]:

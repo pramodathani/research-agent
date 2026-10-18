@@ -69,6 +69,10 @@ peak_hours_utc = [
 ]
 off_peak_price_factor = 0.5
 
+[workbench]
+git_author_name = "Pramod Athani"
+git_author_email = "pramod.athani@gmail.com"
+
 [push]
 enabled = true
 

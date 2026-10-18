@@ -286,3 +286,47 @@ class TestBashSandbox:
         assert sandbox.hidden_paths() == [
             folder.resolve(),
         ]
+
+
+class TestProjectFolder:
+    """The analyst's project folder is writable, the terminal starts in it, and commits carry the configured author."""
+
+    def test_terminal_works_and_commits_in_the_project_folder(
+        self, tmp_path: Path
+    ) -> None:
+        """The terminal starts in the project folder, can write and commit there with the configured author, and still cannot write outside.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        folders = _Folders(tmp_path)
+        project = tmp_path / 'projects' / 'momentum'
+        sandbox = bash_sandbox.BashSandbox(
+            folders.scratch,
+            [
+                str(folders.secret),
+            ],
+            project_directory=project,
+            fixed_environment={
+                'GIT_AUTHOR_NAME': 'Test Author',
+                'GIT_AUTHOR_EMAIL': 'author@example.com',
+                'GIT_COMMITTER_NAME': 'Test Author',
+                'GIT_COMMITTER_EMAIL': 'author@example.com',
+            },
+        )
+        session = bash_session.BashSession(sandbox, 20.0, 4000)
+
+        outcomes = _run_all(
+            session,
+            [
+                'pwd',
+                'git init -q && echo "x = 1" > study.py && git add study.py && git commit -q -m "Start the study" && git log --format="%an <%ae>"',
+                f'echo leaked > {folders.outside}/note.txt',
+            ],
+        )
+
+        assert outcomes[0].output.strip() == str(project.resolve())
+        assert outcomes[1].exit_status == 0
+        assert 'Test Author <author@example.com>' in outcomes[1].output
+        assert (project / 'study.py').read_text() == 'x = 1\n'
+        assert outcomes[2].exit_status != 0

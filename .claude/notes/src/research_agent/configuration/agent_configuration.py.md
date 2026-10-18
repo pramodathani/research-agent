@@ -51,3 +51,5 @@ Telegram's `default_analyst` became a plain name with the default `general`. It 
 `sleep_after_minutes` defaults to 30 and `maximum_running` to no limit, as the user chose on 2026-10-18.
 
 `sleep_after_minutes = 0` means analysts never sleep. It was first optional with None meaning "never", but TOML cannot write None and leaving the key out gives the default of 30, so there was no way to switch sleeping off from the file; the docs pass found this on 2026-10-18 and 0 replaced None the same day.
+
+`[workbench]` was added on 2026-10-18 for Phase 2, with `git_author_name` and `git_author_email`. The user's research_agent.toml sets them to the author identity the user publishes under, so the commits an analyst makes in a study carry the user's name, as the studies are published under it.

@@ -1,6 +1,6 @@
 """Builds the bwrap command line that runs the agent's bash terminal in a sandbox.
 
-Inside the sandbox the whole filesystem is visible but read-only, except the analyst's scratch folder and a private /tmp. Files that hold secrets are replaced by empty ones, the environment starts empty, and the sandbox has its own process list, so it cannot see or signal the gateway. The network is shared, so the agent can reach the internet; the local databases and UBI it can reach all require credentials that are hidden.
+Inside the sandbox the whole filesystem is visible but read-only, except the analyst's scratch folder, its project folder and a private /tmp. The terminal starts in the project folder when there is one. Files that hold secrets are replaced by empty ones, the environment starts empty, and the sandbox has its own process list, so it cannot see or signal the gateway. The network is shared, so the agent can reach the internet; the local databases and UBI it can reach all require credentials that are hidden.
 
 Typical usage example:
 
@@ -11,7 +11,7 @@ Typical usage example:
 import glob
 import os
 import shutil
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 _SANDBOX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
@@ -21,8 +21,9 @@ class BashSandbox:
     """The sandbox for one analyst's terminal.
 
     Attributes:
-        scratch_directory: The only folder of the real filesystem the sandbox can write to.
+        scratch_directory: A folder of the real filesystem the sandbox can write to, holding HOME.
         home_directory: The sandbox's HOME, inside the scratch folder.
+        project_directory: The analyst's project folder, which the sandbox can also write to and starts in, or None.
     """
 
     def __init__(
@@ -30,6 +31,8 @@ class BashSandbox:
         scratch_directory: Path,
         hidden_path_patterns: Sequence[str],
         passed_variable_names: Sequence[str] = (),
+        project_directory: Path | None = None,
+        fixed_environment: Mapping[str, str] | None = None,
     ):
         """Describes the sandbox without starting anything.
 
@@ -37,11 +40,17 @@ class BashSandbox:
             scratch_directory (Path): The analyst's scratch folder.
             hidden_path_patterns (Sequence[str]): Files and folders to hide; "~" and "*" are expanded.
             passed_variable_names (Sequence[str]): Environment variables the user chose to pass from the gateway into the sandbox, such as an API key a skill's script needs.
+            project_directory (Path | None): The analyst's project folder, writable and the starting folder, or None.
+            fixed_environment (Mapping[str, str] | None): Variables set in every sandbox whatever the gateway's environment, such as git's author name, or None.
         """
         self.scratch_directory = scratch_directory.resolve()
         self.home_directory = self.scratch_directory / 'home'
         self._hidden_path_patterns = list(hidden_path_patterns)
         self._passed_variable_names = list(passed_variable_names)
+        self.project_directory = None
+        if project_directory is not None:
+            self.project_directory = project_directory.resolve()
+        self._fixed_environment = dict(fixed_environment or {})
 
     def passed_environment(self) -> dict[str, str]:
         """The environment variables passed into the sandbox that are set in the gateway.
@@ -99,6 +108,10 @@ class BashSandbox:
                 'bwrap is not installed; run: sudo apt install bubblewrap'
             )
         self.home_directory.mkdir(parents=True, exist_ok=True)
+        starting_directory = self.scratch_directory
+        if self.project_directory is not None:
+            self.project_directory.mkdir(parents=True, exist_ok=True)
+            starting_directory = self.project_directory
         arguments = [
             bwrap_path,
             '--ro-bind',
@@ -118,6 +131,18 @@ class BashSandbox:
                 '--bind',
                 str(self.scratch_directory),
                 str(self.scratch_directory),
+            ]
+        )
+        if self.project_directory is not None:
+            arguments.extend(
+                [
+                    '--bind',
+                    str(self.project_directory),
+                    str(self.project_directory),
+                ]
+            )
+        arguments.extend(
+            [
                 '--unshare-pid',
                 '--unshare-ipc',
                 '--unshare-uts',
@@ -137,10 +162,12 @@ class BashSandbox:
                 'TERM',
                 'dumb',
                 '--chdir',
-                str(self.scratch_directory),
+                str(starting_directory),
             ]
         )
-        for name, value in self.passed_environment().items():
+        variables = dict(self._fixed_environment)
+        variables.update(self.passed_environment())
+        for name, value in variables.items():
             arguments.extend(
                 [
                     '--setenv',

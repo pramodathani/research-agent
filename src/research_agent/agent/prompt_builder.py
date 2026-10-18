@@ -47,6 +47,7 @@ class PromptBuilder:
         mcp_manager: mcp_client_manager.McpClientManager | None = None,
         subagent_library: subagent_library_module.SubagentLibrary | None = None,
         other_analysts: Callable[[], Sequence[str]] | None = None,
+        project_directory: Path | None = None,
     ):
         """Creates the builder.
 
@@ -57,6 +58,7 @@ class PromptBuilder:
             mcp_manager (mcp_client_manager.McpClientManager | None): The MCP connections, whose tool names are listed last, or None.
             subagent_library (subagent_library_module.SubagentLibrary | None): The subagents the analyst can delegate to, listed after the skills, or None.
             other_analysts (Callable[[], Sequence[str]] | None): Returns the other analysts' names, asked afresh for every prompt so a new analyst is named at once; None names none.
+            project_directory (Path | None): The analyst's project folder, named in the header, or None.
         """
         self._layout = layout
         self._analyst_name = analyst_name
@@ -64,6 +66,7 @@ class PromptBuilder:
         self._mcp_manager = mcp_manager
         self._subagent_library = subagent_library
         self._other_analysts = other_analysts
+        self._project_directory = project_directory
 
     def build(self) -> SystemPrompt:
         """Reads the files and assembles the prompt.
@@ -114,6 +117,10 @@ class PromptBuilder:
         lines = [
             f'You are the "{self._analyst_name}" analyst of research-agent, an AI research harness that studies published work in quantitative investing and algorithmic trading and adapts it to Indian markets.',
         ]
+        if self._project_directory is not None:
+            lines.append(
+                f"Your project folder is {self._project_directory}. The study's code, tests, data and results go there; your bash terminal starts there, and you may write anywhere inside it. Give file tools absolute paths for files in it, because a relative path starts at your analyst folder."
+            )
         other_names = []
         if self._other_analysts is not None:
             other_names = list(self._other_analysts())

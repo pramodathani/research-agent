@@ -80,6 +80,22 @@ class WorkspaceLayout:
         """The folder holding one folder per analyst."""
         return self.root / 'analysts'
 
+    @property
+    def projects_directory(self) -> Path:
+        """The folder holding one project folder per analyst, where each study's own repository lives."""
+        return self.root / 'projects'
+
+    def project_directory(self, analyst_name: str) -> Path:
+        """The analyst's project folder: the study's code, tests, data and results.
+
+        Args:
+            analyst_name (str): The analyst's name.
+
+        Returns:
+            Path: The folder, workspace/projects/<name>.
+        """
+        return self.projects_directory / analyst_name
+
     def analyst_file(self, analyst_name: str) -> Path:
         """The analyst's record: its project, source, models, schedule and whether it is retired.
 

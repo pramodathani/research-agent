@@ -193,6 +193,20 @@ class WebConfiguration(pydantic.BaseModel):
     maximum_page_characters: int = pydantic.Field(default=15000, gt=0)
 
 
+class WorkbenchConfiguration(pydantic.BaseModel):
+    """How analysts work in their project folders.
+
+    Attributes:
+        git_author_name: The name on the commits analysts make in their studies, or an empty string to leave it to each repository.
+        git_author_email: The email on those commits, or an empty string.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    git_author_name: str = ''
+    git_author_email: str = ''
+
+
 class SkillsConfiguration(pydantic.BaseModel):
     """How the analysts' skills are kept.
 
@@ -418,6 +432,7 @@ class AgentConfiguration(pydantic.BaseModel):
         web: Where web search goes and how pages are fetched.
         browser: How each analyst's Chrome browser runs.
         skills: How the analysts' skills are kept.
+        workbench: How analysts work in their project folders.
         telegram: The Telegram channel.
         push: Push notifications to the Android app.
         approvals: Which actions wait for the user's permission.
@@ -436,6 +451,7 @@ class AgentConfiguration(pydantic.BaseModel):
     web: WebConfiguration = WebConfiguration()
     browser: BrowserConfiguration = BrowserConfiguration()
     skills: SkillsConfiguration = SkillsConfiguration()
+    workbench: WorkbenchConfiguration = WorkbenchConfiguration()
     telegram: TelegramConfiguration = TelegramConfiguration()
     push: PushConfiguration = PushConfiguration()
     approvals: ApprovalConfiguration = ApprovalConfiguration()
