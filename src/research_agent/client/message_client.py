@@ -97,10 +97,16 @@ class MessageClient:
                     self._output,
                     self._output_format,
                 )
-                return await asyncio.wait_for(
-                    follower.follow(socket),
-                    timeout=_REPLY_TIMEOUT_SECONDS,
-                )
+                try:
+                    return await asyncio.wait_for(
+                        follower.follow(socket),
+                        timeout=_REPLY_TIMEOUT_SECONDS,
+                    )
+                except TimeoutError:
+                    self._problem(
+                        f'Stopped waiting after {_REPLY_TIMEOUT_SECONDS / 60:.0f} minutes. {analyst_name} is still working on the message and its reply will appear on the web page and in Telegram.'
+                    )
+                    return 1
 
     def _problem(self, line: str) -> None:
         """Reports a problem in the chosen format.

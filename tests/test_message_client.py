@@ -8,6 +8,7 @@ import threading
 import time
 from typing import Any
 
+import pytest
 import uvicorn
 
 from research_agent.client import message_client
@@ -233,6 +234,29 @@ class TestMessageClient:
 
         assert exit_code == 0
         assert 'No model is connected' in output.getvalue()
+
+    def test_a_reply_that_takes_too_long(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """When the reply does not come in time, the client says the analyst is still working instead of printing a traceback.
+
+        Args:
+            monkeypatch (pytest.MonkeyPatch): Shortens the wait to nothing.
+        """
+        monkeypatch.setattr(message_client, '_REPLY_TIMEOUT_SECONDS', 0.0)
+        gateway = _RunningGateway()
+        gateway.start()
+        try:
+            output = io.StringIO()
+            client = message_client.MessageClient(
+                f'http://127.0.0.1:{gateway.port}', _TOKEN, output
+            )
+            exit_code = asyncio.run(client.send('general', 'hello'))
+        finally:
+            gateway.stop()
+
+        assert exit_code == 1
+        assert 'still working' in output.getvalue()
 
     def test_a_gateway_that_is_not_running(self) -> None:
         """When nothing listens, the client says how to start the gateway."""
