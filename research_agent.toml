@@ -15,6 +15,7 @@ backend_order = [
     "gemma",
 ]
 sleep_after_minutes = 30
+coding_model = "claude-sonnet-5-5"
 
 [backends.gemma]
 kind = "ollama"
