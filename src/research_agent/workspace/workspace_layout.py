@@ -75,6 +75,22 @@ class WorkspaceLayout:
         """
         return self.root / 'analysts' / analyst_name
 
+    @property
+    def analysts_directory(self) -> Path:
+        """The folder holding one folder per analyst."""
+        return self.root / 'analysts'
+
+    def analyst_file(self, analyst_name: str) -> Path:
+        """The analyst's record: its project, source, models, schedule and whether it is retired.
+
+        Args:
+            analyst_name (str): The analyst's name.
+
+        Returns:
+            Path: The analyst's analyst.toml.
+        """
+        return self.analyst_directory(analyst_name) / 'analyst.toml'
+
     def persona_file(self, analyst_name: str) -> Path:
         """The analyst's persona, which belongs to the user.
 

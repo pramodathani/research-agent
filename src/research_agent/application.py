@@ -15,6 +15,8 @@ import uvicorn
 
 from research_agent import analyst_builder
 from research_agent import command_line
+from research_agent.analysts import analyst_registry
+from research_agent.analysts import analyst_store
 from research_agent.channels import notification_formatter
 from research_agent.channels import pairing_store
 from research_agent.channels import telegram_api
@@ -113,13 +115,23 @@ class Application:
         layout = workspace_layout.WorkspaceLayout(
             configuration.workspace_directory
         )
-        analyst_names = [analyst.name for analyst in configuration.analysts]
+        store = analyst_store.AnalystStore(
+            layout,
+            configuration.analysts,
+            tuple(configuration.backends),
+        )
+        try:
+            store.ensure_first()
+            analyst_names = [record.name for record in store.active()]
+        except analyst_store.AnalystStoreError as error:
+            print(error, file=sys.stderr)
+            sys.exit(2)
         for created in layout.create_missing(analyst_names):
             logging.getLogger(__name__).info(
                 'Created %s from its template', created
             )
         if arguments.command == 'doctor':
-            sys.exit(doctor.Doctor(configuration, secrets).run())
+            sys.exit(doctor.Doctor(configuration, secrets, analyst_names).run())
         if arguments.command == 'send':
             client = message_client.MessageClient(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
@@ -301,14 +313,19 @@ class Application:
             packages (installed_packages.InstalledPackages): The installed packages, whose hooks run beside the user's.
         """
         event_bus = event_bus_module.EventBus()
-        enabled_analyst_names = []
-        for analyst_configuration in configuration.analysts:
-            if analyst_configuration.enabled:
-                enabled_analyst_names.append(analyst_configuration.name)
+        layout = workspace_layout.WorkspaceLayout(
+            configuration.workspace_directory
+        )
+        store = analyst_store.AnalystStore(
+            layout,
+            configuration.analysts,
+            tuple(configuration.backends),
+        )
+        active_names = [record.name for record in store.active()]
         model_usage = usage_tracker_module.UsageTracker(
             event_bus,
-            workspace_layout.WorkspaceLayout(configuration.workspace_directory),
-            enabled_analyst_names,
+            layout,
+            active_names,
             configuration.backends,
         )
         builder = analyst_builder.AnalystBuilder(
@@ -318,22 +335,17 @@ class Application:
             manager,
             model_usage,
         )
-        analysts = {}
-        for analyst_configuration in configuration.analysts:
-            if not analyst_configuration.enabled:
-                continue
-            analysts[analyst_configuration.name] = builder.build(
-                analyst_configuration
-            )
+        registry = analyst_registry.AnalystRegistry(
+            store, builder, layout, event_bus
+        )
+        registry.load()
+        analysts = registry.analysts
         guard = access_guard.AccessGuard(secrets.gateway_access_token)
-        tool_registries = {}
-        for analyst_name, analyst_parts in builder.analyst_parts().items():
-            tool_registries[analyst_name] = analyst_parts.tools
         responder = user_request_responder.UserRequestResponder(
             builder.user_request_store,
             event_bus,
             analysts,
-            tool_registries,
+            registry.tool_registries,
             builder.permission_grants,
         )
         redactor = secret_redactor.SecretRedactor.from_files(
@@ -342,17 +354,11 @@ class Application:
         )
         journal = trade_journal.TradeJournal(
             event_bus,
-            workspace_layout.WorkspaceLayout(configuration.workspace_directory),
+            layout,
             redactor,
         )
-        layout = workspace_layout.WorkspaceLayout(
-            configuration.workspace_directory
-        )
-        schedules = {}
-        for name, analyst in analysts.items():
-            schedules[name] = builder.analyst_schedule(analyst)
         scheduler = cron_scheduler.CronScheduler(
-            schedules,
+            registry.schedules,
             event_bus,
             redactor,
         )
@@ -364,7 +370,7 @@ class Application:
         )
         skill_uses = skill_usage.SkillUsageTracker(
             event_bus,
-            workspace_layout.WorkspaceLayout(configuration.workspace_directory),
+            layout,
         )
         pairing = pairing_store.PairingStore(layout.telegram_pairing_file)
         telegram = self._telegram_channel(
@@ -423,6 +429,7 @@ class Application:
             route_groups,
             configuration.gateway.frontend_directory,
             configuration.gateway.allowed_origins,
+            registry,
         )
         server_configuration = uvicorn.Config(
             gateway.build(),

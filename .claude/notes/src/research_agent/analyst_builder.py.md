@@ -93,3 +93,7 @@ The `mode` setting, which the builder passed to the order tools, the prompt buil
 ## The rename from desk to analyst
 
 On 2026-10-18 every "desk" in the code, the API, the configuration, the folders, the web page, the terminal, the docs and these notes became "analyst", because research-agent's agents are research analysts rather than trading desks. The rename was mechanical, so history passages about trading-agent now say "analyst" where trading-agent said "desk": "the intraday analyst" in a note means trading-agent's intraday desk.
+
+## Building for a registry (Phase 1, 2026-10-18)
+
+`analyst_parts()` returns the builder's own dictionary rather than a copy, so parts of an analyst built later are seen by the routes and Telegram. `forget()` drops what `build()` kept for a retired analyst. The prompt's list of other analysts comes from `set_roster()`, a function the registry provides, instead of the configuration's analyst list, which no longer exists.

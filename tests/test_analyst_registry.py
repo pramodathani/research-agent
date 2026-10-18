@@ -1,0 +1,239 @@
+"""Tests for the analyst store and registry: records, creation, retirement and the shared dictionaries."""
+
+import asyncio
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from research_agent import analyst_builder
+from research_agent.analysts import analyst_registry
+from research_agent.analysts import analyst_store
+from research_agent.configuration import agent_configuration
+from research_agent.configuration import secrets as secrets_module
+from research_agent.runtime import analyst_runtime
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.workspace import workspace_layout
+
+
+class _Workspace:
+    """A real workspace, store, builder and registry, with analysts that have no models.
+
+    Attributes:
+        layout: Where the files are.
+        store: The analysts' records.
+        event_bus: The bus.
+        registry: The registry.
+    """
+
+    def __init__(self, directory: Path):
+        """Builds everything over an empty folder.
+
+        Args:
+            directory (Path): An empty folder.
+        """
+        configuration = agent_configuration.AgentConfiguration(
+            workspace_directory=directory / 'workspace',
+        )
+        self.layout = workspace_layout.WorkspaceLayout(
+            configuration.workspace_directory
+        )
+        self.store = analyst_store.AnalystStore(
+            self.layout, configuration.analysts
+        )
+        self.event_bus = event_bus_module.EventBus()
+        builder = analyst_builder.AnalystBuilder(
+            configuration,
+            secrets_module.Secrets(_env_file=None),
+            self.event_bus,
+        )
+        self.registry = analyst_registry.AnalystRegistry(
+            self.store, builder, self.layout, self.event_bus
+        )
+
+
+class TestAnalystStore:
+    """Records are written as TOML in each analyst's folder and read back."""
+
+    def test_first_analyst_is_created_once(self, tmp_path: Path) -> None:
+        """An empty workspace gets the general analyst, and a second call creates nothing.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+
+        first = workspace.store.ensure_first()
+        again = workspace.store.ensure_first()
+
+        assert first.name == 'general'
+        assert again is None
+        assert workspace.layout.persona_file('general').is_file()
+
+    def test_existing_folder_gets_a_record_and_keeps_its_persona(
+        self, tmp_path: Path
+    ) -> None:
+        """A general folder from before records existed keeps its Persona.md.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        persona = workspace.layout.persona_file('general')
+        persona.parent.mkdir(parents=True)
+        persona.write_text('My own persona.', encoding='utf-8')
+
+        workspace.store.ensure_first()
+
+        assert persona.read_text(encoding='utf-8') == 'My own persona.'
+        assert workspace.store.find('general') is not None
+
+    def test_record_round_trips_through_toml(self, tmp_path: Path) -> None:
+        """A record with quotes and a list is written as valid TOML and read back unchanged.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+
+        created = workspace.store.create(
+            analyst_store.NewAnalyst(
+                name='momentum',
+                project='Jegadeesh and Titman\'s "winners minus losers" on NSE shares',
+                source='https://example.com/jt93.pdf',
+                backend_order=(),
+            )
+        )
+        text = workspace.layout.analyst_file('momentum').read_text(
+            encoding='utf-8'
+        )
+
+        assert tomllib.loads(text)['name'] == 'momentum'
+        assert workspace.store.find('momentum') == created
+        assert 'Project: Jegadeesh' in workspace.layout.persona_file(
+            'momentum'
+        ).read_text(encoding='utf-8')
+
+    def test_bad_requests_are_refused(self, tmp_path: Path) -> None:
+        """A bad name, a taken name, an empty project and an unknown backend are refused.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        store = analyst_store.AnalystStore(
+            workspace.layout,
+            agent_configuration.AnalystsConfiguration(),
+            ('claude',),
+        )
+        store.create(analyst_store.NewAnalyst(name='value', project='Value.'))
+
+        with pytest.raises(analyst_store.AnalystStoreError, match='valid'):
+            store.create(analyst_store.NewAnalyst(name='Bad Name', project='x'))
+        with pytest.raises(analyst_store.AnalystStoreError, match='exists'):
+            store.create(analyst_store.NewAnalyst(name='value', project='x'))
+        with pytest.raises(analyst_store.AnalystStoreError, match='project'):
+            store.create(analyst_store.NewAnalyst(name='other', project=' '))
+        with pytest.raises(analyst_store.AnalystStoreError, match='backend'):
+            store.create(
+                analyst_store.NewAnalyst(
+                    name='other',
+                    project='x',
+                    backend_order=('gpt',),
+                )
+            )
+
+
+class TestAnalystRegistry:
+    """Analysts can be created and retired while the gateway runs."""
+
+    def test_created_analyst_runs_and_appears_everywhere(
+        self, tmp_path: Path
+    ) -> None:
+        """A new analyst is in the shared dictionaries, gets its loop, answers its introduction and is named in the others' prompts.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        workspace.store.ensure_first()
+        workspace.registry.load()
+        analysts = workspace.registry.analysts
+        schedules = workspace.registry.schedules
+        subscription = workspace.event_bus.subscribe()
+
+        async def scenario() -> list[event_module.Event]:
+            """Starts the registry, creates an analyst and waits for its first answer.
+
+            Returns:
+                list[event_module.Event]: The events published until the answer.
+            """
+            await workspace.registry.start()
+            await workspace.registry.create(
+                analyst_store.NewAnalyst(
+                    name='momentum', project='Momentum on NSE shares.'
+                )
+            )
+            seen = []
+            while True:
+                published = await asyncio.wait_for(subscription.next_event(), 5)
+                seen.append(published)
+                if (
+                    published.kind == event_module.EventKind.TEXT
+                    and published.analyst == 'momentum'
+                ):
+                    break
+            await workspace.registry.stop()
+            return seen
+
+        seen = asyncio.run(scenario())
+        kinds = [published.kind for published in seen]
+
+        assert event_module.EventKind.ANALYST_CREATED in kinds
+        assert list(analysts) == [
+            'general',
+            'momentum',
+        ]
+        assert 'momentum' in schedules
+        assert workspace.layout.memory_file('momentum').is_file()
+        assert (
+            analysts['momentum'].state == analyst_runtime.AnalystState.STOPPED
+        )
+        assert workspace.registry.names() == [
+            'general',
+            'momentum',
+        ]
+
+    def test_retired_analyst_leaves_and_can_come_back(
+        self, tmp_path: Path
+    ) -> None:
+        """Retiring stops the analyst and keeps its files; restoring brings it back; the last analyst cannot be retired.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        workspace.store.ensure_first()
+        workspace.registry.load()
+
+        async def scenario() -> None:
+            """Creates, retires and restores an analyst, then tries to retire the last one."""
+            await workspace.registry.start()
+            await workspace.registry.create(
+                analyst_store.NewAnalyst(name='value', project='Value.'),
+                introduce=False,
+            )
+            await workspace.registry.retire('value')
+            assert 'value' not in workspace.registry.analysts
+            assert 'value' not in workspace.registry.schedules
+            assert workspace.store.find('value').retired
+            assert workspace.layout.persona_file('value').is_file()
+            await workspace.registry.restore('value')
+            assert 'value' in workspace.registry.analysts
+            await workspace.registry.retire('value')
+            with pytest.raises(analyst_store.AnalystStoreError, match='last'):
+                await workspace.registry.retire('general')
+            await workspace.registry.stop()
+
+        asyncio.run(scenario())

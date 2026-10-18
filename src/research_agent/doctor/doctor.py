@@ -5,6 +5,8 @@ Typical usage example:
   exit_code = Doctor(configuration, secrets).run()
 """
 
+from collections.abc import Sequence
+
 from research_agent.channels import pairing_store
 from research_agent.configuration import agent_configuration
 from research_agent.configuration import secrets as secrets_module
@@ -39,15 +41,18 @@ class Doctor:
         self,
         configuration: agent_configuration.AgentConfiguration,
         secrets: secrets_module.Secrets,
+        analyst_names: Sequence[str] = (),
     ):
         """Creates the doctor.
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets read from the environment and .env.
+            analyst_names (Sequence[str]): The analysts whose files the injection check reads.
         """
         self._configuration = configuration
         self._secrets = secrets
+        self._analyst_names = list(analyst_names)
 
     def run(self) -> int:
         """Runs every check, prints one line per check, and a summary.
@@ -124,15 +129,12 @@ class Doctor:
                 self._secrets,
             )
         )
-        analyst_names = []
-        for analyst in self._configuration.analysts:
-            analyst_names.append(analyst.name)
         checks.append(
             injection_check.InjectionCheck(
                 workspace_layout.WorkspaceLayout(
                     self._configuration.workspace_directory
                 ),
-                analyst_names,
+                self._analyst_names,
             )
         )
         checks.append(

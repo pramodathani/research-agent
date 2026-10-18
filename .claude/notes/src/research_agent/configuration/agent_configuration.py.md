@@ -41,3 +41,11 @@ Off by default, because it needs a bot token the user creates. `notifications` i
 ## History
 
 On 2026-10-18, when trading-agent was turned into research-agent, these settings were removed: `mode` (dry_run or live), `market_calendar_directory`, the `[risk]` table with its ownership grace period and margin rates, and the notification names `fills`, `rejections`, `alerts` and `halts`. `tradingmachine_environment_file` became optional, because research-agent may run without tradingmachine; when it is set, its secrets are still masked in the journal. The heartbeat and scheduled checks no longer run only on trading days or during market hours.
+
+## Analysts in their own folders (Phase 1, 2026-10-18)
+
+The `[[analysts]]` list was replaced by an `[analysts]` table of defaults (`backend_order`, `heartbeat_minutes`, `rollover_time`), the name of the first analyst, `sleep_after_minutes` and `maximum_running`. Each analyst's own settings now live in `workspace/analysts/<name>/analyst.toml`, read by `analysts/analyst_store.py`, so `AnalystConfiguration` is the shape of that file and gained `project`, `source`, `created_at` and `retired` (which replaced `enabled`). A file that still holds an `[[analysts]]` list is refused at load, because `extra='forbid'` and the new table's shape do not match.
+
+Telegram's `default_analyst` became a plain name with the default `general`. It can no longer be checked against the analysts when the file loads, since they are not in it.
+
+`sleep_after_minutes` defaults to 30 and `maximum_running` to no limit, as the user chose on 2026-10-18.

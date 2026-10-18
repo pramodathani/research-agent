@@ -10,6 +10,7 @@ Typical usage example:
 import functools
 import logging
 import os
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from research_agent.agent import agent_loop
@@ -157,6 +158,7 @@ class AnalystBuilder:
         self._attachment_store = attachment_store.AttachmentStore(self._layout)
         self._schedule_parts: dict[str, tuple] = {}
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
+        self._roster: Callable[[], Sequence[str]] | None = None
         self._packages = installed_packages.InstalledPackages(
             self._layout.packages_directory
         )
@@ -275,10 +277,31 @@ class AnalystBuilder:
     def analyst_parts(self) -> dict[str, gateway_parts.AnalystParts]:
         """The stores and tools of every analyst build() made, for the gateway's API.
 
+        The dictionary is the builder's own, so an analyst built later appears in it for everyone holding it.
+
         Returns:
             dict[str, gateway_parts.AnalystParts]: The parts, keyed by analyst name.
         """
-        return dict(self._analyst_parts)
+        return self._analyst_parts
+
+    def set_roster(self, names: Callable[[], Sequence[str]]) -> None:
+        """Tells the builder where to find the running analysts' names, which each prompt lists.
+
+        Args:
+            names (Callable[[], Sequence[str]]): Returns the names of the analysts now running.
+        """
+        self._roster = names
+
+    def forget(self, analyst_name: str) -> None:
+        """Drops what build() kept for an analyst that has been retired.
+
+        Args:
+            analyst_name (str): The analyst.
+        """
+        self._analyst_parts.pop(analyst_name, None)
+        self._steering_inboxes.pop(analyst_name, None)
+        self._skill_libraries.pop(analyst_name, None)
+        self._schedule_parts.pop(analyst_name, None)
 
     def shared_parts(self) -> gateway_parts.SharedParts:
         """The parts every analyst shares, for the gateway's API.
@@ -733,20 +756,24 @@ class AnalystBuilder:
             self._skill_libraries.get(analyst_configuration.name),
             self._mcp_manager,
             self._subagent_library,
-            self._other_analyst_names(analyst_configuration.name),
+            functools.partial(
+                self._other_analyst_names, analyst_configuration.name
+            ),
         )
 
     def _other_analyst_names(self, analyst_name: str) -> list[str]:
-        """The enabled analysts other than one.
+        """The running analysts other than one.
 
         Args:
             analyst_name (str): The analyst to leave out.
 
         Returns:
-            list[str]: The other enabled analysts' names, in configuration order.
+            list[str]: The other running analysts' names, oldest first, or none before set_roster() is called.
         """
         names = []
-        for analyst in self._configuration.analysts:
-            if analyst.enabled and analyst.name != analyst_name:
-                names.append(analyst.name)
+        if self._roster is None:
+            return names
+        for name in self._roster():
+            if name != analyst_name:
+                names.append(name)
         return names

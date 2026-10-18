@@ -1,6 +1,6 @@
 """Builds the gateway's FastAPI application and runs the analysts inside it.
 
-The analysts' loops are started when the web server starts and cancelled when it stops, so the gateway is one process that owns every analyst.
+The analysts' loops are started when the web server starts and cancelled when it stops, so the gateway is one process that owns every analyst. Given an analyst runner, such as the analyst registry, the gateway leaves starting and stopping the analysts to it, so analysts created later run too.
 
 Typical usage example:
 
@@ -36,6 +36,16 @@ class BackgroundWorker(Protocol):
         """Runs until cancelled."""
 
 
+class AnalystRunner(Protocol):
+    """Anything that starts and stops the analysts' loops, such as the analyst registry."""
+
+    async def start(self) -> None:
+        """Starts every analyst's loop."""
+
+    async def stop(self) -> None:
+        """Cancels every analyst's loop and waits for each to close."""
+
+
 class GatewayApplication:
     """The gateway: its web routes and the analysts it runs."""
 
@@ -50,6 +60,7 @@ class GatewayApplication:
         route_groups: Sequence[route_group.RouteGroup] = (),
         frontend_directory: Path | None = None,
         allowed_origins: Sequence[str] = (),
+        analyst_runner: AnalystRunner | None = None,
     ):
         """Creates the gateway without starting anything.
 
@@ -63,6 +74,7 @@ class GatewayApplication:
             route_groups (Sequence[route_group.RouteGroup]): The API's route groups; when empty, only the basic analyst routes are offered.
             frontend_directory (Path | None): The built web page to serve at every other address, or None to serve no page.
             allowed_origins (Sequence[str]): The other web origins whose pages may call the API, such as the Android app's "https://localhost"; empty allows none.
+            analyst_runner (AnalystRunner | None): Starts and stops the analysts, or None to run each analyst in the mapping as its own task.
         """
         self._event_bus = event_bus
         self._analysts = analysts
@@ -73,6 +85,7 @@ class GatewayApplication:
         self._route_groups = list(route_groups)
         self._frontend_directory = frontend_directory
         self._allowed_origins = list(allowed_origins)
+        self._analyst_runner = analyst_runner
 
     def build(self) -> fastapi.FastAPI:
         """Builds the FastAPI application with every route.
@@ -149,15 +162,20 @@ class GatewayApplication:
         analyst_tasks = []
         for worker in self._background_workers:
             analyst_tasks.append(asyncio.create_task(worker.run()))
-        for analyst in self._analysts.values():
-            analyst_tasks.append(
-                asyncio.create_task(
-                    analyst.run(), name=f'analyst-{analyst.name}'
+        if self._analyst_runner is not None:
+            await self._analyst_runner.start()
+        else:
+            for analyst in self._analysts.values():
+                analyst_tasks.append(
+                    asyncio.create_task(
+                        analyst.run(), name=f'analyst-{analyst.name}'
+                    )
                 )
-            )
         try:
             yield
         finally:
+            if self._analyst_runner is not None:
+                await self._analyst_runner.stop()
             for task in analyst_tasks:
                 task.cancel()
             await asyncio.gather(*analyst_tasks, return_exceptions=True)

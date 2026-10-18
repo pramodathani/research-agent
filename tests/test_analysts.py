@@ -55,7 +55,7 @@ class TestAnalysts:
             prompt_builder.PromptBuilder(
                 layout,
                 'momentum',
-                other_analysts=[
+                other_analysts=lambda: [
                     'low_volatility',
                     'value',
                 ],

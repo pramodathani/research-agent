@@ -43,3 +43,5 @@ The `Agents.md` template's line "Notes and memory tools arrive in later mileston
 ## History
 
 On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules_file` (TradingRules.md, "the strategies and hard limits") was replaced by `research_rules_file` (ResearchRules.md, the house rules for data, costs, statistics and publishing), in the shared and user-owned file lists too. These trading paths were removed: `risk_ledger_file` (`shared/risk_ledger.db`), `analyst_orders_file` (`shared/analyst_orders.db`), `alerts_file` (each analyst's `alerts.json`) and `market_watcher_state_file` (`shared/market_watcher.json`). The intraday, scalper and positional persona templates, which milestone 16 had added, were removed too.
+
+`analysts_directory` and `analyst_file` were added on 2026-10-18 for the per-analyst `analyst.toml` records of Phase 1.

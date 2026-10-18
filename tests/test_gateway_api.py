@@ -513,9 +513,6 @@ class TestSystemRoutes:
         """
         configuration = agent_configuration.AgentConfiguration(
             tradingmachine_environment_file=tmp_path / 'tm.env',
-            analysts=[
-                agent_configuration.AnalystConfiguration(name='main'),
-            ],
             backends={
                 'remote': agent_configuration.BackendConfiguration(
                     kind='openai_compatible',

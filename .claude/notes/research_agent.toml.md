@@ -9,3 +9,4 @@ The `claude_sonnet` backend (Claude Sonnet 5.5 at low effort) is still configure
 ## History
 
 - On 2026-10-18, when trading-agent was turned into research-agent, the `mode = "dry_run"` line, the `market_calendar_directory` line and the intraday, scalper and positional analysts were removed. `[approvals] tools` had held `flatten_analyst`, which no longer exists, so it became empty. Telegram and push notifications were switched off (`enabled = false`) in the same change.
+- On 2026-10-18, in Phase 1, the `[[analysts]]` list became an `[analysts]` table of defaults for new analysts, with `sleep_after_minutes = 30`; the general analyst's own settings moved to `workspace/analysts/general/analyst.toml`.

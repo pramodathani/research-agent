@@ -1,0 +1,8 @@
+name = "general"
+project = "None of its own. This is the general analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own."
+source = ""
+created_at = ""
+retired = false
+backend_order = ["claude", "deepseek", "qwen", "gemma"]
+rollover_time = "23:30"
+scheduled_checks = []

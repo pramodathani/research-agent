@@ -13,7 +13,10 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Agent workspace: the analysts' working files stay out of git, the user's files are tracked
+# Agent workspace: of the analysts, only general's own files are tracked
+workspace/analysts/*/
+!workspace/analysts/general/
+workspace/analysts/general/*.tmp
 workspace/analysts/*/scratch/
 workspace/analysts/*/uploads/
 workspace/analysts/*/proposals/

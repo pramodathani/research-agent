@@ -11,7 +11,7 @@ Typical usage example:
 
 import dataclasses
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from research_agent.extensions import mcp_client_manager
@@ -46,7 +46,7 @@ class PromptBuilder:
         skill_library: skill_library_module.SkillLibrary | None = None,
         mcp_manager: mcp_client_manager.McpClientManager | None = None,
         subagent_library: subagent_library_module.SubagentLibrary | None = None,
-        other_analysts: Sequence[str] = (),
+        other_analysts: Callable[[], Sequence[str]] | None = None,
     ):
         """Creates the builder.
 
@@ -56,14 +56,14 @@ class PromptBuilder:
             skill_library (skill_library_module.SkillLibrary | None): The analyst's skills, listed as an index at the end, or None for no index.
             mcp_manager (mcp_client_manager.McpClientManager | None): The MCP connections, whose tool names are listed last, or None.
             subagent_library (subagent_library_module.SubagentLibrary | None): The subagents the analyst can delegate to, listed after the skills, or None.
-            other_analysts (Sequence[str]): The other analysts, named in the header.
+            other_analysts (Callable[[], Sequence[str]] | None): Returns the other analysts' names, asked afresh for every prompt so a new analyst is named at once; None names none.
         """
         self._layout = layout
         self._analyst_name = analyst_name
         self._skill_library = skill_library
         self._mcp_manager = mcp_manager
         self._subagent_library = subagent_library
-        self._other_analysts = list(other_analysts)
+        self._other_analysts = other_analysts
 
     def build(self) -> SystemPrompt:
         """Reads the files and assembles the prompt.
@@ -114,9 +114,12 @@ class PromptBuilder:
         lines = [
             f'You are the "{self._analyst_name}" analyst of research-agent, an AI research harness that studies published work in quantitative investing and algorithmic trading and adapts it to Indian markets.',
         ]
-        if self._other_analysts:
+        other_names = []
+        if self._other_analysts is not None:
+            other_names = list(self._other_analysts())
+        if other_names:
             lines.append(
-                f'Other analysts work beside you on their own projects: {", ".join(self._other_analysts)}. Their folders are theirs, not yours to change.'
+                f'Other analysts work beside you on their own projects: {", ".join(other_names)}. Their folders are theirs, not yours to change.'
             )
         return '\n'.join(
             [

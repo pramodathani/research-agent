@@ -7,14 +7,14 @@ allowed_origins = [
     "https://localhost",
 ]
 
-[[analysts]]
-name = "general"
+[analysts]
 backend_order = [
     "claude",
     "deepseek",
     "qwen",
     "gemma",
 ]
+sleep_after_minutes = 30
 
 [backends.gemma]
 kind = "ollama"

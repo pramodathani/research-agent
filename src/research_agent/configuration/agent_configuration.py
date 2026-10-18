@@ -32,12 +32,19 @@ class GatewayConfiguration(pydantic.BaseModel):
     allowed_origins: list[str] = []
 
 
+_CLOCK_PATTERN = r'^([01][0-9]|2[0-3]):[0-5][0-9]$'
+ANALYST_NAME_PATTERN = r'^[a-z][a-z0-9_-]{0,39}$'
+
+
 class AnalystConfiguration(pydantic.BaseModel):
-    """One analyst, which is one independent agent.
+    """One analyst, which is one independent agent working on one project, as kept in its analyst.toml.
 
     Attributes:
-        name: The analyst's name, used in folder names and the web interface.
-        enabled: Whether the analyst starts with the gateway.
+        name: The analyst's name, used in folder names and the web interface: lower-case letters, digits, hyphens and underscores, starting with a letter.
+        project: What the analyst works on, in a sentence or two.
+        source: The paper, link or title the project starts from, or an empty string.
+        created_at: When the analyst was created, as an ISO 8601 string, or an empty string for one made before records kept it.
+        retired: Whether the analyst has been retired; a retired analyst keeps its files but does not run.
         backend_order: The backends the analyst may use, most preferred first, by their names in [backends].
         heartbeat_minutes: Minutes between heartbeats, or None for no heartbeat; each heartbeat is a model turn.
         rollover_time: The India time each day, as HH:MM, when the analyst's session rolls over with a summary.
@@ -46,22 +53,51 @@ class AnalystConfiguration(pydantic.BaseModel):
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
-    name: str = pydantic.Field(pattern=r'^[a-z][a-z0-9_]*$')
-    enabled: bool = True
+    name: str = pydantic.Field(pattern=ANALYST_NAME_PATTERN)
+    project: str = ''
+    source: str = ''
+    created_at: str = ''
+    retired: bool = False
     backend_order: list[str] = []
     heartbeat_minutes: int | None = pydantic.Field(default=None, ge=1, le=240)
     rollover_time: str = pydantic.Field(
         default='23:30',
-        pattern=r'^([01][0-9]|2[0-3]):[0-5][0-9]$',
+        pattern=_CLOCK_PATTERN,
     )
     scheduled_checks: list[
         Annotated[
             str,
-            pydantic.StringConstraints(
-                pattern=r'^([01][0-9]|2[0-3]):[0-5][0-9]$'
-            ),
+            pydantic.StringConstraints(pattern=_CLOCK_PATTERN),
         ]
     ] = []
+
+
+class AnalystsConfiguration(pydantic.BaseModel):
+    """How analysts are made and run; the analysts themselves are kept in workspace/analysts/<name>/analyst.toml.
+
+    Attributes:
+        backend_order: The backends a new analyst may use, most preferred first.
+        heartbeat_minutes: A new analyst's minutes between heartbeats, or None for no heartbeat.
+        rollover_time: A new analyst's daily rollover time in India time, as HH:MM.
+        first_analyst: The analyst created when the workspace has none.
+        sleep_after_minutes: How long an analyst may sit idle before it stops its model processes, or None to keep them running; it wakes on its next trigger.
+        maximum_running: The most analysts that may run a model turn at the same time, or None for no limit.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    backend_order: list[str] = []
+    heartbeat_minutes: int | None = pydantic.Field(default=None, ge=1, le=240)
+    rollover_time: str = pydantic.Field(
+        default='23:30',
+        pattern=_CLOCK_PATTERN,
+    )
+    first_analyst: str = pydantic.Field(
+        default='general',
+        pattern=ANALYST_NAME_PATTERN,
+    )
+    sleep_after_minutes: int | None = pydantic.Field(default=30, ge=1)
+    maximum_running: int | None = pydantic.Field(default=None, ge=1)
 
 
 class AgentLoopConfiguration(pydantic.BaseModel):
@@ -291,7 +327,7 @@ class TelegramConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway talks to Telegram; it also needs RESEARCH_AGENT_TELEGRAM_BOT_TOKEN in .env.
-        default_analyst: The analyst a paired chat talks to until it chooses another with /analyst; when left out, the first analyst in the configuration.
+        default_analyst: The analyst a paired chat talks to until it chooses another with /analyst.
         notifications: What is pushed to every paired chat without being asked: model_switches, job_results, analyst_reports, messages, errors and daily_summaries.
         poll_seconds: How long one long-poll request to Telegram waits for new messages before asking again.
     """
@@ -299,7 +335,10 @@ class TelegramConfiguration(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(extra='forbid')
 
     enabled: bool = False
-    default_analyst: str | None = None
+    default_analyst: str = pydantic.Field(
+        default='general',
+        pattern=ANALYST_NAME_PATTERN,
+    )
     notifications: list[str] = list(TELEGRAM_NOTIFICATIONS)
     poll_seconds: int = pydantic.Field(default=30, ge=1, le=50)
 
@@ -372,7 +411,7 @@ class AgentConfiguration(pydantic.BaseModel):
         tradingmachine_environment_file: The .env file that tradingmachine reads its UBI and database settings from, whose secrets are masked in the journal, or None.
         mcp_servers_file: The JSON file listing the MCP servers every analyst can use.
         gateway: Where the web server listens.
-        analysts: The analysts to run.
+        analysts: How analysts are made and run.
         backends: The model backends, keyed by the name analysts refer to them by.
         agent: The limits of the agent loop.
         sandbox: How the bash terminal's sandbox is built.
@@ -390,7 +429,7 @@ class AgentConfiguration(pydantic.BaseModel):
     tradingmachine_environment_file: Path | None = None
     mcp_servers_file: Path = Path('mcp_servers.json')
     gateway: GatewayConfiguration = GatewayConfiguration()
-    analysts: list[AnalystConfiguration] = pydantic.Field(min_length=1)
+    analysts: AnalystsConfiguration = AnalystsConfiguration()
     backends: dict[str, BackendConfiguration] = {}
     agent: AgentLoopConfiguration = AgentLoopConfiguration()
     sandbox: SandboxConfiguration = SandboxConfiguration()
@@ -402,55 +441,18 @@ class AgentConfiguration(pydantic.BaseModel):
     approvals: ApprovalConfiguration = ApprovalConfiguration()
 
     @pydantic.model_validator(mode='after')
-    def _require_known_telegram_analyst(self) -> AgentConfiguration:
-        """Fills in Telegram's default analyst with the first analyst when it is left out, and checks that it is one of the analysts.
-
-        Returns:
-            AgentConfiguration: This configuration, with the default analyst filled in.
-
-        Raises:
-            ValueError: The default analyst does not exist.
-        """
-        if self.telegram.default_analyst is None and self.analysts:
-            self.telegram.default_analyst = self.analysts[0].name
-        for analyst in self.analysts:
-            if analyst.name == self.telegram.default_analyst:
-                return self
-        raise ValueError(
-            f'[telegram] default_analyst {self.telegram.default_analyst!r} is not an analyst'
-        )
-
-    @pydantic.model_validator(mode='after')
     def _require_known_backends(self) -> AgentConfiguration:
-        """Checks that every backend an analyst names is defined in [backends].
+        """Checks that every backend in [analysts] backend_order is defined in [backends].
 
         Returns:
             AgentConfiguration: This configuration, unchanged.
 
         Raises:
-            ValueError: An analyst names a backend that does not exist.
+            ValueError: The order names a backend that does not exist.
         """
-        for analyst in self.analysts:
-            for backend_name in analyst.backend_order:
-                if backend_name not in self.backends:
-                    raise ValueError(
-                        f'Analyst {analyst.name!r} names unknown backend {backend_name!r}'
-                    )
-        return self
-
-    @pydantic.model_validator(mode='after')
-    def _require_unique_analyst_names(self) -> AgentConfiguration:
-        """Checks that no two analysts share a name.
-
-        Returns:
-            AgentConfiguration: This configuration, unchanged.
-
-        Raises:
-            ValueError: Two analysts have the same name.
-        """
-        seen_names = set()
-        for analyst in self.analysts:
-            if analyst.name in seen_names:
-                raise ValueError(f'Duplicate analyst name: {analyst.name!r}')
-            seen_names.add(analyst.name)
+        for backend_name in self.analysts.backend_order:
+            if backend_name not in self.backends:
+                raise ValueError(
+                    f'[analysts] backend_order names unknown backend {backend_name!r}'
+                )
         return self

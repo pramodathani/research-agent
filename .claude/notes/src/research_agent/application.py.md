@@ -51,3 +51,7 @@ From milestone 8 the application builds the secret redactor and the trade journa
 ## History
 
 On 2026-10-18, when trading-agent was turned into research-agent, the `preflight` command, the market watcher worker, the account routes and every use of the trading `mode` were removed. The scheduler is no longer given the market calendar and exchange hours, and the Telegram commands are no longer given the shared parts. Milestone 15 part 2 had run the market watcher as a background worker beside the usage tracker and the scheduler.
+
+## The analyst registry (Phase 1, 2026-10-18)
+
+Every command now reads the analysts from the `AnalystStore` instead of research_agent.toml, and calls `ensure_first()` before anything else, so a fresh workspace, or one from before analyst records, gets its `general` analyst. `serve` builds an `AnalystRegistry`, loads the active analysts and hands the registry's own dictionaries to every part, and the registry to the gateway as its analyst runner; see the registry's note for why copies were replaced by shared dictionaries.

@@ -29,3 +29,5 @@ The header names the other enabled analysts and says that each works on its own 
 ## History
 
 On 2026-10-18, when trading-agent was turned into research-agent, the header's mode line ("Mode: dry_run" or "Mode: live", saying whether orders reached the exchange) and the `mode` argument were removed, and TradingRules.md was replaced by ResearchRules.md. The other-analysts line had said that the analysts shared one broker account and that the risk engine gave each instrument to one analyst at a time; it now describes analysts working side by side on research. The memory section stopped speaking of "India trading days" and of the journal of orders.
+
+`other_analysts` became a function on 2026-10-18 (Phase 1). It is asked afresh for each prompt, so when the user creates an analyst, every other analyst's next prompt names it.
