@@ -1,12 +1,12 @@
-"""Holds a desk's call to a tool that needs the user's permission, and asks for it.
+"""Holds an analyst's call to a tool that needs the user's permission, and asks for it.
 
-The tools listed in [approvals] tools are never run straight away when a desk or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once.
+The tools listed in [approvals] tools are never run straight away when an analyst or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once.
 
-The user's own actions, such as the Flatten button on the Desks page, do not pass through this gate.
+The user's own actions, such as the Flatten button on the Analysts page, do not pass through this gate.
 
 Typical usage example:
 
-  gate = PermissionGate(['flatten_desk'], 5, store, grants, event_bus)
+  gate = PermissionGate(['flatten_analyst'], 5, store, grants, event_bus)
   if gate.needs_permission('main', call.name):
       result = gate.hold('main', call)
 """
@@ -55,27 +55,27 @@ class PermissionGate:
         self._grants = grants
         self._event_bus = event_bus
 
-    def needs_permission(self, desk_name: str, tool_name: str) -> bool:
+    def needs_permission(self, analyst_name: str, tool_name: str) -> bool:
         """Says whether a call must wait for the user.
 
         Args:
-            desk_name (str): The desk calling.
+            analyst_name (str): The analyst calling.
             tool_name (str): The tool called.
 
         Returns:
-            bool: True when the tool is covered and the desk has no standing permission for it.
+            bool: True when the tool is covered and the analyst has no standing permission for it.
         """
         if tool_name not in self._tool_names:
             return False
-        return not self._grants.allows(desk_name, tool_name)
+        return not self._grants.allows(analyst_name, tool_name)
 
     def hold(
-        self, desk_name: str, call: messages.ToolCall
+        self, analyst_name: str, call: messages.ToolCall
     ) -> tool_module.ToolResult:
         """Saves and publishes a permission request for a call, instead of running it.
 
         Args:
-            desk_name (str): The desk calling.
+            analyst_name (str): The analyst calling.
             call (messages.ToolCall): The call held.
 
         Returns:
@@ -85,7 +85,7 @@ class PermissionGate:
             minutes=self._expiry_minutes
         )
         request = user_request_module.UserRequest.new(
-            desk_name,
+            analyst_name,
             user_request_module.PERMISSION,
             {
                 'tool_name': call.name,
@@ -98,7 +98,7 @@ class PermissionGate:
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.USER_REQUEST,
-                desk_name,
+                analyst_name,
                 request.to_json_dictionary(),
             )
         )

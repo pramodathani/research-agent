@@ -1,6 +1,6 @@
 """Where every file in the agent's workspace lives, and creating the missing ones from templates.
 
-The workspace has a shared part that belongs to the user, and one folder per desk:
+The workspace has a shared part that belongs to the user, and one folder per analyst:
 
   workspace/
     shared/   Agents.md  User.md  ResearchRules.md
@@ -9,8 +9,8 @@ The workspace has a shared part that belongs to the user, and one folder per des
     shared/agents/   the user's subagent definitions, starting with four starters
     shared/hooks/<event>/   the user's hook scripts
     shared/packages/<package>/   installed packages
-    desks/<desk>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/
-    .checkpoints/<desk>.git   snapshots of each desk's own files
+    analysts/<analyst>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/
+    .checkpoints/<analyst>.git   snapshots of each analyst's own files
 
 Typical usage example:
 
@@ -28,7 +28,7 @@ SHARED_FILE_NAMES = (
     'User.md',
     'ResearchRules.md',
 )
-DESK_FILE_NAMES = (
+ANALYST_FILE_NAMES = (
     'Persona.md',
     'Memory.md',
 )
@@ -46,8 +46,8 @@ class WorkspaceLayout:
 
     Attributes:
         root: The workspace folder.
-        shared_directory: The folder of the files every desk shares.
-        agents_file: The operating manual every desk follows.
+        shared_directory: The folder of the files every analyst shares.
+        agents_file: The operating manual every analyst follows.
         user_file: What the agent knows about the user.
         research_rules_file: The house rules for data, costs, statistics and publishing.
     """
@@ -64,38 +64,38 @@ class WorkspaceLayout:
         self.user_file = self.shared_directory / 'User.md'
         self.research_rules_file = self.shared_directory / 'ResearchRules.md'
 
-    def desk_directory(self, desk_name: str) -> Path:
-        """The folder that belongs to one desk.
+    def analyst_directory(self, analyst_name: str) -> Path:
+        """The folder that belongs to one analyst.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's folder.
+            Path: The analyst's folder.
         """
-        return self.root / 'desks' / desk_name
+        return self.root / 'analysts' / analyst_name
 
-    def persona_file(self, desk_name: str) -> Path:
-        """The desk's persona, which belongs to the user.
+    def persona_file(self, analyst_name: str) -> Path:
+        """The analyst's persona, which belongs to the user.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's Persona.md.
+            Path: The analyst's Persona.md.
         """
-        return self.desk_directory(desk_name) / 'Persona.md'
+        return self.analyst_directory(analyst_name) / 'Persona.md'
 
-    def memory_file(self, desk_name: str) -> Path:
-        """The desk's lasting lessons, which the desk itself maintains.
+    def memory_file(self, analyst_name: str) -> Path:
+        """The analyst's lasting lessons, which the analyst itself maintains.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's Memory.md.
+            Path: The analyst's Memory.md.
         """
-        return self.desk_directory(desk_name) / 'Memory.md'
+        return self.analyst_directory(analyst_name) / 'Memory.md'
 
     @property
     def agents_directory(self) -> Path:
@@ -114,7 +114,7 @@ class WorkspaceLayout:
 
     @property
     def knowledge_directory(self) -> Path:
-        """The user's documents that every desk can search."""
+        """The user's documents that every analyst can search."""
         return self.shared_directory / 'knowledge'
 
     @property
@@ -124,56 +124,56 @@ class WorkspaceLayout:
 
     @property
     def installed_skills_directory(self) -> Path:
-        """The user's imported skills, shared by every desk and read-only to them."""
+        """The user's imported skills, shared by every analyst and read-only to them."""
         return self.shared_directory / 'skills' / 'installed'
 
-    def agent_skills_directory(self, desk_name: str) -> Path:
-        """The skills the desk wrote for itself.
+    def agent_skills_directory(self, analyst_name: str) -> Path:
+        """The skills the analyst wrote for itself.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's skills/agent folder.
+            Path: The analyst's skills/agent folder.
         """
-        return self.desk_directory(desk_name) / 'skills' / 'agent'
+        return self.analyst_directory(analyst_name) / 'skills' / 'agent'
 
-    def skill_usage_file(self, desk_name: str) -> Path:
-        """The record of each time the desk loaded a skill.
+    def skill_usage_file(self, analyst_name: str) -> Path:
+        """The record of each time the analyst loaded a skill.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's skills/usage.jsonl.
+            Path: The analyst's skills/usage.jsonl.
         """
-        return self.desk_directory(desk_name) / 'skills' / 'usage.jsonl'
+        return self.analyst_directory(analyst_name) / 'skills' / 'usage.jsonl'
 
-    def skill_ledger_file(self, desk_name: str) -> Path:
-        """The record of every change to the desk's own skills.
+    def skill_ledger_file(self, analyst_name: str) -> Path:
+        """The record of every change to the analyst's own skills.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's skills/ledger.jsonl.
+            Path: The analyst's skills/ledger.jsonl.
         """
-        return self.desk_directory(desk_name) / 'skills' / 'ledger.jsonl'
+        return self.analyst_directory(analyst_name) / 'skills' / 'ledger.jsonl'
 
-    def notes_directory(self, desk_name: str) -> Path:
-        """Where the desk records its daily improvement notes.
+    def notes_directory(self, analyst_name: str) -> Path:
+        """Where the analyst records its daily improvement notes.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's notes folder.
+            Path: The analyst's notes folder.
         """
-        return self.desk_directory(desk_name) / 'notes'
+        return self.analyst_directory(analyst_name) / 'notes'
 
     @property
     def telegram_pairing_file(self) -> Path:
-        """The Telegram chats allowed to command the desks, and the pairing codes waiting for approval."""
+        """The Telegram chats allowed to command the analysts, and the pairing codes waiting for approval."""
         return self.shared_directory / 'telegram_pairing.json'
 
     @property
@@ -181,88 +181,88 @@ class WorkspaceLayout:
         """The phones running the Android app that receive push notifications."""
         return self.shared_directory / 'phone_devices.json'
 
-    def cron_directory(self, desk_name: str) -> Path:
-        """Where the desk's scheduled jobs and their run record are kept.
+    def cron_directory(self, analyst_name: str) -> Path:
+        """Where the analyst's scheduled jobs and their run record are kept.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's cron folder.
+            Path: The analyst's cron folder.
         """
-        return self.desk_directory(desk_name) / 'cron'
+        return self.analyst_directory(analyst_name) / 'cron'
 
-    def sessions_directory(self, desk_name: str) -> Path:
-        """Where the desk's session logs, session state and daily summaries are kept.
+    def sessions_directory(self, analyst_name: str) -> Path:
+        """Where the analyst's session logs, session state and daily summaries are kept.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's sessions folder.
+            Path: The analyst's sessions folder.
         """
-        return self.desk_directory(desk_name) / 'sessions'
+        return self.analyst_directory(analyst_name) / 'sessions'
 
-    def checkpoint_repository(self, desk_name: str) -> Path:
-        """The git directory holding snapshots of the desk's own files.
+    def checkpoint_repository(self, analyst_name: str) -> Path:
+        """The git directory holding snapshots of the analyst's own files.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
             Path: The repository, such as workspace/.checkpoints/main.git.
         """
-        return self.root / '.checkpoints' / f'{desk_name}.git'
+        return self.root / '.checkpoints' / f'{analyst_name}.git'
 
-    def proposals_directory(self, desk_name: str) -> Path:
-        """Where the desk's proposed changes to the user's files wait.
-
-        Args:
-            desk_name (str): The desk's name.
-
-        Returns:
-            Path: The desk's proposals folder.
-        """
-        return self.desk_directory(desk_name) / 'proposals'
-
-    def requests_directory(self, desk_name: str) -> Path:
-        """Where the desk's questions, plans and permission requests to the user are kept.
+    def proposals_directory(self, analyst_name: str) -> Path:
+        """Where the analyst's proposed changes to the user's files wait.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's requests folder.
+            Path: The analyst's proposals folder.
         """
-        return self.desk_directory(desk_name) / 'requests'
+        return self.analyst_directory(analyst_name) / 'proposals'
 
-    def scratch_directory(self, desk_name: str) -> Path:
-        """The desk's working folder for temporary files.
+    def requests_directory(self, analyst_name: str) -> Path:
+        """Where the analyst's questions, plans and permission requests to the user are kept.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's scratch folder.
+            Path: The analyst's requests folder.
         """
-        return self.desk_directory(desk_name) / 'scratch'
+        return self.analyst_directory(analyst_name) / 'requests'
 
-    def uploads_directory(self, desk_name: str) -> Path:
-        """The desk's folder of files the user sent with messages.
+    def scratch_directory(self, analyst_name: str) -> Path:
+        """The analyst's working folder for temporary files.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            Path: The desk's uploads folder.
+            Path: The analyst's scratch folder.
         """
-        return self.desk_directory(desk_name) / 'uploads'
+        return self.analyst_directory(analyst_name) / 'scratch'
 
-    def user_owned_file(self, desk_name: str, file_name: str) -> Path:
+    def uploads_directory(self, analyst_name: str) -> Path:
+        """The analyst's folder of files the user sent with messages.
+
+        Args:
+            analyst_name (str): The analyst's name.
+
+        Returns:
+            Path: The analyst's uploads folder.
+        """
+        return self.analyst_directory(analyst_name) / 'uploads'
+
+    def user_owned_file(self, analyst_name: str, file_name: str) -> Path:
         """Finds one of the user's files by name.
 
         Args:
-            desk_name (str): The desk whose Persona.md is meant, for that file name.
+            analyst_name (str): The analyst whose Persona.md is meant, for that file name.
             file_name (str): One of USER_OWNED_FILE_NAMES.
 
         Returns:
@@ -272,18 +272,18 @@ class WorkspaceLayout:
             ValueError: The name is not one of the user's files.
         """
         if file_name == 'Persona.md':
-            return self.persona_file(desk_name)
+            return self.persona_file(analyst_name)
         if file_name in SHARED_FILE_NAMES:
             return self.shared_directory / file_name
         raise ValueError(f'Not one of the user files: {file_name!r}')
 
-    def create_missing(self, desk_names: Sequence[str]) -> list[Path]:
+    def create_missing(self, analyst_names: Sequence[str]) -> list[Path]:
         """Creates the folders, and writes each missing file from its template.
 
-        Existing files are never overwritten. A desk with its own persona template under templates/personas gets that as its starter Persona.md; other desks get the general template. The starter subagents are written only when the agents folder does not exist yet, so one the user deleted stays deleted.
+        Existing files are never overwritten. An analyst with its own persona template under templates/personas gets that as its starter Persona.md; other analysts get the general template. The starter subagents are written only when the agents folder does not exist yet, so one the user deleted stays deleted.
 
         Args:
-            desk_names (Sequence[str]): The desks to prepare.
+            analyst_names (Sequence[str]): The analysts to prepare.
 
         Returns:
             list[Path]: The files that were created.
@@ -297,36 +297,40 @@ class WorkspaceLayout:
                 created.append(target)
         if not self.agents_directory.exists():
             created.extend(self._write_starter_agents())
-        for desk_name in desk_names:
-            self.proposals_directory(desk_name).mkdir(
+        for analyst_name in analyst_names:
+            self.proposals_directory(analyst_name).mkdir(
                 parents=True, exist_ok=True
             )
-            self.scratch_directory(desk_name).mkdir(parents=True, exist_ok=True)
-            self.notes_directory(desk_name).mkdir(parents=True, exist_ok=True)
-            for file_name in DESK_FILE_NAMES:
-                target = self.desk_directory(desk_name) / file_name
+            self.scratch_directory(analyst_name).mkdir(
+                parents=True, exist_ok=True
+            )
+            self.notes_directory(analyst_name).mkdir(
+                parents=True, exist_ok=True
+            )
+            for file_name in ANALYST_FILE_NAMES:
+                target = self.analyst_directory(analyst_name) / file_name
                 template_name = file_name
                 if file_name == 'Persona.md' and self._has_persona_template(
-                    desk_name
+                    analyst_name
                 ):
-                    template_name = f'personas/{desk_name}.md'
+                    template_name = f'personas/{analyst_name}.md'
                 if self._write_template_if_missing(target, template_name):
                     created.append(target)
         return created
 
-    def _has_persona_template(self, desk_name: str) -> bool:
-        """Says whether a starter desk has its own persona template.
+    def _has_persona_template(self, analyst_name: str) -> bool:
+        """Says whether a starter analyst has its own persona template.
 
         Args:
-            desk_name (str): The desk's name.
+            analyst_name (str): The analyst's name.
 
         Returns:
-            bool: True when templates/personas holds a file named after the desk.
+            bool: True when templates/personas holds a file named after the analyst.
         """
         templates = (
             importlib.resources.files('research_agent.workspace') / 'templates'
         )
-        return (templates / 'personas' / f'{desk_name}.md').is_file()
+        return (templates / 'personas' / f'{analyst_name}.md').is_file()
 
     def _write_starter_agents(self) -> list[Path]:
         """Copies the starter subagent definitions into the new agents folder.

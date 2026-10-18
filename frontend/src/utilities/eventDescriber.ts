@@ -24,7 +24,7 @@ const QUIET_KINDS = new Set([
   'turn_finished',
   'model_usage',
   'rate_limit',
-  'desk_started',
+  'analyst_started',
 ]);
 
 /** Turns gateway events into short sentences for the Activity feed and the chat. */
@@ -116,27 +116,27 @@ export class EventDescriber {
         return this.make(`Telegram: connected as @${this.text(payload.name)}`, '', 'quiet');
       case 'user_request':
         if (payload.kind === 'plan') {
-          return this.make('The desk presented a plan for your approval', this.text((payload.content as Record<string, unknown> | undefined)?.title), 'warning');
+          return this.make('The analyst presented a plan for your approval', this.text((payload.content as Record<string, unknown> | undefined)?.title), 'warning');
         }
         if (payload.kind === 'permission') {
-          return this.make('The desk needs your permission', this.text((payload.content as Record<string, unknown> | undefined)?.tool_name), 'warning');
+          return this.make('The analyst needs your permission', this.text((payload.content as Record<string, unknown> | undefined)?.tool_name), 'warning');
         }
-        return this.make('The desk asked you a question', '', 'warning');
+        return this.make('The analyst asked you a question', '', 'warning');
       case 'user_response':
         return this.make(payload.status === 'dismissed' ? `You dismissed a ${this.text(payload.kind)}` : `You answered a ${this.text(payload.kind)}`, this.text(payload.title), 'good');
       case 'stopped':
         return this.make('Turn stopped by you', '', 'warning');
-      case 'desk_started':
-        return this.make('Desk started', '', 'quiet');
-      case 'desk_stopped':
-        return this.make('Desk stopped', '', 'warning');
+      case 'analyst_started':
+        return this.make('Analyst started', '', 'quiet');
+      case 'analyst_stopped':
+        return this.make('Analyst stopped', '', 'warning');
       default:
         return this.make(event.kind.replaceAll('_', ' '), this.json(payload), QUIET_KINDS.has(event.kind) ? 'quiet' : 'normal');
     }
   }
 
   /**
-   * Names what woke a desk.
+   * Names what woke an analyst.
    * @param source The trigger's source.
    * @returns Plain words, such as "Message from you".
    */

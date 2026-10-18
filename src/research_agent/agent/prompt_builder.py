@@ -1,6 +1,6 @@
-"""Builds a desk's system prompt from the workspace files.
+"""Builds an analyst's system prompt from the workspace files.
 
-The prompt is read fresh before every turn, so an edit to a file reaches the desk on its next turn. It holds only slow-changing text, so that it stays identical between turns and the model's prompt cache keeps working; the time and the trigger go in the user message instead.
+The prompt is read fresh before every turn, so an edit to a file reaches the analyst on its next turn. It holds only slow-changing text, so that it stays identical between turns and the model's prompt cache keeps working; the time and the trigger go in the user message instead.
 
 Typical usage example:
 
@@ -37,33 +37,33 @@ class SystemPrompt:
 
 
 class PromptBuilder:
-    """Assembles one desk's prompt."""
+    """Assembles one analyst's prompt."""
 
     def __init__(
         self,
         layout: workspace_layout.WorkspaceLayout,
-        desk_name: str,
+        analyst_name: str,
         skill_library: skill_library_module.SkillLibrary | None = None,
         mcp_manager: mcp_client_manager.McpClientManager | None = None,
         subagent_library: subagent_library_module.SubagentLibrary | None = None,
-        other_desks: Sequence[str] = (),
+        other_analysts: Sequence[str] = (),
     ):
         """Creates the builder.
 
         Args:
             layout (workspace_layout.WorkspaceLayout): Where the files are.
-            desk_name (str): The desk the prompt is for.
-            skill_library (skill_library_module.SkillLibrary | None): The desk's skills, listed as an index at the end, or None for no index.
+            analyst_name (str): The analyst the prompt is for.
+            skill_library (skill_library_module.SkillLibrary | None): The analyst's skills, listed as an index at the end, or None for no index.
             mcp_manager (mcp_client_manager.McpClientManager | None): The MCP connections, whose tool names are listed last, or None.
-            subagent_library (subagent_library_module.SubagentLibrary | None): The subagents the desk can delegate to, listed after the skills, or None.
-            other_desks (Sequence[str]): The other desks, named in the header.
+            subagent_library (subagent_library_module.SubagentLibrary | None): The subagents the analyst can delegate to, listed after the skills, or None.
+            other_analysts (Sequence[str]): The other analysts, named in the header.
         """
         self._layout = layout
-        self._desk_name = desk_name
+        self._analyst_name = analyst_name
         self._skill_library = skill_library
         self._mcp_manager = mcp_manager
         self._subagent_library = subagent_library
-        self._other_desks = list(other_desks)
+        self._other_analysts = list(other_analysts)
 
     def build(self) -> SystemPrompt:
         """Reads the files and assembles the prompt.
@@ -76,12 +76,12 @@ class PromptBuilder:
             self._memory_guide(),
             self._section('Agents.md', self._layout.agents_file),
             self._section(
-                'Persona.md', self._layout.persona_file(self._desk_name)
+                'Persona.md', self._layout.persona_file(self._analyst_name)
             ),
             self._section('User.md', self._layout.user_file),
             self._section('ResearchRules.md', self._layout.research_rules_file),
             self._section(
-                'Memory.md', self._layout.memory_file(self._desk_name)
+                'Memory.md', self._layout.memory_file(self._analyst_name)
             ),
         ]
         if self._skill_library is not None:
@@ -106,27 +106,27 @@ class PromptBuilder:
         return SystemPrompt(text=text, fingerprint=fingerprint)
 
     def _header(self) -> str:
-        """States which desk this is and who else works beside it.
+        """States which analyst this is and who else works beside it.
 
         Returns:
             str: The prompt's opening lines.
         """
         lines = [
-            f'You are the "{self._desk_name}" desk of research-agent, an AI research harness that studies published work in quantitative investing and algorithmic trading and adapts it to Indian markets.',
+            f'You are the "{self._analyst_name}" analyst of research-agent, an AI research harness that studies published work in quantitative investing and algorithmic trading and adapts it to Indian markets.',
         ]
-        if self._other_desks:
+        if self._other_analysts:
             lines.append(
-                f'Other desks work beside you on their own projects: {", ".join(self._other_desks)}. Their folders are theirs, not yours to change.'
+                f'Other analysts work beside you on their own projects: {", ".join(self._other_analysts)}. Their folders are theirs, not yours to change.'
             )
         return '\n'.join(
             [
                 *lines,
-                'After a note on how your memory works, the files below are your instructions, in this order: how every desk works, your persona, the user, the research rules, and your own memory. An index of your skills comes last.',
+                'After a note on how your memory works, the files below are your instructions, in this order: how every analyst works, your persona, the user, the research rules, and your own memory. An index of your skills comes last.',
             ]
         )
 
     def _memory_guide(self) -> str:
-        """Explains how the desk's memory works, which is part of the code rather than of any file.
+        """Explains how the analyst's memory works, which is part of the code rather than of any file.
 
         Returns:
             str: The section.

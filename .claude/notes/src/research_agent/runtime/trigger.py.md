@@ -1,8 +1,8 @@
 # trigger.py
 
-A trigger is one reason to wake a desk: a user message, a cron job, a heartbeat, a webhook, a rollover, a compression flush or a subagent task.
+A trigger is one reason to wake an analyst: a user message, a cron job, a heartbeat, a webhook, a rollover, a compression flush or a subagent task.
 
-On 2026-10-18, when trading-agent was turned into research-agent, the `market_watcher` source was removed together with the market watcher, which had woken desks on fills and price alerts.
+On 2026-10-18, when trading-agent was turned into research-agent, the `market_watcher` source was removed together with the market watcher, which had woken analysts on fills and price alerts.
 
 ## Attachments, since 2026-10-17
 

@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
 
 import { apiClient } from '../api/apiClient';
-import type { AgentEvent, DeskSummary } from '../api/types';
+import type { AgentEvent, AnalystSummary } from '../api/types';
 import { usePolled } from '../hooks/usePolled';
 import { ContextCard } from './ContextCard';
-import { DeskCard } from './DeskCard';
+import { AnalystCard } from './AnalystCard';
 import { ModelCard } from './ModelCard';
 import { OutputsCard } from './OutputsCard';
 import { ToolsCard } from './ToolsCard';
@@ -20,19 +20,19 @@ const CONTEXT_CHANGING_KINDS = new Set([
 
 /** What the side panel shows. */
 interface SidePanelProperties {
-  deskName: string;
-  desk: DeskSummary | null;
+  analystName: string;
+  analyst: AnalystSummary | null;
   events: AgentEvent[];
 }
 
 /**
- * The column of cards beside the chat, as in Claude Code: the desk, its model, its context window, the tools and the files it sent.
- * @param properties The desk's name, its summary and today's events for it.
+ * The column of cards beside the chat, as in Claude Code: the analyst, its model, its context window, the tools and the files it sent.
+ * @param properties The analyst's name, its summary and today's events for it.
  * @returns The panel.
  */
 export function SidePanel(properties: SidePanelProperties) {
-  const deskName = properties.deskName;
-  const context = usePolled(() => apiClient.deskContext(deskName), CONTEXT_REFRESH_MILLISECONDS, deskName);
+  const analystName = properties.analystName;
+  const context = usePolled(() => apiClient.analystContext(analystName), CONTEXT_REFRESH_MILLISECONDS, analystName);
   const servers = usePolled(() => apiClient.mcpServers(), SERVERS_REFRESH_MILLISECONDS);
   const lastEvent = properties.events.length > 0 ? properties.events[properties.events.length - 1] : null;
   const refreshContext = context.refresh;
@@ -48,13 +48,13 @@ export function SidePanel(properties: SidePanelProperties) {
 
   const usage = context.data?.usage ?? null;
   return (
-    <aside className="side-panel" aria-label="Desk details">
+    <aside className="side-panel" aria-label="Analyst details">
       <div className="sheet-handle" aria-hidden="true" />
-      <DeskCard desk={properties.desk} />
-      <ModelCard desk={properties.desk} usage={usage} />
+      <AnalystCard analyst={properties.analyst} />
+      <ModelCard analyst={properties.analyst} usage={usage} />
       <ContextCard usage={usage} error={context.error} />
       <ToolsCard tools={context.data?.tools ?? []} servers={servers.data?.servers ?? null} />
-      <OutputsCard deskName={deskName} events={properties.events} />
+      <OutputsCard analystName={analystName} events={properties.events} />
     </aside>
   );
 }

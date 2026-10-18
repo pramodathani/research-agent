@@ -8,4 +8,4 @@ Trigger sources are named in plain words, such as "Message from you" instead of 
 
 `steering` and `stopped` events, added in part 2, say whether a mid-turn message reached the running turn and that the user stopped a turn.
 
-The order, fill, risk decision, kill switch, price alert, desk halt and account status events, and the market watcher as a trigger source, lost their own descriptions on 2026-10-18 when the harness stopped trading. An old journal that still holds one is described by the general fallback, which shows the kind in words and the payload as JSON.
+The order, fill, risk decision, kill switch, price alert, analyst halt and account status events, and the market watcher as a trigger source, lost their own descriptions on 2026-10-18 when the harness stopped trading. An old journal that still holds one is described by the general fallback, which shows the kind in words and the payload as JSON.

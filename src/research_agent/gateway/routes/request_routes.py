@@ -1,4 +1,4 @@
-"""Routes for the desks' questions, plans and permission requests to the user.
+"""Routes for the analysts' questions, plans and permission requests to the user.
 
   GET  /api/requests                     the requests, pending ones only unless status=all
   POST /api/requests/{id}/answer         answer a question request
@@ -6,9 +6,9 @@
   POST /api/requests/{id}/permission     allow a held call once or always, or deny it
   POST /api/requests/{id}/dismiss        close a request without answering
   GET  /api/permissions                  the standing "Always allow" permissions
-  POST /api/permissions/revoke           make a desk ask again before using a tool
+  POST /api/permissions/revoke           make an analyst ask again before using a tool
 
-Each response is handed to the desk as a new message; the desk never waited for it. A response is recorded as given "via web" unless the client names itself with the header X-Research-Agent-Client: terminal.
+Each response is handed to the analyst as a new message; the analyst never waited for it. A response is recorded as given "via web" unless the client names itself with the header X-Research-Agent-Client: terminal.
 
 Typical usage example:
 
@@ -92,11 +92,11 @@ class RevokeRequest(pydantic.BaseModel):
     """The body of a revocation.
 
     Attributes:
-        desk: The desk.
+        analyst: The analyst.
         tool_name: The tool it must ask about again.
     """
 
-    desk: str
+    analyst: str
     tool_name: str
 
 
@@ -115,7 +115,7 @@ class RequestRoutes(route_group.RouteGroup):
         Args:
             guard (access_guard.AccessGuard): Checks the access token.
             store (user_request_store_module.UserRequestStore): Where the requests are kept.
-            responder (user_request_responder_module.UserRequestResponder): Records responses and tells the desks.
+            responder (user_request_responder_module.UserRequestResponder): Records responses and tells the analysts.
             grants (permission_grants_module.PermissionGrants | None): The standing permissions, or None when permissions are not used.
         """
         super().__init__(guard)
@@ -286,7 +286,7 @@ class RequestRoutes(route_group.RouteGroup):
             for grant in self._grants.all():
                 grants.append(
                     {
-                        'desk': grant.desk,
+                        'analyst': grant.analyst,
                         'tool_name': grant.tool_name,
                         'granted_at': grant.granted_at,
                     }
@@ -296,10 +296,10 @@ class RequestRoutes(route_group.RouteGroup):
         }
 
     def revoke_permission(self, body: RevokeRequest) -> dict[str, Any]:
-        """Makes a desk ask again before using a tool.
+        """Makes an analyst ask again before using a tool.
 
         Args:
-            body (RevokeRequest): The desk and the tool.
+            body (RevokeRequest): The analyst and the tool.
 
         Returns:
             dict[str, Any]: Whether a grant was removed.
@@ -308,11 +308,11 @@ class RequestRoutes(route_group.RouteGroup):
             fastapi.HTTPException: There is no such grant (404).
         """
         if self._grants is None or not self._grants.revoke(
-            body.desk, body.tool_name
+            body.analyst, body.tool_name
         ):
             raise fastapi.HTTPException(
                 status_code=404,
-                detail=f'No standing permission for {body.tool_name!r} on desk {body.desk!r}',
+                detail=f'No standing permission for {body.tool_name!r} on analyst {body.analyst!r}',
             )
         return {
             'revoked': True,

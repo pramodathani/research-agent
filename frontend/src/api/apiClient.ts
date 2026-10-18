@@ -9,8 +9,8 @@ import type {
   CronJob,
   CronRun,
   DailySummary,
-  DeskSummary,
-  DesksDocument,
+  AnalystSummary,
+  AnalystsDocument,
   DevicesDocument,
   EditableFile,
   Exchange,
@@ -51,13 +51,13 @@ export class ApiError extends Error {
 /** Calls the gateway's API with the access token. */
 export class ApiClient {
   /**
-   * Checks a token by asking for the desks with it.
+   * Checks a token by asking for the analysts with it.
    * @param token The token to check.
    * @param address The gateway to ask, or the saved one when left out.
    * @returns True when the gateway accepts it.
    */
   async isAccepted(token: string, address?: string): Promise<boolean> {
-    const response = await fetch(gatewayAddress.url('/api/desks', address), {
+    const response = await fetch(gatewayAddress.url('/api/analysts', address), {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -66,15 +66,15 @@ export class ApiClient {
   }
 
   /**
-   * Every desk's state.
-   * @returns The desks.
+   * Every analyst's state.
+   * @returns The analysts.
    */
-  desks(): Promise<DesksDocument> {
-    return this.request<DesksDocument>('GET', '/api/desks');
+  analysts(): Promise<AnalystsDocument> {
+    return this.request<AnalystsDocument>('GET', '/api/analysts');
   }
 
   /**
-   * The desks' questions, plans and permission requests.
+   * The analysts' questions, plans and permission requests.
    * @param status "pending" for those waiting, or "all".
    * @returns The requests, oldest first.
    */
@@ -84,7 +84,7 @@ export class ApiClient {
   }
 
   /**
-   * Answers a desk's questions.
+   * Answers an analyst's questions.
    * @param requestId The request.
    * @param answers One answer per question, in order.
    * @returns The answered request.
@@ -96,7 +96,7 @@ export class ApiClient {
   }
 
   /**
-   * Approves a desk's plan, or asks for changes.
+   * Approves an analyst's plan, or asks for changes.
    * @param requestId The request.
    * @param decision "approve" or "revise".
    * @param feedback What should change, or a note with an approval.
@@ -133,20 +133,20 @@ export class ApiClient {
   }
 
   /**
-   * Makes a desk ask again before using a tool.
-   * @param desk The desk.
+   * Makes an analyst ask again before using a tool.
+   * @param analyst The analyst.
    * @param toolName The tool.
    * @returns Whether a grant was removed.
    */
-  revokePermission(desk: string, toolName: string): Promise<{ revoked: boolean }> {
+  revokePermission(analyst: string, toolName: string): Promise<{ revoked: boolean }> {
     return this.request('POST', '/api/permissions/revoke', {
-      desk,
+      analyst,
       tool_name: toolName,
     });
   }
 
   /**
-   * Closes a desk's request without answering it.
+   * Closes an analyst's request without answering it.
    * @param requestId The request.
    * @returns The dismissed request.
    */
@@ -156,70 +156,70 @@ export class ApiClient {
 
   /**
    * Tries one backend first from now on, optionally with another of its provider's models, or returns to the configured order.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param backendName The backend, or null for the configured order.
    * @param model Another model the backend offers, or null for its configured one.
-   * @returns The desk's state afterwards.
+   * @returns The analyst's state afterwards.
    */
-  chooseModel(deskName: string, backendName: string | null, model: string | null = null): Promise<DeskSummary> {
-    return this.request<DeskSummary>('POST', `/api/desks/${deskName}/model`, {
+  chooseModel(analystName: string, backendName: string | null, model: string | null = null): Promise<AnalystSummary> {
+    return this.request<AnalystSummary>('POST', `/api/analysts/${analystName}/model`, {
       backend: backendName,
       model,
     });
   }
 
   /**
-   * How full a desk's context window is, and which tools it has.
-   * @param deskName The desk.
+   * How full an analyst's context window is, and which tools it has.
+   * @param analystName The analyst.
    * @returns The latest snapshot, or null usage before the first turn, and the tool names.
    */
-  deskContext(deskName: string): Promise<ContextDocument> {
-    return this.request<ContextDocument>('GET', `/api/desks/${deskName}/context`);
+  analystContext(analystName: string): Promise<ContextDocument> {
+    return this.request<ContextDocument>('GET', `/api/analysts/${analystName}/context`);
   }
 
   /**
-   * A desk's slash commands and usable skills, as /help lists them.
-   * @param deskName The desk.
-   * @returns The desk and its command entries.
+   * An analyst's slash commands and usable skills, as /help lists them.
+   * @param analystName The analyst.
+   * @returns The analyst and its command entries.
    */
-  deskCommands(deskName: string): Promise<CommandsDocument> {
-    return this.request<CommandsDocument>('GET', `/api/desks/${deskName}/commands`);
+  analystCommands(analystName: string): Promise<CommandsDocument> {
+    return this.request<CommandsDocument>('GET', `/api/analysts/${analystName}/commands`);
   }
 
   /**
-   * Sends a message or slash command to a desk, with files uploaded beforehand.
-   * @param deskName The desk.
+   * Sends a message or slash command to an analyst, with files uploaded beforehand.
+   * @param analystName The analyst.
    * @param text The message; may be empty when files are attached.
    * @param attachmentIds The uploads to send with it.
    * @returns The new trigger's id.
    */
-  sendMessage(deskName: string, text: string, attachmentIds: string[] = []): Promise<{ trigger_id: string }> {
-    return this.request('POST', `/api/desks/${deskName}/messages`, {
+  sendMessage(analystName: string, text: string, attachmentIds: string[] = []): Promise<{ trigger_id: string }> {
+    return this.request('POST', `/api/analysts/${analystName}/messages`, {
       text,
       attachment_ids: attachmentIds,
     });
   }
 
   /**
-   * Uploads one file for a desk, to send with a message.
-   * @param deskName The desk.
+   * Uploads one file for an analyst, to send with a message.
+   * @param analystName The analyst.
    * @param file The file.
    * @returns The stored attachment.
    */
-  uploadAttachment(deskName: string, file: File): Promise<Attachment> {
+  uploadAttachment(analystName: string, file: File): Promise<Attachment> {
     const form = new FormData();
     form.append('file', file, file.name);
-    return this.request('POST', `/api/desks/${deskName}/attachments`, form);
+    return this.request('POST', `/api/analysts/${analystName}/attachments`, form);
   }
 
   /**
    * Fetches an uploaded file, to show a picture or open a document.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param attachmentId The upload.
    * @returns The file's contents.
    */
-  async attachmentFile(deskName: string, attachmentId: string): Promise<Blob> {
-    const response = await fetch(gatewayAddress.url(`/api/desks/${deskName}/attachments/${attachmentId}`), {
+  async attachmentFile(analystName: string, attachmentId: string): Promise<Blob> {
+    const response = await fetch(gatewayAddress.url(`/api/analysts/${analystName}/attachments/${attachmentId}`), {
       headers: {
         Authorization: `Bearer ${tokenStore.current() ?? ''}`,
       },
@@ -231,14 +231,14 @@ export class ApiClient {
   }
 
   /**
-   * Fetches a picture in a desk's folder, such as a screenshot shown in a tool's card.
-   * @param deskName The desk.
-   * @param picturePath The picture's path relative to the desk folder.
+   * Fetches a picture in an analyst's folder, such as a screenshot shown in a tool's card.
+   * @param analystName The analyst.
+   * @param picturePath The picture's path relative to the analyst folder.
    * @returns The picture.
    */
-  async deskPicture(deskName: string, picturePath: string): Promise<Blob> {
+  async analystPicture(analystName: string, picturePath: string): Promise<Blob> {
     const encodedPath = picturePath.split('/').map(encodeURIComponent).join('/');
-    const response = await fetch(gatewayAddress.url(`/api/desks/${deskName}/pictures/${encodedPath}`), {
+    const response = await fetch(gatewayAddress.url(`/api/analysts/${analystName}/pictures/${encodedPath}`), {
       headers: {
         Authorization: `Bearer ${tokenStore.current() ?? ''}`,
       },
@@ -250,43 +250,43 @@ export class ApiClient {
   }
 
   /**
-   * Pauses a desk.
-   * @param deskName The desk.
-   * @returns The desk's new state.
+   * Pauses an analyst.
+   * @param analystName The analyst.
+   * @returns The analyst's new state.
    */
-  pause(deskName: string): Promise<DeskSummary> {
-    return this.request('POST', `/api/desks/${deskName}/pause`);
+  pause(analystName: string): Promise<AnalystSummary> {
+    return this.request('POST', `/api/analysts/${analystName}/pause`);
   }
 
   /**
-   * Resumes a desk.
-   * @param deskName The desk.
-   * @returns The desk's new state.
+   * Resumes an analyst.
+   * @param analystName The analyst.
+   * @returns The analyst's new state.
    */
-  resume(deskName: string): Promise<DeskSummary> {
-    return this.request('POST', `/api/desks/${deskName}/resume`);
+  resume(analystName: string): Promise<AnalystSummary> {
+    return this.request('POST', `/api/analysts/${analystName}/resume`);
   }
 
   /**
-   * One desk's journal for a day.
-   * @param deskName The desk.
+   * One analyst's journal for a day.
+   * @param analystName The analyst.
    * @param limit The most events.
    * @returns The day's events, oldest first.
    */
-  deskJournal(deskName: string, limit: number): Promise<JournalDocument> {
-    return this.request('GET', `/api/desks/${deskName}/journal?limit=${limit}`);
+  analystJournal(analystName: string, limit: number): Promise<JournalDocument> {
+    return this.request('GET', `/api/analysts/${analystName}/journal?limit=${limit}`);
   }
 
   /**
-   * Every desk's journal for today, merged, plus the gateway's own.
-   * @param deskNames The desks.
-   * @param limit The most events per desk.
+   * Every analyst's journal for today, merged, plus the gateway's own.
+   * @param analystNames The analysts.
+   * @param limit The most events per analyst.
    * @returns The events, oldest first.
    */
-  async allJournals(deskNames: string[], limit: number): Promise<JournalDocument> {
+  async allJournals(analystNames: string[], limit: number): Promise<JournalDocument> {
     const documents = [];
-    for (const deskName of deskNames) {
-      documents.push(this.deskJournal(deskName, limit));
+    for (const analystName of analystNames) {
+      documents.push(this.analystJournal(analystName, limit));
     }
     documents.push(this.request<JournalDocument>('GET', `/api/journal?limit=${limit}`));
     const answers = await Promise.all(documents);
@@ -302,50 +302,50 @@ export class ApiClient {
   }
 
   /**
-   * One desk's sessions.
-   * @param deskName The desk.
+   * One analyst's sessions.
+   * @param analystName The analyst.
    * @returns The current session and every session with its size.
    */
-  sessions(deskName: string): Promise<{ current: string | null; sessions: SessionEntry[] }> {
-    return this.request('GET', `/api/desks/${deskName}/sessions`);
+  sessions(analystName: string): Promise<{ current: string | null; sessions: SessionEntry[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/sessions`);
   }
 
   /**
    * One session's exchanges.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param sessionId The session.
    * @returns The exchanges, oldest first.
    */
-  session(deskName: string, sessionId: string): Promise<{ session_id: string; exchanges: Exchange[] }> {
-    return this.request('GET', `/api/desks/${deskName}/sessions/${sessionId}`);
+  session(analystName: string, sessionId: string): Promise<{ session_id: string; exchanges: Exchange[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/sessions/${sessionId}`);
   }
 
   /**
-   * One desk's daily summaries.
-   * @param deskName The desk.
+   * One analyst's daily summaries.
+   * @param analystName The analyst.
    * @returns The summaries, newest first.
    */
-  summaries(deskName: string): Promise<{ summaries: DailySummary[] }> {
-    return this.request('GET', `/api/desks/${deskName}/summaries`);
+  summaries(analystName: string): Promise<{ summaries: DailySummary[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/summaries`);
   }
 
   /**
-   * One desk's notes files.
-   * @param deskName The desk.
+   * One analyst's notes files.
+   * @param analystName The analyst.
    * @returns The notes, newest first.
    */
-  notes(deskName: string): Promise<{ notes: NotesFile[] }> {
-    return this.request('GET', `/api/desks/${deskName}/notes`);
+  notes(analystName: string): Promise<{ notes: NotesFile[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/notes`);
   }
 
   /**
-   * Searches a desk's past sessions, summaries, journal and notes.
-   * @param deskName The desk.
+   * Searches an analyst's past sessions, summaries, journal and notes.
+   * @param analystName The analyst.
    * @param keywords The words to look for.
    * @returns The hits, and whether they hold every word.
    */
-  search(deskName: string, keywords: string): Promise<{ matched_every_word: boolean; hits: SearchHit[] }> {
-    return this.request('GET', `/api/desks/${deskName}/search?keywords=${encodeURIComponent(keywords)}&limit=40`);
+  search(analystName: string, keywords: string): Promise<{ matched_every_word: boolean; hits: SearchHit[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/search?keywords=${encodeURIComponent(keywords)}&limit=40`);
   }
 
   /**
@@ -359,25 +359,25 @@ export class ApiClient {
   /**
    * One file's text.
    * @param name The file's name.
-   * @param desk Its desk, or null for a shared file.
+   * @param analyst Its analyst, or null for a shared file.
    * @returns The text.
    */
-  fileText(name: string, desk: string | null): Promise<{ name: string; desk: string | null; text: string }> {
-    const deskPart = desk === null ? '' : `&desk=${encodeURIComponent(desk)}`;
-    return this.request('GET', `/api/files/content?name=${encodeURIComponent(name)}${deskPart}`);
+  fileText(name: string, analyst: string | null): Promise<{ name: string; analyst: string | null; text: string }> {
+    const analystPart = analyst === null ? '' : `&analyst=${encodeURIComponent(analyst)}`;
+    return this.request('GET', `/api/files/content?name=${encodeURIComponent(name)}${analystPart}`);
   }
 
   /**
    * Saves one file.
    * @param name The file's name.
-   * @param desk Its desk, or null for a shared file.
+   * @param analyst Its analyst, or null for a shared file.
    * @param text The new text.
    * @returns The saved size.
    */
-  saveFile(name: string, desk: string | null, text: string): Promise<{ characters: number }> {
+  saveFile(name: string, analyst: string | null, text: string): Promise<{ characters: number }> {
     return this.request('PUT', '/api/files/content', {
       name,
-      desk,
+      analyst,
       text,
     });
   }
@@ -401,51 +401,51 @@ export class ApiClient {
   }
 
   /**
-   * One desk's jobs and recent runs.
-   * @param deskName The desk.
+   * One analyst's jobs and recent runs.
+   * @param analystName The analyst.
    * @returns The jobs and runs.
    */
-  jobs(deskName: string): Promise<{ jobs: CronJob[]; recent_runs: CronRun[] }> {
-    return this.request('GET', `/api/desks/${deskName}/jobs`);
+  jobs(analystName: string): Promise<{ jobs: CronJob[]; recent_runs: CronRun[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/jobs`);
   }
 
   /**
    * Creates a job.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param job The job.
    * @returns The job with its next runs.
    */
-  createJob(deskName: string, job: NewJob): Promise<CronJob> {
-    return this.request('POST', `/api/desks/${deskName}/jobs`, job);
+  createJob(analystName: string, job: NewJob): Promise<CronJob> {
+    return this.request('POST', `/api/analysts/${analystName}/jobs`, job);
   }
 
   /**
    * Deletes a job.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param jobId The job.
    * @returns The deleted job's description.
    */
-  deleteJob(deskName: string, jobId: string): Promise<{ deleted: string }> {
-    return this.request('DELETE', `/api/desks/${deskName}/jobs/${jobId}`);
+  deleteJob(analystName: string, jobId: string): Promise<{ deleted: string }> {
+    return this.request('DELETE', `/api/analysts/${analystName}/jobs/${jobId}`);
   }
 
   /**
    * Starts a job now.
-   * @param deskName The desk.
+   * @param analystName The analyst.
    * @param jobId The job.
    * @returns A confirmation.
    */
-  runJob(deskName: string, jobId: string): Promise<{ started: string }> {
-    return this.request('POST', `/api/desks/${deskName}/jobs/${jobId}/run`);
+  runJob(analystName: string, jobId: string): Promise<{ started: string }> {
+    return this.request('POST', `/api/analysts/${analystName}/jobs/${jobId}/run`);
   }
 
   /**
-   * One desk's skills.
-   * @param deskName The desk.
+   * One analyst's skills.
+   * @param analystName The analyst.
    * @returns The usable and hidden skills.
    */
-  skills(deskName: string): Promise<{ available: SkillEntry[]; hidden: HiddenSkillEntry[] }> {
-    return this.request('GET', `/api/desks/${deskName}/skills`);
+  skills(analystName: string): Promise<{ available: SkillEntry[]; hidden: HiddenSkillEntry[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/skills`);
   }
 
   /**
@@ -473,27 +473,27 @@ export class ApiClient {
   }
 
   /**
-   * One desk's checkpoints.
-   * @param deskName The desk.
+   * One analyst's checkpoints.
+   * @param analystName The analyst.
    * @returns The checkpoints, newest first.
    */
-  checkpoints(deskName: string): Promise<{ checkpoints: CheckpointEntry[] }> {
-    return this.request('GET', `/api/desks/${deskName}/checkpoints`);
+  checkpoints(analystName: string): Promise<{ checkpoints: CheckpointEntry[] }> {
+    return this.request('GET', `/api/analysts/${analystName}/checkpoints`);
   }
 
   /**
-   * Restores a desk's files from a checkpoint.
-   * @param deskName The desk.
+   * Restores an analyst's files from a checkpoint.
+   * @param analystName The analyst.
    * @param checkpointId The checkpoint.
    * @returns The restored checkpoint and the one that undoes the restore.
    */
-  restoreCheckpoint(deskName: string, checkpointId: string): Promise<{ restored: string; undo_checkpoint_id: string }> {
-    return this.request('POST', `/api/desks/${deskName}/checkpoints/${checkpointId}/restore`);
+  restoreCheckpoint(analystName: string, checkpointId: string): Promise<{ restored: string; undo_checkpoint_id: string }> {
+    return this.request('POST', `/api/analysts/${analystName}/checkpoints/${checkpointId}/restore`);
   }
 
   /**
    * Today's model usage.
-   * @returns Usage per desk and backend, and rate-limit reports.
+   * @returns Usage per analyst and backend, and rate-limit reports.
    */
   usage(): Promise<UsageDocument> {
     return this.request('GET', '/api/usage');

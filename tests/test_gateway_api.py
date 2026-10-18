@@ -22,7 +22,7 @@ from research_agent.journal import secret_redactor
 from research_agent.journal import usage_tracker
 from research_agent.memory import checkpoints as checkpoints_module
 from research_agent.memory import session_store
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
 from research_agent.scheduling import cron_job
@@ -62,11 +62,11 @@ class _StandInScheduler:
             _NEXT_RUN,
         ]
 
-    async def run_now(self, desk_name: str, job_id: str) -> bool:
+    async def run_now(self, analyst_name: str, job_id: str) -> bool:
         """Records a job started now, when it is the known one.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job_id (str): The job.
 
         Returns:
@@ -74,23 +74,23 @@ class _StandInScheduler:
         """
         if job_id != 'heartbeat':
             return False
-        self.started.append((desk_name, job_id))
+        self.started.append((analyst_name, job_id))
         return True
 
 
 class _StandInUsage:
-    """A usage tracker with one backend's usage for every desk."""
+    """A usage tracker with one backend's usage for every analyst."""
 
-    def today(self, desk_name: str) -> dict[str, usage_tracker.BackendUsage]:
-        """Gives the same usage for every desk.
+    def today(self, analyst_name: str) -> dict[str, usage_tracker.BackendUsage]:
+        """Gives the same usage for every analyst.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, usage_tracker.BackendUsage]: Two calls to qwen.
         """
-        del desk_name
+        del analyst_name
         return {
             'qwen': usage_tracker.BackendUsage(calls=2, prompt_tokens=300),
         }
@@ -105,7 +105,7 @@ class _StandInUsage:
 
 
 class _Workspace:
-    """A real workspace with one desk, and that desk's real stores."""
+    """A real workspace with one analyst, and that analyst's real stores."""
 
     def __init__(self, directory: Path):
         """Creates the workspace files and stores.
@@ -122,10 +122,10 @@ class _Workspace:
         self.scheduler = _StandInScheduler()
         self.checkpoints = checkpoints_module.Checkpoints(
             directory / '.checkpoints' / 'main.git',
-            self.layout.desk_directory('main'),
+            self.layout.analyst_directory('main'),
         )
         self.parts = {
-            'main': gateway_parts.DeskParts(
+            'main': gateway_parts.AnalystParts(
                 sessions=session_store.SessionStore(directory / 'sessions'),
                 jobs=cron_job_store.CronJobStore(directory / 'cron'),
                 built_in_jobs=[
@@ -216,7 +216,7 @@ class TestFileRoutes:
             headers=_HEADERS,
             json={
                 'name': 'ResearchRules.md',
-                'desk': None,
+                'analyst': None,
                 'text': new_text,
             },
         )
@@ -225,7 +225,7 @@ class TestFileRoutes:
         assert rules_file.read_text(encoding='utf-8') == new_text
 
     def test_memory_edit_is_checkpointed_first(self, tmp_path: Path) -> None:
-        """Editing a desk's Memory.md takes a snapshot first, so the edit can be undone."""
+        """Editing an analyst's Memory.md takes a snapshot first, so the edit can be undone."""
         workspace = _Workspace(tmp_path)
         client = self._client(workspace)
 
@@ -234,7 +234,7 @@ class TestFileRoutes:
             headers=_HEADERS,
             json={
                 'name': 'Memory.md',
-                'desk': 'main',
+                'analyst': 'main',
                 'text': 'Remember the gap rule.',
             },
         )
@@ -243,7 +243,7 @@ class TestFileRoutes:
             headers=_HEADERS,
             params={
                 'name': 'Memory.md',
-                'desk': 'main',
+                'analyst': 'main',
             },
         )
 
@@ -263,7 +263,7 @@ class TestFileRoutes:
             headers=_HEADERS,
             json={
                 'name': '../../.env',
-                'desk': None,
+                'analyst': None,
                 'text': 'stolen',
             },
         )
@@ -298,7 +298,7 @@ class TestScheduleRoutes:
         client = self._client(_Workspace(tmp_path))
 
         created = client.post(
-            '/api/desks/main/jobs',
+            '/api/analysts/main/jobs',
             headers=_HEADERS,
             json={
                 'name': 'morning scan',
@@ -306,7 +306,7 @@ class TestScheduleRoutes:
                 'instructions': 'Scan the gap-ups.',
             },
         )
-        listing = client.get('/api/desks/main/jobs', headers=_HEADERS)
+        listing = client.get('/api/analysts/main/jobs', headers=_HEADERS)
 
         assert created.status_code == 201
         assert created.json()['created_by'] == 'user'
@@ -326,7 +326,7 @@ class TestScheduleRoutes:
         client = self._client(_Workspace(tmp_path))
 
         response = client.post(
-            '/api/desks/main/jobs',
+            '/api/analysts/main/jobs',
             headers=_HEADERS,
             json={
                 'name': 'confused',
@@ -343,7 +343,7 @@ class TestScheduleRoutes:
         client = self._client(_Workspace(tmp_path))
 
         response = client.post(
-            '/api/desks/main/jobs',
+            '/api/analysts/main/jobs',
             headers=_HEADERS,
             json={
                 'name': 'broken',
@@ -359,7 +359,7 @@ class TestScheduleRoutes:
         client = self._client(_Workspace(tmp_path))
 
         response = client.delete(
-            '/api/desks/main/jobs/heartbeat', headers=_HEADERS
+            '/api/analysts/main/jobs/heartbeat', headers=_HEADERS
         )
 
         assert response.status_code == 400
@@ -368,7 +368,7 @@ class TestScheduleRoutes:
         """A job created through the API can be deleted, and is then gone."""
         client = self._client(_Workspace(tmp_path))
         created = client.post(
-            '/api/desks/main/jobs',
+            '/api/analysts/main/jobs',
             headers=_HEADERS,
             json={
                 'name': 'one-off',
@@ -379,10 +379,10 @@ class TestScheduleRoutes:
         job_id = created.json()['job_id']
 
         deleted = client.delete(
-            f'/api/desks/main/jobs/{job_id}', headers=_HEADERS
+            f'/api/analysts/main/jobs/{job_id}', headers=_HEADERS
         )
         again = client.delete(
-            f'/api/desks/main/jobs/{job_id}', headers=_HEADERS
+            f'/api/analysts/main/jobs/{job_id}', headers=_HEADERS
         )
 
         assert deleted.status_code == 200
@@ -394,10 +394,10 @@ class TestScheduleRoutes:
         client = self._client(workspace)
 
         started = client.post(
-            '/api/desks/main/jobs/heartbeat/run', headers=_HEADERS
+            '/api/analysts/main/jobs/heartbeat/run', headers=_HEADERS
         )
         unknown = client.post(
-            '/api/desks/main/jobs/nothing/run', headers=_HEADERS
+            '/api/analysts/main/jobs/nothing/run', headers=_HEADERS
         )
 
         assert started.status_code == 200
@@ -429,9 +429,9 @@ class TestExtensionRoutes:
             )
         )
 
-        listing = client.get('/api/desks/main/checkpoints', headers=_HEADERS)
+        listing = client.get('/api/analysts/main/checkpoints', headers=_HEADERS)
         restored = client.post(
-            f'/api/desks/main/checkpoints/{first}/restore', headers=_HEADERS
+            f'/api/analysts/main/checkpoints/{first}/restore', headers=_HEADERS
         )
 
         assert listing.json()['checkpoints'][0]['reason'] == 'first'
@@ -452,7 +452,7 @@ class TestExtensionRoutes:
         )
 
         response = client.post(
-            '/api/desks/main/checkpoints/--help/restore', headers=_HEADERS
+            '/api/analysts/main/checkpoints/--help/restore', headers=_HEADERS
         )
 
         assert response.status_code == 422
@@ -473,7 +473,7 @@ class TestMemoryRoutes:
         )
 
         response = client.get(
-            '/api/desks/main/sessions/..%2F..%2Fsecrets', headers=_HEADERS
+            '/api/analysts/main/sessions/..%2F..%2Fsecrets', headers=_HEADERS
         )
 
         assert response.status_code in (
@@ -481,8 +481,8 @@ class TestMemoryRoutes:
             404,
         )
 
-    def test_unknown_desk_is_404(self, tmp_path: Path) -> None:
-        """Asking for the sessions of a desk that does not exist gets HTTP 404."""
+    def test_unknown_analyst_is_404(self, tmp_path: Path) -> None:
+        """Asking for the sessions of an analyst that does not exist gets HTTP 404."""
         workspace = _Workspace(tmp_path)
         client = workspace.client(
             memory_routes.MemoryRoutes(
@@ -492,7 +492,9 @@ class TestMemoryRoutes:
             )
         )
 
-        response = client.get('/api/desks/nowhere/sessions', headers=_HEADERS)
+        response = client.get(
+            '/api/analysts/nowhere/sessions', headers=_HEADERS
+        )
 
         assert response.status_code == 404
 
@@ -511,8 +513,8 @@ class TestSystemRoutes:
         """
         configuration = agent_configuration.AgentConfiguration(
             tradingmachine_environment_file=tmp_path / 'tm.env',
-            desks=[
-                agent_configuration.DeskConfiguration(name='main'),
+            analysts=[
+                agent_configuration.AnalystConfiguration(name='main'),
             ],
             backends={
                 'remote': agent_configuration.BackendConfiguration(
@@ -550,45 +552,47 @@ class TestSystemRoutes:
         assert 'hunter2-secret-value' not in response.text
         assert response.json()['backends']['remote']['model'] == 'some-model'
 
-    def test_usage_is_given_per_desk_and_backend(self, tmp_path: Path) -> None:
-        """Usage is reported for each desk, by backend."""
+    def test_usage_is_given_per_analyst_and_backend(
+        self, tmp_path: Path
+    ) -> None:
+        """Usage is reported for each analyst, by backend."""
         client = self._client(tmp_path)
 
         response = client.get('/api/usage', headers=_HEADERS)
 
-        assert response.json()['desks']['main']['qwen']['calls'] == 2
+        assert response.json()['analysts']['main']['qwen']['calls'] == 2
 
 
 class TestEventFilter:
-    """Tests for the desk filter on the event stream."""
+    """Tests for the analyst filter on the event stream."""
 
-    def test_desk_filter_sends_only_that_desks_events(self) -> None:
-        """With ?desk=main, the other desk's events are not sent."""
+    def test_analyst_filter_sends_only_that_analysts_events(self) -> None:
+        """With ?analyst=main, the other analyst's events are not sent."""
         event_bus = event_bus_module.EventBus()
-        desks = {}
+        analysts = {}
         for name in ('main', 'other'):
-            desks[name] = desk_runtime.DeskRuntime(
-                agent_configuration.DeskConfiguration(name=name),
+            analysts[name] = analyst_runtime.AnalystRuntime(
+                agent_configuration.AnalystConfiguration(name=name),
                 event_bus,
                 no_model_turn_runner.NoModelTurnRunner(),
             )
         gateway = gateway_application.GatewayApplication(
-            event_bus, desks, _guard()
+            event_bus, analysts, _guard()
         )
-        address = f'/ws/events?token={_TOKEN}&desk=main'
+        address = f'/ws/events?token={_TOKEN}&analyst=main'
         with (
             fastapi.testclient.TestClient(gateway.build()) as client,
             client.websocket_connect(address) as websocket,
         ):
             client.post(
-                '/api/desks/other/messages',
+                '/api/analysts/other/messages',
                 headers=_HEADERS,
                 json={
                     'text': 'for other',
                 },
             )
             client.post(
-                '/api/desks/main/messages',
+                '/api/analysts/main/messages',
                 headers=_HEADERS,
                 json={
                     'text': 'for main',
@@ -598,7 +602,7 @@ class TestEventFilter:
             while not received or received[-1]['kind'] != 'turn_finished':
                 received.append(websocket.receive_json())
 
-        desks_seen = {event['desk'] for event in received}
-        assert desks_seen == {
+        analysts_seen = {event['analyst'] for event in received}
+        assert analysts_seen == {
             'main',
         }

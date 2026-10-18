@@ -2,7 +2,7 @@
 
 Status: template, not filled in yet.
 
-This file is filled in during the first-run interview. Until then, the desks know nothing about the user's background, interests or publishing details.
+This file is filled in during the first-run interview. Until then, the analysts know nothing about the user's background, interests or publishing details.
 
 ## Who the user is
 

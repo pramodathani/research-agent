@@ -1,4 +1,4 @@
-"""The cron_create tool: schedules a repeating job for the desk.
+"""The cron_create tool: schedules a repeating job for the analyst.
 
 Typical usage example:
 
@@ -25,7 +25,7 @@ class CronCreateArguments(pydantic.BaseModel):
         schedule: Five cron fields in India time: minute hour day month weekday, such as "30 9 * * 1-5".
         instructions: For an agent job: the message you will receive at each run, or the subagent's task.
         command: For a command job instead: the exact shell command to run, such as "python3 scan.py".
-        target: "desk" for yourself, or "subagent:<name>" to have a subagent do it.
+        target: "analyst" for yourself, or "subagent:<name>" to have a subagent do it.
         deliver_url: An address to POST the result to, or None.
     """
 
@@ -35,7 +35,7 @@ class CronCreateArguments(pydantic.BaseModel):
     schedule: str = pydantic.Field(min_length=9)
     instructions: str | None = None
     command: str | None = None
-    target: str = cron_job_module.DESK_TARGET
+    target: str = cron_job_module.ANALYST_TARGET
     deliver_url: str | None = None
 
     @pydantic.model_validator(mode='after')
@@ -69,7 +69,7 @@ class CronCreateTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            store (cron_job_store_module.CronJobStore): The desk's jobs.
+            store (cron_job_store_module.CronJobStore): The analyst's jobs.
         """
         self._store = store
 
@@ -96,7 +96,7 @@ class CronCreateTool(tool.Tool):
                 text=text,
                 target=arguments.target,
                 deliver_url=arguments.deliver_url,
-                created_by='desk',
+                created_by='analyst',
             )
         except cron_job_module.CronJobError as error:
             return tool.ToolResult.error(str(error))

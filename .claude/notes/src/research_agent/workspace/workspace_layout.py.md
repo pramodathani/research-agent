@@ -10,13 +10,13 @@ The templates ship inside the package (`workspace/templates/`) and are read with
 
 ## Milestone 11
 
-`notes_directory`, `sessions_directory` and `checkpoint_repository` were added; `create_missing` now also creates `notes/`. The checkpoint repositories live at `workspace/.checkpoints/<desk>.git`, outside the desk folder, so the desk's file tools cannot reach them and a checkpoint restore cannot rewrite its own history.
+`notes_directory`, `sessions_directory` and `checkpoint_repository` were added; `create_missing` now also creates `notes/`. The checkpoint repositories live at `workspace/.checkpoints/<analyst>.git`, outside the analyst folder, so the analyst's file tools cannot reach them and a checkpoint restore cannot rewrite its own history.
 
 The `Agents.md` template's line "Notes and memory tools arrive in later milestones" was replaced with a pointer to the memory section of the prompt. The user's `workspace/shared/Agents.md` was still identical to the template, so the same one-line change was made there.
 
 ## Skills (milestone 13)
 
-`installed_skills_directory` (`shared/skills/installed/`, the user's, tracked by the project's git like the other shared files), `agent_skills_directory`, `skill_usage_file` and `skill_ledger_file` (all under `desks/<desk>/skills/`, which `.gitignore` leaves out like the desk's other working files).
+`installed_skills_directory` (`shared/skills/installed/`, the user's, tracked by the project's git like the other shared files), `agent_skills_directory`, `skill_usage_file` and `skill_ledger_file` (all under `analysts/<analyst>/skills/`, which `.gitignore` leaves out like the analyst's other working files).
 
 ## Knowledge, hooks and packages (milestone 13, part 3)
 
@@ -28,18 +28,18 @@ The `Agents.md` template's line "Notes and memory tools arrive in later mileston
 
 ## cron_directory (milestone 15)
 
-`desks/<desk>/cron/`, ignored by git.
+`analysts/<analyst>/cron/`, ignored by git.
 
-## Per-desk personas (milestone 16)
+## Per-analyst personas (milestone 16)
 
-`create_missing` writes `templates/personas/<desk>.md` as a desk's Persona.md when such a template exists. `template_text` accepts a path with a folder for that. Since 2026-10-18 the package ships no such templates, so every desk gets the general Persona.md template, but the mechanism is kept for future starter desks.
+`create_missing` writes `templates/personas/<analyst>.md` as an analyst's Persona.md when such a template exists. `template_text` accepts a path with a folder for that. Since 2026-10-18 the package ships no such templates, so every analyst gets the general Persona.md template, but the mechanism is kept for future starter analysts.
 
-`telegram_pairing_file` (milestone 19) is in workspace/shared, which the desks cannot write.
+`telegram_pairing_file` (milestone 19) is in workspace/shared, which the analysts cannot write.
 
 ## `uploads/`, since 2026-10-17
 
-`uploads_directory` is the desk's folder of files the user sent. It is not created up front; the store creates each upload's folder when one arrives.
+`uploads_directory` is the analyst's folder of files the user sent. It is not created up front; the store creates each upload's folder when one arrives.
 
 ## History
 
-On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules_file` (TradingRules.md, "the strategies and hard limits") was replaced by `research_rules_file` (ResearchRules.md, the house rules for data, costs, statistics and publishing), in the shared and user-owned file lists too. These trading paths were removed: `risk_ledger_file` (`shared/risk_ledger.db`), `desk_orders_file` (`shared/desk_orders.db`), `alerts_file` (each desk's `alerts.json`) and `market_watcher_state_file` (`shared/market_watcher.json`). The intraday, scalper and positional persona templates, which milestone 16 had added, were removed too.
+On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules_file` (TradingRules.md, "the strategies and hard limits") was replaced by `research_rules_file` (ResearchRules.md, the house rules for data, costs, statistics and publishing), in the shared and user-owned file lists too. These trading paths were removed: `risk_ledger_file` (`shared/risk_ledger.db`), `analyst_orders_file` (`shared/analyst_orders.db`), `alerts_file` (each analyst's `alerts.json`) and `market_watcher_state_file` (`shared/market_watcher.json`). The intraday, scalper and positional persona templates, which milestone 16 had added, were removed too.

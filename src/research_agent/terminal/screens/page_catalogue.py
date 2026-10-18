@@ -9,10 +9,10 @@ Typical usage example:
 import dataclasses
 
 from research_agent.terminal.screens import activity_screen
+from research_agent.terminal.screens import analysts_screen
 from research_agent.terminal.screens import apps_screen
 from research_agent.terminal.screens import channels_screen
 from research_agent.terminal.screens import checkpoints_screen
-from research_agent.terminal.screens import desks_screen
 from research_agent.terminal.screens import extensions_screen
 from research_agent.terminal.screens import files_screen
 from research_agent.terminal.screens import models_screen
@@ -51,45 +51,45 @@ class PageCatalogue:
         """
         return [
             Page(
-                '/desks',
-                'Desks',
-                'every desk, with pause, resume and chat',
-                desks_screen.DesksScreen,
+                '/analysts',
+                'Analysts',
+                'every analyst, with pause, resume and chat',
+                analysts_screen.AnalystsScreen,
             ),
             Page(
                 '/activity',
                 'Activity',
-                "today's events from every desk, live",
+                "today's events from every analyst, live",
                 activity_screen.ActivityScreen,
             ),
             Page(
                 '/sessions',
                 'Sessions',
-                "a desk's sessions, memory search, summaries and notes",
+                "an analyst's sessions, memory search, summaries and notes",
                 sessions_screen.SessionsScreen,
             ),
             Page(
                 '/files',
                 'Files',
-                "edit your files and review the desks' proposals",
+                "edit your files and review the analysts' proposals",
                 files_screen.FilesScreen,
             ),
             Page(
                 '/checkpoints',
                 'Checkpoints',
-                "snapshots of a desk's own files, with restore",
+                "snapshots of an analyst's own files, with restore",
                 checkpoints_screen.CheckpointsScreen,
             ),
             Page(
                 '/schedule',
                 'Schedule',
-                "a desk's scheduled jobs",
+                "an analyst's scheduled jobs",
                 schedule_screen.ScheduleScreen,
             ),
             Page(
                 '/skills',
                 'Skills',
-                "a desk's usable and hidden skills",
+                "an analyst's usable and hidden skills",
                 skills_screen.SkillsScreen,
             ),
             Page(

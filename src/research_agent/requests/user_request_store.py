@@ -1,4 +1,4 @@
-"""Saves the desks' requests to the user, one JSON file each in the desk's requests folder.
+"""Saves the analysts' requests to the user, one JSON file each in the analyst's requests folder.
 
 Typical usage example:
 
@@ -26,7 +26,7 @@ class UserRequestStore:
         """Creates the store.
 
         Args:
-            layout (workspace_layout.WorkspaceLayout): The workspace whose desks' requests folders hold the requests.
+            layout (workspace_layout.WorkspaceLayout): The workspace whose analysts' requests folders hold the requests.
         """
         self._layout = layout
 
@@ -36,7 +36,7 @@ class UserRequestStore:
         Args:
             request (user_request_module.UserRequest): The request.
         """
-        directory = self._layout.requests_directory(request.desk)
+        directory = self._layout.requests_directory(request.analyst)
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f'{request.request_id}.json'
         path.write_text(
@@ -45,9 +45,9 @@ class UserRequestStore:
         )
 
     def all(self) -> list[user_request_module.UserRequest]:
-        """Every request from every desk, oldest first, with lapsed ones shown as expired.
+        """Every request from every analyst, oldest first, with lapsed ones shown as expired.
 
-        A lapsed request is only shown as expired here; expire_lapsed saves the change, so that the desk is told exactly once.
+        A lapsed request is only shown as expired here; expire_lapsed saves the change, so that the analyst is told exactly once.
 
         Returns:
             list[user_request_module.UserRequest]: The requests.
@@ -144,7 +144,9 @@ class UserRequestStore:
             list[user_request_module.UserRequest]: The requests.
         """
         requests = []
-        for path in sorted(self._layout.root.glob('desks/*/requests/*.json')):
+        for path in sorted(
+            self._layout.root.glob('analysts/*/requests/*.json')
+        ):
             dictionary = json.loads(path.read_text(encoding='utf-8'))
             requests.append(
                 user_request_module.UserRequest.from_json_dictionary(dictionary)

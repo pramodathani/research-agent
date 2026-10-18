@@ -4,7 +4,7 @@ import { apiClient } from '../api/apiClient';
 import type { CronJob } from '../api/types';
 import { Loadable } from '../components/Loadable';
 import { usePolled } from '../hooks/usePolled';
-import { useSelectedDesk } from '../layout/selectedDeskStore';
+import { useSelectedAnalyst } from '../layout/selectedAnalystStore';
 import { formatter } from '../utilities/formatter';
 
 const REFRESH_MILLISECONDS = 15000;
@@ -12,12 +12,12 @@ const REFRESH_MILLISECONDS = 15000;
 type JobKind = 'agent' | 'command';
 
 /**
- * The chosen desk's schedule: its jobs with their next runs, a form for new jobs, and the latest runs.
+ * The chosen analyst's schedule: its jobs with their next runs, a form for new jobs, and the latest runs.
  * @returns The page.
  */
 export function CronPage() {
-  const deskName = useSelectedDesk();
-  const jobs = usePolled(() => apiClient.jobs(deskName), REFRESH_MILLISECONDS, deskName);
+  const analystName = useSelectedAnalyst();
+  const jobs = usePolled(() => apiClient.jobs(analystName), REFRESH_MILLISECONDS, analystName);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,8 +40,8 @@ export function CronPage() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Schedule of {deskName}</h1>
-        <p className="muted">Jobs wake the desk with instructions or run a command without a model. Times are India time.</p>
+        <h1>Schedule of {analystName}</h1>
+        <p className="muted">Jobs wake the analyst with instructions or run a command without a model. Times are India time.</p>
       </div>
       {notice !== null && (
         <div className="notice" role="status">
@@ -79,8 +79,8 @@ export function CronPage() {
                     <JobRow
                       key={job.job_id}
                       job={job}
-                      onRun={() => act(() => apiClient.runJob(deskName, job.job_id), `Started ${job.name}. Its result appears on the Activity page.`)}
-                      onDelete={() => act(() => apiClient.deleteJob(deskName, job.job_id), `Deleted ${job.name}.`)}
+                      onRun={() => act(() => apiClient.runJob(analystName, job.job_id), `Started ${job.name}. Its result appears on the Activity page.`)}
+                      onDelete={() => act(() => apiClient.deleteJob(analystName, job.job_id), `Deleted ${job.name}.`)}
                     />
                   ))}
                 </tbody>
@@ -89,7 +89,7 @@ export function CronPage() {
           )}
         </Loadable>
       </section>
-      <NewJobForm deskName={deskName} onCreated={(name) => act(async () => undefined, `Created ${name}.`)} />
+      <NewJobForm analystName={analystName} onCreated={(name) => act(async () => undefined, `Created ${name}.`)} />
       <section className="panel">
         <h2>Latest runs</h2>
         <Loadable data={jobs.data} error={jobs.error}>
@@ -129,7 +129,7 @@ function JobRow(properties: JobRowProperties) {
     <tr>
       <td>
         <div>
-          <strong>{job.name}</strong> <span className="desk-chip">{builtIn ? 'built in' : job.created_by}</span>
+          <strong>{job.name}</strong> <span className="analyst-chip">{builtIn ? 'built in' : job.created_by}</span>
         </div>
         <div className="muted small job-text">
           {job.kind === 'command' ? 'Command: ' : 'Instructions: '}
@@ -164,13 +164,13 @@ function JobRow(properties: JobRowProperties) {
 
 /** What the new job form needs. */
 interface NewJobFormProperties {
-  deskName: string;
+  analystName: string;
   onCreated: (name: string) => void;
 }
 
 /**
  * A form for a new repeating job.
- * @param properties The desk and what to do after creating.
+ * @param properties The analyst and what to do after creating.
  * @returns The form.
  */
 function NewJobForm(properties: NewJobFormProperties) {
@@ -192,7 +192,7 @@ function NewJobForm(properties: NewJobFormProperties) {
     }
     setError(null);
     try {
-      await apiClient.createJob(properties.deskName, {
+      await apiClient.createJob(properties.analystName, {
         name: name.trim(),
         schedule: schedule.trim(),
         run_at: null,
@@ -223,13 +223,13 @@ function NewJobForm(properties: NewJobFormProperties) {
         <label className="field">
           <span>Kind</span>
           <select value={kind} onChange={(change) => setKind(change.target.value as JobKind)}>
-            <option value="agent">Wake the desk with instructions</option>
+            <option value="agent">Wake the analyst with instructions</option>
             <option value="command">Run a command, no model</option>
           </select>
         </label>
       </div>
       <label className="field">
-        <span>{kind === 'agent' ? 'Instructions for the desk' : 'Shell command, run in the desk sandbox'}</span>
+        <span>{kind === 'agent' ? 'Instructions for the analyst' : 'Shell command, run in the analyst sandbox'}</span>
         <textarea rows={3} className={kind === 'command' ? 'mono' : ''} value={text} onChange={(change) => setText(change.target.value)} />
       </label>
       <div className="filters">

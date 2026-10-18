@@ -1,25 +1,25 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
-import type { DeskSummary } from '../api/types';
-import { selectedDeskStore } from './selectedDeskStore';
+import type { AnalystSummary } from '../api/types';
+import { selectedAnalystStore } from './selectedAnalystStore';
 
-/** What the desk menu shows. */
-interface DeskMenuProperties {
-  desks: DeskSummary[];
-  selectedDesk: string;
+/** What the analyst menu shows. */
+interface AnalystMenuProperties {
+  analysts: AnalystSummary[];
+  selectedAnalyst: string;
 }
 
 /**
- * The header's desk chooser: a button with the chosen desk's name that opens a list of every desk, styled like Claude Code's menus.
- * @param properties The desks and the chosen one.
+ * The header's analyst chooser: a button with the chosen analyst's name that opens a list of every analyst, styled like Claude Code's menus.
+ * @param properties The analysts and the chosen one.
  * @returns The menu.
  */
-export function DeskMenu(properties: DeskMenuProperties) {
+export function AnalystMenu(properties: AnalystMenuProperties) {
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const menuReference = useRef<HTMLDivElement>(null);
   const buttonReference = useRef<HTMLButtonElement>(null);
-  const desks = properties.desks;
+  const analysts = properties.analysts;
 
   useEffect(() => {
     if (!open) {
@@ -44,19 +44,19 @@ export function DeskMenu(properties: DeskMenuProperties) {
     open,
   ]);
 
-  /** Opens the menu with the chosen desk highlighted. */
+  /** Opens the menu with the chosen analyst highlighted. */
   function openMenu(): void {
-    const index = desks.findIndex((desk) => desk.name === properties.selectedDesk);
+    const index = analysts.findIndex((analyst) => analyst.name === properties.selectedAnalyst);
     setHighlighted(Math.max(index, 0));
     setOpen(true);
   }
 
   /**
-   * Chooses a desk and closes the menu.
-   * @param deskName The desk.
+   * Chooses an analyst and closes the menu.
+   * @param analystName The analyst.
    */
-  function choose(deskName: string): void {
-    selectedDeskStore.choose(deskName);
+  function choose(analystName: string): void {
+    selectedAnalystStore.choose(analystName);
     setOpen(false);
     buttonReference.current?.focus();
   }
@@ -79,52 +79,52 @@ export function DeskMenu(properties: DeskMenuProperties) {
       buttonReference.current?.focus();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setHighlighted((index) => (index + 1) % desks.length);
+      setHighlighted((index) => (index + 1) % analysts.length);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setHighlighted((index) => (index - 1 + desks.length) % desks.length);
-    } else if (event.key === 'Enter' && desks[highlighted] !== undefined) {
+      setHighlighted((index) => (index - 1 + analysts.length) % analysts.length);
+    } else if (event.key === 'Enter' && analysts[highlighted] !== undefined) {
       event.preventDefault();
-      choose(desks[highlighted].name);
+      choose(analysts[highlighted].name);
     }
   }
 
   return (
-    <div className="desk-menu" ref={menuReference} onKeyDown={handleKey}>
+    <div className="analyst-menu" ref={menuReference} onKeyDown={handleKey}>
       <button
         ref={buttonReference}
         type="button"
-        className={open ? 'desk-menu-button open' : 'desk-menu-button'}
+        className={open ? 'analyst-menu-button open' : 'analyst-menu-button'}
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => (open ? setOpen(false) : openMenu())}
       >
-        {properties.selectedDesk}
+        {properties.selectedAnalyst}
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
-        <ul className="desk-menu-list" role="listbox" aria-label="Desk">
-          {desks.map((desk, index) => {
-            const chosen = desk.name === properties.selectedDesk;
-            let className = 'desk-menu-item';
+        <ul className="analyst-menu-list" role="listbox" aria-label="Analyst">
+          {analysts.map((analyst, index) => {
+            const chosen = analyst.name === properties.selectedAnalyst;
+            let className = 'analyst-menu-item';
             if (index === highlighted) {
               className = `${className} highlighted`;
             }
             return (
               <li
-                key={desk.name}
+                key={analyst.name}
                 role="option"
                 aria-selected={chosen}
                 className={className}
                 onMouseEnter={() => setHighlighted(index)}
-                onClick={() => choose(desk.name)}
+                onClick={() => choose(analyst.name)}
               >
-                <span className={desk.state === 'idle' ? 'desk-menu-dot' : 'desk-menu-dot busy'} />
-                <span className="desk-menu-name">{desk.name}</span>
-                <span className="desk-menu-state">{desk.paused ? 'paused' : desk.state}</span>
-                <svg className={chosen ? 'desk-menu-check' : 'desk-menu-check hidden'} viewBox="0 0 16 16" aria-hidden="true">
+                <span className={analyst.state === 'idle' ? 'analyst-menu-dot' : 'analyst-menu-dot busy'} />
+                <span className="analyst-menu-name">{analyst.name}</span>
+                <span className="analyst-menu-state">{analyst.paused ? 'paused' : analyst.state}</span>
+                <svg className={chosen ? 'analyst-menu-check' : 'analyst-menu-check hidden'} viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </li>

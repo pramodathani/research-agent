@@ -32,16 +32,16 @@ class GatewayConfiguration(pydantic.BaseModel):
     allowed_origins: list[str] = []
 
 
-class DeskConfiguration(pydantic.BaseModel):
-    """One desk, which is one independent agent.
+class AnalystConfiguration(pydantic.BaseModel):
+    """One analyst, which is one independent agent.
 
     Attributes:
-        name: The desk's name, used in folder names and the web interface.
-        enabled: Whether the desk starts with the gateway.
-        backend_order: The backends the desk may use, most preferred first, by their names in [backends].
+        name: The analyst's name, used in folder names and the web interface.
+        enabled: Whether the analyst starts with the gateway.
+        backend_order: The backends the analyst may use, most preferred first, by their names in [backends].
         heartbeat_minutes: Minutes between heartbeats, or None for no heartbeat; each heartbeat is a model turn.
-        rollover_time: The India time each day, as HH:MM, when the desk's session rolls over with a summary.
-        scheduled_checks: India times each day, as HH:MM, when the desk is woken to do what its Persona.md says for that time of day.
+        rollover_time: The India time each day, as HH:MM, when the analyst's session rolls over with a summary.
+        scheduled_checks: India times each day, as HH:MM, when the analyst is woken to do what its Persona.md says for that time of day.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -71,7 +71,7 @@ class AgentLoopConfiguration(pydantic.BaseModel):
         maximum_rounds: The most model calls one turn may make before it is stopped.
         maximum_identical_tool_calls: How many times one tool may be called with the same arguments in a turn.
         tool_timeout_seconds: How long one tool call may run before it is stopped.
-        compression_threshold: The share of a model's context window at which, before the next turn, the desk saves what matters and its conversation is compressed into a summary.
+        compression_threshold: The share of a model's context window at which, before the next turn, the analyst saves what matters and its conversation is compressed into a summary.
         emergency_compression_threshold: The higher share at which a conversation is compressed in the middle of a long turn, without the memory flush.
     """
 
@@ -158,10 +158,10 @@ class WebConfiguration(pydantic.BaseModel):
 
 
 class SkillsConfiguration(pydantic.BaseModel):
-    """How the desks' skills are kept.
+    """How the analysts' skills are kept.
 
     Attributes:
-        archive_after_days: How many days a desk's own skill may go unused before the daily curator archives it.
+        archive_after_days: How many days an analyst's own skill may go unused before the daily curator archives it.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -170,10 +170,10 @@ class SkillsConfiguration(pydantic.BaseModel):
 
 
 class BrowserConfiguration(pydantic.BaseModel):
-    """How each desk's Chrome browser runs.
+    """How each analyst's Chrome browser runs.
 
     Attributes:
-        headless: Whether Chrome runs without a window. Turn it off to watch a desk browse.
+        headless: Whether Chrome runs without a window. Turn it off to watch an analyst browse.
         navigation_timeout_seconds: How long opening or changing a page may take.
         maximum_elements: The most clickable elements one snapshot lists.
         maximum_text_characters: How much of a page's visible text one snapshot returns.
@@ -188,7 +188,7 @@ class BrowserConfiguration(pydantic.BaseModel):
 
 
 class BackendConfiguration(pydantic.BaseModel):
-    """One model backend that a desk can use.
+    """One model backend that an analyst can use.
 
     Attributes:
         kind: How the model is reached: "ollama", "openai_compatible", "deepseek" or "claude_code".
@@ -256,7 +256,7 @@ class BackendConfiguration(pydantic.BaseModel):
 TELEGRAM_NOTIFICATIONS = (
     'model_switches',
     'job_results',
-    'desk_reports',
+    'analyst_reports',
     'messages',
     'errors',
     'daily_summaries',
@@ -265,7 +265,7 @@ TELEGRAM_NOTIFICATIONS = (
 PUSH_NOTIFICATIONS = (
     'model_switches',
     'job_results',
-    'desk_reports',
+    'analyst_reports',
     'messages',
     'errors',
     'requests',
@@ -273,10 +273,10 @@ PUSH_NOTIFICATIONS = (
 
 
 class ApprovalConfiguration(pydantic.BaseModel):
-    """Which of the desks' actions wait for the user's permission.
+    """Which of the analysts' actions wait for the user's permission.
 
     Attributes:
-        tools: The tools whose every call by a desk or subagent waits for the user's permission; empty for none.
+        tools: The tools whose every call by an analyst or subagent waits for the user's permission; empty for none.
         expiry_minutes: How long a permission request stays open before it lapses and the action is not run.
     """
 
@@ -291,15 +291,15 @@ class TelegramConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway talks to Telegram; it also needs RESEARCH_AGENT_TELEGRAM_BOT_TOKEN in .env.
-        default_desk: The desk a paired chat talks to until it chooses another with /desk; when left out, the first desk in the configuration.
-        notifications: What is pushed to every paired chat without being asked: model_switches, job_results, desk_reports, messages, errors and daily_summaries.
+        default_analyst: The analyst a paired chat talks to until it chooses another with /analyst; when left out, the first analyst in the configuration.
+        notifications: What is pushed to every paired chat without being asked: model_switches, job_results, analyst_reports, messages, errors and daily_summaries.
         poll_seconds: How long one long-poll request to Telegram waits for new messages before asking again.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     enabled: bool = False
-    default_desk: str | None = None
+    default_analyst: str | None = None
     notifications: list[str] = list(TELEGRAM_NOTIFICATIONS)
     poll_seconds: int = pydantic.Field(default=30, ge=1, le=50)
 
@@ -332,7 +332,7 @@ class PushConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway sends notifications; it also needs RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE in .env.
-        notifications: What is pushed to every registered phone: model_switches, job_results, desk_reports, messages, errors and requests (permissions, questions and plans waiting for the user).
+        notifications: What is pushed to every registered phone: model_switches, job_results, analyst_reports, messages, errors and requests (permissions, questions and plans waiting for the user).
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -368,17 +368,17 @@ class AgentConfiguration(pydantic.BaseModel):
     """Everything in research_agent.toml.
 
     Attributes:
-        workspace_directory: The folder holding the desks' files, memory and journals.
+        workspace_directory: The folder holding the analysts' files, memory and journals.
         tradingmachine_environment_file: The .env file that tradingmachine reads its UBI and database settings from, whose secrets are masked in the journal, or None.
-        mcp_servers_file: The JSON file listing the MCP servers every desk can use.
+        mcp_servers_file: The JSON file listing the MCP servers every analyst can use.
         gateway: Where the web server listens.
-        desks: The desks to run.
-        backends: The model backends, keyed by the name desks refer to them by.
+        analysts: The analysts to run.
+        backends: The model backends, keyed by the name analysts refer to them by.
         agent: The limits of the agent loop.
         sandbox: How the bash terminal's sandbox is built.
         web: Where web search goes and how pages are fetched.
-        browser: How each desk's Chrome browser runs.
-        skills: How the desks' skills are kept.
+        browser: How each analyst's Chrome browser runs.
+        skills: How the analysts' skills are kept.
         telegram: The Telegram channel.
         push: Push notifications to the Android app.
         approvals: Which actions wait for the user's permission.
@@ -390,7 +390,7 @@ class AgentConfiguration(pydantic.BaseModel):
     tradingmachine_environment_file: Path | None = None
     mcp_servers_file: Path = Path('mcp_servers.json')
     gateway: GatewayConfiguration = GatewayConfiguration()
-    desks: list[DeskConfiguration] = pydantic.Field(min_length=1)
+    analysts: list[AnalystConfiguration] = pydantic.Field(min_length=1)
     backends: dict[str, BackendConfiguration] = {}
     agent: AgentLoopConfiguration = AgentLoopConfiguration()
     sandbox: SandboxConfiguration = SandboxConfiguration()
@@ -402,55 +402,55 @@ class AgentConfiguration(pydantic.BaseModel):
     approvals: ApprovalConfiguration = ApprovalConfiguration()
 
     @pydantic.model_validator(mode='after')
-    def _require_known_telegram_desk(self) -> AgentConfiguration:
-        """Fills in Telegram's default desk with the first desk when it is left out, and checks that it is one of the desks.
+    def _require_known_telegram_analyst(self) -> AgentConfiguration:
+        """Fills in Telegram's default analyst with the first analyst when it is left out, and checks that it is one of the analysts.
 
         Returns:
-            AgentConfiguration: This configuration, with the default desk filled in.
+            AgentConfiguration: This configuration, with the default analyst filled in.
 
         Raises:
-            ValueError: The default desk does not exist.
+            ValueError: The default analyst does not exist.
         """
-        if self.telegram.default_desk is None and self.desks:
-            self.telegram.default_desk = self.desks[0].name
-        for desk in self.desks:
-            if desk.name == self.telegram.default_desk:
+        if self.telegram.default_analyst is None and self.analysts:
+            self.telegram.default_analyst = self.analysts[0].name
+        for analyst in self.analysts:
+            if analyst.name == self.telegram.default_analyst:
                 return self
         raise ValueError(
-            f'[telegram] default_desk {self.telegram.default_desk!r} is not a desk'
+            f'[telegram] default_analyst {self.telegram.default_analyst!r} is not an analyst'
         )
 
     @pydantic.model_validator(mode='after')
     def _require_known_backends(self) -> AgentConfiguration:
-        """Checks that every backend a desk names is defined in [backends].
+        """Checks that every backend an analyst names is defined in [backends].
 
         Returns:
             AgentConfiguration: This configuration, unchanged.
 
         Raises:
-            ValueError: A desk names a backend that does not exist.
+            ValueError: An analyst names a backend that does not exist.
         """
-        for desk in self.desks:
-            for backend_name in desk.backend_order:
+        for analyst in self.analysts:
+            for backend_name in analyst.backend_order:
                 if backend_name not in self.backends:
                     raise ValueError(
-                        f'Desk {desk.name!r} names unknown backend {backend_name!r}'
+                        f'Analyst {analyst.name!r} names unknown backend {backend_name!r}'
                     )
         return self
 
     @pydantic.model_validator(mode='after')
-    def _require_unique_desk_names(self) -> AgentConfiguration:
-        """Checks that no two desks share a name.
+    def _require_unique_analyst_names(self) -> AgentConfiguration:
+        """Checks that no two analysts share a name.
 
         Returns:
             AgentConfiguration: This configuration, unchanged.
 
         Raises:
-            ValueError: Two desks have the same name.
+            ValueError: Two analysts have the same name.
         """
         seen_names = set()
-        for desk in self.desks:
-            if desk.name in seen_names:
-                raise ValueError(f'Duplicate desk name: {desk.name!r}')
-            seen_names.add(desk.name)
+        for analyst in self.analysts:
+            if analyst.name in seen_names:
+                raise ValueError(f'Duplicate analyst name: {analyst.name!r}')
+            seen_names.add(analyst.name)
         return self

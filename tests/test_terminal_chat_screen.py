@@ -12,9 +12,9 @@ from research_agent.terminal import gateway_client
 from research_agent.terminal import prompt_history
 from research_agent.terminal import terminal_application
 from research_agent.terminal import terminal_settings
+from research_agent.terminal.widgets import analyst_card
 from research_agent.terminal.widgets import command_menu
 from research_agent.terminal.widgets import composer
-from research_agent.terminal.widgets import desk_card
 from research_agent.terminal.widgets import keys_screen
 from research_agent.terminal.widgets import permission_card
 from research_agent.terminal.widgets import progress_line
@@ -29,13 +29,13 @@ _SIZE = (
 
 
 def _event(
-    event_kind: str, desk: str = 'general', **payload: Any
+    event_kind: str, analyst: str = 'general', **payload: Any
 ) -> dict[str, Any]:
     """Makes one event.
 
     Args:
         event_kind (str): The event's kind.
-        desk (str): The event's desk.
+        analyst (str): The event's analyst.
         **payload (Any): The event's payload.
 
     Returns:
@@ -43,7 +43,7 @@ def _event(
     """
     return {
         'kind': event_kind,
-        'desk': desk,
+        'analyst': analyst,
         'payload': payload,
         'created_at': '2026-10-19T04:30:00+00:00',
     }
@@ -53,9 +53,9 @@ class _StandInGateway(gateway_client.GatewayClient):
     """A gateway client that answers from memory and records what it was sent.
 
     Attributes:
-        sent: The (desk, text) pairs sent as messages.
-        model_choices: The (desk, backend, model) choices made.
-        state: The desks' state, such as "idle" or "busy".
+        sent: The (analyst, text) pairs sent as messages.
+        model_choices: The (analyst, backend, model) choices made.
+        state: The analysts' state, such as "idle" or "busy".
     """
 
     def __init__(self):
@@ -68,15 +68,15 @@ class _StandInGateway(gateway_client.GatewayClient):
         self.decisions: list[tuple[str, str, Any]] = []
         self.sent_attachments: list[list[str]] = []
 
-    async def desks(self) -> dict[str, Any]:
-        """Two desks.
+    async def analysts(self) -> dict[str, Any]:
+        """Two analysts.
 
         Returns:
-            dict[str, Any]: The desks document.
+            dict[str, Any]: The analysts document.
         """
-        desks = []
+        analysts = []
         for name in ('general', 'intraday'):
-            desks.append(
+            analysts.append(
                 {
                     'name': name,
                     'state': self.state,
@@ -96,19 +96,19 @@ class _StandInGateway(gateway_client.GatewayClient):
                 }
             )
         return {
-            'desks': desks,
+            'analysts': analysts,
         }
 
-    async def desk_journal(
+    async def analyst_journal(
         self,
-        desk_name: str,
+        analyst_name: str,
         limit: int = 1500,
         day: str | None = None,
     ) -> dict[str, Any]:
-        """One finished turn on the general desk, none on the others.
+        """One finished turn on the general analyst, none on the others.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             limit (int): Ignored.
             day (str | None): Ignored.
 
@@ -116,7 +116,7 @@ class _StandInGateway(gateway_client.GatewayClient):
             dict[str, Any]: The journal document.
         """
         del limit, day
-        if desk_name != 'general':
+        if analyst_name != 'general':
             return {
                 'events': [],
             }
@@ -134,22 +134,22 @@ class _StandInGateway(gateway_client.GatewayClient):
             ],
         }
 
-    async def desk_commands(self, desk_name: str) -> dict[str, Any]:
-        """Two desk commands.
+    async def analyst_commands(self, analyst_name: str) -> dict[str, Any]:
+        """Two analyst commands.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The commands document.
         """
         return {
-            'desk': desk_name,
+            'analyst': analyst_name,
             'commands': [
                 {
                     'name': '/status',
                     'usage': '/status',
-                    'description': 'what the desk is doing',
+                    'description': 'what the analyst is doing',
                     'kind': 'command',
                     'runs': 'at_once',
                 },
@@ -165,14 +165,14 @@ class _StandInGateway(gateway_client.GatewayClient):
 
     async def send_message(
         self,
-        desk_name: str,
+        analyst_name: str,
         text: str,
         attachment_ids: Any = (),
     ) -> str:
         """Records a message.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             text (str): The message.
             attachment_ids (Any): The uploads sent with it.
 
@@ -181,7 +181,7 @@ class _StandInGateway(gateway_client.GatewayClient):
         """
         self.sent.append(
             (
-                desk_name,
+                analyst_name,
                 text,
             )
         )
@@ -189,12 +189,12 @@ class _StandInGateway(gateway_client.GatewayClient):
         return f'sent-{len(self.sent)}'
 
     async def upload_attachment(
-        self, desk_name: str, file_path: Path
+        self, analyst_name: str, file_path: Path
     ) -> dict[str, Any]:
         """Pretends to upload a file.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             file_path (Path): The file.
 
         Returns:
@@ -202,23 +202,23 @@ class _StandInGateway(gateway_client.GatewayClient):
         """
         return {
             'attachment_id': f'upload-{file_path.name}',
-            'desk': desk_name,
+            'analyst': analyst_name,
             'kind': 'document',
             'file_name': file_path.name,
             'problem': None,
         }
 
-    async def desk_context(self, desk_name: str) -> dict[str, Any]:
+    async def analyst_context(self, analyst_name: str) -> dict[str, Any]:
         """A small context window snapshot.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The context document.
         """
         return {
-            'desk': desk_name,
+            'analyst': analyst_name,
             'usage': {
                 'backend': 'claude',
                 'model': 'claude-opus-5-5',
@@ -338,14 +338,14 @@ class _StandInGateway(gateway_client.GatewayClient):
 
     async def choose_model(
         self,
-        desk_name: str,
+        analyst_name: str,
         backend_name: str | None,
         model: str | None = None,
     ) -> dict[str, Any]:
         """Records a model choice.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             backend_name (str | None): The backend.
             model (str | None): The model.
 
@@ -354,7 +354,7 @@ class _StandInGateway(gateway_client.GatewayClient):
         """
         self.model_choices.append(
             (
-                desk_name,
+                analyst_name,
                 backend_name,
                 model,
             )
@@ -418,7 +418,7 @@ class TestChatScreen:
         _run(scenario, tmp_path)
 
     def test_enter_sends_and_history_recalls(self, tmp_path: Path) -> None:
-        """Enter sends the message to the desk, and Up brings it back."""
+        """Enter sends the message to the analyst, and Up brings it back."""
 
         async def scenario(program, pilot, gateway) -> None:
             """Sends a message and recalls it.
@@ -473,13 +473,13 @@ class TestChatScreen:
 
         _run(scenario, tmp_path)
 
-    def test_desk_command_switches_desk_without_sending(
+    def test_analyst_command_switches_analyst_without_sending(
         self, tmp_path: Path
     ) -> None:
-        """/desk intraday is handled by the terminal: the chat switches and nothing is sent."""
+        """/analyst intraday is handled by the terminal: the chat switches and nothing is sent."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Switches desk.
+            """Switches analyst.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
@@ -487,10 +487,10 @@ class TestChatScreen:
                 gateway (_StandInGateway): The stand-in gateway.
             """
             await pilot.pause(0.3)
-            await pilot.press(*'/desk intraday')
+            await pilot.press(*'/analyst intraday')
             await pilot.press('enter')
             await pilot.pause(0.3)
-            assert program.chat.desk_name == 'intraday'
+            assert program.chat.analyst_name == 'intraday'
             assert gateway.sent == []
             assert not program.screen.query(turn_view.TurnView)
 
@@ -536,11 +536,13 @@ class TestChatScreen:
 
         _run(scenario, tmp_path)
 
-    def test_events_of_another_desk_are_ignored(self, tmp_path: Path) -> None:
-        """An event of another desk does not appear in this desk's chat."""
+    def test_events_of_another_analyst_are_ignored(
+        self, tmp_path: Path
+    ) -> None:
+        """An event of another analyst does not appear in this analyst's chat."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Feeds another desk's trigger.
+            """Feeds another analyst's trigger.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
@@ -551,7 +553,7 @@ class TestChatScreen:
             program.chat.take_event(
                 _event(
                     'trigger_received',
-                    desk='scalper',
+                    analyst='scalper',
                     trigger_id='t9',
                     source='user_message',
                 )
@@ -584,7 +586,7 @@ class TestChatScreen:
         _run(scenario, tmp_path)
 
     def test_model_picker_number_key(self, tmp_path: Path) -> None:
-        """Alt+P then 1 makes the desk try its first backend first."""
+        """Alt+P then 1 makes the analyst try its first backend first."""
 
         async def scenario(program, pilot, gateway) -> None:
             """Chooses a model.
@@ -612,18 +614,18 @@ class TestChatScreen:
 
 
 def _permission_request() -> dict[str, Any]:
-    """A pending permission request for flatten_desk on the general desk.
+    """A pending permission request for flatten_analyst on the general analyst.
 
     Returns:
         dict[str, Any]: The request.
     """
     return {
         'request_id': 'r1',
-        'desk': 'general',
+        'analyst': 'general',
         'kind': 'permission',
         'status': 'pending',
         'content': {
-            'tool_name': 'flatten_desk',
+            'tool_name': 'flatten_analyst',
             'arguments': {
                 'reason': 'test',
             },
@@ -633,7 +635,7 @@ def _permission_request() -> dict[str, Any]:
 
 
 class TestRequestDock:
-    """Tests for answering the desk's requests from the dock."""
+    """Tests for answering the analyst's requests from the dock."""
 
     def test_a_request_never_takes_the_focus(self, tmp_path: Path) -> None:
         """A new request appears without moving the focus, so Enter still sends the typed message."""
@@ -730,7 +732,7 @@ class TestRequestDock:
             gateway.pending = [
                 {
                     'request_id': 'p1',
-                    'desk': 'general',
+                    'analyst': 'general',
                     'kind': 'plan',
                     'status': 'pending',
                     'content': {
@@ -773,7 +775,7 @@ class TestRequestDock:
             gateway.pending = [
                 {
                     'request_id': 'q1',
-                    'desk': 'general',
+                    'analyst': 'general',
                     'kind': 'question',
                     'status': 'pending',
                     'content': {
@@ -822,8 +824,8 @@ class TestRequestDock:
 class TestSidePanel:
     """Tests for the side panel."""
 
-    def test_cards_show_the_desk(self, tmp_path: Path) -> None:
-        """The panel has five cards, and the Desk card shows the desk's name and state."""
+    def test_cards_show_the_analyst(self, tmp_path: Path) -> None:
+        """The panel has five cards, and the Analyst card shows the analyst's name and state."""
 
         async def scenario(program, pilot, gateway) -> None:
             """Reads the cards.
@@ -837,8 +839,8 @@ class TestSidePanel:
             await pilot.pause(0.5)
             panel = program.screen.query_one(side_panel.SidePanel)
             assert len(panel.query(side_card.SideCard)) == 5
-            desk = program.screen.query_one(desk_card.DeskCard)
-            body = str(desk.query_one('.side-body').render())
+            analyst = program.screen.query_one(analyst_card.AnalystCard)
+            body = str(analyst.query_one('.side-body').render())
             assert 'general' in body
             assert 'idle' in body
 
@@ -871,7 +873,7 @@ class TestSidePanel:
         """Folding a card saves its name among the folded cards."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Folds the Desk card.
+            """Folds the Analyst card.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
@@ -879,13 +881,13 @@ class TestSidePanel:
                 gateway (_StandInGateway): The stand-in gateway.
             """
             del gateway
-            program.screen.query_one(desk_card.DeskCard).collapsed = True
+            program.screen.query_one(analyst_card.AnalystCard).collapsed = True
             await pilot.pause(0.2)
             saved = terminal_settings.TerminalSettings.load(
                 tmp_path / 'terminal.json'
             )
             assert saved.collapsed_cards == [
-                'desk',
+                'analyst',
             ]
 
         _run(scenario, tmp_path)

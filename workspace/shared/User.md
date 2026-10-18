@@ -6,7 +6,7 @@
 - Experience with trading and investing: 5 years, in every segment of the Indian markets.
 - Experience with programming: wrote the `tradingmachine` library, the Unified Broker Interface (UBI) and trading-agent, with Claude Code's help.
 - Experience with AI agents: runs trading-agent, and did the Jegadeesh and Titman momentum study with Claude Code before research-agent existed.
-- What he wants: research-agent's desks to read published research and recreate it for Indian markets, end to end, so that working strategies can be handed to trading-agent.
+- What he wants: research-agent's analysts to read published research and recreate it for Indian markets, end to end, so that working strategies can be handed to trading-agent.
 
 ## Research interests
 

@@ -1,9 +1,9 @@
-"""Routes for each desk's scheduled jobs.
+"""Routes for each analyst's scheduled jobs.
 
-  GET    /api/desks/{desk}/jobs              the jobs, built-in ones included, with their next runs, and the recent runs
-  POST   /api/desks/{desk}/jobs              create a job, as cron_create does
-  DELETE /api/desks/{desk}/jobs/{job_id}     delete a job; the built-in ones cannot be deleted here
-  POST   /api/desks/{desk}/jobs/{job_id}/run start a job now
+  GET    /api/analysts/{analyst}/jobs              the jobs, built-in ones included, with their next runs, and the recent runs
+  POST   /api/analysts/{analyst}/jobs              create a job, as cron_create does
+  DELETE /api/analysts/{analyst}/jobs/{job_id}     delete a job; the built-in ones cannot be deleted here
+  POST   /api/analysts/{analyst}/jobs/{job_id}/run start a job now
 
 Typical usage example:
 
@@ -35,7 +35,7 @@ class JobRequest(pydantic.BaseModel):
         run_at: The ISO 8601 time of a one-off job, or None.
         instructions: For an agent job, the message or the subagent's task.
         command: For a command job instead, the shell command.
-        target: "desk" or "subagent:<name>".
+        target: "analyst" or "subagent:<name>".
         deliver_url: An address to POST the result to, or None.
     """
 
@@ -44,7 +44,7 @@ class JobRequest(pydantic.BaseModel):
     run_at: str | None = None
     instructions: str | None = None
     command: str | None = None
-    target: str = cron_job.DESK_TARGET
+    target: str = cron_job.ANALYST_TARGET
     deliver_url: str | None = None
 
 
@@ -54,14 +54,14 @@ class ScheduleRoutes(route_group.RouteGroup):
     def __init__(
         self,
         guard: access_guard.AccessGuard,
-        parts: Mapping[str, gateway_parts.DeskParts],
+        parts: Mapping[str, gateway_parts.AnalystParts],
         scheduler: cron_scheduler_module.CronScheduler,
     ):
         """Creates the routes.
 
         Args:
             guard (access_guard.AccessGuard): Checks the access token.
-            parts (Mapping[str, gateway_parts.DeskParts]): Each desk's stores.
+            parts (Mapping[str, gateway_parts.AnalystParts]): Each analyst's stores.
             scheduler (cron_scheduler_module.CronScheduler): Works out next runs and starts jobs now.
         """
         super().__init__(guard)
@@ -75,35 +75,35 @@ class ScheduleRoutes(route_group.RouteGroup):
             router (fastapi.APIRouter): The router.
         """
         router.add_api_route(
-            '/api/desks/{desk_name}/jobs', self.list_jobs, methods=['GET']
+            '/api/analysts/{analyst_name}/jobs', self.list_jobs, methods=['GET']
         )
         router.add_api_route(
-            '/api/desks/{desk_name}/jobs',
+            '/api/analysts/{analyst_name}/jobs',
             self.create_job,
             methods=['POST'],
             status_code=201,
         )
         router.add_api_route(
-            '/api/desks/{desk_name}/jobs/{job_id}',
+            '/api/analysts/{analyst_name}/jobs/{job_id}',
             self.delete_job,
             methods=['DELETE'],
         )
         router.add_api_route(
-            '/api/desks/{desk_name}/jobs/{job_id}/run',
+            '/api/analysts/{analyst_name}/jobs/{job_id}/run',
             self.run_job,
             methods=['POST'],
         )
 
-    def list_jobs(self, desk_name: str) -> dict[str, Any]:
-        """The desk's jobs and recent runs.
+    def list_jobs(self, analyst_name: str) -> dict[str, Any]:
+        """The analyst's jobs and recent runs.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: Each job with its description, next three runs and last run, and the latest runs.
         """
-        parts = self._find(self._parts, desk_name, 'desk')
+        parts = self._find(self._parts, analyst_name, 'analyst')
         jobs = []
         for job in [*parts.built_in_jobs, *parts.jobs.jobs()]:
             entry = dataclasses.asdict(job)
@@ -120,11 +120,13 @@ class ScheduleRoutes(route_group.RouteGroup):
             'recent_runs': parts.jobs.recent_runs(_RECENT_RUNS),
         }
 
-    def create_job(self, desk_name: str, request: JobRequest) -> dict[str, Any]:
+    def create_job(
+        self, analyst_name: str, request: JobRequest
+    ) -> dict[str, Any]:
         """Creates a job.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             request (JobRequest): The job.
 
         Returns:
@@ -133,7 +135,7 @@ class ScheduleRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: The job is not valid (status 400).
         """
-        parts = self._find(self._parts, desk_name, 'desk')
+        parts = self._find(self._parts, analyst_name, 'analyst')
         if (request.instructions is None) == (request.command is None):
             raise fastapi.HTTPException(
                 status_code=400, detail='Give instructions or command, not both'
@@ -162,11 +164,11 @@ class ScheduleRoutes(route_group.RouteGroup):
         ]
         return entry
 
-    def delete_job(self, desk_name: str, job_id: str) -> dict[str, Any]:
+    def delete_job(self, analyst_name: str, job_id: str) -> dict[str, Any]:
         """Deletes a job.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job_id (str): The job.
 
         Returns:
@@ -175,7 +177,7 @@ class ScheduleRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: The job is built in (status 400) or unknown (status 404).
         """
-        parts = self._find(self._parts, desk_name, 'desk')
+        parts = self._find(self._parts, analyst_name, 'analyst')
         for job in parts.built_in_jobs:
             if job.job_id == job_id:
                 raise fastapi.HTTPException(
@@ -192,21 +194,21 @@ class ScheduleRoutes(route_group.RouteGroup):
             'deleted': removed.describe(),
         }
 
-    async def run_job(self, desk_name: str, job_id: str) -> dict[str, Any]:
+    async def run_job(self, analyst_name: str, job_id: str) -> dict[str, Any]:
         """Starts a job now.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job_id (str): The job.
 
         Returns:
             dict[str, Any]: A confirmation; results arrive as events.
 
         Raises:
-            fastapi.HTTPException: The desk or job is unknown (status 404).
+            fastapi.HTTPException: The analyst or job is unknown (status 404).
         """
-        self._find(self._parts, desk_name, 'desk')
-        if not await self._scheduler.run_now(desk_name, job_id):
+        self._find(self._parts, analyst_name, 'analyst')
+        if not await self._scheduler.run_now(analyst_name, job_id):
             raise fastapi.HTTPException(
                 status_code=404, detail=f'No job {job_id!r}'
             )

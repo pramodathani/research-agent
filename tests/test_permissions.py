@@ -36,14 +36,14 @@ _OWNER = 111
 
 
 class _Permissions:
-    """A desk whose echo tool needs permission, with its executor, responder and watcher.
+    """An analyst whose echo tool needs permission, with its executor, responder and watcher.
 
     Attributes:
         store: The request store.
         grants: The standing permissions.
-        desk: The stand-in desk.
-        executor: The desk's executor, with the gate.
-        responder: The responder, able to run the desk's tools.
+        analyst: The stand-in analyst.
+        executor: The analyst's executor, with the gate.
+        responder: The responder, able to run the analyst's tools.
         watcher: The expiry watcher.
     """
 
@@ -79,12 +79,12 @@ class _Permissions:
             loop_guard.LoopGuard(maximum_identical_calls=5),
             gate,
         )
-        self.desk = test_user_requests._StandInDesk()
+        self.analyst = test_user_requests._StandInAnalyst()
         self.responder = user_request_responder.UserRequestResponder(
             self.store,
             event_bus,
             {
-                'main': self.desk,
+                'main': self.analyst,
             },
             {
                 'main': registry,
@@ -96,7 +96,7 @@ class _Permissions:
         )
 
     def call(self, word: str = 'hello') -> str:
-        """Has the desk call the echo tool.
+        """Has the analyst call the echo tool.
 
         Args:
             word (str): The word to echo.
@@ -155,14 +155,14 @@ class TestPermissionGate:
     def test_allow_once_runs_exactly_the_held_call(
         self, tmp_path: Path
     ) -> None:
-        """Allowing runs the held call and gives the desk its result, without a standing permission."""
+        """Allowing runs the held call and gives the analyst its result, without a standing permission."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
 
         decided = permissions.decide('allow_once')
 
         assert decided.response['result'] == 'HELLO'
-        assert 'HELLO' in permissions.desk.triggers[-1].text
+        assert 'HELLO' in permissions.analyst.triggers[-1].text
         assert permissions.grants.all() == []
         assert 'needs the user' in permissions.call('again')
 
@@ -184,20 +184,20 @@ class TestPermissionGate:
     def test_deny_does_not_run_and_passes_the_reason(
         self, tmp_path: Path
     ) -> None:
-        """Denying does not run the call and tells the desk the reason."""
+        """Denying does not run the call and tells the analyst the reason."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
 
         decided = permissions.decide('deny', 'Not during the opening')
 
         assert 'result' not in decided.response
-        assert 'Not during the opening' in permissions.desk.triggers[-1].text
-        assert 'HELLO' not in permissions.desk.triggers[-1].text
+        assert 'Not during the opening' in permissions.analyst.triggers[-1].text
+        assert 'HELLO' not in permissions.analyst.triggers[-1].text
 
     def test_lapsed_request_cannot_be_allowed_and_is_reported_once(
         self, tmp_path: Path
     ) -> None:
-        """A lapsed request is refused, and the watcher tells the desk exactly once."""
+        """A lapsed request is refused, and the watcher tells the analyst exactly once."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
         request = permissions.store.pending()[0]
@@ -222,7 +222,7 @@ class TestPermissionGate:
 
         assert first == 1
         assert second == 0
-        assert 'lapsed' in permissions.desk.triggers[-1].text
+        assert 'lapsed' in permissions.analyst.triggers[-1].text
         assert (
             permissions.store.get(request.request_id).status
             == user_request_module.EXPIRED
@@ -234,7 +234,7 @@ class TestPermissionGate:
         store = user_request_store.UserRequestStore(layout)
         gate = permission_gate.PermissionGate(
             [
-                'flatten_desk',
+                'flatten_analyst',
             ],
             5,
             store,
@@ -243,7 +243,7 @@ class TestPermissionGate:
         )
 
         assert not gate.needs_permission('main', 'echo')
-        assert gate.needs_permission('main', 'flatten_desk')
+        assert gate.needs_permission('main', 'flatten_analyst')
 
 
 class TestPermissionRoutes:
@@ -290,16 +290,16 @@ class TestPermissionRoutes:
         listed = client.get('/api/permissions').json()['grants']
         revoked = client.post(
             '/api/permissions/revoke',
-            json={'desk': 'main', 'tool_name': 'echo'},
+            json={'analyst': 'main', 'tool_name': 'echo'},
         )
         again = client.post(
             '/api/permissions/revoke',
-            json={'desk': 'main', 'tool_name': 'echo'},
+            json={'analyst': 'main', 'tool_name': 'echo'},
         )
 
         assert decided.status_code == 200
         assert decided.json()['response']['result'] == 'HELLO'
-        assert [(grant['desk'], grant['tool_name']) for grant in listed] == [
+        assert [(grant['analyst'], grant['tool_name']) for grant in listed] == [
             (
                 'main',
                 'echo',

@@ -101,17 +101,17 @@
   flex: 1;
 }
 
-.desk-switcher {
+.analyst-switcher {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.desk-menu {
+.analyst-menu {
   position: relative;
 }
 
-.desk-menu-button {
+.analyst-menu-button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -124,18 +124,18 @@
   font-weight: 600;
 }
 
-.desk-menu-button:hover:not(:disabled),
-.desk-menu-button.open {
+.analyst-menu-button:hover:not(:disabled),
+.analyst-menu-button.open {
   background: var(--color-bg-hover);
 }
 
-.desk-menu-button svg {
+.analyst-menu-button svg {
   width: 14px;
   height: 14px;
   color: var(--color-text-muted);
 }
 
-.desk-menu-list {
+.analyst-menu-list {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -149,7 +149,7 @@
   box-shadow: var(--shadow), inset 0 0 0 1px var(--color-border);
 }
 
-.desk-menu-item {
+.analyst-menu-item {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -160,12 +160,12 @@
   cursor: pointer;
 }
 
-.desk-menu-item.highlighted {
+.analyst-menu-item.highlighted {
   background: var(--color-bg-hover);
   color: var(--color-text);
 }
 
-.desk-menu-dot {
+.analyst-menu-dot {
   flex: none;
   width: 6px;
   height: 6px;
@@ -173,27 +173,27 @@
   background: var(--color-text-muted);
 }
 
-.desk-menu-dot.busy {
+.analyst-menu-dot.busy {
   background: var(--color-accent);
 }
 
-.desk-menu-name {
+.analyst-menu-name {
   flex: 1;
 }
 
-.desk-menu-state {
+.analyst-menu-state {
   color: var(--color-text-muted);
   font-size: var(--font-size-small);
 }
 
-.desk-menu-check {
+.analyst-menu-check {
   flex: none;
   width: 14px;
   height: 14px;
   color: var(--color-text);
 }
 
-.desk-menu-check.hidden {
+.analyst-menu-check.hidden {
   visibility: hidden;
 }
 

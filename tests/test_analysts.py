@@ -1,4 +1,4 @@
-"""Tests for running several desks: personas, routines and prompts."""
+"""Tests for running several analysts: personas, routines and prompts."""
 
 from pathlib import Path
 
@@ -7,11 +7,11 @@ from research_agent.scheduling import built_in_jobs
 from research_agent.workspace import workspace_layout
 
 
-class TestDesks:
-    """Each desk gets its own persona, routine and view of the others."""
+class TestAnalysts:
+    """Each analyst gets its own persona, routine and view of the others."""
 
-    def test_new_desks_get_the_general_persona(self, tmp_path: Path) -> None:
-        """A desk with no persona template of its own gets the general template.
+    def test_new_analysts_get_the_general_persona(self, tmp_path: Path) -> None:
+        """An analyst with no persona template of its own gets the general template.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -39,8 +39,8 @@ class TestDesks:
         assert checks[0].schedule == '5 9 * * *'
         assert checks[0].text.startswith('[Scheduled check at 09:05]')
 
-    def test_prompt_names_the_other_desks(self, tmp_path: Path) -> None:
-        """A desk's prompt names the others and says their folders are theirs.
+    def test_prompt_names_the_other_analysts(self, tmp_path: Path) -> None:
+        """An analyst's prompt names the others and says their folders are theirs.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -55,7 +55,7 @@ class TestDesks:
             prompt_builder.PromptBuilder(
                 layout,
                 'momentum',
-                other_desks=[
+                other_analysts=[
                     'low_volatility',
                     'value',
                 ],
@@ -64,7 +64,7 @@ class TestDesks:
             .text
         )
         assert (
-            'Other desks work beside you on their own projects: low_volatility, value.'
+            'Other analysts work beside you on their own projects: low_volatility, value.'
             in text
         )
         assert '===== ResearchRules.md =====' in text

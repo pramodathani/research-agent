@@ -13,8 +13,8 @@ from pathlib import Path
 
 import uvicorn
 
+from research_agent import analyst_builder
 from research_agent import command_line
-from research_agent import desk_builder
 from research_agent.channels import notification_formatter
 from research_agent.channels import pairing_store
 from research_agent.channels import telegram_api
@@ -46,10 +46,10 @@ from research_agent.extensions import systemd_user_units
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
 from research_agent.gateway import token_redacting_filter
+from research_agent.gateway.routes import analyst_routes
 from research_agent.gateway.routes import app_routes
 from research_agent.gateway.routes import attachment_routes
 from research_agent.gateway.routes import channel_routes
-from research_agent.gateway.routes import desk_routes
 from research_agent.gateway.routes import device_routes
 from research_agent.gateway.routes import extension_routes
 from research_agent.gateway.routes import file_routes
@@ -64,7 +64,7 @@ from research_agent.journal import usage_tracker as usage_tracker_module
 from research_agent.memory import checkpoints as checkpoints_module
 from research_agent.requests import request_expiry_watcher
 from research_agent.requests import user_request_responder
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.scheduling import cron_scheduler
 from research_agent.skills import skill_usage
@@ -81,7 +81,7 @@ _LOG_FORMAT = '%(asctime)s %(levelname)s %(name)s: %(message)s'
 
 
 class Application:
-    """The whole of research-agent: its configuration, desks and gateway."""
+    """The whole of research-agent: its configuration, analysts and gateway."""
 
     def __init__(self, argument_list: Sequence[str] | None = None):
         """Creates the application without reading or starting anything.
@@ -113,8 +113,8 @@ class Application:
         layout = workspace_layout.WorkspaceLayout(
             configuration.workspace_directory
         )
-        desk_names = [desk.name for desk in configuration.desks]
-        for created in layout.create_missing(desk_names):
+        analyst_names = [analyst.name for analyst in configuration.analysts]
+        for created in layout.create_missing(analyst_names):
             logging.getLogger(__name__).info(
                 'Created %s from its template', created
             )
@@ -125,7 +125,9 @@ class Application:
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
                 secrets.gateway_access_token,
             )
-            sys.exit(asyncio.run(client.send(arguments.desk, arguments.text)))
+            sys.exit(
+                asyncio.run(client.send(arguments.analyst, arguments.text))
+            )
         if arguments.command == 'print':
             client = message_client.MessageClient(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
@@ -139,7 +141,7 @@ class Application:
                     text = f'{piped}\n\n{text}'
             sys.exit(
                 asyncio.run(
-                    client.send(arguments.chosen_desk or 'general', text)
+                    client.send(arguments.chosen_analyst or 'general', text)
                 )
             )
         if arguments.command == 'terminal':
@@ -147,7 +149,7 @@ class Application:
                 self._terminal(
                     f'http://{configuration.gateway.host}:{configuration.gateway.port}',
                     secrets.gateway_access_token,
-                    arguments.chosen_desk,
+                    arguments.chosen_analyst,
                 )
             )
         if arguments.command == 'proposals':
@@ -161,13 +163,15 @@ class Application:
                 )
             )
         if arguments.command == 'checkpoints':
-            if arguments.desk not in desk_names:
-                print(f'No desk named {arguments.desk!r}', file=sys.stderr)
+            if arguments.analyst not in analyst_names:
+                print(
+                    f'No analyst named {arguments.analyst!r}', file=sys.stderr
+                )
                 sys.exit(1)
             commands = checkpoint_commands.CheckpointCommands(
                 checkpoints_module.Checkpoints(
-                    layout.checkpoint_repository(arguments.desk),
-                    layout.desk_directory(arguments.desk),
+                    layout.checkpoint_repository(arguments.analyst),
+                    layout.analyst_directory(arguments.analyst),
                 )
             )
             sys.exit(
@@ -185,7 +189,7 @@ class Application:
             )
             commands = skill_commands.SkillCommands(
                 layout,
-                desk_names,
+                analyst_names,
                 sandbox.passed_environment(),
             )
             sys.exit(
@@ -225,7 +229,7 @@ class Application:
         if arguments.command == 'pairing':
             commands = pairing_commands.PairingCommands(
                 pairing_store.PairingStore(layout.telegram_pairing_file),
-                configuration.telegram.default_desk,
+                configuration.telegram.default_analyst,
             )
             if arguments.pairing_action == 'approve':
                 sys.exit(commands.approve(arguments.code))
@@ -254,14 +258,14 @@ class Application:
         self,
         base_url: str,
         access_token: str,
-        desk_name: str | None,
+        analyst_name: str | None,
     ) -> int:
         """Runs the terminal program until the user leaves it.
 
         Args:
             base_url (str): The gateway's address.
             access_token (str): The gateway's access token.
-            desk_name (str | None): The desk to open on, or None for the one used last.
+            analyst_name (str | None): The analyst to open on, or None for the one used last.
 
         Returns:
             int: 0 when the user left normally, 1 when the gateway refused the token.
@@ -274,7 +278,7 @@ class Application:
             gateway_client.GatewayClient(base_url, access_token),
             settings,
             history,
-            desk_name,
+            analyst_name,
         )
         exit_code = program.run()
         if program.problem is not None:
@@ -288,45 +292,47 @@ class Application:
         manager: mcp_client_manager.McpClientManager,
         packages: installed_packages.InstalledPackages,
     ) -> None:
-        """Builds the desks and the gateway and serves until stopped.
+        """Builds the analysts and the gateway and serves until stopped.
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets read from the environment and .env.
-            manager (mcp_client_manager.McpClientManager): The MCP connections, run beside the desks.
+            manager (mcp_client_manager.McpClientManager): The MCP connections, run beside the analysts.
             packages (installed_packages.InstalledPackages): The installed packages, whose hooks run beside the user's.
         """
         event_bus = event_bus_module.EventBus()
-        enabled_desk_names = []
-        for desk_configuration in configuration.desks:
-            if desk_configuration.enabled:
-                enabled_desk_names.append(desk_configuration.name)
+        enabled_analyst_names = []
+        for analyst_configuration in configuration.analysts:
+            if analyst_configuration.enabled:
+                enabled_analyst_names.append(analyst_configuration.name)
         model_usage = usage_tracker_module.UsageTracker(
             event_bus,
             workspace_layout.WorkspaceLayout(configuration.workspace_directory),
-            enabled_desk_names,
+            enabled_analyst_names,
             configuration.backends,
         )
-        builder = desk_builder.DeskBuilder(
+        builder = analyst_builder.AnalystBuilder(
             configuration,
             secrets,
             event_bus,
             manager,
             model_usage,
         )
-        desks = {}
-        for desk_configuration in configuration.desks:
-            if not desk_configuration.enabled:
+        analysts = {}
+        for analyst_configuration in configuration.analysts:
+            if not analyst_configuration.enabled:
                 continue
-            desks[desk_configuration.name] = builder.build(desk_configuration)
+            analysts[analyst_configuration.name] = builder.build(
+                analyst_configuration
+            )
         guard = access_guard.AccessGuard(secrets.gateway_access_token)
         tool_registries = {}
-        for desk_name, desk_parts in builder.desk_parts().items():
-            tool_registries[desk_name] = desk_parts.tools
+        for analyst_name, analyst_parts in builder.analyst_parts().items():
+            tool_registries[analyst_name] = analyst_parts.tools
         responder = user_request_responder.UserRequestResponder(
             builder.user_request_store,
             event_bus,
-            desks,
+            analysts,
             tool_registries,
             builder.permission_grants,
         )
@@ -343,8 +349,8 @@ class Application:
             configuration.workspace_directory
         )
         schedules = {}
-        for name, desk in desks.items():
-            schedules[name] = builder.desk_schedule(desk)
+        for name, analyst in analysts.items():
+            schedules[name] = builder.analyst_schedule(analyst)
         scheduler = cron_scheduler.CronScheduler(
             schedules,
             event_bus,
@@ -365,7 +371,7 @@ class Application:
             configuration,
             secrets,
             builder,
-            desks,
+            analysts,
             event_bus,
             pairing,
             responder,
@@ -393,7 +399,7 @@ class Application:
         route_groups = self._route_groups(
             configuration,
             builder,
-            desks,
+            analysts,
             guard,
             scheduler,
             model_usage,
@@ -409,7 +415,7 @@ class Application:
         )
         gateway = gateway_application.GatewayApplication(
             event_bus,
-            desks,
+            analysts,
             guard,
             workers,
             redactor,
@@ -432,8 +438,8 @@ class Application:
     def _route_groups(
         self,
         configuration: agent_configuration.AgentConfiguration,
-        builder: desk_builder.DeskBuilder,
-        desks: Mapping[str, desk_runtime.DeskRuntime],
+        builder: analyst_builder.AnalystBuilder,
+        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
         guard: access_guard.AccessGuard,
         scheduler: cron_scheduler.CronScheduler,
         model_usage: usage_tracker_module.UsageTracker,
@@ -448,8 +454,8 @@ class Application:
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
-            builder (desk_builder.DeskBuilder): The builder that made the desks, holding their parts.
-            desks (Mapping[str, desk_runtime.DeskRuntime]): The running desks.
+            builder (analyst_builder.AnalystBuilder): The builder that made the analysts, holding their parts.
+            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
             guard (access_guard.AccessGuard): Checks the access token.
             scheduler (cron_scheduler.CronScheduler): The cron scheduler.
             model_usage (usage_tracker_module.UsageTracker): Today's model usage.
@@ -458,17 +464,17 @@ class Application:
             pairing (pairing_store.PairingStore): The Telegram pairing file.
             telegram_token_present (bool): Whether a Telegram bot token is set.
             telegram (telegram_channel.TelegramChannel | None): The running Telegram channel, or None.
-            responder (user_request_responder.UserRequestResponder): Records the user's responses to the desks' requests.
+            responder (user_request_responder.UserRequestResponder): Records the user's responses to the analysts' requests.
 
         Returns:
             list[route_group.RouteGroup]: The route groups.
         """
-        parts = builder.desk_parts()
+        parts = builder.analyst_parts()
         shared = builder.shared_parts()
-        desk_names = list(desks)
+        analyst_names = list(analysts)
         return [
-            desk_routes.DeskRoutes(
-                desks,
+            analyst_routes.AnalystRoutes(
+                analysts,
                 guard,
                 parts,
                 shared.layout,
@@ -476,7 +482,7 @@ class Application:
                 configuration.backends,
             ),
             attachment_routes.AttachmentRoutes(
-                desks,
+                analysts,
                 shared.attachments,
                 shared.layout,
                 guard,
@@ -495,7 +501,7 @@ class Application:
                 configuration,
                 model_usage,
                 redactor,
-                desk_names,
+                analyst_names,
             ),
             channel_routes.ChannelRoutes(
                 guard,
@@ -570,8 +576,8 @@ class Application:
         self,
         configuration: agent_configuration.AgentConfiguration,
         secrets: secrets_module.Secrets,
-        builder: desk_builder.DeskBuilder,
-        desks: Mapping[str, desk_runtime.DeskRuntime],
+        builder: analyst_builder.AnalystBuilder,
+        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
         event_bus: event_bus_module.EventBus,
         pairing: pairing_store.PairingStore,
         responder: user_request_responder.UserRequestResponder,
@@ -581,8 +587,8 @@ class Application:
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets, holding the bot token.
-            builder (desk_builder.DeskBuilder): The builder, for the shared and desk parts.
-            desks (Mapping[str, desk_runtime.DeskRuntime]): The running desks.
+            builder (analyst_builder.AnalystBuilder): The builder, for the shared and analyst parts.
+            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
             event_bus (event_bus_module.EventBus): The event bus.
             pairing (pairing_store.PairingStore): The pairing file.
             responder (user_request_responder.UserRequestResponder): Records answers given with Telegram's buttons.
@@ -605,7 +611,7 @@ class Application:
             api,
             pairing,
             telegram_commands.TelegramCommands(
-                desks,
+                analysts,
                 pairing,
                 request_store=builder.user_request_store,
                 responder=responder,
@@ -613,10 +619,10 @@ class Application:
             notification_formatter.NotificationFormatter(
                 settings.notifications
             ),
-            desks,
-            builder.desk_parts(),
+            analysts,
+            builder.analyst_parts(),
             event_bus,
-            settings.default_desk,
+            settings.default_analyst,
             builder.shared_parts().attachments,
             telegram_requests.TelegramRequests(
                 api,

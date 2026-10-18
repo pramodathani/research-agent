@@ -1,19 +1,19 @@
-"""Keyword search over everything a desk has said and done before.
+"""Keyword search over everything an analyst has said and done before.
 
-It looks through four kinds of record in the desk folder, newest days first:
+It looks through four kinds of record in the analyst folder, newest days first:
 
-- exchanges: each trigger and the desk's answer, paired from the journal's trigger_received and text events;
-- journal: the desk's actions, such as orders, risk decisions and tool calls, from journal/*.jsonl;
+- exchanges: each trigger and the analyst's answer, paired from the journal's trigger_received and text events;
+- journal: the analyst's actions, such as orders, risk decisions and tool calls, from journal/*.jsonl;
 - summaries: each paragraph of the daily summaries, from sessions/summaries/*.md;
 - notes: each note, from notes/*.md.
 
-The journal is the complete record, going back before sessions were kept, so exchanges come from it rather than from the session logs, which exist to resume a session. The desk's own search_sessions calls are left out, so a search never finds itself.
+The journal is the complete record, going back before sessions were kept, so exchanges come from it rather than from the session logs, which exist to resume a session. The analyst's own search_sessions calls are left out, so a search never finds itself.
 
 A record matches when it contains every keyword, ignoring case. When nothing matches every keyword, records that match some of them are returned instead, best first.
 
 Typical usage example:
 
-  search = SessionSearch(Path('workspace/desks/main'))
+  search = SessionSearch(Path('workspace/analysts/main'))
   hits = search.search('NIFTY gap down', limit=10)
 """
 
@@ -86,15 +86,15 @@ class SearchResult:
 
 
 class SessionSearch:
-    """Searches one desk's records."""
+    """Searches one analyst's records."""
 
-    def __init__(self, desk_directory: Path):
+    def __init__(self, analyst_directory: Path):
         """Creates the search.
 
         Args:
-            desk_directory (Path): The desk folder.
+            analyst_directory (Path): The analyst folder.
         """
-        self._desk_directory = desk_directory
+        self._analyst_directory = analyst_directory
 
     def search(self, query: str, limit: int) -> SearchResult:
         """Finds the records that best match the keywords.
@@ -214,13 +214,13 @@ class SessionSearch:
             SearchRecord: The next record.
         """
         yield from self._journal_records(
-            self._desk_directory / 'journal',
+            self._analyst_directory / 'journal',
             words,
         )
         yield from self._summary_records(
-            self._desk_directory / 'sessions' / 'summaries'
+            self._analyst_directory / 'sessions' / 'summaries'
         )
-        yield from self._note_records(self._desk_directory / 'notes')
+        yield from self._note_records(self._analyst_directory / 'notes')
 
     def _summary_records(self, directory: Path) -> Iterator[SearchRecord]:
         """Yields each paragraph of each daily summary.
@@ -268,12 +268,12 @@ class SessionSearch:
         directory: Path,
         words: list[str],
     ) -> Iterator[SearchRecord]:
-        """Yields the exchanges and actions recorded in the desk's journal.
+        """Yields the exchanges and actions recorded in the analyst's journal.
 
         Each journal line starts with its kind, so lines of other kinds, such as long tool results, are skipped without being parsed. A trigger is kept until its answer arrives, so the pair can be searched as one exchange.
 
         Args:
-            directory (Path): The desk's journal folder.
+            directory (Path): The analyst's journal folder.
             words (list[str]): The keywords, used to skip action lines early.
 
         Yields:
@@ -341,7 +341,7 @@ class SessionSearch:
         return payload
 
     def _action_record(self, day: str, line: str) -> SearchRecord | None:
-        """Turns one action line into a record, leaving out the desk's own searches.
+        """Turns one action line into a record, leaving out the analyst's own searches.
 
         Args:
             day (str): The journal file's date.

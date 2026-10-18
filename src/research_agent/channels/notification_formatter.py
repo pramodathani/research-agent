@@ -1,6 +1,6 @@
 """Turns the events worth a phone notification into short messages.
 
-The user chooses which kinds are pushed in research_agent.toml's [telegram] notifications list. Every message starts with the desk's name, because one chat hears from every desk.
+The user chooses which kinds are pushed in research_agent.toml's [telegram] notifications list. Every message starts with the analyst's name, because one chat hears from every analyst.
 
 Typical usage example:
 
@@ -41,7 +41,7 @@ class NotificationFormatter:
 
         Args:
             published_event (event_module.Event): The event.
-            trigger_source (str | None): For a text event, what woke the desk for that turn, or None when unknown.
+            trigger_source (str | None): For a text event, what woke the analyst for that turn, or None when unknown.
             trigger_text (str | None): For a text event, the trigger's text, or None when unknown.
 
         Returns:
@@ -49,28 +49,30 @@ class NotificationFormatter:
         """
         kind = published_event.kind
         payload = published_event.payload
-        desk = published_event.desk or 'gateway'
+        analyst = published_event.analyst or 'gateway'
         if (
             kind == event_module.EventKind.BACKEND_SWITCH
             and payload.get('from')
             and self._wants('model_switches')
         ):
-            return f'{desk}: switched model from {payload.get("from")} to {payload.get("to")}.'
+            return f'{analyst}: switched model from {payload.get("from")} to {payload.get("to")}.'
         if kind == event_module.EventKind.CRON_RESULT and self._wants(
             'job_results'
         ):
-            return f'{desk}: job {payload.get("name")} finished ({payload.get("outcome")}).\n{payload.get("text", "")}'.strip()
-        if kind == event_module.EventKind.TEXT and self._wants('desk_reports'):
-            return self._report(desk, payload, trigger_source, trigger_text)
+            return f'{analyst}: job {payload.get("name")} finished ({payload.get("outcome")}).\n{payload.get("text", "")}'.strip()
+        if kind == event_module.EventKind.TEXT and self._wants(
+            'analyst_reports'
+        ):
+            return self._report(analyst, payload, trigger_source, trigger_text)
         if kind == event_module.EventKind.MESSAGE and self._wants('messages'):
             prefix = 'Message from'
             if payload.get('attachments'):
                 prefix = 'Picture from'
             if payload.get('urgent'):
                 prefix = 'URGENT from'
-            return f'{prefix} {desk}:\n{payload.get("text", "")}'.strip()
+            return f'{prefix} {analyst}:\n{payload.get("text", "")}'.strip()
         if kind == event_module.EventKind.ERROR and self._wants('errors'):
-            return f'{desk}: a turn failed: {payload.get("error")}'
+            return f'{analyst}: a turn failed: {payload.get("error")}'
         return None
 
     def wants_daily_summaries(self) -> bool:
@@ -94,17 +96,17 @@ class NotificationFormatter:
 
     def _report(
         self,
-        desk: str,
+        analyst: str,
         payload: dict,
         trigger_source: str | None,
         trigger_text: str | None,
     ) -> str | None:
-        """Describes what a desk said when it woke on its own, such as at a scheduled check.
+        """Describes what an analyst said when it woke on its own, such as at a scheduled check.
 
         Args:
-            desk (str): The desk.
+            analyst (str): The analyst.
             payload (dict): The text event's payload.
-            trigger_source (str | None): What woke the desk.
+            trigger_source (str | None): What woke the analyst.
             trigger_text (str | None): The trigger's text.
 
         Returns:
@@ -114,4 +116,4 @@ class NotificationFormatter:
             return None
         if trigger_text is not None and trigger_text.strip().startswith('/'):
             return None
-        return f'{desk} ({trigger_source.replace("_", " ")}):\n{payload.get("text", "")}'
+        return f'{analyst} ({trigger_source.replace("_", " ")}):\n{payload.get("text", "")}'

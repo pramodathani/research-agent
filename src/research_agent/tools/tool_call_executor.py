@@ -42,15 +42,15 @@ class CompletedCall:
 
 
 class ToolCallExecutor:
-    """Runs a desk's tool calls through the loop guard and the registry.
+    """Runs an analyst's tool calls through the loop guard and the registry.
 
     Attributes:
-        tool_registry: The desk's tools.
+        tool_registry: The analyst's tools.
     """
 
     def __init__(
         self,
-        desk_name: str,
+        analyst_name: str,
         tool_registry: tool_registry_module.ToolRegistry,
         event_bus: event_bus_module.EventBus,
         loop_guard: loop_guard_module.LoopGuard,
@@ -59,13 +59,13 @@ class ToolCallExecutor:
         """Creates the executor.
 
         Args:
-            desk_name (str): The desk the calls belong to, used to tag events.
-            tool_registry (tool_registry_module.ToolRegistry): The desk's tools.
+            analyst_name (str): The analyst the calls belong to, used to tag events.
+            tool_registry (tool_registry_module.ToolRegistry): The analyst's tools.
             event_bus (event_bus_module.EventBus): Where calls and results are published.
             loop_guard (loop_guard_module.LoopGuard): The guard against repeated identical calls.
             permission_gate (permission_gate_module.PermissionGate | None): Holds calls that need the user's permission, or None when none do.
         """
-        self._desk_name = desk_name
+        self._analyst_name = analyst_name
         self._permission_gate = permission_gate
         self._completed: dict[str, list[CompletedCall]] = {}
         self.tool_registry = tool_registry
@@ -105,9 +105,9 @@ class ToolCallExecutor:
                 self._loop_guard.refusal_text(call)
             )
         elif gate is not None and gate.needs_permission(
-            self._desk_name, call.name
+            self._analyst_name, call.name
         ):
-            result = gate.hold(self._desk_name, call)
+            result = gate.hold(self._analyst_name, call)
         else:
             result = await self.tool_registry.run(call)
         self._remember(trigger.trigger_id, call, result)
@@ -118,8 +118,8 @@ class ToolCallExecutor:
             'is_error': result.is_error,
             'text': result.text,
         }
-        if result.picture_desk_path is not None:
-            payload['picture_path'] = result.picture_desk_path
+        if result.picture_analyst_path is not None:
+            payload['picture_path'] = result.picture_analyst_path
         self._publish(event_module.EventKind.TOOL_RESULT, payload)
         return result
 
@@ -165,12 +165,12 @@ class ToolCallExecutor:
         )
 
     def _publish(self, kind: event_module.EventKind, payload: dict) -> None:
-        """Publishes an event from this desk.
+        """Publishes an event from this analyst.
 
         Args:
             kind (event_module.EventKind): What happened.
             payload (dict): The event's details.
         """
         self._event_bus.publish(
-            event_module.Event.now(kind, self._desk_name, payload)
+            event_module.Event.now(kind, self._analyst_name, payload)
         )

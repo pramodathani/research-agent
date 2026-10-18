@@ -1,8 +1,8 @@
-"""Commands a user types to a desk, such as /status, answered by code with no model.
+"""Commands a user types to an analyst, such as /status, answered by code with no model.
 
 Typical usage example:
 
-  commands = SlashCommands(desk, 'dry_run')
+  commands = SlashCommands(analyst, 'dry_run')
   reply = await commands.handle('/status')
 """
 
@@ -23,7 +23,7 @@ from research_agent.subagents import subagent_library as subagent_library_module
 from research_agent.tools import tool_registry as tool_registry_module
 
 if TYPE_CHECKING:
-    from research_agent.runtime import desk_runtime
+    from research_agent.runtime import analyst_runtime
 
 _INSTANT_COMMANDS = (
     '/help',
@@ -72,7 +72,7 @@ class CommandHelp:
 _COMMAND_HELP = (
     CommandHelp(
         '/status',
-        'what the desk is doing and which models are ready',
+        'what the analyst is doing and which models are ready',
     ),
     CommandHelp(
         '/think',
@@ -120,19 +120,19 @@ _COMMAND_HELP = (
     ),
     CommandHelp(
         '/tools [full]',
-        'the tools the desk can call',
+        'the tools the analyst can call',
     ),
     CommandHelp(
         '/skills',
-        'the skills the desk can follow',
+        'the skills the analyst can follow',
     ),
     CommandHelp(
         '/subagents',
-        "the desk's subagents and today's runs",
+        "the analyst's subagents and today's runs",
     ),
     CommandHelp(
         '/btw <question>',
-        "ask a side question; it is not kept in the desk's conversation",
+        "ask a side question; it is not kept in the analyst's conversation",
     ),
     CommandHelp(
         '/stop',
@@ -148,7 +148,7 @@ _COMMAND_HELP = (
     ),
     CommandHelp(
         '/<skill-name> ...',
-        'ask the desk to follow one of its skills',
+        'ask the analyst to follow one of its skills',
     ),
     CommandHelp(
         '/help',
@@ -159,12 +159,12 @@ _COMMAND_HELP = (
 
 @dataclasses.dataclass(frozen=True)
 class CommandParts:
-    """The parts of the gateway some commands read, beyond the desk itself.
+    """The parts of the gateway some commands read, beyond the analyst itself.
 
     Attributes:
-        tool_registry: The desk's tools, listed by /tools, or None.
-        subagent_library: The subagents the desk can delegate to, listed by /subagents, or None.
-        journal_reader: The desk's journal, read by /subagents, or None.
+        tool_registry: The analyst's tools, listed by /tools, or None.
+        subagent_library: The subagents the analyst can delegate to, listed by /subagents, or None.
+        journal_reader: The analyst's journal, read by /subagents, or None.
     """
 
     tool_registry: tool_registry_module.ToolRegistry | None = None
@@ -173,22 +173,22 @@ class CommandParts:
 
 
 class SlashCommands:
-    """The commands of one desk."""
+    """The commands of one analyst."""
 
     def __init__(
         self,
-        desk: desk_runtime.DeskRuntime,
+        analyst: analyst_runtime.AnalystRuntime,
         skill_library: skill_library_module.SkillLibrary | None = None,
         parts: CommandParts | None = None,
     ):
-        """Creates the commands for a desk.
+        """Creates the commands for an analyst.
 
         Args:
-            desk (desk_runtime.DeskRuntime): The desk the commands act on.
-            skill_library (skill_library_module.SkillLibrary | None): The desk's skills, each of which can be invoked as /<skill-name>, or None.
+            analyst (analyst_runtime.AnalystRuntime): The analyst the commands act on.
+            skill_library (skill_library_module.SkillLibrary | None): The analyst's skills, each of which can be invoked as /<skill-name>, or None.
             parts (CommandParts | None): The tools, subagents and journal some commands read, or None when none are available.
         """
-        self._desk = desk
+        self._analyst = analyst
         self._skill_library = skill_library
         self._parts = parts or CommandParts()
         self._background_command: str | None = None
@@ -236,7 +236,7 @@ class SlashCommands:
         return words[0].split('@')[0].lower()
 
     def is_instant(self, text: str) -> bool:
-        """Says whether a command only reads the desk, so it can be answered at once instead of waiting for the running turn.
+        """Says whether a command only reads the analyst, so it can be answered at once instead of waiting for the running turn.
 
         Args:
             text (str): The message.
@@ -247,7 +247,7 @@ class SlashCommands:
         return self.command_name(text) in _INSTANT_COMMANDS
 
     def is_background(self, text: str) -> bool:
-        """Says whether a command asks a model and runs beside the desk's turn, one at a time.
+        """Says whether a command asks a model and runs beside the analyst's turn, one at a time.
 
         Args:
             text (str): The message.
@@ -370,14 +370,14 @@ class SlashCommands:
         lines.extend(
             [
                 '',
-                '/help, /status, /usage, /context, /tools, /skills and /subagents answer at once, even while the desk is working.',
-                '/btw runs beside the desk, without waiting for or interrupting its turn.',
+                '/help, /status, /usage, /context, /tools, /skills and /subagents answer at once, even while the analyst is working.',
+                '/btw runs beside the analyst, without waiting for or interrupting its turn.',
             ]
         )
         return '\n'.join(lines)
 
     async def _status(self, argument: str) -> str:
-        """Describes the desk's state and its models.
+        """Describes the analyst's state and its models.
 
         Args:
             argument (str): Ignored.
@@ -387,8 +387,8 @@ class SlashCommands:
         """
         del argument
         lines = [
-            f'Desk: {self._desk.name}',
-            f'State: {self._desk.state}, paused: {"yes" if self._desk.paused else "no"}, triggers waiting: {self._desk.queued_count}',
+            f'Analyst: {self._analyst.name}',
+            f'State: {self._analyst.state}, paused: {"yes" if self._analyst.paused else "no"}, triggers waiting: {self._analyst.queued_count}',
         ]
         router = self._router()
         if router is None:
@@ -403,7 +403,7 @@ class SlashCommands:
         return '\n'.join(lines)
 
     async def _new(self, argument: str) -> str:
-        """Forgets the desk's conversation.
+        """Forgets the analyst's conversation.
 
         Args:
             argument (str): Ignored.
@@ -412,7 +412,7 @@ class SlashCommands:
             str: A confirmation.
         """
         del argument
-        await self._desk.turn_runner.reset()
+        await self._analyst.turn_runner.reset()
         router = self._router()
         if router is not None and router.session_id is not None:
             return f'Started a fresh conversation, session {router.session_id}. The workspace files and Memory.md still apply.'
@@ -430,10 +430,10 @@ class SlashCommands:
         del argument
         trigger = trigger_module.Trigger.now(
             trigger_module.TriggerSource.USER_MESSAGE,
-            self._desk.name,
+            self._analyst.name,
             '/compact',
         )
-        return await self._desk.turn_runner.compact(trigger)
+        return await self._analyst.turn_runner.compact(trigger)
 
     async def _usage(self, argument: str) -> str:
         """Shows today's model usage.
@@ -445,13 +445,13 @@ class SlashCommands:
             str: The usage, or a note that no tracker is running.
         """
         del argument
-        tracker = self._desk.usage_tracker
+        tracker = self._analyst.usage_tracker
         if tracker is None:
             return 'Usage is not being tracked on this gateway.'
-        return tracker.summary_text(self._desk.name)
+        return tracker.summary_text(self._analyst.name)
 
     async def _rollover(self, argument: str) -> str:
-        """Rolls the desk's session over now.
+        """Rolls the analyst's session over now.
 
         Args:
             argument (str): Ignored.
@@ -460,7 +460,7 @@ class SlashCommands:
             str: What happened.
         """
         del argument
-        return await self._desk.roll_over()
+        return await self._analyst.roll_over()
 
     async def _model(self, argument: str) -> str:
         """Shows or changes which model is tried first.
@@ -473,7 +473,7 @@ class SlashCommands:
         """
         router = self._router()
         if router is None:
-            return 'This desk has no models connected.'
+            return 'This analyst has no models connected.'
         if argument:
             preferred = None if argument.lower() == 'auto' else argument
             try:
@@ -488,7 +488,7 @@ class SlashCommands:
         )
 
     async def _think(self, argument: str) -> str:
-        """Shows or changes how hard the desk's models think.
+        """Shows or changes how hard the analyst's models think.
 
         Args:
             argument (str): Empty to show, a level from THINKING_LEVELS to set it, or "default" for research_agent.toml's settings.
@@ -498,7 +498,7 @@ class SlashCommands:
         """
         router = self._router()
         if router is None:
-            return 'This desk has no models connected.'
+            return 'This analyst has no models connected.'
         level = argument.lower()
         if level:
             levels = ', '.join(turn_runner_module.THINKING_LEVELS)
@@ -519,7 +519,7 @@ class SlashCommands:
         return '\n'.join(lines)
 
     async def _btw(self, argument: str) -> str:
-        """Answers a side question from the desk's conversation without adding it to the conversation.
+        """Answers a side question from the analyst's conversation without adding it to the conversation.
 
         Args:
             argument (str): The question.
@@ -531,17 +531,15 @@ class SlashCommands:
             return 'Write the question after /btw, such as: /btw why did you sell INFY?'
         router = self._router()
         if router is None:
-            return 'This desk has no models connected.'
-        if self._desk.paused:
-            return (
-                'The desk is paused, so no model was asked. Send /resume first.'
-            )
+            return 'This analyst has no models connected.'
+        if self._analyst.paused:
+            return 'The analyst is paused, so no model was asked. Send /resume first.'
         return await self._one_at_a_time(
             '/btw', self._ask_side_question, argument
         )
 
     async def _ask_side_question(self, question: str) -> str:
-        """Asks the desk's models the side question.
+        """Asks the analyst's models the side question.
 
         Args:
             question (str): The question.
@@ -551,12 +549,12 @@ class SlashCommands:
         """
         router = self._router()
         if router is None:
-            return 'This desk has no models connected.'
+            return 'This analyst has no models connected.'
         try:
             backend_name, answer = await router.side_question(question)
         except backend_module.BackendUnavailableError as error:
             return f'No model could answer: {error}'
-        return f"Side answer from {backend_name}, not kept in the desk's conversation:\n{answer}"
+        return f"Side answer from {backend_name}, not kept in the analyst's conversation:\n{answer}"
 
     async def _one_at_a_time(
         self,
@@ -564,7 +562,7 @@ class SlashCommands:
         work: Callable[[str], Awaitable[str]],
         argument: str,
     ) -> str:
-        """Runs a background command unless another is still running on this desk.
+        """Runs a background command unless another is still running on this analyst.
 
         Args:
             name (str): The command, such as "/btw", named in the reply to a second request.
@@ -583,7 +581,7 @@ class SlashCommands:
             self._background_command = None
 
     async def _pause(self, argument: str) -> str:
-        """Pauses the desk.
+        """Pauses the analyst.
 
         Args:
             argument (str): Ignored.
@@ -592,11 +590,11 @@ class SlashCommands:
             str: A confirmation.
         """
         del argument
-        self._desk.paused = True
-        return 'Paused. The desk will not ask any model until /resume. Commands still work.'
+        self._analyst.paused = True
+        return 'Paused. The analyst will not ask any model until /resume. Commands still work.'
 
     async def _resume(self, argument: str) -> str:
-        """Resumes the desk.
+        """Resumes the analyst.
 
         Args:
             argument (str): Ignored.
@@ -605,7 +603,7 @@ class SlashCommands:
             str: A confirmation.
         """
         del argument
-        self._desk.paused = False
+        self._analyst.paused = False
         return 'Resumed.'
 
     async def _context(self, argument: str) -> str:
@@ -618,7 +616,7 @@ class SlashCommands:
             str: The window's size and what fills it, or a note that no turn has run yet.
         """
         del argument
-        usage = self._desk.turn_runner.context_usage()
+        usage = self._analyst.turn_runner.context_usage()
         if usage is None:
             return 'No model has reported its context window since the gateway started. Each one reports it at the end of a turn.'
         how = 'measured by the model' if usage.measured else 'estimated'
@@ -639,17 +637,17 @@ class SlashCommands:
         return '\n'.join(lines)
 
     async def _tools(self, argument: str) -> str:
-        """Lists the tools the desk can call.
+        """Lists the tools the analyst can call.
 
         Args:
             argument (str): "full" for whole descriptions; anything else gives the first sentence of each.
 
         Returns:
-            str: One tool per line, or a note that the desk has no tools.
+            str: One tool per line, or a note that the analyst has no tools.
         """
         registry = self._parts.tool_registry
         if registry is None or not registry.tool_names:
-            return 'This desk has no tools.'
+            return 'This analyst has no tools.'
         full = argument.lower() == _FULL
         lines = [
             f'{len(registry.tool_names)} tools:',
@@ -665,7 +663,7 @@ class SlashCommands:
         return '\n'.join(lines)
 
     async def _skills(self, argument: str) -> str:
-        """Lists the desk's skills, the user's and its own, and the skills that cannot be used here.
+        """Lists the analyst's skills, the user's and its own, and the skills that cannot be used here.
 
         Args:
             argument (str): Ignored.
@@ -676,7 +674,7 @@ class SlashCommands:
         del argument
         library = self._skill_library
         if library is None:
-            return 'This desk has no skills.'
+            return 'This analyst has no skills.'
         yours = []
         own = []
         for skill in library.available():
@@ -690,15 +688,15 @@ class SlashCommands:
             missing = ', '.join(hidden_skill.missing)
             hidden.append(f'- {hidden_skill.skill.name}: needs {missing}')
         if not yours and not own and not hidden:
-            return 'This desk has no skills yet.'
+            return 'This analyst has no skills yet.'
         lines = []
         self._add_section(lines, 'Your skills:', yours)
-        self._add_section(lines, "The desk's own skills:", own)
+        self._add_section(lines, "The analyst's own skills:", own)
         self._add_section(lines, 'Skills that cannot be used here:', hidden)
         return '\n'.join(lines)
 
     async def _subagents(self, argument: str) -> str:
-        """Lists the subagents the desk can delegate to, and today's subagent runs.
+        """Lists the subagents the analyst can delegate to, and today's subagent runs.
 
         Args:
             argument (str): Ignored.
@@ -722,11 +720,11 @@ class SlashCommands:
         self._add_section(lines, 'Subagents:', definitions)
         self._add_section(lines, 'Runs today:', self._subagent_runs())
         if not lines:
-            return 'This desk has no subagents and ran none today.'
+            return 'This analyst has no subagents and ran none today.'
         return '\n'.join(lines)
 
     def _subagent_runs(self) -> list[str]:
-        """Describes today's subagent runs from the desk's journal, oldest first.
+        """Describes today's subagent runs from the analyst's journal, oldest first.
 
         Returns:
             list[str]: One line per run; a run with no finish event is shown as running.
@@ -799,12 +797,12 @@ class SlashCommands:
         return first_line[: end + 1]
 
     def _router(self) -> model_router.ModelRouter | None:
-        """The desk's model router, when it has one.
+        """The analyst's model router, when it has one.
 
         Returns:
-            model_router.ModelRouter | None: The router, or None for a desk without models.
+            model_router.ModelRouter | None: The router, or None for an analyst without models.
         """
-        runner = self._desk.turn_runner
+        runner = self._analyst.turn_runner
         if isinstance(runner, model_router.ModelRouter):
             return runner
         return None

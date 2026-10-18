@@ -14,7 +14,7 @@ from research_agent.terminal.screens import page_catalogue
 
 
 class PageCommands(command.Provider):
-    """Offers every page, and switching desk, model and theme, in the command palette."""
+    """Offers every page, and switching analyst, model and theme, in the command palette."""
 
     async def search(self, query: str) -> command.Hits:
         """Finds the pages and actions that match the typed text.
@@ -78,16 +78,16 @@ class PageCommands(command.Provider):
         if chat is not None:
             actions.append(
                 (
-                    'Switch desk',
-                    chat.action_pick_desk,
-                    'show another desk in the chat',
+                    'Switch analyst',
+                    chat.action_pick_analyst,
+                    'show another analyst in the chat',
                 )
             )
             actions.append(
                 (
                     'Choose model',
                     chat.action_pick_model,
-                    'the model the desk tries first',
+                    'the model the analyst tries first',
                 )
             )
         return actions

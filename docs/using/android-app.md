@@ -15,13 +15,13 @@ At up to 760 pixels wide, the web page switches to a phone layout, so the same l
 
 | Part | On the phone |
 |---|---|
-| Header | ☰ on the left, the desk's name in the centre (tap it to switch desks), a short **DRY** or **LIVE** badge, the connection dot, and the details button |
+| Header | ☰ on the left, the analyst's name in the centre (tap it to switch analysts), a short **DRY** or **LIVE** badge, the connection dot, and the details button |
 | ☰ menu | A drawer that slides in from the left with every page, the theme switch and **Forget token** |
-| Chat | Your messages on the right in bubbles, the desk's answers full width, as in the Claude app |
+| Chat | Your messages on the right in bubbles, the analyst's answers full width, as in the Claude app |
 | Message box | A rounded card at the bottom: the text on top, then **+** to attach, the model chip, the microphone and a round send button. Enter adds a new line; the send button sends |
-| Details | The side panel's cards (desk, model, context, funds, profit and loss, orders, tools, outputs) slide up as a sheet from the bottom |
+| Details | The side panel's cards (analyst, model, context, funds, profit and loss, orders, tools, outputs) slide up as a sheet from the bottom |
 | Back button | Closes the drawer or the sheet first, then goes back a page; from the chat it puts the app in the background |
-| Files and links | A document or picture from a desk opens in the phone's viewer for its type; a link opens in an in-app browser sheet |
+| Files and links | A document or picture from an analyst opens in the phone's viewer for its type; a link opens in an in-app browser sheet |
 
 The app opens on the chat. The microphone uses Android's speech recognizer, which on most phones is Google's speech service: the words appear in the box as you speak, and listening stops when you pause or tap the microphone again. Android asks for the microphone the first time.
 
@@ -94,16 +94,16 @@ Open **Research Agent** on the phone. The first page asks for the gateway's Tail
 |---|---|
 | `fills` | A broker order finished, with the quantity and price |
 | `rejections` | The risk engine refused an order, with its reasons |
-| `model_switches` | A desk moved to another model |
+| `model_switches` | An analyst moved to another model |
 | `job_results` | A scheduled job finished |
-| `desk_reports` | What a desk said when it woke on its own, such as at a scheduled check |
-| `messages` | A desk's `send_message`, marked when urgent |
+| `analyst_reports` | What an analyst said when it woke on its own, such as at a scheduled check |
+| `messages` | An analyst's `send_message`, marked when urgent |
 | `alerts` | A price alert fired |
-| `halts` | A desk was halted, or the kill switch fired |
+| `halts` | An analyst was halted, or the kill switch fired |
 | `errors` | A turn failed |
-| `requests` | A desk asks a question or presents a plan, or an action waits for your permission |
+| `requests` | An analyst asks a question or presents a plan, or an action waits for your permission |
 
-Each notification is titled with its desk, and tapping it opens that desk's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
+Each notification is titled with its analyst, and tapping it opens that analyst's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
 
 **Settings → Phones** lists the registered phones, each with **Send test** and **Remove**. A phone that uninstalls the app is removed by itself the next time Firebase reports its token as gone.
 

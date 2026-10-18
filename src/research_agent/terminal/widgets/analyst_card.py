@@ -1,9 +1,9 @@
-"""The side panel's Desk card: the desk's name, state, waiting triggers, exchanges and session.
+"""The side panel's Analyst card: the analyst's name, state, waiting triggers, exchanges and session.
 
 Typical usage example:
 
-  card = DeskCard()
-  card.show(desk_summary)
+  card = AnalystCard()
+  card.show(analyst_summary)
 """
 
 from typing import Any
@@ -13,8 +13,8 @@ from textual.content import Content
 from research_agent.terminal.widgets import side_card
 
 
-class DeskCard(side_card.SideCard):
-    """The Desk card."""
+class AnalystCard(side_card.SideCard):
+    """The Analyst card."""
 
     def __init__(self, collapsed: bool = False):
         """Creates the card.
@@ -22,22 +22,22 @@ class DeskCard(side_card.SideCard):
         Args:
             collapsed (bool): Whether it starts folded.
         """
-        super().__init__('desk', 'Desk', collapsed=collapsed)
+        super().__init__('analyst', 'Analyst', collapsed=collapsed)
 
-    def show(self, desk: dict[str, Any] | None) -> None:
-        """Shows the desk's state.
+    def show(self, analyst: dict[str, Any] | None) -> None:
+        """Shows the analyst's state.
 
         Args:
-            desk (dict[str, Any] | None): The desk summary, or None while loading.
+            analyst (dict[str, Any] | None): The analyst summary, or None while loading.
         """
-        if desk is None:
+        if analyst is None:
             self.show_body(self.note('Loading…'))
             return
-        state = str(desk.get('state', ''))
-        if desk.get('paused'):
+        state = str(analyst.get('state', ''))
+        if analyst.get('paused'):
             state += ', paused'
         state_value = Content(state)
-        if desk.get('state') != 'idle':
+        if analyst.get('state') != 'idle':
             state_value = Content.from_markup(
                 '[$warning]$state[/]', state=state
             )
@@ -46,7 +46,7 @@ class DeskCard(side_card.SideCard):
                 [
                     (
                         'Name',
-                        desk.get('name', ''),
+                        analyst.get('name', ''),
                     ),
                     (
                         'State',
@@ -54,15 +54,15 @@ class DeskCard(side_card.SideCard):
                     ),
                     (
                         'Waiting triggers',
-                        str(desk.get('queued', 0)),
+                        str(analyst.get('queued', 0)),
                     ),
                     (
                         'Exchanges',
-                        str(desk.get('exchanges', 0)),
+                        str(analyst.get('exchanges', 0)),
                     ),
                     (
                         'Session',
-                        str(desk.get('session_id') or '—'),
+                        str(analyst.get('session_id') or '—'),
                     ),
                 ]
             )

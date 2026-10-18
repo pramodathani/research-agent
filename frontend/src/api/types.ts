@@ -1,7 +1,7 @@
 /** One event from the gateway's event bus, as the journal and the live stream carry it. */
 export interface AgentEvent {
   kind: string;
-  desk: string | null;
+  analyst: string | null;
   payload: Record<string, unknown>;
   created_at: string;
 }
@@ -9,21 +9,21 @@ export interface AgentEvent {
 /** A file sent with a chat message, as the gateway stores it. */
 export interface Attachment {
   attachment_id: string;
-  desk: string;
+  analyst: string;
   kind: 'image' | 'document';
   file_name: string;
   media_type: string;
   size_bytes: number;
-  desk_path: string;
-  text_desk_path: string | null;
+  analyst_path: string;
+  text_analyst_path: string | null;
   text_characters: number | null;
   page_count: number | null;
   problem: string;
   created_at: string;
 }
 
-/** One desk's state, as GET /api/desks describes it. */
-export interface DeskSummary {
+/** One analyst's state, as GET /api/analysts describes it. */
+export interface AnalystSummary {
   name: string;
   state: string;
   paused: boolean;
@@ -33,12 +33,12 @@ export interface DeskSummary {
   last_model: string | null;
   session_id: string | null;
   exchanges: number;
-  backends?: DeskBackend[];
+  backends?: AnalystBackend[];
   persona?: string | null;
 }
 
-/** One backend a desk can use, and the model behind it. */
-export interface DeskBackend {
+/** One backend an analyst can use, and the model behind it. */
+export interface AnalystBackend {
   name: string;
   kind: string;
   model: string;
@@ -64,16 +64,16 @@ export interface ContextUsage {
   recorded_at: string;
 }
 
-/** The answer of GET /api/desks/{desk}/context. */
+/** The answer of GET /api/analysts/{analyst}/context. */
 export interface ContextDocument {
-  desk: string;
+  analyst: string;
   usage: ContextUsage | null;
   tools: string[];
 }
 
-/** The answer of GET /api/desks. */
-export interface DesksDocument {
-  desks: DeskSummary[];
+/** The answer of GET /api/analysts. */
+export interface AnalystsDocument {
+  analysts: AnalystSummary[];
 }
 
 /** The answer of a journal route. */
@@ -82,7 +82,7 @@ export interface JournalDocument {
   events: AgentEvent[];
 }
 
-/** One session in a desk's list. */
+/** One session in an analyst's list. */
 export interface SessionEntry {
   session_id: string;
   exchanges: number;
@@ -102,7 +102,7 @@ export interface DailySummary {
   text: string;
 }
 
-/** One of the desk's notes files. */
+/** One of the analyst's notes files. */
 export interface NotesFile {
   file: string;
   text: string;
@@ -118,7 +118,7 @@ export interface SearchHit {
 /** One file the user may edit. */
 export interface EditableFile {
   name: string;
-  desk: string | null;
+  analyst: string | null;
   exists: boolean;
   characters: number;
 }
@@ -126,7 +126,7 @@ export interface EditableFile {
 /** One proposed change to a user file, with the difference it would make. */
 export interface Proposal {
   proposal_id: string;
-  desk: string;
+  analyst: string;
   file_name: string;
   content: string;
   reason: string;
@@ -170,7 +170,7 @@ export interface NewJob {
   command: string | null;
 }
 
-/** One skill the desk can use, with how often it was used. */
+/** One skill the analyst can use, with how often it was used. */
 export interface SkillEntry {
   name: string;
   description: string;
@@ -220,14 +220,14 @@ export interface PackageEntry {
   has_app: boolean;
 }
 
-/** One checkpoint of a desk's own files. */
+/** One checkpoint of an analyst's own files. */
 export interface CheckpointEntry {
   checkpoint_id: string;
   created_at: string;
   reason: string;
 }
 
-/** One backend's usage today on one desk. */
+/** One backend's usage today on one analyst. */
 export interface BackendUsage {
   calls: number;
   prompt_tokens: number;
@@ -239,7 +239,7 @@ export interface BackendUsage {
 
 /** The answer of GET /api/usage. */
 export interface UsageDocument {
-  desks: Record<string, Record<string, BackendUsage>>;
+  analysts: Record<string, Record<string, BackendUsage>>;
   rate_limits: Record<string, Record<string, unknown>>;
 }
 
@@ -257,12 +257,12 @@ export interface DevicesDocument {
   devices: PhoneDevice[];
 }
 
-/** A Telegram chat the desks obey. */
+/** A Telegram chat the analysts obey. */
 export interface PairedChat {
   chat_id: number;
   name: string;
   paired_at: string;
-  desk: string;
+  analyst: string;
 }
 
 /** A Telegram chat waiting for its code to be approved. */
@@ -280,7 +280,7 @@ export interface TelegramStatus {
   state: string;
   error: string;
   username: string;
-  default_desk: string;
+  default_analyst: string;
   notifications: string[];
   paired: PairedChat[];
   pending: PendingPairing[];
@@ -301,14 +301,14 @@ export interface AppEntry {
   unit_error: string;
 }
 
-/** One choice in a desk's question. */
+/** One choice in an analyst's question. */
 export interface RequestOption {
   label: string;
   description: string;
   preview: string | null;
 }
 
-/** One question in a desk's question request. */
+/** One question in an analyst's question request. */
 export interface RequestQuestion {
   question: string;
   header: string;
@@ -322,8 +322,8 @@ export interface QuestionAnswer {
   other: string;
 }
 
-/** One slash command or skill a desk accepts, for the composer's command menu. */
-export interface DeskCommand {
+/** One slash command or skill an analyst accepts, for the composer's command menu. */
+export interface AnalystCommand {
   name: string;
   usage: string;
   description: string;
@@ -331,16 +331,16 @@ export interface DeskCommand {
   runs: 'at_once' | 'beside' | 'queued';
 }
 
-/** A desk's slash commands and usable skills. */
+/** An analyst's slash commands and usable skills. */
 export interface CommandsDocument {
-  desk: string;
-  commands: DeskCommand[];
+  analyst: string;
+  commands: AnalystCommand[];
 }
 
-/** A desk's question, plan or permission request to the user. */
+/** An analyst's question, plan or permission request to the user. */
 export interface UserRequest {
   request_id: string;
-  desk: string;
+  analyst: string;
   kind: 'question' | 'plan' | 'permission';
   content: {
     questions?: RequestQuestion[];
@@ -365,9 +365,9 @@ export interface UserRequest {
   expires_at: string | null;
 }
 
-/** A standing permission: a desk may use a tool without asking. */
+/** A standing permission: an analyst may use a tool without asking. */
 export interface PermissionGrant {
-  desk: string;
+  analyst: string;
   tool_name: string;
   granted_at: string;
 }

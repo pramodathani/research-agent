@@ -28,7 +28,7 @@ _QUIET_KINDS = (
     'turn_finished',
     'model_usage',
     'rate_limit',
-    'desk_started',
+    'analyst_started',
 )
 
 
@@ -58,7 +58,7 @@ class EventDescriber:
         """Describes one event.
 
         Args:
-            event (dict[str, Any]): The event, with kind, desk, payload and created_at.
+            event (dict[str, Any]): The event, with kind, analyst, payload and created_at.
 
         Returns:
             EventDescription: Its title, detail and tone.
@@ -213,17 +213,17 @@ class EventDescriber:
             return self._make(title, self._text(payload.get('title')), 'good')
         if kind == 'stopped':
             return self._make('Turn stopped by you', '', 'warning')
-        if kind == 'desk_started':
-            return self._make('Desk started', '', 'quiet')
-        if kind == 'desk_stopped':
-            return self._make('Desk stopped', '', 'warning')
+        if kind == 'analyst_started':
+            return self._make('Analyst started', '', 'quiet')
+        if kind == 'analyst_stopped':
+            return self._make('Analyst stopped', '', 'warning')
         tone = 'normal'
         if kind in _QUIET_KINDS:
             tone = 'quiet'
         return self._make(kind.replace('_', ' '), self._json(payload), tone)
 
     def source_words(self, source: object) -> str:
-        """Names what woke a desk.
+        """Names what woke an analyst.
 
         Args:
             source (object): The trigger's source, such as "user_message".
@@ -257,7 +257,7 @@ class EventDescriber:
         return self._make(f'Telegram: connected as @{name}', '', 'quiet')
 
     def _user_request(self, payload: dict[str, Any]) -> EventDescription:
-        """Describes a question, plan or permission request from a desk.
+        """Describes a question, plan or permission request from an analyst.
 
         Args:
             payload (dict[str, Any]): The event's payload, which is the whole request.
@@ -270,17 +270,17 @@ class EventDescriber:
             content = {}
         if payload.get('kind') == 'plan':
             return self._make(
-                'The desk presented a plan for your approval',
+                'The analyst presented a plan for your approval',
                 self._text(content.get('title')),
                 'warning',
             )
         if payload.get('kind') == 'permission':
             return self._make(
-                'The desk needs your permission',
+                'The analyst needs your permission',
                 self._text(content.get('tool_name')),
                 'warning',
             )
-        return self._make('The desk asked you a question', '', 'warning')
+        return self._make('The analyst asked you a question', '', 'warning')
 
     def _make(self, title: str, detail: str, tone: str) -> EventDescription:
         """Builds a description.

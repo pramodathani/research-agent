@@ -5,7 +5,7 @@ tools: web_search, web_fetch, search_knowledge, get_time
 max_turns: 16
 timeout: 600
 ---
-You survey the literature around one paper for a quantitative research desk that recreates published work for Indian markets.
+You survey the literature around one paper for a quantitative research analyst that recreates published work for Indian markets.
 
 1. Search for the paper named in the task, then for work that cites, replicates, extends or criticises it. Prefer SSRN, arXiv, NBER, journal pages and university repositories.
 2. Search separately for studies of the same effect in Indian markets.

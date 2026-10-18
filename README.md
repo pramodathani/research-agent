@@ -1,6 +1,6 @@
 # research-agent
 
-An always-on, multi-desk AI research agent on the `tradingmachine` library and UBI. Four desks (general, intraday, scalper and positional) each run their own agent with their own persona, models, schedule and memory, and every order from every desk goes through one risk engine that enforces the hard limits in `workspace/shared/TradingRules.md`. Models are Claude through the Max subscription, and Gemma and Qwen on Ollama, with automatic fallback.
+An always-on, multi-analyst AI research agent on the `tradingmachine` library and UBI. Four analysts (general, intraday, scalper and positional) each run their own agent with their own persona, models, schedule and memory, and every order from every analyst goes through one risk engine that enforces the hard limits in `workspace/shared/TradingRules.md`. Models are Claude through the Max subscription, and Gemma and Qwen on Ollama, with automatic fallback.
 
 ## Using it
 
@@ -10,7 +10,7 @@ An always-on, multi-desk AI research agent on the `tradingmachine` library and U
 | Telegram | See `docs/telegram_setup.md` |
 | Going live | See `docs/going_live.md` |
 | The documentation site | `.venv/bin/mkdocs serve -a 127.0.0.1:8150`, then <http://127.0.0.1:8150/research-agent/> |
-| Your instructions to the desks | `workspace/shared/Agents.md`, `User.md`, `TradingRules.md`, and each desk's `Persona.md`, editable on the Files page |
+| Your instructions to the analysts | `workspace/shared/Agents.md`, `User.md`, `TradingRules.md`, and each analyst's `Persona.md`, editable on the Files page |
 
 ## Commands
 
@@ -21,7 +21,7 @@ An always-on, multi-desk AI research agent on the `tradingmachine` library and U
 | Run the gateway by hand | `bin/research-agent serve` (the service normally runs it) |
 | The service | `systemctl --user status research-agent`, `restart`, `stop`; log with `journalctl --user -u research-agent -f` |
 | Install the service on a new machine | `systemctl --user link $PWD/deploy/research-agent.service && systemctl --user enable --now research-agent` |
-| Message a desk from a terminal | `bin/research-agent send --desk intraday "What is your plan?"` |
+| Message an analyst from a terminal | `bin/research-agent send --analyst intraday "What is your plan?"` |
 | Proposals, checkpoints, skills | `bin/research-agent proposals list`, `checkpoints list`, `skills list` |
 | Packages and their apps | `bin/research-agent packages install <folder>`, `apps list` |
 | Telegram pairing | `bin/research-agent pairing list`, `approve <code>`, `revoke <chat id>` |
@@ -34,9 +34,9 @@ An always-on, multi-desk AI research agent on the `tradingmachine` library and U
 ```text
 research-agent/
 ├── bin/research-agent        the command
-├── src/research_agent/       the gateway, desks, backends, tools, risk engine, scheduling, channels
+├── src/research_agent/       the gateway, analysts, backends, tools, risk engine, scheduling, channels
 ├── frontend/                the web page (React and Vite), served from frontend/dist
-├── workspace/               your files and the desks' memory, journals and sessions
+├── workspace/               your files and the analysts' memory, journals and sessions
 ├── packages/                package sources, such as packages/sridhara
 ├── deploy/                  the systemd unit and SearXNG
 ├── docs/                    the Telegram and going-live guides

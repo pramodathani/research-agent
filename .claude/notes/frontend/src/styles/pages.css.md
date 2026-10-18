@@ -11,4 +11,4 @@ The styles of the individual pages.
 
 ## Trading removed, 2026-10-18
 
-The rules for the kill switch panel and the desk card's profit line were removed. `.alert-line` was renamed `.pairing-line`, because after the price alerts went its only users are the Telegram pairing rows on the Channels page.
+The rules for the kill switch panel and the analyst card's profit line were removed. `.alert-line` was renamed `.pairing-line`, because after the price alerts went its only users are the Telegram pairing rows on the Channels page.

@@ -1,11 +1,11 @@
 """Talks to a running gateway's HTTP routes, one method per route, as the web page's apiClient.ts does.
 
-Every request carries the access token as a Bearer header, and names the terminal program as the client, so the desks' requests answered here are recorded as answered "via terminal". A route that answers with an error raises GatewayError with the gateway's own explanation.
+Every request carries the access token as a Bearer header, and names the terminal program as the client, so the analysts' requests answered here are recorded as answered "via terminal". A route that answers with an error raises GatewayError with the gateway's own explanation.
 
 Typical usage example:
 
   async with GatewayClient('http://127.0.0.1:8140', token) as gateway:
-      desks = await gateway.desks()
+      analysts = await gateway.analysts()
       reply = await gateway.send_message('general', '/status')
 """
 
@@ -96,11 +96,11 @@ class GatewayClient:
         """Closes the client's connections."""
         await self._http.aclose()
 
-    def events_address(self, desk_name: str | None = None) -> str:
+    def events_address(self, analyst_name: str | None = None) -> str:
         """The WebSocket address of the event stream, with the token.
 
         Args:
-            desk_name (str | None): A desk to keep only that desk's events and events of no desk, or None for every event.
+            analyst_name (str | None): An analyst to keep only that analyst's events and events of no analyst, or None for every event.
 
         Returns:
             str: Such as ws://127.0.0.1:8140/ws/events?token=....
@@ -108,8 +108,8 @@ class GatewayClient:
         query = {
             'token': self._access_token,
         }
-        if desk_name is not None:
-            query['desk'] = desk_name
+        if analyst_name is not None:
+            query['analyst'] = analyst_name
         address = self.base_url.replace('http', 'ws', 1)
         return f'{address}/ws/events?{urllib.parse.urlencode(query)}'
 
@@ -117,65 +117,67 @@ class GatewayClient:
         """Whether the gateway is up; this route needs no token.
 
         Returns:
-            dict[str, Any]: The status and each desk's state.
+            dict[str, Any]: The status and each analyst's state.
         """
         return await self._json('GET', '/api/health')
 
-    async def desks(self) -> dict[str, Any]:
-        """Every desk's state, models and session.
+    async def analysts(self) -> dict[str, Any]:
+        """Every analyst's state, models and session.
 
         Returns:
-            dict[str, Any]: The desks.
+            dict[str, Any]: The analysts.
         """
-        return await self._json('GET', '/api/desks')
+        return await self._json('GET', '/api/analysts')
 
-    async def desk(self, desk_name: str) -> dict[str, Any]:
-        """One desk's state, with its persona.
+    async def analyst(self, analyst_name: str) -> dict[str, Any]:
+        """One analyst's state, with its persona.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
-            dict[str, Any]: The desk's summary and Persona.md text.
-        """
-        return await self._json('GET', f'/api/desks/{self._part(desk_name)}')
-
-    async def desk_context(self, desk_name: str) -> dict[str, Any]:
-        """How full a desk's context window is, and its tools.
-
-        Args:
-            desk_name (str): The desk.
-
-        Returns:
-            dict[str, Any]: The desk, its usage snapshot or None, and its tool names.
+            dict[str, Any]: The analyst's summary and Persona.md text.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/context'
+            'GET', f'/api/analysts/{self._part(analyst_name)}'
         )
 
-    async def desk_commands(self, desk_name: str) -> dict[str, Any]:
-        """A desk's slash commands and usable skills.
+    async def analyst_context(self, analyst_name: str) -> dict[str, Any]:
+        """How full an analyst's context window is, and its tools.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
-            dict[str, Any]: The desk and its command entries.
+            dict[str, Any]: The analyst, its usage snapshot or None, and its tool names.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/commands'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/context'
+        )
+
+    async def analyst_commands(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's slash commands and usable skills.
+
+        Args:
+            analyst_name (str): The analyst.
+
+        Returns:
+            dict[str, Any]: The analyst and its command entries.
+        """
+        return await self._json(
+            'GET', f'/api/analysts/{self._part(analyst_name)}/commands'
         )
 
     async def send_message(
         self,
-        desk_name: str,
+        analyst_name: str,
         text: str,
         attachment_ids: Sequence[str] = (),
     ) -> str:
-        """Queues a message or /command for a desk; the reply arrives on the event stream.
+        """Queues a message or /command for an analyst; the reply arrives on the event stream.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             text (str): The message or command.
             attachment_ids (Sequence[str]): Uploads to send with it.
 
@@ -184,7 +186,7 @@ class GatewayClient:
         """
         answer = await self._json(
             'POST',
-            f'/api/desks/{self._part(desk_name)}/messages',
+            f'/api/analysts/{self._part(analyst_name)}/messages',
             body={
                 'text': text,
                 'attachment_ids': list(attachment_ids),
@@ -194,23 +196,23 @@ class GatewayClient:
 
     async def choose_model(
         self,
-        desk_name: str,
+        analyst_name: str,
         backend_name: str | None,
         model: str | None = None,
     ) -> dict[str, Any]:
-        """Makes a desk try one backend first, or go back to the configured order.
+        """Makes an analyst try one backend first, or go back to the configured order.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             backend_name (str | None): The backend, or None for the configured order.
             model (str | None): Another model of that backend's provider, or None for its configured model.
 
         Returns:
-            dict[str, Any]: The desk's new summary.
+            dict[str, Any]: The analyst's new summary.
         """
         return await self._json(
             'POST',
-            f'/api/desks/{self._part(desk_name)}/model',
+            f'/api/analysts/{self._part(analyst_name)}/model',
             body={
                 'backend': backend_name,
                 'model': model,
@@ -218,12 +220,12 @@ class GatewayClient:
         )
 
     async def upload_attachment(
-        self, desk_name: str, file_path: Path
+        self, analyst_name: str, file_path: Path
     ) -> dict[str, Any]:
-        """Uploads a file for a desk, to be named in a later message.
+        """Uploads a file for an analyst, to be named in a later message.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             file_path (Path): The file to upload.
 
         Returns:
@@ -232,34 +234,36 @@ class GatewayClient:
         with file_path.open('rb') as file:
             return await self._json(
                 'POST',
-                f'/api/desks/{self._part(desk_name)}/attachments',
+                f'/api/analysts/{self._part(analyst_name)}/attachments',
                 files={
                     'file': (file_path.name, file),
                 },
             )
 
     async def attachment_bytes(
-        self, desk_name: str, attachment_id: str
+        self, analyst_name: str, attachment_id: str
     ) -> bytes:
         """Downloads an attachment.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             attachment_id (str): The attachment's id.
 
         Returns:
             bytes: The file's contents.
         """
         return await self._bytes(
-            f'/api/desks/{self._part(desk_name)}/attachments/{self._part(attachment_id)}'
+            f'/api/analysts/{self._part(analyst_name)}/attachments/{self._part(attachment_id)}'
         )
 
-    async def picture_bytes(self, desk_name: str, picture_path: str) -> bytes:
-        """Downloads a picture from inside a desk's folder.
+    async def picture_bytes(
+        self, analyst_name: str, picture_path: str
+    ) -> bytes:
+        """Downloads a picture from inside an analyst's folder.
 
         Args:
-            desk_name (str): The desk.
-            picture_path (str): The picture's path relative to the desk folder.
+            analyst_name (str): The analyst.
+            picture_path (str): The picture's path relative to the analyst folder.
 
         Returns:
             bytes: The picture's contents.
@@ -268,37 +272,37 @@ class GatewayClient:
             self._part(segment) for segment in picture_path.split('/')
         )
         return await self._bytes(
-            f'/api/desks/{self._part(desk_name)}/pictures/{encoded}'
+            f'/api/analysts/{self._part(analyst_name)}/pictures/{encoded}'
         )
 
-    async def pause(self, desk_name: str) -> dict[str, Any]:
-        """Stops a desk asking models until it is resumed.
+    async def pause(self, analyst_name: str) -> dict[str, Any]:
+        """Stops an analyst asking models until it is resumed.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
-            dict[str, Any]: The desk's new summary.
+            dict[str, Any]: The analyst's new summary.
         """
         return await self._json(
-            'POST', f'/api/desks/{self._part(desk_name)}/pause'
+            'POST', f'/api/analysts/{self._part(analyst_name)}/pause'
         )
 
-    async def resume(self, desk_name: str) -> dict[str, Any]:
-        """Makes a paused desk answer again.
+    async def resume(self, analyst_name: str) -> dict[str, Any]:
+        """Makes a paused analyst answer again.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
-            dict[str, Any]: The desk's new summary.
+            dict[str, Any]: The analyst's new summary.
         """
         return await self._json(
-            'POST', f'/api/desks/{self._part(desk_name)}/resume'
+            'POST', f'/api/analysts/{self._part(analyst_name)}/resume'
         )
 
     async def requests(self, status: str = 'pending') -> list[dict[str, Any]]:
-        """The desks' questions, plans and permission requests.
+        """The analysts' questions, plans and permission requests.
 
         Args:
             status (str): "pending" for the ones waiting for an answer, or "all".
@@ -320,7 +324,7 @@ class GatewayClient:
         request_id: str,
         answers: Sequence[dict[str, Any]],
     ) -> dict[str, Any]:
-        """Answers a desk's questions.
+        """Answers an analyst's questions.
 
         Args:
             request_id (str): The request.
@@ -343,7 +347,7 @@ class GatewayClient:
         decision: str,
         feedback: str,
     ) -> dict[str, Any]:
-        """Approves a desk's plan or asks it to keep planning.
+        """Approves an analyst's plan or asks it to keep planning.
 
         Args:
             request_id (str): The request.
@@ -373,7 +377,7 @@ class GatewayClient:
         Args:
             request_id (str): The request.
             decision (str): "allow_once", "always_allow" or "deny".
-            reason (str): Why, sent to the desk with a denial.
+            reason (str): Why, sent to the analyst with a denial.
 
         Returns:
             dict[str, Any]: The request, with the call's result when it ran.
@@ -401,21 +405,21 @@ class GatewayClient:
         )
 
     async def permission_grants(self) -> list[dict[str, Any]]:
-        """The tools each desk may call without asking.
+        """The tools each analyst may call without asking.
 
         Returns:
-            list[dict[str, Any]]: The grants, each with desk, tool_name and granted_at.
+            list[dict[str, Any]]: The grants, each with analyst, tool_name and granted_at.
         """
         answer = await self._json('GET', '/api/permissions')
         return answer['grants']
 
     async def revoke_permission(
-        self, desk_name: str, tool_name: str
+        self, analyst_name: str, tool_name: str
     ) -> dict[str, Any]:
-        """Makes a desk ask again before calling a tool.
+        """Makes an analyst ask again before calling a tool.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             tool_name (str): The tool.
 
         Returns:
@@ -425,21 +429,21 @@ class GatewayClient:
             'POST',
             '/api/permissions/revoke',
             body={
-                'desk': desk_name,
+                'analyst': analyst_name,
                 'tool_name': tool_name,
             },
         )
 
-    async def desk_journal(
+    async def analyst_journal(
         self,
-        desk_name: str,
+        analyst_name: str,
         limit: int = _JOURNAL_LIMIT,
         day: str | None = None,
     ) -> dict[str, Any]:
-        """A desk's events of one day, oldest first.
+        """An analyst's events of one day, oldest first.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             limit (int): The most events to return, newest kept.
             day (str | None): The day as YYYY-MM-DD, or None for today.
 
@@ -453,12 +457,12 @@ class GatewayClient:
             parameters['day'] = day
         return await self._json(
             'GET',
-            f'/api/desks/{self._part(desk_name)}/journal',
+            f'/api/analysts/{self._part(analyst_name)}/journal',
             parameters=parameters,
         )
 
     async def journal(self, limit: int = _JOURNAL_LIMIT) -> dict[str, Any]:
-        """Today's events that belong to no desk, oldest first.
+        """Today's events that belong to no analyst, oldest first.
 
         Args:
             limit (int): The most events to return, newest kept.
@@ -474,24 +478,26 @@ class GatewayClient:
             },
         )
 
-    async def sessions(self, desk_name: str) -> dict[str, Any]:
-        """A desk's sessions.
+    async def sessions(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's sessions.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The current session id and every session with its exchange count.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/sessions'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/sessions'
         )
 
-    async def session(self, desk_name: str, session_id: str) -> dict[str, Any]:
+    async def session(
+        self, analyst_name: str, session_id: str
+    ) -> dict[str, Any]:
         """One session's exchanges.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             session_id (str): The session.
 
         Returns:
@@ -499,40 +505,40 @@ class GatewayClient:
         """
         return await self._json(
             'GET',
-            f'/api/desks/{self._part(desk_name)}/sessions/{self._part(session_id)}',
+            f'/api/analysts/{self._part(analyst_name)}/sessions/{self._part(session_id)}',
         )
 
-    async def summaries(self, desk_name: str) -> dict[str, Any]:
-        """A desk's daily summaries.
+    async def summaries(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's daily summaries.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The summaries, each with date and text.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/summaries'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/summaries'
         )
 
-    async def notes(self, desk_name: str) -> dict[str, Any]:
-        """A desk's notes files.
+    async def notes(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's notes files.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The notes, each with file and text.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/notes'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/notes'
         )
 
-    async def search(self, desk_name: str, keywords: str) -> dict[str, Any]:
-        """Searches a desk's memory.
+    async def search(self, analyst_name: str, keywords: str) -> dict[str, Any]:
+        """Searches an analyst's memory.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             keywords (str): The words to look for.
 
         Returns:
@@ -540,7 +546,7 @@ class GatewayClient:
         """
         return await self._json(
             'GET',
-            f'/api/desks/{self._part(desk_name)}/search',
+            f'/api/analysts/{self._part(analyst_name)}/search',
             parameters={
                 'keywords': keywords,
                 'limit': '40',
@@ -551,27 +557,27 @@ class GatewayClient:
         """The files the user may edit.
 
         Returns:
-            dict[str, Any]: The files, each with name, desk, whether it exists and its size.
+            dict[str, Any]: The files, each with name, analyst, whether it exists and its size.
         """
         return await self._json('GET', '/api/files')
 
     async def file_text(
-        self, name: str, desk_name: str | None
+        self, name: str, analyst_name: str | None
     ) -> dict[str, Any]:
         """Reads an editable file.
 
         Args:
             name (str): The file's name, such as "ResearchNotes.md".
-            desk_name (str | None): Its desk, or None for a shared file.
+            analyst_name (str | None): Its analyst, or None for a shared file.
 
         Returns:
-            dict[str, Any]: The name, desk and text.
+            dict[str, Any]: The name, analyst and text.
         """
         parameters = {
             'name': name,
         }
-        if desk_name is not None:
-            parameters['desk'] = desk_name
+        if analyst_name is not None:
+            parameters['analyst'] = analyst_name
         return await self._json(
             'GET', '/api/files/content', parameters=parameters
         )
@@ -579,14 +585,14 @@ class GatewayClient:
     async def save_file(
         self,
         name: str,
-        desk_name: str | None,
+        analyst_name: str | None,
         text: str,
     ) -> dict[str, Any]:
         """Writes an editable file.
 
         Args:
             name (str): The file's name.
-            desk_name (str | None): Its desk, or None for a shared file.
+            analyst_name (str | None): Its analyst, or None for a shared file.
             text (str): The new text.
 
         Returns:
@@ -597,13 +603,13 @@ class GatewayClient:
             '/api/files/content',
             body={
                 'name': name,
-                'desk': desk_name,
+                'analyst': analyst_name,
                 'text': text,
             },
         )
 
     async def proposals(self) -> dict[str, Any]:
-        """The changes desks propose to the user's files.
+        """The changes analysts propose to the user's files.
 
         Returns:
             dict[str, Any]: The proposals, each with its unified diff.
@@ -629,40 +635,42 @@ class GatewayClient:
             'POST', f'/api/proposals/{self._part(proposal_id)}/{action}'
         )
 
-    async def jobs(self, desk_name: str) -> dict[str, Any]:
-        """A desk's scheduled jobs and their latest runs.
+    async def jobs(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's scheduled jobs and their latest runs.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The jobs and recent runs.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/jobs'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/jobs'
         )
 
     async def create_job(
-        self, desk_name: str, job: dict[str, Any]
+        self, analyst_name: str, job: dict[str, Any]
     ) -> dict[str, Any]:
-        """Schedules a new job for a desk.
+        """Schedules a new job for an analyst.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job (dict[str, Any]): The job: name, schedule, run_at, and instructions or command.
 
         Returns:
             dict[str, Any]: The job as stored.
         """
         return await self._json(
-            'POST', f'/api/desks/{self._part(desk_name)}/jobs', body=job
+            'POST', f'/api/analysts/{self._part(analyst_name)}/jobs', body=job
         )
 
-    async def delete_job(self, desk_name: str, job_id: str) -> dict[str, Any]:
+    async def delete_job(
+        self, analyst_name: str, job_id: str
+    ) -> dict[str, Any]:
         """Removes a scheduled job.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job_id (str): The job.
 
         Returns:
@@ -670,14 +678,14 @@ class GatewayClient:
         """
         return await self._json(
             'DELETE',
-            f'/api/desks/{self._part(desk_name)}/jobs/{self._part(job_id)}',
+            f'/api/analysts/{self._part(analyst_name)}/jobs/{self._part(job_id)}',
         )
 
-    async def run_job(self, desk_name: str, job_id: str) -> dict[str, Any]:
+    async def run_job(self, analyst_name: str, job_id: str) -> dict[str, Any]:
         """Runs a scheduled job now.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             job_id (str): The job.
 
         Returns:
@@ -685,20 +693,20 @@ class GatewayClient:
         """
         return await self._json(
             'POST',
-            f'/api/desks/{self._part(desk_name)}/jobs/{self._part(job_id)}/run',
+            f'/api/analysts/{self._part(analyst_name)}/jobs/{self._part(job_id)}/run',
         )
 
-    async def skills(self, desk_name: str) -> dict[str, Any]:
-        """A desk's usable and hidden skills.
+    async def skills(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's usable and hidden skills.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The available and hidden skills.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/skills'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/skills'
         )
 
     async def subagents(self) -> dict[str, Any]:
@@ -725,26 +733,26 @@ class GatewayClient:
         """
         return await self._json('GET', '/api/packages')
 
-    async def checkpoints(self, desk_name: str) -> dict[str, Any]:
-        """A desk's checkpoints, newest first.
+    async def checkpoints(self, analyst_name: str) -> dict[str, Any]:
+        """An analyst's checkpoints, newest first.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
 
         Returns:
             dict[str, Any]: The checkpoints.
         """
         return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/checkpoints'
+            'GET', f'/api/analysts/{self._part(analyst_name)}/checkpoints'
         )
 
     async def restore_checkpoint(
-        self, desk_name: str, checkpoint_id: str
+        self, analyst_name: str, checkpoint_id: str
     ) -> dict[str, Any]:
-        """Puts a desk's own files back as they were at a checkpoint.
+        """Puts an analyst's own files back as they were at a checkpoint.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             checkpoint_id (str): The checkpoint.
 
         Returns:
@@ -752,14 +760,14 @@ class GatewayClient:
         """
         return await self._json(
             'POST',
-            f'/api/desks/{self._part(desk_name)}/checkpoints/{self._part(checkpoint_id)}/restore',
+            f'/api/analysts/{self._part(analyst_name)}/checkpoints/{self._part(checkpoint_id)}/restore',
         )
 
     async def usage(self) -> dict[str, Any]:
         """Today's model calls, tokens and costs, and Claude's limits.
 
         Returns:
-            dict[str, Any]: The usage per desk and backend, and the rate limits.
+            dict[str, Any]: The usage per analyst and backend, and the rate limits.
         """
         return await self._json('GET', '/api/usage')
 
@@ -844,7 +852,7 @@ class GatewayClient:
 
         Args:
             method (str): The HTTP method.
-            path (str): The route, such as /api/desks.
+            path (str): The route, such as /api/analysts.
             body (Any): A JSON body, or None.
             parameters (dict[str, str] | None): Query parameters, or None.
             files (dict[str, Any] | None): Multipart files, or None.
@@ -942,7 +950,7 @@ class GatewayClient:
         """Encodes one path segment.
 
         Args:
-            value (str): The segment, such as a desk name.
+            value (str): The segment, such as an analyst name.
 
         Returns:
             str: The segment, safe to put in a URL path.

@@ -1,6 +1,6 @@
-"""The base class for whatever answers a desk's triggers.
+"""The base class for whatever answers an analyst's triggers.
 
-A desk runtime hands each trigger to its turn runner. Milestone 1 uses a runner with no model; later milestones add runners that drive Gemma 4, Qwen, OpenAI and Claude.
+An analyst runtime hands each trigger to its turn runner. Milestone 1 uses a runner with no model; later milestones add runners that drive Gemma 4, Qwen, OpenAI and Claude.
 
 Typical usage example:
 
@@ -29,7 +29,7 @@ class TurnResult:
     """What one turn produced.
 
     Attributes:
-        text: The final text the desk replied with.
+        text: The final text the analyst replied with.
     """
 
     text: str
@@ -73,9 +73,7 @@ class TurnRunner:
             str: What happened, for the user.
         """
         del trigger
-        return (
-            'This desk keeps no conversation, so there is nothing to compact.'
-        )
+        return 'This analyst keeps no conversation, so there is nothing to compact.'
 
     def saved_state(self) -> dict[str, Any] | None:
         """What the runner needs to continue its conversation after a restart.
@@ -119,7 +117,7 @@ class TurnRunner:
             ValueError: Always, because this runner has no model to switch.
         """
         if model is not None:
-            raise ValueError('This desk runs without a model')
+            raise ValueError('This analyst runs without a model')
 
     def thinking(self) -> str | None:
         """The thinking level the runner uses now, for /think.
@@ -157,7 +155,7 @@ class TurnRunner:
             str: The answer.
         """
         del question
-        return 'This desk has no model to ask.'
+        return 'This analyst has no model to ask.'
 
     def context_usage(self) -> context_usage_module.ContextUsage | None:
         """How full the runner's context window is, as of its last turn.
@@ -172,5 +170,5 @@ class TurnRunner:
     async def close(self) -> None:
         """Releases anything the runner started, such as a Claude Code process.
 
-        The desk calls this when it stops. Runners that start nothing keep this empty default.
+        The analyst calls this when it stops. Runners that start nothing keep this empty default.
         """

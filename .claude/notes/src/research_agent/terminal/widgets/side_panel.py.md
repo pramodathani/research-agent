@@ -1,6 +1,6 @@
 # side_panel.py
 
-The panel copies `frontend/src/sidePanel/SidePanel.tsx`: the same Desk, Model, Context, Tools and Outputs cards (the Funds, Profit and Orders cards were removed with trading for the research harness), the same polling intervals (context 20 s, MCP servers 60 s) and the same events that trigger an early refresh. It reads the same routes as the web page, so its numbers are the web page's numbers.
+The panel copies `frontend/src/sidePanel/SidePanel.tsx`: the same Analyst, Model, Context, Tools and Outputs cards (the Funds, Profit and Orders cards were removed with trading for the research harness), the same polling intervals (context 20 s, MCP servers 60 s) and the same events that trigger an early refresh. It reads the same routes as the web page, so its numbers are the web page's numbers.
 
 ## The `_context` freeze
 

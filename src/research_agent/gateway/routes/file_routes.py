@@ -1,13 +1,13 @@
-"""Routes for the user's files and the desks' proposals to change them.
+"""Routes for the user's files and the analysts' proposals to change them.
 
-  GET  /api/files                          every editable file: the shared files, each desk's Persona.md and Memory.md
-  GET  /api/files/content?name=&desk=      one file's text
+  GET  /api/files                          every editable file: the shared files, each analyst's Persona.md and Memory.md
+  GET  /api/files/content?name=&analyst=      one file's text
   PUT  /api/files/content                  replace one file's text
   GET  /api/proposals                      every proposal, with the change it would make
   POST /api/proposals/{id}/accept          apply a proposal, keeping a copy of the old file
   POST /api/proposals/{id}/reject          reject a proposal
 
-The user may edit their own files and a desk's Memory.md. A desk's Memory.md is snapshotted first, as when the desk writes it.
+The user may edit their own files and an analyst's Memory.md. An analyst's Memory.md is snapshotted first, as when the analyst writes it.
 
 Typical usage example:
 
@@ -38,12 +38,12 @@ class FileWrite(pydantic.BaseModel):
 
     Attributes:
         name: The file's name, such as ResearchRules.md or Persona.md.
-        desk: The desk, for Persona.md and Memory.md.
+        analyst: The analyst, for Persona.md and Memory.md.
         text: The complete new text.
     """
 
     name: str
-    desk: str | None = None
+    analyst: str | None = None
     text: str
 
 
@@ -54,7 +54,7 @@ class FileRoutes(route_group.RouteGroup):
         self,
         guard: access_guard.AccessGuard,
         layout: workspace_layout.WorkspaceLayout,
-        parts: Mapping[str, gateway_parts.DeskParts],
+        parts: Mapping[str, gateway_parts.AnalystParts],
         proposals: proposal_store_module.ProposalStore,
     ):
         """Creates the routes.
@@ -62,7 +62,7 @@ class FileRoutes(route_group.RouteGroup):
         Args:
             guard (access_guard.AccessGuard): Checks the access token.
             layout (workspace_layout.WorkspaceLayout): Where the files are.
-            parts (Mapping[str, gateway_parts.DeskParts]): Each desk's parts, for its checkpoints.
+            parts (Mapping[str, gateway_parts.AnalystParts]): Each analyst's parts, for its checkpoints.
             proposals (proposal_store_module.ProposalStore): The proposals.
         """
         super().__init__(guard)
@@ -97,33 +97,35 @@ class FileRoutes(route_group.RouteGroup):
         """Every editable file.
 
         Returns:
-            dict[str, Any]: Each file's name, desk (or None for shared files) and size in characters.
+            dict[str, Any]: Each file's name, analyst (or None for shared files) and size in characters.
         """
         files = []
         for name in workspace_layout.SHARED_FILE_NAMES:
             files.append(self._file_entry(name, None))
-        for desk_name in self._parts:
-            files.append(self._file_entry('Persona.md', desk_name))
-            files.append(self._file_entry(_MEMORY_FILE_NAME, desk_name))
+        for analyst_name in self._parts:
+            files.append(self._file_entry('Persona.md', analyst_name))
+            files.append(self._file_entry(_MEMORY_FILE_NAME, analyst_name))
         return {
             'files': files,
         }
 
-    def read_file(self, name: str, desk: str | None = None) -> dict[str, Any]:
+    def read_file(
+        self, name: str, analyst: str | None = None
+    ) -> dict[str, Any]:
         """One file's text.
 
         Args:
             name (str): The file's name.
-            desk (str | None): The desk, for Persona.md and Memory.md.
+            analyst (str | None): The analyst, for Persona.md and Memory.md.
 
         Returns:
-            dict[str, Any]: The name, desk and text; an empty text for a file not created yet.
+            dict[str, Any]: The name, analyst and text; an empty text for a file not created yet.
         """
-        path = self._path(name, desk)
+        path = self._path(name, analyst)
         text = path.read_text(encoding='utf-8') if path.is_file() else ''
         return {
             'name': name,
-            'desk': desk,
+            'analyst': analyst,
             'text': text,
         }
 
@@ -134,11 +136,11 @@ class FileRoutes(route_group.RouteGroup):
             request (FileWrite): The file and its new text.
 
         Returns:
-            dict[str, Any]: The name, desk and new size.
+            dict[str, Any]: The name, analyst and new size.
         """
-        path = self._path(request.name, request.desk)
+        path = self._path(request.name, request.analyst)
         if request.name == _MEMORY_FILE_NAME:
-            parts = self._find(self._parts, request.desk or '', 'desk')
+            parts = self._find(self._parts, request.analyst or '', 'analyst')
             try:
                 parts.checkpoints.snapshot('before the user edited Memory.md')
             except checkpoints_module.CheckpointError:
@@ -149,7 +151,7 @@ class FileRoutes(route_group.RouteGroup):
         path.write_text(request.text, encoding='utf-8')
         return {
             'name': request.name,
-            'desk': request.desk,
+            'analyst': request.analyst,
             'characters': len(request.text),
         }
 
@@ -215,45 +217,45 @@ class FileRoutes(route_group.RouteGroup):
             'rejected': proposal_id,
         }
 
-    def _path(self, name: str, desk: str | None) -> Path:
-        """The file a name and desk refer to.
+    def _path(self, name: str, analyst: str | None) -> Path:
+        """The file a name and analyst refer to.
 
         Args:
             name (str): The file's name.
-            desk (str | None): The desk, for Persona.md and Memory.md.
+            analyst (str | None): The analyst, for Persona.md and Memory.md.
 
         Returns:
             Path: The file.
 
         Raises:
-            fastapi.HTTPException: The desk is unknown (status 404), or the name is not an editable file (status 400).
+            fastapi.HTTPException: The analyst is unknown (status 404), or the name is not an editable file (status 400).
         """
         if name in ('Persona.md', _MEMORY_FILE_NAME):
-            self._find(self._parts, desk or '', 'desk')
+            self._find(self._parts, analyst or '', 'analyst')
         if name == _MEMORY_FILE_NAME:
-            return self._layout.memory_file(desk)
+            return self._layout.memory_file(analyst)
         try:
-            return self._layout.user_owned_file(desk or '', name)
+            return self._layout.user_owned_file(analyst or '', name)
         except ValueError as error:
             raise fastapi.HTTPException(
                 status_code=400, detail=str(error)
             ) from error
 
-    def _file_entry(self, name: str, desk: str | None) -> dict[str, Any]:
+    def _file_entry(self, name: str, analyst: str | None) -> dict[str, Any]:
         """One file in the list.
 
         Args:
             name (str): The file's name.
-            desk (str | None): Its desk, or None.
+            analyst (str | None): Its analyst, or None.
 
         Returns:
-            dict[str, Any]: The name, desk, whether it exists and its size.
+            dict[str, Any]: The name, analyst, whether it exists and its size.
         """
-        path = self._path(name, desk)
+        path = self._path(name, analyst)
         exists = path.is_file()
         return {
             'name': name,
-            'desk': desk,
+            'analyst': analyst,
             'exists': exists,
             'characters': len(path.read_text(encoding='utf-8'))
             if exists

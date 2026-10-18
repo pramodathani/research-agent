@@ -1,4 +1,4 @@
-"""Tests for choosing a desk's first model through POST /api/desks/{desk}/model."""
+"""Tests for choosing an analyst's first model through POST /api/analysts/{analyst}/model."""
 
 import fastapi
 import fastapi.testclient
@@ -6,7 +6,7 @@ import fastapi.testclient
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
-from research_agent.gateway.routes import desk_routes
+from research_agent.gateway.routes import analyst_routes
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -62,11 +62,11 @@ class _AnsweringRunner(turn_runner.TurnRunner):
         return turn_runner.TurnResult(text='answered')
 
 
-class _StandInDesk:
-    """Stands in for a desk runtime with the fields the desk summary reads.
+class _StandInAnalyst:
+    """Stands in for an analyst runtime with the fields the analyst summary reads.
 
     Attributes:
-        name: The desk's name.
+        name: The analyst's name.
         state: Its state.
         paused: Whether it is paused.
         queued_count: How many triggers wait.
@@ -74,10 +74,10 @@ class _StandInDesk:
     """
 
     def __init__(self, runner: turn_runner.TurnRunner):
-        """Creates the desk.
+        """Creates the analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The desk's runner.
+            runner (turn_runner.TurnRunner): The analyst's runner.
         """
         self.name = 'main'
         self.state = 'idle'
@@ -103,19 +103,19 @@ def _router() -> model_router.ModelRouter:
 
 
 def _client(runner: turn_runner.TurnRunner) -> fastapi.testclient.TestClient:
-    """Builds a client for the desk routes with one desk.
+    """Builds a client for the analyst routes with one analyst.
 
     Args:
-        runner (turn_runner.TurnRunner): The desk's runner.
+        runner (turn_runner.TurnRunner): The analyst's runner.
 
     Returns:
         fastapi.testclient.TestClient: The client, sending the access token.
     """
     application = fastapi.FastAPI()
     application.include_router(
-        desk_routes.DeskRoutes(
+        analyst_routes.AnalystRoutes(
             {
-                'main': _StandInDesk(runner),
+                'main': _StandInAnalyst(runner),
             },
             access_guard.AccessGuard(_TOKEN),
             backend_configurations={
@@ -145,15 +145,15 @@ def _client(runner: turn_runner.TurnRunner) -> fastapi.testclient.TestClient:
 
 
 class TestModelChoiceRoute:
-    """Tests for POST /api/desks/{desk}/model and the backends in the desk summary."""
+    """Tests for POST /api/analysts/{analyst}/model and the backends in the analyst summary."""
 
     def test_summary_lists_backends_with_their_models(self) -> None:
-        """The desk summary names each backend and its model, in order."""
+        """The analyst summary names each backend and its model, in order."""
         client = _client(_router())
 
-        body = client.get('/api/desks').json()
+        body = client.get('/api/analysts').json()
 
-        assert body['desks'][0]['backends'] == [
+        assert body['analysts'][0]['backends'] == [
             {
                 'name': 'claude',
                 'kind': 'claude_code',
@@ -177,27 +177,35 @@ class TestModelChoiceRoute:
         router = _router()
         client = _client(router)
 
-        chosen = client.post('/api/desks/main/model', json={'backend': 'qwen'})
+        chosen = client.post(
+            '/api/analysts/main/model', json={'backend': 'qwen'}
+        )
 
         assert chosen.status_code == 200
         assert chosen.json()['preferred_model'] == 'qwen'
         assert router.preferred_backend_name == 'qwen'
-        cleared = client.post('/api/desks/main/model', json={'backend': None})
+        cleared = client.post(
+            '/api/analysts/main/model', json={'backend': None}
+        )
         assert cleared.json()['preferred_model'] is None
 
     def test_unknown_backend_is_refused(self) -> None:
-        """A backend the desk does not have answers 400."""
+        """A backend the analyst does not have answers 400."""
         client = _client(_router())
 
-        answer = client.post('/api/desks/main/model', json={'backend': 'gpt'})
+        answer = client.post(
+            '/api/analysts/main/model', json={'backend': 'gpt'}
+        )
 
         assert answer.status_code == 400
 
-    def test_desk_without_models_is_refused(self) -> None:
-        """A desk whose runner is not a model router answers 409."""
+    def test_analyst_without_models_is_refused(self) -> None:
+        """An analyst whose runner is not a model router answers 409."""
         client = _client(_AnsweringRunner())
 
-        answer = client.post('/api/desks/main/model', json={'backend': 'qwen'})
+        answer = client.post(
+            '/api/analysts/main/model', json={'backend': 'qwen'}
+        )
 
         assert answer.status_code == 409
 
@@ -207,10 +215,10 @@ class TestModelChoiceRoute:
         client = _client(router)
 
         chosen = client.post(
-            '/api/desks/main/model',
+            '/api/analysts/main/model',
             json={'backend': 'claude', 'model': 'claude-haiku-5-5'},
         )
-        auto = client.post('/api/desks/main/model', json={'backend': None})
+        auto = client.post('/api/analysts/main/model', json={'backend': None})
 
         assert chosen.status_code == 200
         assert (
@@ -224,7 +232,7 @@ class TestModelChoiceRoute:
         client = _client(_router())
 
         answer = client.post(
-            '/api/desks/main/model',
+            '/api/analysts/main/model',
             json={'backend': 'claude', 'model': 'claude-unknown'},
         )
 

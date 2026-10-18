@@ -124,15 +124,15 @@ class Doctor:
                 self._secrets,
             )
         )
-        desk_names = []
-        for desk in self._configuration.desks:
-            desk_names.append(desk.name)
+        analyst_names = []
+        for analyst in self._configuration.analysts:
+            analyst_names.append(analyst.name)
         checks.append(
             injection_check.InjectionCheck(
                 workspace_layout.WorkspaceLayout(
                     self._configuration.workspace_directory
                 ),
-                desk_names,
+                analyst_names,
             )
         )
         checks.append(

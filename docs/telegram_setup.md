@@ -1,6 +1,6 @@
 # Setting up Telegram
 
-This guide connects research-agent to Telegram, so you can talk to the desks from your phone and get notified when an order fills, a desk is halted or a desk reports something at a scheduled check. It assumes you have never used Telegram before. It takes about fifteen minutes.
+This guide connects research-agent to Telegram, so you can talk to the analysts from your phone and get notified when an order fills, an analyst is halted or an analyst reports something at a scheduled check. It assumes you have never used Telegram before. It takes about fifteen minutes.
 
 ## How it works, in one paragraph
 
@@ -23,7 +23,7 @@ You can also use Telegram on this computer at <https://web.telegram.org>, signin
 5. BotFather asks for a **username**. It must be unique across Telegram and end in `bot`, such as `pramod_research_agent_bot`. If it is taken, try another.
 6. BotFather replies with a message that contains the **token**, a long line such as `123456789:AAH...`. Keep this message private.
 
-The token is the bot's password. Anyone who has it can read what you send the bot and send messages that look like they come from it. They still could not command the desks, because pairing stops that, but treat the token like a password all the same: do not paste it into a chat, an email, or a conversation with Claude.
+The token is the bot's password. Anyone who has it can read what you send the bot and send messages that look like they come from it. They still could not command the analysts, because pairing stops that, but treat the token like a password all the same: do not paste it into a chat, an email, or a conversation with Claude.
 
 ### Recommended BotFather settings
 
@@ -58,10 +58,10 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
    ```toml
    [telegram]
    enabled = true
-   default_desk = "general"
+   default_analyst = "general"
    ```
 
-   Set `enabled = true`. `default_desk` is the desk a new chat talks to.
+   Set `enabled = true`. `default_analyst` is the analyst a new chat talks to.
 
 2. Check the setup:
 
@@ -93,23 +93,23 @@ Send these to the bot:
 
 | Send | What happens |
 |---|---|
-| `/status` | Every desk's state and the account's balance and day, answered by code without a model, so it works even when every model is down |
-| `/pnl` | Today's and this week's profit or loss, and each desk's share |
-| `/positions` | Open positions and which desk owns each |
-| `What is your plan for Monday?` | The message goes to your desk (general at first), and its answer comes back |
-| `/desk intraday` | Later messages go to the intraday desk |
-| `/pause all` | Every desk stops asking its models; `/resume all` starts them again |
-| `/stop` | The desk's running turn stops at once |
-| `/btw why did you sell INFY?` | A side answer from the desk, which is not kept in its conversation |
-| `/context` | How full the desk's context window is |
-| `/approve` or `/deny <reason>` | Allows or refuses an action a desk is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
-| `/kill CONFIRM <reason>` | Every desk is halted until tomorrow and the whole account is flattened. Without the word CONFIRM, nothing happens |
+| `/status` | Every analyst's state and the account's balance and day, answered by code without a model, so it works even when every model is down |
+| `/pnl` | Today's and this week's profit or loss, and each analyst's share |
+| `/positions` | Open positions and which analyst owns each |
+| `What is your plan for Monday?` | The message goes to your analyst (general at first), and its answer comes back |
+| `/analyst intraday` | Later messages go to the intraday analyst |
+| `/pause all` | Every analyst stops asking its models; `/resume all` starts them again |
+| `/stop` | The analyst's running turn stops at once |
+| `/btw why did you sell INFY?` | A side answer from the analyst, which is not kept in its conversation |
+| `/context` | How full the analyst's context window is |
+| `/approve` or `/deny <reason>` | Allows or refuses an action an analyst is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
+| `/kill CONFIRM <reason>` | Every analyst is halted until tomorrow and the whole account is flattened. Without the word CONFIRM, nothing happens |
 
-Typing `/` shows a menu of every command, and `/help` lists them. The desk's own commands, such as `/usage`, `/model`, `/think`, `/review` and `/tools`, are passed to your desk; [Talking to a desk](using/chat.md#slash-commands) describes them all.
+Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think`, `/review` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all.
 
-A message you send while the desk is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
+A message you send while the analyst is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
 
-When a desk asks you a question, shows you a plan or wants permission for an action, the bot sends it with buttons: one per option, ticks and **Done** when several answers are allowed, **Approve** and **Keep planning** for a plan, and **Allow once**, **Always allow** and **Deny** for a permission request. **Other** and **Keep planning** ask you to type a reply, and your next message is taken as that reply rather than sent to the desk. [Questions, plans and permissions](using/questions-and-permissions.md) explains them.
+When an analyst asks you a question, shows you a plan or wants permission for an action, the bot sends it with buttons: one per option, ticks and **Done** when several answers are allowed, **Approve** and **Keep planning** for a plan, and **Allow once**, **Always allow** and **Deny** for a permission request. **Other** and **Keep planning** ask you to type a reply, and your next message is taken as that reply rather than sent to the analyst. [Questions, plans and permissions](using/questions-and-permissions.md) explains them.
 
 ## 7. Choose what is pushed to you
 
@@ -117,16 +117,16 @@ Without being asked, the bot sends every paired chat the events listed in `notif
 
 | Name | What you get |
 |---|---|
-| `fills` | An order of a desk was filled, rejected or cancelled at the broker |
+| `fills` | An order of an analyst was filled, rejected or cancelled at the broker |
 | `rejections` | The risk engine refused an order |
-| `model_switches` | A desk switched model because one failed or hit a limit |
+| `model_switches` | An analyst switched model because one failed or hit a limit |
 | `job_results` | A command job finished |
-| `desk_reports` | What a desk said when it woke on its own: a scheduled check, a heartbeat that found something to do, a price alert or a webhook |
-| `messages` | A desk used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
+| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a price alert or a webhook |
+| `messages` | An analyst used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
 | `alerts` | A price alert fired |
-| `halts` | A desk reached its loss limit, or the kill switch fired |
+| `halts` | An analyst reached its loss limit, or the kill switch fired |
 | `errors` | A turn failed |
-| `daily_summaries` | Each desk's summary of the day, after the close |
+| `daily_summaries` | Each analyst's summary of the day, after the close |
 
 To get fewer, list only the ones you want, for example:
 

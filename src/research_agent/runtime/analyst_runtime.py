@@ -1,16 +1,16 @@
-"""One desk: its queue of triggers and the loop that works through them.
+"""One analyst: its queue of triggers and the loop that works through them.
 
-A desk handles one trigger at a time, so it never runs two turns at once. Different desks each have their own runtime and run side by side.
+An analyst handles one trigger at a time, so it never runs two turns at once. Different analysts each have their own runtime and run side by side.
 
-A message from the user that arrives while a model turn is running is steering: it goes to the desk's steering inbox and the running turn picks it up at its next tool round, instead of waiting for the turn to end. `/stop` skips the queue altogether and cancels the running turn. Commands that only read the desk, such as `/status`, also skip the queue and are answered beside the running turn, and so is `/btw`, which asks a model a side question.
+A message from the user that arrives while a model turn is running is steering: it goes to the analyst's steering inbox and the running turn picks it up at its next tool round, instead of waiting for the turn to end. `/stop` skips the queue altogether and cancels the running turn. Commands that only read the analyst, such as `/status`, also skip the queue and are answered beside the running turn, and so is `/btw`, which asks a model a side question.
 
-A message that starts with a slash is a command and is answered by code. Anything else goes to the desk's turn runner, prefixed with a line stating the India time and what woke the desk; those facts change every turn, so they belong in the message rather than in the system prompt. A desk with a session keeper lets it resume the saved session when the desk starts, and roll over to a new session before the first turn of a new day.
+A message that starts with a slash is a command and is answered by code. Anything else goes to the analyst's turn runner, prefixed with a line stating the India time and what woke the analyst; those facts change every turn, so they belong in the message rather than in the system prompt. An analyst with a session keeper lets it resume the saved session when the analyst starts, and roll over to a new session before the first turn of a new day.
 
 Typical usage example:
 
-  desk = DeskRuntime(desk_configuration, event_bus, turn_runner)
-  task = asyncio.create_task(desk.run())
-  desk.submit(trigger)
+  analyst = AnalystRuntime(analyst_configuration, event_bus, turn_runner)
+  task = asyncio.create_task(analyst.run())
+  analyst.submit(trigger)
 """
 
 import asyncio
@@ -34,33 +34,33 @@ from research_agent.tools import tool_registry as tool_registry_module
 _LOGGER = logging.getLogger(__name__)
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _NOTHING_TO_DO = 'NOTHING_TO_DO'
-_PAUSED_REPLY = 'This desk is paused and did not ask any model. Send /resume to start it again.'
+_PAUSED_REPLY = 'This analyst is paused and did not ask any model. Send /resume to start it again.'
 _STOP_COMMAND = '/stop'
 _STOPPED_REPLY = 'Stopped by the user before the turn finished. Tools that had already run are not undone.'
 
 
-class DeskState(enum.StrEnum):
-    """Whether a desk is waiting for a trigger or running a turn."""
+class AnalystState(enum.StrEnum):
+    """Whether an analyst is waiting for a trigger or running a turn."""
 
     STOPPED = 'stopped'
     IDLE = 'idle'
     BUSY = 'busy'
 
 
-class DeskRuntime:
-    """The running state of one desk.
+class AnalystRuntime:
+    """The running state of one analyst.
 
     Attributes:
-        name: The desk's name.
-        state: Whether the desk is stopped, idle or running a turn.
-        paused: Whether the desk answers without asking any model.
+        name: The analyst's name.
+        state: Whether the analyst is stopped, idle or running a turn.
+        paused: Whether the analyst answers without asking any model.
         turn_runner: What runs each turn.
         usage_tracker: Today's model usage, shown by /usage, or None.
     """
 
     def __init__(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         event_bus: event_bus_module.EventBus,
         turn_runner: turn_runner_module.TurnRunner,
         tool_registry: tool_registry_module.ToolRegistry | None = None,
@@ -70,21 +70,21 @@ class DeskRuntime:
         steering_inbox: steering_inbox_module.SteeringInbox | None = None,
         command_parts: slash_commands.CommandParts | None = None,
     ):
-        """Creates the desk without starting its loop.
+        """Creates the analyst without starting its loop.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
-            event_bus (event_bus_module.EventBus): The bus to publish the desk's events on.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
+            event_bus (event_bus_module.EventBus): The bus to publish the analyst's events on.
             turn_runner (turn_runner_module.TurnRunner): What runs each turn.
-            tool_registry (tool_registry_module.ToolRegistry | None): The desk's tools, closed when the desk stops, or None.
-            session_keeper (session_keeper_module.SessionKeeper | None): Keeps the desk's sessions across restarts and days, or None to keep nothing.
-            skill_library (skill_library_module.SkillLibrary | None): The desk's skills, invocable as /<skill-name>, or None.
+            tool_registry (tool_registry_module.ToolRegistry | None): The analyst's tools, closed when the analyst stops, or None.
+            session_keeper (session_keeper_module.SessionKeeper | None): Keeps the analyst's sessions across restarts and days, or None to keep nothing.
+            skill_library (skill_library_module.SkillLibrary | None): The analyst's skills, invocable as /<skill-name>, or None.
             usage_tracker (usage_tracker_module.UsageTracker | None): Today's model usage, shown by /usage, or None.
-            steering_inbox (steering_inbox_module.SteeringInbox | None): Where mid-turn messages wait for the running turn, shared with the turn runner; None creates one that only this desk reads.
-            command_parts (slash_commands.CommandParts | None): The subagents and journal some commands read, or None; the desk's own tool registry is added to it.
+            steering_inbox (steering_inbox_module.SteeringInbox | None): Where mid-turn messages wait for the running turn, shared with the turn runner; None creates one that only this analyst reads.
+            command_parts (slash_commands.CommandParts | None): The subagents and journal some commands read, or None; the analyst's own tool registry is added to it.
         """
-        self.name = desk_configuration.name
-        self.state = DeskState.STOPPED
+        self.name = analyst_configuration.name
+        self.state = AnalystState.STOPPED
         self.paused = False
         self.turn_runner = turn_runner
         self._event_bus = event_bus
@@ -111,7 +111,7 @@ class DeskRuntime:
         self._loop: asyncio.AbstractEventLoop | None = None
 
     def submit(self, trigger: trigger_module.Trigger) -> None:
-        """Adds a trigger to the end of the desk's queue.
+        """Adds a trigger to the end of the analyst's queue.
 
         Args:
             trigger (trigger_module.Trigger): The trigger to handle.
@@ -119,11 +119,11 @@ class DeskRuntime:
         A /stop is answered at once instead of being queued, a read-only command such as /status is answered beside the running turn, and a user message that arrives during a model turn goes to the steering inbox.
 
         Raises:
-            ValueError: The trigger is addressed to a different desk.
+            ValueError: The trigger is addressed to a different analyst.
         """
-        if trigger.desk != self.name:
+        if trigger.analyst != self.name:
             raise ValueError(
-                f'Trigger for desk {trigger.desk!r} was sent to desk {self.name!r}'
+                f'Trigger for analyst {trigger.analyst!r} was sent to analyst {self.name!r}'
             )
         if self._called_from_another_thread():
             self._loop.call_soon_threadsafe(self._accept, trigger)
@@ -131,7 +131,7 @@ class DeskRuntime:
         self._accept(trigger)
 
     def command_catalogue(self) -> list[dict[str, str]]:
-        """The desk's commands and usable skills, for a client's command menu.
+        """The analyst's commands and usable skills, for a client's command menu.
 
         Returns:
             list[dict[str, str]]: The entries, as SlashCommands.catalogue describes them.
@@ -139,10 +139,10 @@ class DeskRuntime:
         return self._commands.catalogue()
 
     def _called_from_another_thread(self) -> bool:
-        """Says whether submit was called outside the desk's event loop, such as from a web route running in a worker thread.
+        """Says whether submit was called outside the analyst's event loop, such as from a web route running in a worker thread.
 
         Returns:
-            bool: True when the desk's loop is running and the caller is not on it.
+            bool: True when the analyst's loop is running and the caller is not on it.
         """
         if self._loop is None or not self._loop.is_running():
             return False
@@ -152,10 +152,10 @@ class DeskRuntime:
             return True
 
     def _accept(self, trigger: trigger_module.Trigger) -> None:
-        """Answers, steers or queues a trigger, on the desk's event loop when it runs.
+        """Answers, steers or queues a trigger, on the analyst's event loop when it runs.
 
         Args:
-            trigger (trigger_module.Trigger): The trigger, already checked to be for this desk.
+            trigger (trigger_module.Trigger): The trigger, already checked to be for this analyst.
         """
         if self._commands.command_name(trigger.text) == _STOP_COMMAND:
             self._publish(
@@ -247,7 +247,7 @@ class DeskRuntime:
         try:
             text = await self._commands.handle(trigger.text)
         except Exception as error:
-            _LOGGER.exception('Command failed on desk %s', self.name)
+            _LOGGER.exception('Command failed on analyst %s', self.name)
             self._publish(
                 event_module.EventKind.ERROR,
                 {
@@ -312,9 +312,9 @@ class DeskRuntime:
 
     async def run(self) -> None:
         """Handles triggers one at a time until the task is cancelled."""
-        self.state = DeskState.IDLE
+        self.state = AnalystState.IDLE
         self._loop = asyncio.get_running_loop()
-        self._publish(event_module.EventKind.DESK_STARTED, {})
+        self._publish(event_module.EventKind.ANALYST_STARTED, {})
         try:
             if self._session_keeper is not None:
                 await self._session_keeper.start()
@@ -327,18 +327,18 @@ class DeskRuntime:
             await self.turn_runner.close()
             if self._tool_registry is not None:
                 await self._tool_registry.close()
-            self.state = DeskState.STOPPED
-            self._publish(event_module.EventKind.DESK_STOPPED, {})
+            self.state = AnalystState.STOPPED
+            self._publish(event_module.EventKind.ANALYST_STOPPED, {})
 
     async def _handle(self, trigger: trigger_module.Trigger) -> None:
         """Answers one trigger and publishes what happened.
 
-        A failing turn is recorded as an error event and the desk carries on with the next trigger, because one bad turn must not stop the desk.
+        A failing turn is recorded as an error event and the analyst carries on with the next trigger, because one bad turn must not stop the analyst.
 
         Args:
             trigger (trigger_module.Trigger): The trigger to handle.
         """
-        self.state = DeskState.BUSY
+        self.state = AnalystState.BUSY
         self._publish(
             event_module.EventKind.TURN_STARTED,
             {
@@ -348,7 +348,7 @@ class DeskRuntime:
         try:
             text = await self._answer(trigger)
         except Exception as error:
-            _LOGGER.exception('Turn failed on desk %s', self.name)
+            _LOGGER.exception('Turn failed on analyst %s', self.name)
             self._publish(
                 event_module.EventKind.ERROR,
                 {
@@ -366,7 +366,7 @@ class DeskRuntime:
                 },
             )
         finally:
-            self.state = DeskState.IDLE
+            self.state = AnalystState.IDLE
             self._publish(
                 event_module.EventKind.TURN_FINISHED,
                 {
@@ -375,15 +375,13 @@ class DeskRuntime:
             )
 
     async def roll_over(self) -> str:
-        """Ends the desk's session with a summary and starts a fresh one, for /rollover.
+        """Ends the analyst's session with a summary and starts a fresh one, for /rollover.
 
         Returns:
             str: What happened, for the reply.
         """
         if self._session_keeper is None:
-            return (
-                'This desk keeps no sessions, so there is nothing to roll over.'
-            )
+            return 'This analyst keeps no sessions, so there is nothing to roll over.'
         session_id = await self._session_keeper.roll_over()
         return f'Rolled over: the day is summarised and session {session_id} has started.'
 
@@ -476,7 +474,7 @@ class DeskRuntime:
         kind: event_module.EventKind,
         payload: dict,
     ) -> None:
-        """Publishes an event from this desk.
+        """Publishes an event from this analyst.
 
         Args:
             kind (event_module.EventKind): What happened.

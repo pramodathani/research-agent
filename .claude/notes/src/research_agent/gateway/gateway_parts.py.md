@@ -1,8 +1,8 @@
 # gateway_parts.py
 
-The API needs to reach many objects the desk builder creates: each desk's session store, cron store, skills, checkpoints and tools, and the shared proposals, subagents, packages and attachments. Passing them one by one to each route group would make the application's wiring long and fragile, so the builder collects them into two plain dataclasses as it builds the desks.
+The API needs to reach many objects the analyst builder creates: each analyst's session store, cron store, skills, checkpoints and tools, and the shared proposals, subagents, packages and attachments. Passing them one by one to each route group would make the application's wiring long and fragile, so the builder collects them into two plain dataclasses as it builds the analysts.
 
-`DeskParts` is per desk and `SharedParts` is shared. Each route group takes the whole bundle but uses only the fields it needs, which is why the tests can fill unused fields with `None`: a dataclass does not check types at run time.
+`AnalystParts` is per analyst and `SharedParts` is shared. Each route group takes the whole bundle but uses only the fields it needs, which is why the tests can fill unused fields with `None`: a dataclass does not check types at run time.
 
 Milestone 17 introduced both.
 
@@ -12,4 +12,4 @@ The one `AttachmentStore` is a shared part because the web routes and the Telegr
 
 ## History
 
-On 2026-10-18, when trading-agent was turned into research-agent, the trading parts were removed: each desk's price alerts, and the shared UBI reader, account snapshot reader, risk engine, risk ledger, kill switch, desk order book and market calendar.
+On 2026-10-18, when trading-agent was turned into research-agent, the trading parts were removed: each analyst's price alerts, and the shared UBI reader, account snapshot reader, risk engine, risk ledger, kill switch, analyst order book and market calendar.

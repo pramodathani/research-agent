@@ -27,7 +27,7 @@ class CommandLine:
         """
         parser = argparse.ArgumentParser(
             prog='research-agent',
-            description='An always-on, multi-desk AI research agent.',
+            description='An always-on, multi-analyst AI research agent.',
         )
         parser.add_argument(
             '--configuration',
@@ -43,10 +43,10 @@ class CommandLine:
             help='Send one message or /command to the running gateway, print the reply and exit; text piped on standard input is put before it.',
         )
         parser.add_argument(
-            '--desk',
-            dest='chosen_desk',
+            '--analyst',
+            dest='chosen_analyst',
             default=None,
-            help='The desk that -p talks to, or that the terminal program opens on (default: general, or for the terminal program the desk used last).',
+            help='The analyst that -p talks to, or that the terminal program opens on (default: general, or for the terminal program the analyst used last).',
         )
         parser.add_argument(
             '--output-format',
@@ -61,7 +61,7 @@ class CommandLine:
         subparsers = parser.add_subparsers(dest='command')
         subparsers.add_parser(
             'serve',
-            help='Run the gateway and its desks. With no subcommand, research-agent opens the terminal program instead.',
+            help='Run the gateway and its analysts. With no subcommand, research-agent opens the terminal program instead.',
         )
         subparsers.add_parser(
             'doctor',
@@ -69,20 +69,20 @@ class CommandLine:
         )
         send_parser = subparsers.add_parser(
             'send',
-            help='Send a message to a desk of the running gateway and print the reply.',
+            help='Send a message to an analyst of the running gateway and print the reply.',
         )
         send_parser.add_argument(
             'text',
             help='The message, or a /command such as /status.',
         )
         send_parser.add_argument(
-            '--desk',
+            '--analyst',
             default='general',
-            help='The desk to send it to (default: general).',
+            help='The analyst to send it to (default: general).',
         )
         proposals_parser = subparsers.add_parser(
             'proposals',
-            help='Review the changes desks propose to your files.',
+            help='Review the changes analysts propose to your files.',
         )
         proposal_actions = proposals_parser.add_subparsers(
             dest='proposal_action',
@@ -105,7 +105,7 @@ class CommandLine:
             )
         checkpoints_parser = subparsers.add_parser(
             'checkpoints',
-            help="List or restore snapshots of a desk's own files.",
+            help="List or restore snapshots of an analyst's own files.",
         )
         checkpoint_actions = checkpoints_parser.add_subparsers(
             dest='checkpoint_action',
@@ -116,9 +116,9 @@ class CommandLine:
             help='List the most recent checkpoints, newest first.',
         )
         list_parser.add_argument(
-            '--desk',
+            '--analyst',
             default='general',
-            help='The desk (default: general).',
+            help='The analyst (default: general).',
         )
         list_parser.add_argument(
             '--limit',
@@ -128,16 +128,16 @@ class CommandLine:
         )
         restore_parser = checkpoint_actions.add_parser(
             'restore',
-            help="Put the desk's Memory.md, memory/ and notes/ back as they were at a checkpoint.",
+            help="Put the analyst's Memory.md, memory/ and notes/ back as they were at a checkpoint.",
         )
         restore_parser.add_argument(
             'checkpoint_id',
             help='The checkpoint id from the list.',
         )
         restore_parser.add_argument(
-            '--desk',
+            '--analyst',
             default='general',
-            help='The desk (default: general).',
+            help='The analyst (default: general).',
         )
         skills_parser = subparsers.add_parser(
             'skills',
@@ -149,7 +149,7 @@ class CommandLine:
         )
         skill_actions.add_parser(
             'list',
-            help="List each desk's usable and hidden skills.",
+            help="List each analyst's usable and hidden skills.",
         )
         import_parser = skill_actions.add_parser(
             'import',
@@ -246,7 +246,7 @@ class CommandLine:
         )
         pairing_parser = subparsers.add_parser(
             'pairing',
-            help='Manage the Telegram chats allowed to command the desks.',
+            help='Manage the Telegram chats allowed to command the analysts.',
         )
         pairing_actions = pairing_parser.add_subparsers(
             dest='pairing_action',

@@ -1,10 +1,10 @@
-"""A message the desk sent with send_message or send_image: its text, its pictures and its documents.
+"""A message the analyst sent with send_message or send_image: its text, its pictures and its documents.
 
 Pictures are drawn in the chat; documents are listed, and Enter on one opens it with the desktop's default program.
 
 Typical usage example:
 
-  view = DeskMessageView('general', event)
+  view = AnalystMessageView('general', event)
 """
 
 from typing import Any, ClassVar
@@ -21,7 +21,7 @@ from research_agent.terminal.widgets import picture_view
 
 
 class DocumentLine(widgets.Static):
-    """One document in a desk message; Enter or a click opens it."""
+    """One document in an analyst message; Enter or a click opens it."""
 
     can_focus = True
 
@@ -29,11 +29,11 @@ class DocumentLine(widgets.Static):
         binding.Binding('enter', 'open_document', 'Open', show=False),
     ]
 
-    def __init__(self, desk_name: str, attachment: dict[str, Any]):
+    def __init__(self, analyst_name: str, attachment: dict[str, Any]):
         """Creates the line.
 
         Args:
-            desk_name (str): The desk that sent it.
+            analyst_name (str): The analyst that sent it.
             attachment (dict[str, Any]): The document.
         """
         super().__init__(
@@ -43,7 +43,7 @@ class DocumentLine(widgets.Static):
             ),
             classes='document-line',
         )
-        self._desk_name = desk_name
+        self._analyst_name = analyst_name
         self._attachment = attachment
 
     def on_click(self) -> None:
@@ -60,7 +60,7 @@ class DocumentLine(widgets.Static):
         opener = self.app.opener
         try:
             path = await opener.save_attachment(
-                self._desk_name, self._attachment
+                self._analyst_name, self._attachment
             )
         except (gateway_client.GatewayError, OSError) as error:
             self.notify(str(error), title='Could not open', severity='error')
@@ -69,28 +69,28 @@ class DocumentLine(widgets.Static):
             self.notify(f'Saved to {path}', title='xdg-open is not installed')
 
 
-class DeskMessageView(containers.Vertical):
-    """A message from the desk."""
+class AnalystMessageView(containers.Vertical):
+    """A message from the analyst."""
 
     def __init__(
         self,
-        desk_name: str,
+        analyst_name: str,
         event: dict[str, Any],
         with_time: bool = False,
     ):
         """Creates the view.
 
         Args:
-            desk_name (str): The desk that sent it.
+            analyst_name (str): The analyst that sent it.
             event (dict[str, Any]): The message event.
             with_time (bool): Whether to show the time, for a message outside a turn.
         """
         payload = event.get('payload') or {}
-        classes = 'desk-message'
+        classes = 'analyst-message'
         if payload.get('urgent'):
             classes += ' urgent'
         super().__init__(classes=classes)
-        self._desk_name = desk_name
+        self._analyst_name = analyst_name
         self._event = event
         self._with_time = with_time
 
@@ -111,11 +111,11 @@ class DeskMessageView(containers.Vertical):
                 pictures.append(attachment)
             else:
                 documents.append(attachment)
-        heading = 'Message from the desk'
+        heading = 'Message from the analyst'
         if payload.get('urgent'):
-            heading = 'Urgent message from the desk'
+            heading = 'Urgent message from the analyst'
         elif pictures and not documents:
-            heading = 'Picture from the desk'
+            heading = 'Picture from the analyst'
         time_text = ''
         if self._with_time:
             time_text = formatter.Formatter().time(
@@ -127,14 +127,14 @@ class DeskMessageView(containers.Vertical):
                 heading=heading,
                 time=time_text,
             ),
-            classes='desk-message-heading',
+            classes='analyst-message-heading',
         )
         text = str(payload.get('text') or '')
         if text:
             yield widgets.Markdown(text)
         for attachment in pictures:
             yield picture_view.PictureView(
-                self._desk_name, attachment=attachment
+                self._analyst_name, attachment=attachment
             )
         for attachment in documents:
-            yield DocumentLine(self._desk_name, attachment)
+            yield DocumentLine(self._analyst_name, attachment)

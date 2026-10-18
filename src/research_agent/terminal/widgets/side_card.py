@@ -4,7 +4,7 @@ Each card of the panel is its own subclass, which fills the body with `show_body
 
 Typical usage example:
 
-  class DeskCard(SideCard):
+  class AnalystCard(SideCard):
       ...
       self.show_body(self.rows([('State', 'idle')]))
 """
@@ -24,7 +24,7 @@ class SideCard(widgets.Collapsible):
     """A side panel card.
 
     Attributes:
-        card_id: The card's short name, such as "desk", used to remember whether it is folded.
+        card_id: The card's short name, such as "analyst", used to remember whether it is folded.
     """
 
     def __init__(

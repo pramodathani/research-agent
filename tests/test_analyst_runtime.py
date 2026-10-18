@@ -1,11 +1,11 @@
-"""Tests for one desk's trigger queue and turn loop."""
+"""Tests for one analyst's trigger queue and turn loop."""
 
 import asyncio
 
 import pytest
 
 from research_agent.configuration import agent_configuration
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
@@ -67,19 +67,19 @@ class _FailingTurnRunner(turn_runner.TurnRunner):
         return turn_runner.TurnResult(text=f'done: {trigger.text}')
 
 
-def _trigger(text: str, desk: str = 'main') -> trigger_module.Trigger:
+def _trigger(text: str, analyst: str = 'main') -> trigger_module.Trigger:
     """Builds a user-message trigger for the tests.
 
     Args:
         text (str): The message text.
-        desk (str): The desk it is addressed to.
+        analyst (str): The analyst it is addressed to.
 
     Returns:
         trigger_module.Trigger: The trigger.
     """
     return trigger_module.Trigger.now(
         trigger_module.TriggerSource.USER_MESSAGE,
-        desk,
+        analyst,
         text,
     )
 
@@ -107,8 +107,8 @@ async def _collect_until_finished(
     return events
 
 
-class TestDeskRuntime:
-    """Tests for DeskRuntime."""
+class TestAnalystRuntime:
+    """Tests for AnalystRuntime."""
 
     def test_triggers_run_one_at_a_time(self) -> None:
         """Three queued triggers never run as overlapping turns."""
@@ -117,19 +117,19 @@ class TestDeskRuntime:
         async def scenario() -> None:
             """Queues three triggers and waits for all three turns."""
             event_bus = event_bus_module.EventBus()
-            desk = desk_runtime.DeskRuntime(
-                agent_configuration.DeskConfiguration(name='main'),
+            analyst = analyst_runtime.AnalystRuntime(
+                agent_configuration.AnalystConfiguration(name='main'),
                 event_bus,
                 runner,
             )
             with event_bus.subscribe() as subscription:
-                task = asyncio.create_task(desk.run())
+                task = asyncio.create_task(analyst.run())
                 for text in [
                     'a',
                     'b',
                     'c',
                 ]:
-                    desk.submit(_trigger(text))
+                    analyst.submit(_trigger(text))
                 await _collect_until_finished(subscription, 3)
                 task.cancel()
 
@@ -137,7 +137,7 @@ class TestDeskRuntime:
 
         assert runner.most_at_once == 1
 
-    def test_failed_turn_publishes_error_and_desk_continues(self) -> None:
+    def test_failed_turn_publishes_error_and_analyst_continues(self) -> None:
         """A turn that raises becomes an error event, and the next turn still runs."""
 
         async def scenario() -> list[event_module.EventKind]:
@@ -147,15 +147,15 @@ class TestDeskRuntime:
                 list[event_module.EventKind]: The kinds of event published, in order.
             """
             event_bus = event_bus_module.EventBus()
-            desk = desk_runtime.DeskRuntime(
-                agent_configuration.DeskConfiguration(name='main'),
+            analyst = analyst_runtime.AnalystRuntime(
+                agent_configuration.AnalystConfiguration(name='main'),
                 event_bus,
                 _FailingTurnRunner(),
             )
             with event_bus.subscribe() as subscription:
-                task = asyncio.create_task(desk.run())
-                desk.submit(_trigger('first'))
-                desk.submit(_trigger('second'))
+                task = asyncio.create_task(analyst.run())
+                analyst.submit(_trigger('first'))
+                analyst.submit(_trigger('second'))
                 events = await _collect_until_finished(subscription, 2)
                 task.cancel()
             return [received.kind for received in events]
@@ -166,16 +166,16 @@ class TestDeskRuntime:
         assert kinds.count(event_module.EventKind.TEXT) == 1
         assert kinds[-1] == event_module.EventKind.TURN_FINISHED
 
-    def test_submit_to_wrong_desk_raises(self) -> None:
-        """A trigger addressed to another desk is refused."""
-        desk = desk_runtime.DeskRuntime(
-            agent_configuration.DeskConfiguration(name='main'),
+    def test_submit_to_wrong_analyst_raises(self) -> None:
+        """A trigger addressed to another analyst is refused."""
+        analyst = analyst_runtime.AnalystRuntime(
+            agent_configuration.AnalystConfiguration(name='main'),
             event_bus_module.EventBus(),
             _SlowTurnRunner(),
         )
 
-        with pytest.raises(ValueError, match='was sent to desk'):
-            desk.submit(_trigger('hello', desk='scalper'))
+        with pytest.raises(ValueError, match='was sent to analyst'):
+            analyst.submit(_trigger('hello', analyst='scalper'))
 
 
 class _ClosingTurnRunner(turn_runner.TurnRunner):
@@ -190,21 +190,21 @@ class _ClosingTurnRunner(turn_runner.TurnRunner):
         self.closed = True
 
 
-class TestDeskRuntimeShutdown:
-    """Tests for stopping a desk."""
+class TestAnalystRuntimeShutdown:
+    """Tests for stopping an analyst."""
 
-    def test_stopping_the_desk_closes_its_turn_runner(self) -> None:
-        """Cancelling the desk loop calls the runner's close, so Claude Code is stopped."""
+    def test_stopping_the_analyst_closes_its_turn_runner(self) -> None:
+        """Cancelling the analyst loop calls the runner's close, so Claude Code is stopped."""
         runner = _ClosingTurnRunner()
 
         async def scenario() -> None:
-            """Starts the desk loop and cancels it."""
-            desk = desk_runtime.DeskRuntime(
-                agent_configuration.DeskConfiguration(name='main'),
+            """Starts the analyst loop and cancels it."""
+            analyst = analyst_runtime.AnalystRuntime(
+                agent_configuration.AnalystConfiguration(name='main'),
                 event_bus_module.EventBus(),
                 runner,
             )
-            task = asyncio.create_task(desk.run())
+            task = asyncio.create_task(analyst.run())
             await asyncio.sleep(0.01)
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)

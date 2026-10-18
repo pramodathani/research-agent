@@ -1,10 +1,10 @@
-"""What the gateway's API routes can reach: the parts of each desk, and the parts every desk shares.
+"""What the gateway's API routes can reach: the parts of each analyst, and the parts every analyst shares.
 
-The desk builder fills these in as it builds the desks, and the application hands them to the route groups. Each route group takes only the parts it uses, so it can be tested with stand-ins for the rest.
+The analyst builder fills these in as it builds the analysts, and the application hands them to the route groups. Each route group takes only the parts it uses, so it can be tested with stand-ins for the rest.
 
 Typical usage example:
 
-  parts = builder.desk_parts('main')
+  parts = builder.analyst_parts('main')
   parts.sessions.exchanges(session_id)
 """
 
@@ -24,8 +24,8 @@ from research_agent.workspace import workspace_layout
 
 
 @dataclasses.dataclass
-class DeskParts:
-    """One desk's stores and tools.
+class AnalystParts:
+    """One analyst's stores and tools.
 
     Attributes:
         sessions: Its sessions, exchanges and daily summaries.
@@ -46,11 +46,11 @@ class DeskParts:
 
 @dataclasses.dataclass
 class SharedParts:
-    """The parts every desk shares.
+    """The parts every analyst shares.
 
     Attributes:
         layout: Where the workspace's files are.
-        proposals: The desks' proposed changes to the user's files.
+        proposals: The analysts' proposed changes to the user's files.
         subagents: The subagent definitions.
         packages: The installed packages.
         attachments: The files the user sends with messages.

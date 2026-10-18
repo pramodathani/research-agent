@@ -1,6 +1,6 @@
-"""The desks' questions and plans on Telegram, answered with buttons.
+"""The analysts' questions and plans on Telegram, answered with buttons.
 
-Each question becomes one message with a button per option. A single-choice question is settled by one press; a multiple-choice one ticks options and is settled with Done. "Other…" and a plan's "Keep planning" ask the user to type a reply, and the chat's next message is taken as that reply instead of going to the desk. Once every question of a request is settled, the answers go to the desk through the same responder the web page uses.
+Each question becomes one message with a button per option. A single-choice question is settled by one press; a multiple-choice one ticks options and is settled with Done. "Other…" and a plan's "Keep planning" ask the user to type a reply, and the chat's next message is taken as that reply instead of going to the analyst. Once every question of a request is settled, the answers go to the analyst through the same responder the web page uses.
 
 When a request is answered anywhere, on the web page or in another chat, its Telegram messages lose their buttons and say how it was settled.
 
@@ -67,7 +67,7 @@ class TelegramRequests:
             api (telegram_api_module.TelegramApi): The connection to Telegram.
             pairing (pairing_store_module.PairingStore): The paired chats.
             store (user_request_store_module.UserRequestStore): Where requests are kept.
-            responder (user_request_responder_module.UserRequestResponder): Records the answers and tells the desks.
+            responder (user_request_responder_module.UserRequestResponder): Records the answers and tells the analysts.
         """
         self._api = api
         self._pairing = pairing
@@ -116,7 +116,7 @@ class TelegramRequests:
                 )
             return
         if request.kind == user_request_module.PLAN:
-            text = f'📋 {request.desk} presents a plan for your approval: {request.content["title"]}\n\n{request.content["plan"]}\n\nApprove it, or ask for changes?'
+            text = f'📋 {request.analyst} presents a plan for your approval: {request.content["title"]}\n\n{request.content["plan"]}\n\nApprove it, or ask for changes?'
             for chat in self._pairing.paired_chats():
                 await self._send(
                     request,
@@ -462,7 +462,7 @@ class TelegramRequests:
             f' ({index + 1}/{len(questions)})' if len(questions) > 1 else ''
         )
         lines = [
-            f'❓ {request.desk} asks{counter} · {question["header"]}',
+            f'❓ {request.analyst} asks{counter} · {question["header"]}',
             '',
             question['question'],
             '',
@@ -542,7 +542,7 @@ class TelegramRequests:
             request.content.get('arguments') or {}, indent=2, ensure_ascii=False
         )
         lines = [
-            f'🔐 {request.desk} wants to run {request.content["tool_name"]}',
+            f'🔐 {request.analyst} wants to run {request.content["tool_name"]}',
             '',
             arguments,
         ]

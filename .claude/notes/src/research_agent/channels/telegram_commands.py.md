@@ -1,41 +1,41 @@
 # telegram_commands.py
 
-/status and /pause are answered by code with no model, as the plan asked. These are the commands needed when things go wrong, which is exactly when models may be unavailable or slow. /desk, /resume, /help and /start are added because a chat needs them, and /approve and /deny decide held requests.
+/status and /pause are answered by code with no model, as the plan asked. These are the commands needed when things go wrong, which is exactly when models may be unavailable or slow. /analyst, /resume, /help and /start are added because a chat needs them, and /approve and /deny decide held requests.
 
-## Names that clash with the desks' own commands
+## Names that clash with the analysts' own commands
 
-/status here describes every desk, because on a phone the whole picture is what matters; the desk's own /status, which describes one desk's models, is still on the web page. Every other slash command, such as /stop, /usage, /model and /compact, is passed to the chat's desk unchanged.
+/status here describes every analyst, because on a phone the whole picture is what matters; the analyst's own /status, which describes one analyst's models, is still on the web page. Every other slash command, such as /stop, /usage, /model and /compact, is passed to the chat's analyst unchanged.
 
 ## /pause all
 
-Pausing every desk from a phone in one message stops every desk asking a model until /resume, without stopping the gateway.
+Pausing every analyst from a phone in one message stops every analyst asking a model until /resume, without stopping the gateway.
 
 Group chats add `@botname` to commands; that suffix is ignored. docs/telegram_setup.md tells the user to stop the bot joining groups anyway.
 
 ## Command menu and help, since 2026-10-18
 
-`menu()` gives the list Telegram shows when the user types a slash. It mixes Telegram's own commands with the desk commands that are passed through, because the user cannot tell the two apart on the phone. Telegram requires names without the slash, lowercase, at most 32 characters, and descriptions of 1 to 256 characters; a test checks this.
+`menu()` gives the list Telegram shows when the user types a slash. It mixes Telegram's own commands with the analyst commands that are passed through, because the user cannot tell the two apart on the phone. Telegram requires names without the slash, lowercase, at most 32 characters, and descriptions of 1 to 256 characters; a test checks this.
 
-`/help` now lists the desk commands too, instead of naming only three of them.
+`/help` now lists the analyst commands too, instead of naming only three of them.
 
-The Telegram versions of `/status`, `/help`, `/pause` and `/resume` shadow the desk versions of the same names. That is deliberate, because the Telegram ones cover every desk, which is what matters on the phone.
+The Telegram versions of `/status`, `/help`, `/pause` and `/resume` shadow the analyst versions of the same names. That is deliberate, because the Telegram ones cover every analyst, which is what matters on the phone.
 
 ## /approve and /deny, since 2026-10-18
 
 These copy the typed approvals of OpenClaw (`/approve`) and Hermes (`/approve`, `/deny`). They decide a permission request, for a tool listed in `[approvals] tools`, without the buttons, for a Telegram client where buttons fail or were scrolled far away.
 
-They call `UserRequestResponder.decide_permission` with `via='telegram'`, the same path as the buttons, so the decision, the run of the held call, the standing grant for "always" and the message to the desk all behave identically. The buttons message is closed by the `user_response` event as usual.
+They call `UserRequestResponder.decide_permission` with `via='telegram'`, the same path as the buttons, so the decision, the run of the held call, the standing grant for "always" and the message to the analyst all behave identically. The buttons message is closed by the `user_response` event as usual.
 
-The id may be left out when one permission request is waiting, which is the usual case, and may be shortened to its last six characters, the random part of `20261018-093012-a1b2c3`. When several are waiting and none is named, the reply lists them with their short ids rather than guessing, because approving the wrong request could run the wrong desk's action.
+The id may be left out when one permission request is waiting, which is the usual case, and may be shortened to its last six characters, the random part of `20261018-093012-a1b2c3`. When several are waiting and none is named, the reply lists them with their short ids rather than guessing, because approving the wrong request could run the wrong analyst's action.
 
 A first word that is not a waiting id is read as the reason for `/deny` (or "always" for `/approve`), so `/deny too risky` works with one request waiting.
 
 A request past its expiry but not yet marked expired is refused by the responder, and the error is passed on in the reply.
 
-Known limit: when a desk's question is waiting for a typed "Other" answer, the channel takes the next text as that answer before it checks for commands (`telegram_channel.py`), so `/approve` typed then is taken as the answer. That order was chosen with the question feature and is unchanged.
+Known limit: when an analyst's question is waiting for a typed "Other" answer, the channel takes the next text as that answer before it checks for commands (`telegram_channel.py`), so `/approve` typed then is taken as the answer. That order was chosen with the question feature and is unchanged.
 
 ## History
 
-The plan had also asked for /positions, /pnl and /kill. /kill needed the word CONFIRM so that a tap on a suggested command could not fire it, called the same kill switch as the loss limit and the web page, and was a dry run in dry_run mode. /status also showed the trading mode, the account balance, today's profit or loss and any halts. Until 2026-10-18 the only tool that needed permission was `flatten_desk`.
+The plan had also asked for /positions, /pnl and /kill. /kill needed the word CONFIRM so that a tap on a suggested command could not fire it, called the same kill switch as the loss limit and the web page, and was a dry run in dry_run mode. /status also showed the trading mode, the account balance, today's profit or loss and any halts. Until 2026-10-18 the only tool that needed permission was `flatten_analyst`.
 
 On 2026-10-18, when trading-agent was turned into research-agent, /positions, /pnl and /kill were removed, together with the /review entry of the menu and help, and /status stopped reading the account. The constructor no longer takes the shared parts, the mode or a clock.

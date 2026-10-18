@@ -118,28 +118,28 @@
     height: 20px;
   }
 
-  .desk-switcher {
+  .analyst-switcher {
     flex: 1;
     min-width: 0;
     justify-content: center;
   }
 
-  .desk-switcher > .muted {
+  .analyst-switcher > .muted {
     display: none;
   }
 
-  .desk-menu-button {
+  .analyst-menu-button {
     padding: 8px 10px;
     font-size: 16px;
   }
 
-  .desk-menu-list {
+  .analyst-menu-list {
     left: 50%;
     transform: translateX(-50%);
     min-width: min(280px, calc(100vw - 32px));
   }
 
-  .desk-menu-item {
+  .analyst-menu-item {
     min-height: 44px;
   }
 

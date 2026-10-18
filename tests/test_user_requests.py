@@ -1,4 +1,4 @@
-"""Tests for the desks' questions and plans to the user: the tools, the store, the responses and the routes."""
+"""Tests for the analysts' questions and plans to the user: the tools, the store, the responses and the routes."""
 
 import asyncio
 import dataclasses
@@ -25,15 +25,15 @@ from research_agent.workspace import workspace_layout
 _TOKEN = 'test-access-token'
 
 
-class _StandInDesk:
-    """A desk that keeps what it is sent.
+class _StandInAnalyst:
+    """An analyst that keeps what it is sent.
 
     Attributes:
         triggers: The triggers submitted.
     """
 
     def __init__(self):
-        """Creates the desk."""
+        """Creates the analyst."""
         self.triggers: list[trigger_module.Trigger] = []
 
     def submit(self, trigger: trigger_module.Trigger) -> None:
@@ -46,12 +46,12 @@ class _StandInDesk:
 
 
 class _Setup:
-    """A store, a bus, one stand-in desk, the two tools and the responder.
+    """A store, a bus, one stand-in analyst, the two tools and the responder.
 
     Attributes:
         store: The request store.
         event_bus: The event bus.
-        desk: The stand-in desk.
+        analyst: The stand-in analyst.
         ask_user: The ask_user tool.
         present_plan: The present_plan tool.
         responder: The responder.
@@ -66,7 +66,7 @@ class _Setup:
         layout = workspace_layout.WorkspaceLayout(directory)
         self.store = user_request_store.UserRequestStore(layout)
         self.event_bus = event_bus_module.EventBus()
-        self.desk = _StandInDesk()
+        self.analyst = _StandInAnalyst()
         self.ask_user = ask_user_tool.AskUserTool(
             self.store, self.event_bus, 'main'
         )
@@ -77,7 +77,7 @@ class _Setup:
             self.store,
             self.event_bus,
             {
-                'main': self.desk,
+                'main': self.analyst,
             },
         )
 
@@ -95,7 +95,7 @@ class _Setup:
         arguments = ask_user_tool.AskUserArguments(
             questions=[
                 ask_user_tool.Question(
-                    question='Which stop loss should the desk use?',
+                    question='Which stop loss should the analyst use?',
                     header='Stop loss',
                     options=[
                         ask_user_tool.QuestionOption(
@@ -219,10 +219,10 @@ class TestTools:
 class TestResponder:
     """Tests for answering, deciding and dismissing."""
 
-    def test_answer_reaches_the_desk_as_a_message_naming_the_request(
+    def test_answer_reaches_the_analyst_as_a_message_naming_the_request(
         self, tmp_path: Path
     ) -> None:
-        """An answer is saved, and the desk gets a user message with the answer and the request id."""
+        """An answer is saved, and the analyst gets a user message with the answer and the request id."""
         setup = _Setup(tmp_path)
         request = setup.ask()
 
@@ -241,7 +241,7 @@ class TestResponder:
 
         assert answered.status == user_request_module.ANSWERED
         assert answered.responded_via == 'web'
-        trigger = setup.desk.triggers[-1]
+        trigger = setup.analyst.triggers[-1]
         assert trigger.source == trigger_module.TriggerSource.USER_MESSAGE
         assert trigger.request_id == request.request_id
         assert '"2%"' in trigger.text
@@ -263,7 +263,7 @@ class TestResponder:
             'web',
         )
 
-        assert 'Use 1.5%' in setup.desk.triggers[-1].text
+        assert 'Use 1.5%' in setup.analyst.triggers[-1].text
 
     def test_single_choice_with_two_answers_is_refused(
         self, tmp_path: Path
@@ -290,7 +290,7 @@ class TestResponder:
             setup.store.get(request.request_id).status
             == user_request_module.PENDING
         )
-        assert setup.desk.triggers == []
+        assert setup.analyst.triggers == []
 
     def test_multiple_choice_accepts_several_answers(
         self, tmp_path: Path
@@ -369,20 +369,20 @@ class TestResponder:
             second.request_id, 'revise', 'Smaller size first', 'web'
         )
 
-        assert 'approved your plan' in setup.desk.triggers[0].text
-        assert 'Smaller size first' in setup.desk.triggers[1].text
+        assert 'approved your plan' in setup.analyst.triggers[0].text
+        assert 'Smaller size first' in setup.analyst.triggers[1].text
 
-    def test_dismissal_tells_the_desk_to_use_its_judgment(
+    def test_dismissal_tells_the_analyst_to_use_its_judgment(
         self, tmp_path: Path
     ) -> None:
-        """Dismissing closes the request and tells the desk."""
+        """Dismissing closes the request and tells the analyst."""
         setup = _Setup(tmp_path)
         request = setup.ask()
 
         dismissed = setup.responder.dismiss(request.request_id, 'web')
 
         assert dismissed.status == user_request_module.DISMISSED
-        assert 'without answering' in setup.desk.triggers[-1].text
+        assert 'without answering' in setup.analyst.triggers[-1].text
 
     def test_lapsed_request_is_marked_expired(self, tmp_path: Path) -> None:
         """A request past its expiry time is listed as expired and cannot be answered."""

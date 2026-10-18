@@ -1,4 +1,4 @@
-"""How full a desk's context window is, broken down by what fills it.
+"""How full an analyst's context window is, broken down by what fills it.
 
 Claude Code measures its own window and names the categories itself, such as "Messages", "System tools" and "Free space". The Ollama and OpenAI backends have no such report, so their runner estimates the same kind of breakdown from the conversation it keeps: the system prompt, the tool definitions, the messages and the space left.
 

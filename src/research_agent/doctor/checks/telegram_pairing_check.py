@@ -38,5 +38,5 @@ class TelegramPairingCheck(doctor_check.DoctorCheck):
             )
         return doctor_check.CheckResult(
             doctor_check.CheckStatus.WARNING,
-            "No phone is paired, so the desks' reports, questions and approval requests are seen only on the web page. See docs/telegram_setup.md.",
+            "No phone is paired, so the analysts' reports, questions and approval requests are seen only on the web page. See docs/telegram_setup.md.",
         )

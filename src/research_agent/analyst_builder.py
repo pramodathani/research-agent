@@ -1,10 +1,10 @@
-"""Builds one desk with its tools, model backend and turn runner.
+"""Builds one analyst with its tools, model backend and turn runner.
 
-Each milestone adds parts to a desk, so this one class is where they are put together. Every backend in the desk's backend_order becomes a route of the desk's model router, most preferred first.
+Each milestone adds parts to an analyst, so this one class is where they are put together. Every backend in the analyst's backend_order becomes a route of the analyst's model router, most preferred first.
 
 Typical usage example:
 
-  desk = DeskBuilder(configuration, secrets, event_bus).build(desk_configuration)
+  analyst = AnalystBuilder(configuration, secrets, event_bus).build(analyst_configuration)
 """
 
 import functools
@@ -40,7 +40,7 @@ from research_agent.memory import session_store
 from research_agent.requests import permission_gate
 from research_agent.requests import permission_grants
 from research_agent.requests import user_request_store
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
 from research_agent.runtime import slash_commands
@@ -108,8 +108,8 @@ from research_agent.workspace import workspace_layout
 _LOGGER = logging.getLogger(__name__)
 
 
-class DeskBuilder:
-    """Puts a desk together from the configuration."""
+class AnalystBuilder:
+    """Puts an analyst together from the configuration."""
 
     def __init__(
         self,
@@ -124,8 +124,8 @@ class DeskBuilder:
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets read from the environment and .env.
-            event_bus (event_bus_module.EventBus): The bus every desk publishes on.
-            mcp_manager (mcp_client_manager.McpClientManager | None): The gateway's MCP connections, shared by every desk, or None.
+            event_bus (event_bus_module.EventBus): The bus every analyst publishes on.
+            mcp_manager (mcp_client_manager.McpClientManager | None): The gateway's MCP connections, shared by every analyst, or None.
             usage_tracker (usage_tracker_module.UsageTracker | None): Today's model usage, for /usage, or None.
         """
         self._configuration = configuration
@@ -133,7 +133,7 @@ class DeskBuilder:
         self._event_bus = event_bus
         self._mcp_manager = mcp_manager
         self._usage_tracker = usage_tracker
-        self._desk_parts: dict[str, gateway_parts.DeskParts] = {}
+        self._analyst_parts: dict[str, gateway_parts.AnalystParts] = {}
         self._steering_inboxes: dict[
             str, steering_inbox_module.SteeringInbox
         ] = {}
@@ -171,55 +171,57 @@ class DeskBuilder:
 
     def build(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
-    ) -> desk_runtime.DeskRuntime:
-        """Builds one desk.
+        analyst_configuration: agent_configuration.AnalystConfiguration,
+    ) -> analyst_runtime.AnalystRuntime:
+        """Builds one analyst.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
 
         Returns:
-            desk_runtime.DeskRuntime: The desk, not yet running.
+            analyst_runtime.AnalystRuntime: The analyst, not yet running.
         """
-        desk_name = desk_configuration.name
-        self._steering_inboxes[desk_name] = steering_inbox_module.SteeringInbox(
-            self._event_bus,
-            desk_name,
+        analyst_name = analyst_configuration.name
+        self._steering_inboxes[analyst_name] = (
+            steering_inbox_module.SteeringInbox(
+                self._event_bus,
+                analyst_name,
+            )
         )
         checkpoints = checkpoints_module.Checkpoints(
-            self._layout.checkpoint_repository(desk_name),
-            self._layout.desk_directory(desk_name),
+            self._layout.checkpoint_repository(analyst_name),
+            self._layout.analyst_directory(analyst_name),
         )
         store = session_store.SessionStore(
-            self._layout.sessions_directory(desk_name)
+            self._layout.sessions_directory(analyst_name)
         )
         sandbox = bash_sandbox.BashSandbox(
-            self._layout.scratch_directory(desk_name),
+            self._layout.scratch_directory(analyst_name),
             self._configuration.sandbox.hidden_paths,
             self._configuration.sandbox.passed_environment,
         )
         library = skill_library.SkillLibrary(
             self._layout.installed_skills_directory,
-            self._layout.agent_skills_directory(desk_name),
+            self._layout.agent_skills_directory(analyst_name),
             environment=sandbox.passed_environment(),
             package_skill_roots=self._packages.skill_roots,
         )
-        self._skill_libraries[desk_name] = library
+        self._skill_libraries[analyst_name] = library
         writer = skill_writer.SkillWriter(
             library,
             checkpoints,
-            self._layout.skill_ledger_file(desk_name),
+            self._layout.skill_ledger_file(analyst_name),
         )
         jobs = cron_job_store.CronJobStore(
-            self._layout.cron_directory(desk_name)
+            self._layout.cron_directory(analyst_name)
         )
         built_ins = built_in_jobs.BuiltInJobs().jobs(
-            desk_configuration.heartbeat_minutes,
-            desk_configuration.rollover_time,
-            desk_configuration.scheduled_checks,
+            analyst_configuration.heartbeat_minutes,
+            analyst_configuration.rollover_time,
+            analyst_configuration.scheduled_checks,
         )
         executor = self._executor(
-            desk_configuration,
+            analyst_configuration,
             checkpoints,
             sandbox,
             library,
@@ -227,7 +229,7 @@ class DeskBuilder:
             jobs,
             built_ins,
         )
-        self._desk_parts[desk_name] = gateway_parts.DeskParts(
+        self._analyst_parts[analyst_name] = gateway_parts.AnalystParts(
             sessions=store,
             jobs=jobs,
             built_in_jobs=built_ins,
@@ -235,51 +237,51 @@ class DeskBuilder:
             checkpoints=checkpoints,
             tools=executor.tool_registry,
         )
-        runner = self._turn_runner(desk_configuration, executor, store)
+        runner = self._turn_runner(analyst_configuration, executor, store)
         keeper = None
         if isinstance(runner, model_router.ModelRouter):
             curator = skill_curator.SkillCurator(
                 library,
                 skill_usage.SkillUsageReader(
-                    self._layout.skill_usage_file(desk_name)
+                    self._layout.skill_usage_file(analyst_name)
                 ),
                 writer,
                 self._configuration.skills.archive_after_days,
             )
             keeper = session_keeper.SessionKeeper(
-                desk_name,
+                analyst_name,
                 runner,
                 store,
                 self._event_bus,
                 curator,
             )
-        return desk_runtime.DeskRuntime(
-            desk_configuration,
+        return analyst_runtime.AnalystRuntime(
+            analyst_configuration,
             self._event_bus,
             runner,
             executor.tool_registry,
             keeper,
             library,
             self._usage_tracker,
-            self._steering_inboxes[desk_name],
+            self._steering_inboxes[analyst_name],
             slash_commands.CommandParts(
                 subagent_library=self._subagent_library,
                 journal_reader=journal_reader.JournalReader(
-                    self._layout.desk_directory(desk_name) / 'journal'
+                    self._layout.analyst_directory(analyst_name) / 'journal'
                 ),
             ),
         )
 
-    def desk_parts(self) -> dict[str, gateway_parts.DeskParts]:
-        """The stores and tools of every desk build() made, for the gateway's API.
+    def analyst_parts(self) -> dict[str, gateway_parts.AnalystParts]:
+        """The stores and tools of every analyst build() made, for the gateway's API.
 
         Returns:
-            dict[str, gateway_parts.DeskParts]: The parts, keyed by desk name.
+            dict[str, gateway_parts.AnalystParts]: The parts, keyed by analyst name.
         """
-        return dict(self._desk_parts)
+        return dict(self._analyst_parts)
 
     def shared_parts(self) -> gateway_parts.SharedParts:
-        """The parts every desk shares, for the gateway's API.
+        """The parts every analyst shares, for the gateway's API.
 
         Returns:
             gateway_parts.SharedParts: The shared parts.
@@ -292,21 +294,21 @@ class DeskBuilder:
             attachments=self._attachment_store,
         )
 
-    def desk_schedule(
+    def analyst_schedule(
         self,
-        desk: desk_runtime.DeskRuntime,
-    ) -> cron_scheduler.DeskSchedule:
-        """What the cron scheduler needs for a desk that build() made.
+        analyst: analyst_runtime.AnalystRuntime,
+    ) -> cron_scheduler.AnalystSchedule:
+        """What the cron scheduler needs for an analyst that build() made.
 
         Args:
-            desk (desk_runtime.DeskRuntime): The desk.
+            analyst (analyst_runtime.AnalystRuntime): The analyst.
 
         Returns:
-            cron_scheduler.DeskSchedule: Its jobs, built-in jobs, command runner and subagent runner.
+            cron_scheduler.AnalystSchedule: Its jobs, built-in jobs, command runner and subagent runner.
         """
-        jobs, built_ins, sandbox, subagents = self._schedule_parts[desk.name]
-        return cron_scheduler.DeskSchedule(
-            desk=desk,
+        jobs, built_ins, sandbox, subagents = self._schedule_parts[analyst.name]
+        return cron_scheduler.AnalystSchedule(
+            analyst=analyst,
             store=jobs,
             built_in_jobs=built_ins,
             command_runner=command_job_runner.CommandJobRunner(
@@ -318,41 +320,41 @@ class DeskBuilder:
 
     def _turn_runner(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         executor: tool_call_executor.ToolCallExecutor,
         store: session_store.SessionStore,
     ) -> turn_runner.TurnRunner:
-        """Builds a model router over every backend in the desk's order.
+        """Builds a model router over every backend in the analyst's order.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
-            executor (tool_call_executor.ToolCallExecutor): The desk's tool executor, shared by every backend.
-            store (session_store.SessionStore): Where the router keeps the desk's sessions.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
+            executor (tool_call_executor.ToolCallExecutor): The analyst's tool executor, shared by every backend.
+            store (session_store.SessionStore): Where the router keeps the analyst's sessions.
 
         Returns:
-            turn_runner.TurnRunner: The router, or a no-model runner when the desk names no backend.
+            turn_runner.TurnRunner: The router, or a no-model runner when the analyst names no backend.
         """
         routes = []
-        for backend_name in desk_configuration.backend_order:
+        for backend_name in analyst_configuration.backend_order:
             backend_configuration = self._configuration.backends[backend_name]
             runner = self.backend_runner(
-                desk_configuration,
+                analyst_configuration,
                 backend_name,
                 backend_configuration,
                 executor,
-                self._prompt_builder(desk_configuration),
+                self._prompt_builder(analyst_configuration),
                 self._configuration.agent.maximum_rounds,
-                self._steering_inboxes[desk_configuration.name],
+                self._steering_inboxes[analyst_configuration.name],
             )
             routes.append(model_router.BackendRoute(backend_name, runner))
         if not routes:
             _LOGGER.warning(
-                'Desk %s has no backend; it will answer without a model',
-                desk_configuration.name,
+                'Analyst %s has no backend; it will answer without a model',
+                analyst_configuration.name,
             )
             return no_model_turn_runner.NoModelTurnRunner()
         return model_router.ModelRouter(
-            desk_configuration.name,
+            analyst_configuration.name,
             routes,
             self._event_bus,
             session_store=store,
@@ -361,7 +363,7 @@ class DeskBuilder:
 
     def backend_runner(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         backend_name: str,
         backend_configuration: agent_configuration.BackendConfiguration,
         executor: tool_call_executor.ToolCallExecutor,
@@ -371,23 +373,23 @@ class DeskBuilder:
     ) -> turn_runner.TurnRunner:
         """Builds the turn runner for one backend, according to its kind.
 
-        The desk's own runners and its subagents' runners are both built here.
+        The analyst's own runners and its subagents' runners are both built here.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
             backend_name (str): The backend's name in research_agent.toml.
             backend_configuration (agent_configuration.BackendConfiguration): Its settings.
             executor (tool_call_executor.ToolCallExecutor): The tool executor the runner calls tools through.
             prompt (prompt_builder.PromptBuilder): Builds the instructions; anything with a build() method returning a SystemPrompt.
             maximum_rounds (int): The most model calls one turn may make.
-            steering_inbox (steering_inbox_module.SteeringInbox | None): The desk's mid-turn messages, for the desk's own runners; None for a subagent's.
+            steering_inbox (steering_inbox_module.SteeringInbox | None): The analyst's mid-turn messages, for the analyst's own runners; None for a subagent's.
 
         Returns:
             turn_runner.TurnRunner: The runner.
         """
         if backend_configuration.kind == 'claude_code':
             return self._claude_code_runner(
-                desk_configuration,
+                analyst_configuration,
                 backend_name,
                 backend_configuration,
                 executor,
@@ -418,7 +420,7 @@ class DeskBuilder:
                 backend_configuration,
             )
         return self._agent_loop_runner(
-            desk_configuration,
+            analyst_configuration,
             model_backend,
             backend_configuration,
             executor,
@@ -429,7 +431,7 @@ class DeskBuilder:
 
     def _executor(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         checkpoints: checkpoints_module.Checkpoints,
         sandbox: bash_sandbox.BashSandbox,
         library: skill_library.SkillLibrary,
@@ -437,16 +439,16 @@ class DeskBuilder:
         jobs: cron_job_store.CronJobStore,
         built_ins: list[cron_job.CronJob],
     ) -> tool_call_executor.ToolCallExecutor:
-        """Builds the desk's tools and the executor that runs them.
+        """Builds the analyst's tools and the executor that runs them.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
-            checkpoints (checkpoints_module.Checkpoints): Snapshots the desk's files before the file tools change them.
-            sandbox (bash_sandbox.BashSandbox): The desk's bash sandbox.
-            library (skill_library.SkillLibrary): The desk's skills, for load_skill.
-            writer (skill_writer.SkillWriter): Changes the desk's own skills.
-            jobs (cron_job_store.CronJobStore): The desk's scheduled jobs.
-            built_ins (list[cron_job.CronJob]): The desk's heartbeat and rollover jobs.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
+            checkpoints (checkpoints_module.Checkpoints): Snapshots the analyst's files before the file tools change them.
+            sandbox (bash_sandbox.BashSandbox): The analyst's bash sandbox.
+            library (skill_library.SkillLibrary): The analyst's skills, for load_skill.
+            writer (skill_writer.SkillWriter): Changes the analyst's own skills.
+            jobs (cron_job_store.CronJobStore): The analyst's scheduled jobs.
+            built_ins (list[cron_job.CronJob]): The analyst's heartbeat and rollover jobs.
 
         Returns:
             tool_call_executor.ToolCallExecutor: The executor.
@@ -459,14 +461,16 @@ class DeskBuilder:
             sandbox_settings.command_timeout_seconds,
             sandbox_settings.maximum_output_characters,
         )
-        desk_directory = self._layout.desk_directory(desk_configuration.name)
+        analyst_directory = self._layout.analyst_directory(
+            analyst_configuration.name
+        )
         policy = path_policy.PathPolicy(
-            desk_directory,
+            analyst_directory,
             sandbox.hidden_paths(),
         )
         browser = browser_session.BrowserSession(
-            desk_directory / 'browser_profile',
-            self._layout.scratch_directory(desk_configuration.name)
+            analyst_directory / 'browser_profile',
+            self._layout.scratch_directory(analyst_configuration.name)
             / 'screenshots',
             address_guard.AddressGuard(),
             self._configuration.browser,
@@ -475,7 +479,7 @@ class DeskBuilder:
             get_time_tool.GetTimeTool(),
             propose_file_change_tool.ProposeFileChangeTool(
                 self._proposal_store,
-                desk_configuration.name,
+                analyst_configuration.name,
             ),
             bash_run_tool.BashRunTool(session),
             bash_restart_tool.BashRestartTool(session),
@@ -485,11 +489,11 @@ class DeskBuilder:
             write_file_tool.WriteFileTool(policy, checkpoints),
             edit_file_tool.EditFileTool(policy, checkpoints),
             add_note_tool.AddNoteTool(
-                self._layout.notes_directory(desk_configuration.name),
+                self._layout.notes_directory(analyst_configuration.name),
                 checkpoints,
             ),
             search_sessions_tool.SearchSessionsTool(
-                session_search.SessionSearch(desk_directory)
+                session_search.SessionSearch(analyst_directory)
             ),
             load_skill_tool.LoadSkillTool(library),
             search_knowledge_tool.SearchKnowledgeTool(self._knowledge_base),
@@ -499,13 +503,13 @@ class DeskBuilder:
             schedule_wakeup_tool.ScheduleWakeupTool(jobs),
             send_message_tool.SendMessageTool(
                 self._event_bus,
-                desk_configuration.name,
+                analyst_configuration.name,
             ),
             send_image_tool.SendImageTool(
                 policy,
                 self._attachment_store,
                 self._event_bus,
-                desk_configuration.name,
+                analyst_configuration.name,
             ),
             view_image_tool.ViewImageTool(policy),
             skill_create_tool.SkillCreateTool(writer),
@@ -525,7 +529,7 @@ class DeskBuilder:
             browser_type_tool.BrowserTypeTool(browser),
             browser_screenshot_tool.BrowserScreenshotTool(
                 browser,
-                desk_directory,
+                analyst_directory,
             ),
             browser_back_tool.BrowserBackTool(browser),
             browser_tabs_tool.BrowserTabsTool(browser),
@@ -533,23 +537,23 @@ class DeskBuilder:
         if self._mcp_manager is not None and self._mcp_manager.connections:
             tools.append(tool_search_tool.ToolSearchTool(self._mcp_manager))
             tools.append(call_mcp_tool_tool.CallMcpToolTool(self._mcp_manager))
-        subagents = self._subagent_runner(desk_configuration, sandbox, tools)
+        subagents = self._subagent_runner(analyst_configuration, sandbox, tools)
         tools.append(delegate_task_tool.DelegateTaskTool(subagents))
         tools.append(
             ask_user_tool.AskUserTool(
                 self.user_request_store,
                 self._event_bus,
-                desk_configuration.name,
+                analyst_configuration.name,
             )
         )
         tools.append(
             present_plan_tool.PresentPlanTool(
                 self.user_request_store,
                 self._event_bus,
-                desk_configuration.name,
+                analyst_configuration.name,
             )
         )
-        self._schedule_parts[desk_configuration.name] = (
+        self._schedule_parts[analyst_configuration.name] = (
             jobs,
             built_ins,
             sandbox,
@@ -560,7 +564,7 @@ class DeskBuilder:
             timeout_seconds=agent_settings.tool_timeout_seconds,
         )
         return tool_call_executor.ToolCallExecutor(
-            desk_configuration.name,
+            analyst_configuration.name,
             registry,
             self._event_bus,
             loop_guard.LoopGuard(agent_settings.maximum_identical_tool_calls),
@@ -569,16 +573,16 @@ class DeskBuilder:
 
     def _subagent_runner(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         sandbox: bash_sandbox.BashSandbox,
-        desk_tools: list,
+        analyst_tools: list,
     ) -> subagent_runner.SubagentRunner:
-        """Builds the runner that carries out the desk's delegated tasks.
+        """Builds the runner that carries out the analyst's delegated tasks.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
-            sandbox (bash_sandbox.BashSandbox): The desk's sandbox, in which each task gets a fresh bash session.
-            desk_tools (list): The desk's tools, which subagents share; delegate_task is not among them yet, so it can never be given to a subagent.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
+            sandbox (bash_sandbox.BashSandbox): The analyst's sandbox, in which each task gets a fresh bash session.
+            analyst_tools (list): The analyst's tools, which subagents share; delegate_task is not among them yet, so it can never be given to a subagent.
 
         Returns:
             subagent_runner.SubagentRunner: The runner.
@@ -586,7 +590,7 @@ class DeskBuilder:
         agent_settings = self._configuration.agent
         sandbox_settings = self._configuration.sandbox
         toolbox = subagent_toolbox.SubagentToolbox(
-            list(desk_tools),
+            list(analyst_tools),
             functools.partial(
                 bash_session.BashSession,
                 sandbox,
@@ -596,11 +600,11 @@ class DeskBuilder:
             agent_settings.tool_timeout_seconds,
         )
         return subagent_runner.SubagentRunner(
-            desk_configuration.name,
+            analyst_configuration.name,
             self._subagent_library,
             toolbox,
-            functools.partial(self.backend_runner, desk_configuration),
-            desk_configuration.backend_order,
+            functools.partial(self.backend_runner, analyst_configuration),
+            analyst_configuration.backend_order,
             self._configuration.backends,
             self._event_bus,
             agent_settings.maximum_identical_tool_calls,
@@ -609,7 +613,7 @@ class DeskBuilder:
 
     def _claude_code_runner(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         backend_name: str,
         backend_configuration: agent_configuration.BackendConfiguration,
         executor: tool_call_executor.ToolCallExecutor,
@@ -617,22 +621,22 @@ class DeskBuilder:
         maximum_rounds: int,
         steering_inbox: steering_inbox_module.SteeringInbox | None = None,
     ) -> claude_code_turn_runner.ClaudeCodeTurnRunner:
-        """Builds a Claude Code session for a desk or one of its subagents.
+        """Builds a Claude Code session for an analyst or one of its subagents.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
             backend_name (str): The backend's name in research_agent.toml.
             backend_configuration (agent_configuration.BackendConfiguration): Its settings.
             executor (tool_call_executor.ToolCallExecutor): The tool executor.
             prompt (prompt_builder.PromptBuilder): Builds the instructions.
             maximum_rounds (int): The most model calls one turn may make.
-            steering_inbox (steering_inbox_module.SteeringInbox | None): The desk's mid-turn messages, for the desk's own runners; None for a subagent's.
+            steering_inbox (steering_inbox_module.SteeringInbox | None): The analyst's mid-turn messages, for the analyst's own runners; None for a subagent's.
 
         Returns:
             claude_code_turn_runner.ClaudeCodeTurnRunner: The runner.
         """
         working_directory = self._layout.scratch_directory(
-            desk_configuration.name
+            analyst_configuration.name
         )
         settings = claude_code_turn_runner.ClaudeCodeSettings(
             prompt_builder=prompt,
@@ -644,7 +648,7 @@ class DeskBuilder:
             emergency_compression_threshold=self._configuration.agent.emergency_compression_threshold,
         )
         return claude_code_turn_runner.ClaudeCodeTurnRunner(
-            desk_configuration.name,
+            analyst_configuration.name,
             backend_name,
             backend_configuration,
             claude_tool_bridge.ClaudeToolBridge(executor),
@@ -666,7 +670,7 @@ class DeskBuilder:
 
     def _agent_loop_runner(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
         model_backend: backend_module.ModelBackend,
         backend_configuration: agent_configuration.BackendConfiguration,
         executor: tool_call_executor.ToolCallExecutor,
@@ -677,27 +681,27 @@ class DeskBuilder:
         """Builds an agent loop, with its own conversation and compressor, on a model backend.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
             model_backend (backend_module.ModelBackend): The model the loop asks.
             backend_configuration (agent_configuration.BackendConfiguration): Its settings, for the context window.
             executor (tool_call_executor.ToolCallExecutor): The tool executor.
             prompt (prompt_builder.PromptBuilder): Builds the instructions.
             maximum_rounds (int): The most model calls one turn may make.
-            steering_inbox (steering_inbox_module.SteeringInbox | None): The desk's mid-turn messages, for the desk's own runners; None for a subagent's.
+            steering_inbox (steering_inbox_module.SteeringInbox | None): The analyst's mid-turn messages, for the analyst's own runners; None for a subagent's.
 
         Returns:
             agent_turn_runner.AgentTurnRunner: The runner.
         """
         agent_settings = self._configuration.agent
         compressor = context_compressor.ContextCompressor(
-            desk_configuration.name,
+            analyst_configuration.name,
             backend_configuration.context_window,
             agent_settings.compression_threshold,
             agent_settings.emergency_compression_threshold,
             self._event_bus,
         )
         loop = agent_loop.AgentLoop(
-            desk_configuration.name,
+            analyst_configuration.name,
             model_backend,
             executor,
             self._event_bus,
@@ -713,36 +717,36 @@ class DeskBuilder:
 
     def _prompt_builder(
         self,
-        desk_configuration: agent_configuration.DeskConfiguration,
+        analyst_configuration: agent_configuration.AnalystConfiguration,
     ) -> prompt_builder.PromptBuilder:
-        """Builds the prompt builder for a desk, with the skill library build() made for it.
+        """Builds the prompt builder for an analyst, with the skill library build() made for it.
 
         Args:
-            desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
+            analyst_configuration (agent_configuration.AnalystConfiguration): The analyst's settings.
 
         Returns:
             prompt_builder.PromptBuilder: The builder.
         """
         return prompt_builder.PromptBuilder(
             self._layout,
-            desk_configuration.name,
-            self._skill_libraries.get(desk_configuration.name),
+            analyst_configuration.name,
+            self._skill_libraries.get(analyst_configuration.name),
             self._mcp_manager,
             self._subagent_library,
-            self._other_desk_names(desk_configuration.name),
+            self._other_analyst_names(analyst_configuration.name),
         )
 
-    def _other_desk_names(self, desk_name: str) -> list[str]:
-        """The enabled desks other than one.
+    def _other_analyst_names(self, analyst_name: str) -> list[str]:
+        """The enabled analysts other than one.
 
         Args:
-            desk_name (str): The desk to leave out.
+            analyst_name (str): The analyst to leave out.
 
         Returns:
-            list[str]: The other enabled desks' names, in configuration order.
+            list[str]: The other enabled analysts' names, in configuration order.
         """
         names = []
-        for desk in self._configuration.desks:
-            if desk.enabled and desk.name != desk_name:
-                names.append(desk.name)
+        for analyst in self._configuration.analysts:
+            if analyst.enabled and analyst.name != analyst_name:
+                names.append(analyst.name)
         return names

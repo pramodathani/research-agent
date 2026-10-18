@@ -1,4 +1,4 @@
-"""The shared frame of the terminal program's pages, such as Desks or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
+"""The shared frame of the terminal program's pages, such as Analysts or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
 
 Each page is its own subclass, in its own file, with its own content. This base holds only what every page does the same way.
 
@@ -22,21 +22,21 @@ class PageScreen(screen.Screen[None]):
 
     TITLE_TEXT = ''
     REFRESH_SECONDS = 0.0
-    PER_DESK = False
+    PER_ANALYST = False
 
     BINDINGS: ClassVar[list[binding.BindingType]] = [
         binding.Binding('escape', 'back', 'Back to the chat'),
         binding.Binding('r', 'refresh_page', 'Refresh'),
     ]
 
-    def __init__(self, desk_name: str):
+    def __init__(self, analyst_name: str):
         """Creates the page.
 
         Args:
-            desk_name (str): The desk the chat shows, which a desk's page starts on.
+            analyst_name (str): The analyst the chat shows, which an analyst's page starts on.
         """
         super().__init__(classes='page')
-        self.desk_name = desk_name
+        self.analyst_name = analyst_name
 
     def compose(self):
         """Builds the frame around the page's own content.
@@ -89,30 +89,32 @@ class PageScreen(screen.Screen[None]):
         """Reads the page's data again now."""
         self.refresh_page()
 
-    def action_next_desk(self) -> None:
-        """Shows the next desk, on pages that show one desk."""
+    def action_next_analyst(self) -> None:
+        """Shows the next analyst, on pages that show one analyst."""
         names = []
-        for desk in self.app.desks_document.get('desks', []):
-            names.append(desk.get('name'))
+        for analyst in self.app.analysts_document.get('analysts', []):
+            names.append(analyst.get('name'))
         if not names:
             return
         index = 0
-        if self.desk_name in names:
-            index = (names.index(self.desk_name) + 1) % len(names)
-        self.desk_name = names[index]
+        if self.analyst_name in names:
+            index = (names.index(self.analyst_name) + 1) % len(names)
+        self.analyst_name = names[index]
         self.show_title()
         self.refresh_page()
 
     def show_title(self) -> None:
         """Redraws the title line."""
-        desk_part = ''
-        if self.PER_DESK:
-            desk_part = f'  ·  desk {self.desk_name} (d for the next desk)'
+        analyst_part = ''
+        if self.PER_ANALYST:
+            analyst_part = (
+                f'  ·  analyst {self.analyst_name} (d for the next analyst)'
+            )
         self.query_one('#page-title', widgets.Static).update(
             Content.from_markup(
-                '[b]$title[/b][dim]$desk  ·  esc back to the chat  ·  r refresh[/dim]',
+                '[b]$title[/b][dim]$analyst  ·  esc back to the chat  ·  r refresh[/dim]',
                 title=self.TITLE_TEXT,
-                desk=desk_part,
+                analyst=analyst_part,
             )
         )
 

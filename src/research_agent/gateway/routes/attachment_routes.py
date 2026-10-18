@@ -1,14 +1,14 @@
 """Routes for the files the user sends with chat messages.
 
-  POST /api/desks/{desk}/attachments          upload one file (a form with a "file" field); answers its attachment
-  GET  /api/desks/{desk}/attachments/{id}     the uploaded file itself, for showing a picture or opening a document
-  GET  /api/desks/{desk}/pictures/{path}      a picture in the desk's folder, such as a screenshot shown in a tool's card
+  POST /api/analysts/{analyst}/attachments          upload one file (a form with a "file" field); answers its attachment
+  GET  /api/analysts/{analyst}/attachments/{id}     the uploaded file itself, for showing a picture or opening a document
+  GET  /api/analysts/{analyst}/pictures/{path}      a picture in the analyst's folder, such as a screenshot shown in a tool's card
 
-Sending a message with files takes two steps: each file is uploaded here first, and the message then names the uploads by their identifiers in POST /api/desks/{desk}/messages. Each upload can then fail or succeed on its own, with its own explanation, before anything reaches the desk.
+Sending a message with files takes two steps: each file is uploaded here first, and the message then names the uploads by their identifiers in POST /api/analysts/{analyst}/messages. Each upload can then fail or succeed on its own, with its own explanation, before anything reaches the analyst.
 
 Typical usage example:
 
-  application.include_router(AttachmentRoutes(desks, store, layout, guard).router())
+  application.include_router(AttachmentRoutes(analysts, store, layout, guard).router())
 """
 
 import asyncio
@@ -24,16 +24,16 @@ from research_agent.attachments import (
 from research_agent.attachments import image_preparer as image_preparer_module
 from research_agent.gateway import access_guard
 from research_agent.gateway.routes import route_group
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.workspace import workspace_layout
 
 
 class AttachmentRoutes(route_group.RouteGroup):
-    """The /api/desks/{desk}/attachments routes."""
+    """The /api/analysts/{analyst}/attachments routes."""
 
     def __init__(
         self,
-        desks: Mapping[str, desk_runtime.DeskRuntime],
+        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
         store: attachment_store_module.AttachmentStore,
         layout: workspace_layout.WorkspaceLayout,
         guard: access_guard.AccessGuard,
@@ -41,13 +41,13 @@ class AttachmentRoutes(route_group.RouteGroup):
         """Creates the routes.
 
         Args:
-            desks (Mapping[str, desk_runtime.DeskRuntime]): The running desks, keyed by name.
+            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts, keyed by name.
             store (attachment_store_module.AttachmentStore): Where uploads are kept.
-            layout (workspace_layout.WorkspaceLayout): Where the desk folders are.
+            layout (workspace_layout.WorkspaceLayout): Where the analyst folders are.
             guard (access_guard.AccessGuard): Checks the access token.
         """
         super().__init__(guard)
-        self._desks = desks
+        self._analysts = analysts
         self._store = store
         self._layout = layout
         self._image_preparer = image_preparer_module.ImagePreparer()
@@ -59,45 +59,45 @@ class AttachmentRoutes(route_group.RouteGroup):
             router (fastapi.APIRouter): The router.
         """
         router.add_api_route(
-            '/api/desks/{desk_name}/attachments',
+            '/api/analysts/{analyst_name}/attachments',
             self.upload,
             methods=['POST'],
             status_code=201,
         )
         router.add_api_route(
-            '/api/desks/{desk_name}/attachments/{attachment_id}',
+            '/api/analysts/{analyst_name}/attachments/{attachment_id}',
             self.download,
             methods=['GET'],
         )
         router.add_api_route(
-            '/api/desks/{desk_name}/pictures/{picture_path:path}',
+            '/api/analysts/{analyst_name}/pictures/{picture_path:path}',
             self.picture,
             methods=['GET'],
         )
 
     async def upload(
         self,
-        desk_name: str,
+        analyst_name: str,
         file: fastapi.UploadFile,
     ) -> dict[str, Any]:
-        """Stores one uploaded file for a desk, reading a document's text.
+        """Stores one uploaded file for an analyst, reading a document's text.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             file (fastapi.UploadFile): The uploaded file.
 
         Returns:
             dict[str, Any]: The stored attachment.
 
         Raises:
-            fastapi.HTTPException: There is no such desk (404), or the file is refused (413 when too large, otherwise 422), with the reason.
+            fastapi.HTTPException: There is no such analyst (404), or the file is refused (413 when too large, otherwise 422), with the reason.
         """
-        self._find(self._desks, desk_name, 'desk')
+        self._find(self._analysts, analyst_name, 'analyst')
         data = await file.read(attachment_store_module.MAXIMUM_BYTES + 1)
         file_name = file.filename or 'file'
         try:
             attachment = await asyncio.to_thread(
-                self._store.save, desk_name, file_name, data
+                self._store.save, analyst_name, file_name, data
             )
         except attachment_store_module.AttachmentRefusedError as error:
             status_code = 422
@@ -110,24 +110,24 @@ class AttachmentRoutes(route_group.RouteGroup):
 
     def download(
         self,
-        desk_name: str,
+        analyst_name: str,
         attachment_id: str,
     ) -> fastapi.responses.FileResponse:
         """Answers an uploaded file, shown in the browser rather than saved.
 
         Args:
-            desk_name (str): The desk.
+            analyst_name (str): The analyst.
             attachment_id (str): The upload's identifier.
 
         Returns:
             fastapi.responses.FileResponse: The file, with its media type and name.
 
         Raises:
-            fastapi.HTTPException: There is no such desk or upload, or its file is gone (404).
+            fastapi.HTTPException: There is no such analyst or upload, or its file is gone (404).
         """
-        self._find(self._desks, desk_name, 'desk')
+        self._find(self._analysts, analyst_name, 'analyst')
         try:
-            attachment = self._store.find(desk_name, attachment_id)
+            attachment = self._store.find(analyst_name, attachment_id)
         except attachment_store_module.AttachmentNotFoundError as error:
             raise fastapi.HTTPException(
                 status_code=404, detail=str(error)
@@ -147,30 +147,32 @@ class AttachmentRoutes(route_group.RouteGroup):
 
     def picture(
         self,
-        desk_name: str,
+        analyst_name: str,
         picture_path: str,
     ) -> fastapi.responses.FileResponse:
-        """Answers a picture inside a desk's folder, such as a browser screenshot.
+        """Answers a picture inside an analyst's folder, such as a browser screenshot.
 
-        Only real PNG, JPEG, WebP and GIF pictures are answered, judged by their contents, and only from inside the desk's own folder.
+        Only real PNG, JPEG, WebP and GIF pictures are answered, judged by their contents, and only from inside the analyst's own folder.
 
         Args:
-            desk_name (str): The desk.
-            picture_path (str): The picture's path relative to the desk folder.
+            analyst_name (str): The analyst.
+            picture_path (str): The picture's path relative to the analyst folder.
 
         Returns:
             fastapi.responses.FileResponse: The picture, with its media type.
 
         Raises:
-            fastapi.HTTPException: There is no such desk (404), the path leads outside the desk folder or is not a picture (404), or the file is gone (404).
+            fastapi.HTTPException: There is no such analyst (404), the path leads outside the analyst folder or is not a picture (404), or the file is gone (404).
         """
-        self._find(self._desks, desk_name, 'desk')
-        desk_directory = self._layout.desk_directory(desk_name).resolve()
-        path = (desk_directory / picture_path).resolve()
-        if not path.is_relative_to(desk_directory) or not path.is_file():
+        self._find(self._analysts, analyst_name, 'analyst')
+        analyst_directory = self._layout.analyst_directory(
+            analyst_name
+        ).resolve()
+        path = (analyst_directory / picture_path).resolve()
+        if not path.is_relative_to(analyst_directory) or not path.is_file():
             raise fastapi.HTTPException(
                 status_code=404,
-                detail=f'The {desk_name} desk has no picture {picture_path}',
+                detail=f'The {analyst_name} analyst has no picture {picture_path}',
             )
         try:
             media_type = self._image_preparer.check(path)

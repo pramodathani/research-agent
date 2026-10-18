@@ -90,7 +90,7 @@ class TestPromptBuilder:
     def test_sections_appear_in_order_after_the_header(
         self, tmp_path: Path
     ) -> None:
-        """The prompt names the desk and its research purpose and holds the files in their order.
+        """The prompt names the analyst and its research purpose and holds the files in their order.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -108,7 +108,7 @@ class TestPromptBuilder:
             ]
         ]
         assert positions == sorted(positions)
-        assert prompt.text.startswith('You are the "main" desk')
+        assert prompt.text.startswith('You are the "main" analyst')
         assert 'an AI research harness' in prompt.text
         assert 'Mode:' not in prompt.text
 
@@ -194,10 +194,10 @@ class TestProposalStore:
         assert '+Name: Pramod' in difference
         assert store.get(proposal.proposal_id).status == 'accepted'
 
-    def test_persona_proposal_targets_the_desk_file(
+    def test_persona_proposal_targets_the_analyst_file(
         self, tmp_path: Path
     ) -> None:
-        """A Persona.md proposal changes the proposing desk's persona.
+        """A Persona.md proposal changes the proposing analyst's persona.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.

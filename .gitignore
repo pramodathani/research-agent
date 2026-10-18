@@ -13,21 +13,21 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Agent workspace: the desks' working files stay out of git, the user's files are tracked
-workspace/desks/*/scratch/
-workspace/desks/*/uploads/
-workspace/desks/*/proposals/
-workspace/desks/*/Memory.md
-workspace/desks/*/notes/
-workspace/desks/*/memory/
-workspace/desks/*/browser_profile/
-workspace/desks/*/journal/
+# Agent workspace: the analysts' working files stay out of git, the user's files are tracked
+workspace/analysts/*/scratch/
+workspace/analysts/*/uploads/
+workspace/analysts/*/proposals/
+workspace/analysts/*/Memory.md
+workspace/analysts/*/notes/
+workspace/analysts/*/memory/
+workspace/analysts/*/browser_profile/
+workspace/analysts/*/journal/
 workspace/journal/
 workspace/shared/knowledge.db
-workspace/desks/*/sessions/
-workspace/desks/*/skills/
-workspace/desks/*/cron/
-workspace/desks/*/requests/
+workspace/analysts/*/sessions/
+workspace/analysts/*/skills/
+workspace/analysts/*/cron/
+workspace/analysts/*/requests/
 workspace/shared/telegram_pairing.json
 workspace/shared/phone_devices.json
 workspace/shared/permission_grants.json

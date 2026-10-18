@@ -7,12 +7,12 @@ const LONG_DETAIL_CHARACTERS = 160;
 /** What one feed row shows. */
 export interface EventRowProperties {
   event: AgentEvent;
-  showDesk: boolean;
+  showAnalyst: boolean;
 }
 
 /**
- * One event in the activity feed: its time, desk and description, with a long detail folded away.
- * @param properties The event and whether to show its desk.
+ * One event in the activity feed: its time, analyst and description, with a long detail folded away.
+ * @param properties The event and whether to show its analyst.
  * @returns The row.
  */
 export function EventRow(properties: EventRowProperties) {
@@ -20,9 +20,9 @@ export function EventRow(properties: EventRowProperties) {
   const detail = description.detail;
   const isLong = detail.length > LONG_DETAIL_CHARACTERS || detail.includes('\n');
   return (
-    <div className={`event-row tone-${description.tone}${properties.showDesk ? ' with-desk' : ''}`}>
+    <div className={`event-row tone-${description.tone}${properties.showAnalyst ? ' with-analyst' : ''}`}>
       <span className="event-time mono">{formatter.time(properties.event.created_at)}</span>
-      {properties.showDesk && <span className="desk-chip">{properties.event.desk ?? 'gateway'}</span>}
+      {properties.showAnalyst && <span className="analyst-chip">{properties.event.analyst ?? 'gateway'}</span>}
       <div className="event-body">
         <div className="event-title">{description.title}</div>
         {detail && !isLong && <div className="event-detail">{detail}</div>}

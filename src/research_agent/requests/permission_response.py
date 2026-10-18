@@ -36,7 +36,7 @@ class PermissionResponse:
         Args:
             request (user_request_module.UserRequest): The permission request.
             decision (str): "allow_once", "always_allow" or "deny".
-            reason (str): Why it was denied, or what the desk should do instead; may be empty.
+            reason (str): Why it was denied, or what the analyst should do instead; may be empty.
         """
         self._request = request
         self.decision = decision
@@ -77,7 +77,7 @@ class PermissionResponse:
         return stored
 
     def message(self, result: tool_module.ToolResult | None) -> str:
-        """The message the desk receives.
+        """The message the analyst receives.
 
         Args:
             result (tool_module.ToolResult | None): What the call returned when it was run, or None when it was denied.

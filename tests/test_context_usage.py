@@ -17,7 +17,7 @@ from research_agent.agent import prompt_builder
 from research_agent.backends import backend
 from research_agent.backends import model_router
 from research_agent.gateway import access_guard
-from research_agent.gateway.routes import desk_routes
+from research_agent.gateway.routes import analyst_routes
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -173,27 +173,27 @@ class _ReportingClient:
         return _CLAUDE_REPORT
 
 
-class _StandInDesk:
-    """Stands in for a desk runtime, holding only its turn runner.
+class _StandInAnalyst:
+    """Stands in for an analyst runtime, holding only its turn runner.
 
     Attributes:
-        turn_runner: The desk's runner.
+        turn_runner: The analyst's runner.
     """
 
     def __init__(self, runner: turn_runner.TurnRunner):
-        """Creates the desk.
+        """Creates the analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The desk's runner.
+            runner (turn_runner.TurnRunner): The analyst's runner.
         """
         self.turn_runner = runner
 
 
 class _StandInParts:
-    """Stands in for a desk's parts, holding only its tools.
+    """Stands in for an analyst's parts, holding only its tools.
 
     Attributes:
-        tools: The desk's tool registry.
+        tools: The analyst's tool registry.
     """
 
     def __init__(self):
@@ -410,24 +410,24 @@ class TestRunnerSnapshots:
 
 
 class TestContextRoute:
-    """Tests for GET /api/desks/{desk}/context."""
+    """Tests for GET /api/analysts/{analyst}/context."""
 
     def _client(
         self, runner: turn_runner.TurnRunner
     ) -> fastapi.testclient.TestClient:
-        """Builds a client for the desk routes with one desk.
+        """Builds a client for the analyst routes with one analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The desk's runner.
+            runner (turn_runner.TurnRunner): The analyst's runner.
 
         Returns:
             fastapi.testclient.TestClient: The client, sending the access token.
         """
         application = fastapi.FastAPI()
         application.include_router(
-            desk_routes.DeskRoutes(
+            analyst_routes.AnalystRoutes(
                 {
-                    'main': _StandInDesk(runner),
+                    'main': _StandInAnalyst(runner),
                 },
                 access_guard.AccessGuard(_TOKEN),
                 {
@@ -443,10 +443,10 @@ class TestContextRoute:
         )
 
     def test_snapshot_and_tools_are_returned(self) -> None:
-        """The route gives the runner's snapshot and the desk's tool names."""
+        """The route gives the runner's snapshot and the analyst's tool names."""
         client = self._client(_SnapshotRunner('claude', available=True))
 
-        answer = client.get('/api/desks/main/context')
+        answer = client.get('/api/analysts/main/context')
 
         assert answer.status_code == 200
         body = answer.json()
@@ -459,12 +459,12 @@ class TestContextRoute:
         """A runner with no snapshot gives null usage."""
         client = self._client(turn_runner.TurnRunner())
 
-        body = client.get('/api/desks/main/context').json()
+        body = client.get('/api/analysts/main/context').json()
 
         assert body['usage'] is None
 
-    def test_unknown_desk_is_not_found(self) -> None:
-        """An unknown desk answers 404."""
+    def test_unknown_analyst_is_not_found(self) -> None:
+        """An unknown analyst answers 404."""
         client = self._client(turn_runner.TurnRunner())
 
-        assert client.get('/api/desks/nobody/context').status_code == 404
+        assert client.get('/api/analysts/nobody/context').status_code == 404

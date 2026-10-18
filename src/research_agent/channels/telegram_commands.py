@@ -1,10 +1,10 @@
 """The Telegram commands answered by code, with no model.
 
-These work even when every model is unavailable or a desk is paused, which is exactly when the user most needs them: what is happening, which desk to talk to, pause or resume a desk, and answer a held request. Any other message, including the desks' own slash commands such as /usage or /stop, goes to the chat's desk.
+These work even when every model is unavailable or an analyst is paused, which is exactly when the user most needs them: what is happening, which analyst to talk to, pause or resume an analyst, and answer a held request. Any other message, including the analysts' own slash commands such as /usage or /stop, goes to the chat's analyst.
 
 Typical usage example:
 
-  commands = TelegramCommands(desks, pairing)
+  commands = TelegramCommands(analysts, pairing)
   if commands.handles('/status'):
       reply = await commands.answer(chat, '/status')
 """
@@ -15,13 +15,13 @@ from research_agent.channels import pairing_store as pairing_store_module
 from research_agent.requests import user_request as user_request_module
 from research_agent.requests import user_request_responder
 from research_agent.requests import user_request_store
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 
-_ALL_DESKS = 'all'
+_ALL_ANALYSTS = 'all'
 _COMMANDS = (
     '/start',
     '/help',
-    '/desk',
+    '/analyst',
     '/status',
     '/pause',
     '/resume',
@@ -32,15 +32,15 @@ _ALWAYS = 'always'
 _MENU = (
     (
         'status',
-        'Every desk and what it is doing',
+        'Every analyst and what it is doing',
     ),
     (
-        'desk',
-        'Talk to another desk: /desk <name>',
+        'analyst',
+        'Talk to another analyst: /analyst <name>',
     ),
     (
         'stop',
-        "Stop the desk's running turn",
+        "Stop the analyst's running turn",
     ),
     (
         'usage',
@@ -48,23 +48,23 @@ _MENU = (
     ),
     (
         'btw',
-        "Ask a side question, not kept in the desk's conversation",
+        "Ask a side question, not kept in the analyst's conversation",
     ),
     (
         'context',
-        "How full the desk's context window is",
+        "How full the analyst's context window is",
     ),
     (
         'tools',
-        'The tools the desk can call',
+        'The tools the analyst can call',
     ),
     (
         'skills',
-        'The skills the desk can follow',
+        'The skills the analyst can follow',
     ),
     (
         'subagents',
-        "The desk's subagents and today's runs",
+        "The analyst's subagents and today's runs",
     ),
     (
         'model',
@@ -76,19 +76,19 @@ _MENU = (
     ),
     (
         'compact',
-        "Compress the desk's conversation",
+        "Compress the analyst's conversation",
     ),
     (
         'new',
-        'Start a fresh conversation with the desk',
+        'Start a fresh conversation with the analyst',
     ),
     (
         'pause',
-        'Stop a desk asking its models: /pause [desk|all]',
+        'Stop an analyst asking its models: /pause [analyst|all]',
     ),
     (
         'resume',
-        'Start it again: /resume [desk|all]',
+        'Start it again: /resume [analyst|all]',
     ),
     (
         'approve',
@@ -110,7 +110,7 @@ class TelegramCommands:
 
     def __init__(
         self,
-        desks: Mapping[str, desk_runtime.DeskRuntime],
+        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
         pairing: pairing_store_module.PairingStore,
         request_store: user_request_store.UserRequestStore | None = None,
         responder: user_request_responder.UserRequestResponder | None = None,
@@ -118,12 +118,12 @@ class TelegramCommands:
         """Creates the commands.
 
         Args:
-            desks (Mapping[str, desk_runtime.DeskRuntime]): The running desks.
-            pairing (pairing_store_module.PairingStore): Where each chat's desk is kept.
-            request_store (user_request_store.UserRequestStore | None): The desks' requests, searched by /approve and /deny, or None.
+            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
+            pairing (pairing_store_module.PairingStore): Where each chat's analyst is kept.
+            request_store (user_request_store.UserRequestStore | None): The analysts' requests, searched by /approve and /deny, or None.
             responder (user_request_responder.UserRequestResponder | None): Decides permission requests for /approve and /deny, or None.
         """
-        self._desks = desks
+        self._analysts = analysts
         self._pairing = pairing
         self._request_store = request_store
         self._responder = responder
@@ -135,7 +135,7 @@ class TelegramCommands:
             text (str): The message.
 
         Returns:
-            bool: True for /start, /help, /desk, /status, /pause, /resume, /approve and /deny.
+            bool: True for /start, /help, /analyst, /status, /pause, /resume, /approve and /deny.
         """
         return self._command_name(text) in _COMMANDS
 
@@ -161,8 +161,8 @@ class TelegramCommands:
         """
         name = self._command_name(text)
         argument = text.strip()[len(text.strip().split()[0]) :].strip()
-        if name == '/desk':
-            return self._desk(chat, argument)
+        if name == '/analyst':
+            return self._analyst(chat, argument)
         if name == '/status':
             return self._status(chat)
         if name == '/pause':
@@ -176,7 +176,7 @@ class TelegramCommands:
         return self._help(chat)
 
     async def _decide(self, argument: str, allow: bool) -> str:
-        """Allows or refuses an action a desk is holding for permission.
+        """Allows or refuses an action an analyst is holding for permission.
 
         The request id may be left out when only one permission request is waiting, and may be shortened to its last six characters.
 
@@ -221,10 +221,10 @@ class TelegramCommands:
             return f'Could not decide request {request.request_id}: {error}'
         tool_name = request.content.get('tool_name')
         if decision == 'deny':
-            return f'Denied {tool_name} for the {request.desk} desk. The desk is told.'
+            return f'Denied {tool_name} for the {request.analyst} analyst. The analyst is told.'
         if decision == 'always_allow':
-            return f'Allowed {tool_name} for the {request.desk} desk, now and from now on until you revoke it on Settings. The desk is told the result.'
-        return f'Allowed {tool_name} for the {request.desk} desk, this once. The desk is told the result.'
+            return f'Allowed {tool_name} for the {request.analyst} analyst, now and from now on until you revoke it on Settings. The analyst is told the result.'
+        return f'Allowed {tool_name} for the {request.analyst} analyst, this once. The analyst is told the result.'
 
     def _matching_request(
         self,
@@ -264,7 +264,7 @@ class TelegramCommands:
         for request in waiting:
             short_id = request.request_id.rsplit('-', 1)[-1]
             lines.append(
-                f'{short_id} - {request.desk}: {request.content.get("tool_name")}'
+                f'{short_id} - {request.analyst}: {request.content.get("tool_name")}'
             )
         return '\n'.join(lines)
 
@@ -293,52 +293,56 @@ class TelegramCommands:
         """
         return '\n'.join(
             [
-                f'You are talking to the {chat.desk} desk. Anything that is not one of these commands goes to it.',
+                f'You are talking to the {chat.analyst} analyst. Anything that is not one of these commands goes to it.',
                 '',
-                '/status - every desk and what it is doing',
-                '/desk <name> - talk to another desk',
-                '/pause [desk|all] - stop a desk asking its models',
-                '/resume [desk|all] - start it again',
-                '/approve [id] [always] - allow an action a desk is holding for your permission',
+                '/status - every analyst and what it is doing',
+                '/analyst <name> - talk to another analyst',
+                '/pause [analyst|all] - stop an analyst asking its models',
+                '/resume [analyst|all] - start it again',
+                '/approve [id] [always] - allow an action an analyst is holding for your permission',
                 '/deny [id] [reason] - refuse it',
                 '',
-                'These go to your desk:',
-                "/stop - stop the desk's running turn",
-                "/btw <question> - a side question, answered beside the desk's work and not kept",
+                'These go to your analyst:',
+                "/stop - stop the analyst's running turn",
+                "/btw <question> - a side question, answered beside the analyst's work and not kept",
                 "/usage - today's model calls, tokens and costs",
-                "/context - how full the desk's context window is",
-                '/tools, /skills, /subagents - what the desk can use',
+                "/context - how full the analyst's context window is",
+                '/tools, /skills, /subagents - what the analyst can use',
                 '/model [name|auto] - show or change the model order',
                 '/think [off|low|medium|high|xhigh|max|default] - how hard the models think',
-                "/compact - compress the desk's conversation",
+                "/compact - compress the analyst's conversation",
                 '/new - start a fresh conversation',
                 '/rollover - summarise the day and start a fresh session',
-                '/<skill-name> - ask the desk to follow one of its skills',
+                '/<skill-name> - ask the analyst to follow one of its skills',
             ]
         )
 
-    def _desk(
+    def _analyst(
         self, chat: pairing_store_module.PairedChat, argument: str
     ) -> str:
-        """Shows or changes the chat's desk.
+        """Shows or changes the chat's analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
-            argument (str): The desk to talk to, or empty to show the current one.
+            argument (str): The analyst to talk to, or empty to show the current one.
 
         Returns:
             str: The reply.
         """
-        names = ', '.join(self._desks)
+        names = ', '.join(self._analysts)
         if not argument:
-            return f'You are talking to {chat.desk}. The desks are {names}.'
-        if argument not in self._desks:
-            return f'There is no desk {argument!r}. The desks are {names}.'
-        self._pairing.choose_desk(chat.chat_id, argument)
+            return (
+                f'You are talking to {chat.analyst}. The analysts are {names}.'
+            )
+        if argument not in self._analysts:
+            return (
+                f'There is no analyst {argument!r}. The analysts are {names}.'
+            )
+        self._pairing.choose_analyst(chat.chat_id, argument)
         return f'You are now talking to {argument}.'
 
     def _status(self, chat: pairing_store_module.PairedChat) -> str:
-        """Describes every desk.
+        """Describes every analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
@@ -347,38 +351,38 @@ class TelegramCommands:
             str: The reply.
         """
         lines = []
-        for name, desk in self._desks.items():
-            marker = ' (yours)' if name == chat.desk else ''
-            state = str(desk.state)
-            if desk.paused:
+        for name, analyst in self._analysts.items():
+            marker = ' (yours)' if name == chat.analyst else ''
+            state = str(analyst.state)
+            if analyst.paused:
                 state = f'{state}, paused'
-            if desk.queued_count:
-                state = f'{state}, {desk.queued_count} waiting'
+            if analyst.queued_count:
+                state = f'{state}, {analyst.queued_count} waiting'
             lines.append(f'{name}{marker}: {state}')
         return '\n'.join(lines)
 
     def _set_paused(
         self, chat: pairing_store_module.PairedChat, argument: str, paused: bool
     ) -> str:
-        """Pauses or resumes a desk, or every desk.
+        """Pauses or resumes an analyst, or every analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
-            argument (str): A desk, "all", or empty for the chat's desk.
+            argument (str): An analyst, "all", or empty for the chat's analyst.
             paused (bool): True to pause, False to resume.
 
         Returns:
             str: The reply.
         """
         names = [
-            argument or chat.desk,
+            argument or chat.analyst,
         ]
-        if argument == _ALL_DESKS:
-            names = list(self._desks)
+        if argument == _ALL_ANALYSTS:
+            names = list(self._analysts)
         for name in names:
-            if name not in self._desks:
-                return f'There is no desk {name!r}.'
+            if name not in self._analysts:
+                return f'There is no analyst {name!r}.'
         for name in names:
-            self._desks[name].paused = paused
+            self._analysts[name].paused = paused
         word = 'Paused' if paused else 'Resumed'
         return f'{word} {", ".join(names)}.'

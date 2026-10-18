@@ -1,4 +1,4 @@
-# Persona.md: this desk's project
+# Persona.md: this analyst's project
 
 Status: template, not filled in yet.
 
@@ -6,4 +6,4 @@ Status: template, not filled in yet.
 - Source (the paper, a link, or its title):
 - What the user wants from it:
 - Special instructions:
-- What this desk must never do:
+- What this analyst must never do:

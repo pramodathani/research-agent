@@ -1,4 +1,4 @@
-"""Tests for slash commands and the context line, run through a real desk loop."""
+"""Tests for slash commands and the context line, run through a real analyst loop."""
 
 import asyncio
 import datetime
@@ -11,7 +11,7 @@ from research_agent.backends import backend
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
 from research_agent.journal import journal_reader
-from research_agent.runtime import desk_runtime
+from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import slash_commands
@@ -117,13 +117,13 @@ class _RecordingRunner(turn_runner.TurnRunner):
         return self.snapshot
 
 
-class _Desk:
-    """A desk with a two-backend router, driven one message at a time.
+class _Analyst:
+    """An analyst with a two-backend router, driven one message at a time.
 
     Attributes:
         claude: The first backend's runner.
         gemma: The second backend's runner.
-        desk: The desk.
+        analyst: The analyst.
     """
 
     def __init__(
@@ -132,11 +132,11 @@ class _Desk:
         skills: skill_library.SkillLibrary | None = None,
         parts: slash_commands.CommandParts | None = None,
     ):
-        """Builds the desk.
+        """Builds the analyst.
 
         Args:
-            tools (tool_registry.ToolRegistry | None): The desk's tools, or None.
-            skills (skill_library.SkillLibrary | None): The desk's skills, or None.
+            tools (tool_registry.ToolRegistry | None): The analyst's tools, or None.
+            skills (skill_library.SkillLibrary | None): The analyst's skills, or None.
             parts (slash_commands.CommandParts | None): The subagents and journal, or None.
         """
         self.claude = _RecordingRunner('claude')
@@ -150,8 +150,8 @@ class _Desk:
             ],
             self._event_bus,
         )
-        self.desk = desk_runtime.DeskRuntime(
-            agent_configuration.DeskConfiguration(name='main'),
+        self.analyst = analyst_runtime.AnalystRuntime(
+            agent_configuration.AnalystConfiguration(name='main'),
             self._event_bus,
             router,
             tools,
@@ -170,16 +170,16 @@ class _Desk:
         """
 
         async def scenario() -> list[str]:
-            """Runs the desk loop until every message is answered.
+            """Runs the analyst loop until every message is answered.
 
             Returns:
                 list[str]: The replies.
             """
             replies = []
             with self._event_bus.subscribe() as subscription:
-                task = asyncio.create_task(self.desk.run())
+                task = asyncio.create_task(self.analyst.run())
                 for text in texts:
-                    self.desk.submit(
+                    self.analyst.submit(
                         trigger_module.Trigger.now(
                             trigger_module.TriggerSource.USER_MESSAGE,
                             'main',
@@ -204,19 +204,19 @@ class TestSlashCommands:
     """Tests for the commands and the context line."""
 
     def test_status_lists_the_models_without_asking_one(self) -> None:
-        """/status describes the desk and its backends, and no model is asked."""
-        setup = _Desk()
+        """/status describes the analyst and its backends, and no model is asked."""
+        setup = _Analyst()
 
         reply = setup.send(['/status'])[0]
 
-        assert 'Desk: main' in reply
+        assert 'Analyst: main' in reply
         assert 'Mode:' not in reply
         assert '1. claude: ready' in reply
         assert setup.claude.received_texts == []
 
     def test_model_command_changes_the_order_and_auto_restores_it(self) -> None:
         """/model gemma puts gemma first; /model auto goes back to the configured order."""
-        setup = _Desk()
+        setup = _Analyst()
 
         replies = setup.send(
             [
@@ -233,14 +233,14 @@ class TestSlashCommands:
         assert replies[3] == 'claude answered'
 
     def test_unknown_model_name_is_refused(self) -> None:
-        """/model with a name the desk does not have lists the real ones."""
-        reply = _Desk().send(['/model gpt'])[0]
+        """/model with a name the analyst does not have lists the real ones."""
+        reply = _Analyst().send(['/model gpt'])[0]
 
         assert "No backend named 'gpt'" in reply
 
-    def test_paused_desk_does_not_ask_any_model(self) -> None:
+    def test_paused_analyst_does_not_ask_any_model(self) -> None:
         """While paused, messages get a fixed reply; after /resume the model answers again."""
-        setup = _Desk()
+        setup = _Analyst()
 
         replies = setup.send(
             [
@@ -257,7 +257,7 @@ class TestSlashCommands:
 
     def test_new_resets_every_backend(self) -> None:
         """/new resets each backend's conversation."""
-        setup = _Desk()
+        setup = _Analyst()
 
         setup.send(['/new'])
 
@@ -266,7 +266,7 @@ class TestSlashCommands:
 
     def test_bot_name_suffix_is_ignored(self) -> None:
         """A command with the @botname Telegram adds in groups works like the plain command."""
-        replies = _Desk().send(
+        replies = _Analyst().send(
             [
                 '/usage@test_bot',
                 '/model@test_bot gemma',
@@ -277,14 +277,14 @@ class TestSlashCommands:
         assert any('1. gemma' in reply for reply in replies)
 
     def test_unknown_command_points_to_help(self) -> None:
-        """A command the desk does not know points to /help."""
-        reply = _Desk().send(['/frobnicate'])[0]
+        """A command the analyst does not know points to /help."""
+        reply = _Analyst().send(['/frobnicate'])[0]
 
         assert reply == 'Unknown command /frobnicate. Type /help for the list.'
 
     def test_think_shows_sets_and_restores_each_backends_level(self) -> None:
         """/think lists each backend's level, /think high sets every backend, /think default restores them, and a wrong level is refused."""
-        setup = _Desk()
+        setup = _Analyst()
 
         replies = setup.send(
             [
@@ -305,7 +305,7 @@ class TestSlashCommands:
 
     def test_model_sees_the_india_time_and_trigger_source(self) -> None:
         """The message the model receives starts with the context line."""
-        setup = _Desk()
+        setup = _Analyst()
 
         setup.send(['What is the time?'])
 
@@ -342,7 +342,7 @@ def _journal_line(
     return json.dumps(
         {
             'kind': kind,
-            'desk': 'main',
+            'analyst': 'main',
             'payload': payload,
             'created_at': created_at.isoformat(),
         }
@@ -354,13 +354,13 @@ class TestInformationCommands:
 
     def test_context_before_any_turn(self) -> None:
         """/context says so when no model has reported its window yet."""
-        reply = _Desk().send(['/context'])[0]
+        reply = _Analyst().send(['/context'])[0]
 
         assert 'No model has reported its context window' in reply
 
     def test_context_shows_the_window_and_its_parts(self) -> None:
         """/context gives the tokens used, the percentage and each part, marking deferred ones."""
-        setup = _Desk()
+        setup = _Analyst()
         setup.claude.snapshot = context_usage_module.ContextUsage(
             backend='claude',
             model='opus',
@@ -393,36 +393,36 @@ class TestInformationCommands:
             5,
         )
 
-        replies = _Desk(tools=registry).send(['/tools'])
-        bare = _Desk().send(['/tools'])
+        replies = _Analyst(tools=registry).send(['/tools'])
+        bare = _Analyst().send(['/tools'])
 
         assert '1 tools:' in replies[0]
         assert '- echo: Returns the word in capitals.' in replies[0]
         assert bare == [
-            'This desk has no tools.',
+            'This analyst has no tools.',
         ]
 
     def test_skills_are_grouped_by_who_wrote_them(self, tmp_path: Path) -> None:
-        """/skills separates the user's skills from the ones the desk wrote."""
+        """/skills separates the user's skills from the ones the analyst wrote."""
         _write_file(
             tmp_path / 'installed' / 'opening-range' / 'SKILL.md',
             '---\nname: opening-range\ndescription: Trade the opening range. More detail.\n---\nSteps.\n',
         )
         _write_file(
             tmp_path / 'agent' / 'my-own' / 'SKILL.md',
-            '---\nname: my-own\ndescription: A habit the desk learned.\n---\nSteps.\n',
+            '---\nname: my-own\ndescription: A habit the analyst learned.\n---\nSteps.\n',
         )
         library = skill_library.SkillLibrary(
             tmp_path / 'installed', tmp_path / 'agent'
         )
 
-        reply = _Desk(skills=library).send(['/skills'])[0]
+        reply = _Analyst(skills=library).send(['/skills'])[0]
 
         assert (
             'Your skills:\n- /opening-range: Trade the opening range.' in reply
         )
         assert (
-            "The desk's own skills:\n- /my-own: A habit the desk learned."
+            "The analyst's own skills:\n- /my-own: A habit the analyst learned."
             in reply
         )
 
@@ -477,17 +477,17 @@ class TestInformationCommands:
             ),
         )
 
-        reply = _Desk(parts=parts).send(['/subagents'])[0]
+        reply = _Analyst(parts=parts).send(['/subagents'])[0]
 
         assert 'Subagents:\n- market_researcher: Researches markets.' in reply
         assert '- 09:30 market_researcher: done on claude in 42.0 s' in reply
         assert '- 10:00 news_reader: running' in reply
 
     def test_subagents_with_nothing_to_show(self) -> None:
-        """/subagents on a desk without subagents or a journal says so."""
-        reply = _Desk().send(['/subagents'])[0]
+        """/subagents on an analyst without subagents or a journal says so."""
+        reply = _Analyst().send(['/subagents'])[0]
 
-        assert reply == 'This desk has no subagents and ran none today.'
+        assert reply == 'This analyst has no subagents and ran none today.'
 
 
 class TestSideQuestions:
@@ -495,20 +495,20 @@ class TestSideQuestions:
 
     def test_side_answer_is_not_kept(self) -> None:
         """/btw answers from a backend, runs no turn and adds no exchange to the session."""
-        setup = _Desk()
+        setup = _Analyst()
 
         reply = setup.send(['/btw why did you sell INFY?'])[0]
 
         assert reply == (
-            "Side answer from claude, not kept in the desk's conversation:\n"
+            "Side answer from claude, not kept in the analyst's conversation:\n"
             'claude side: why did you sell INFY?'
         )
         assert setup.claude.received_texts == []
-        assert len(setup.desk.turn_runner.exchanges) == 0
+        assert len(setup.analyst.turn_runner.exchanges) == 0
 
     def test_next_backend_answers_when_the_first_fails(self) -> None:
         """When the first backend cannot answer, the next one does, and the first is not made to wait."""
-        setup = _Desk()
+        setup = _Analyst()
         setup.claude.side_fails = True
 
         replies = setup.send(
@@ -524,10 +524,10 @@ class TestSideQuestions:
         assert any('1. claude: ready' in reply for reply in replies)
 
     def test_empty_or_paused_side_questions_ask_no_model(self) -> None:
-        """/btw without a question explains itself, and a paused desk asks no model."""
-        empty = _Desk().send(['/btw'])[0]
-        setup = _Desk()
-        setup.desk.paused = True
+        """/btw without a question explains itself, and a paused analyst asks no model."""
+        empty = _Analyst().send(['/btw'])[0]
+        setup = _Analyst()
+        setup.analyst.paused = True
 
         paused = setup.send(['/btw anything'])[0]
 

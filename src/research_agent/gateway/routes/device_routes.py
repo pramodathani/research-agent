@@ -160,7 +160,7 @@ class DeviceRoutes(route_group.RouteGroup):
             'Research Agent',
             'Test notification: push notifications reach this phone.',
             {
-                'desk': '',
+                'analyst': '',
                 'kind': 'test',
             },
         )
