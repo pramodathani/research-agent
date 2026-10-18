@@ -250,7 +250,7 @@ class TelegramChannel:
         analyst.submit(trigger)
 
     def _introduce_new_analysts(self) -> None:
-        """Sends each analyst /new created its introduction, as the asking chat's message so the answer comes back to that chat."""
+        """Sends each analyst /create made its introduction, as the asking chat's message so the answer comes back to that chat."""
         for chat_id, analyst_name in self._commands.take_introductions():
             analyst = self._analysts.get(analyst_name)
             if analyst is None:

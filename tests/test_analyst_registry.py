@@ -335,12 +335,12 @@ class TestRosterRoutes:
 
 
 class TestTelegramAnalystCommands:
-    """From Telegram, /new creates an analyst that introduces itself in that chat, and /retire and /analysts work."""
+    """From Telegram, /create makes an analyst that introduces itself in that chat, and /retire and /analysts work."""
 
     def test_new_introduces_itself_in_the_chat_that_asked(
         self, tmp_path: Path
     ) -> None:
-        """/new switches the chat to the new analyst and its introduction comes back there; /analysts lists it and /retire stops it.
+        """/create switches the chat to the new analyst and its introduction comes back there; /analysts lists it and /retire stops it.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -367,10 +367,10 @@ class TestTelegramAnalystCommands:
         )
 
         async def scenario() -> None:
-            """Runs the registry and the channel through /new, /analysts and /retire."""
+            """Runs the registry and the channel through /create, /analysts and /retire."""
             await workspace.registry.start()
             channel_task = asyncio.create_task(channel.run())
-            api.receive(_OWNER_CHAT, '/new momentum Momentum on NSE shares.')
+            api.receive(_OWNER_CHAT, '/create momentum Momentum on NSE shares.')
             await self._wait_for(api, 2)
             api.receive(_OWNER_CHAT, '/analysts')
             await self._wait_for(api, 3)
@@ -408,3 +408,35 @@ class TestTelegramAnalystCommands:
                 return
             await asyncio.sleep(0.01)
         raise AssertionError(f'The chat got {api.sent_to(_OWNER_CHAT)}')
+
+
+class TestSleepSetting:
+    """sleep_after_minutes = 0 keeps analysts awake."""
+
+    def test_zero_means_never_sleep(self, tmp_path: Path) -> None:
+        """An analyst built with a sleep time of 0 has no sleep timer, and the default gives 30 minutes.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        never = agent_configuration.AgentConfiguration(
+            workspace_directory=tmp_path / 'workspace',
+            analysts=agent_configuration.AnalystsConfiguration(
+                sleep_after_minutes=0
+            ),
+        )
+        builder = analyst_builder.AnalystBuilder(
+            never,
+            secrets_module.Secrets(_env_file=None),
+            event_bus_module.EventBus(),
+        )
+        default = analyst_builder.AnalystBuilder(
+            agent_configuration.AgentConfiguration(
+                workspace_directory=tmp_path / 'workspace',
+            ),
+            secrets_module.Secrets(_env_file=None),
+            event_bus_module.EventBus(),
+        )
+
+        assert builder._sleep_after_seconds() is None
+        assert default._sleep_after_seconds() == 1800.0

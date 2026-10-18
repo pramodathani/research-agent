@@ -42,8 +42,11 @@ On 2026-10-18, when trading-agent was turned into research-agent, /positions, /p
 
 ## Creating analysts from Telegram (Phase 1, 2026-10-18)
 
-`/new <name> <project>`, `/analysts`, `/retire <name>` and `/restore <name>` were added so analysts can be created and managed from the phone. They are answered by code through the analyst registry, like the other commands here, so they work while every model is down.
+`/create <name> <project>`, `/analysts`, `/retire <name>` and `/restore <name>` were added so analysts can be created and managed from the phone. They are answered by code through the analyst registry, like the other commands here, so they work while every model is down.
 
-`/new` takes the first word as the name and the rest as the project; a source can go in the project text. The chat is switched to the new analyst at once. The registry's own introduction is not used, because the channel sends an answer only to the chat whose message started the turn, and a turn the registry starts belongs to no chat. Instead the command creates the analyst with `introduce=False` and records the asking chat; the channel collects these with `take_introductions()` and sends the introduction as that chat's message, so the analyst's reply arrives in the chat that asked. A test drives `/new`, `/analysts` and `/retire` through the channel against a real registry.
+`/create` takes the first word as the name and the rest as the project; a source can go in the project text. The chat is switched to the new analyst at once. The registry's own introduction is not used, because the channel sends an answer only to the chat whose message started the turn, and a turn the registry starts belongs to no chat. Instead the command creates the analyst with `introduce=False` and records the asking chat; the channel collects these with `take_introductions()` and sends the introduction as that chat's message, so the analyst's reply arrives in the chat that asked. A test drives `/create`, `/analysts` and `/retire` through the channel against a real registry.
 
 `/retire` asks for no confirmation, because retiring keeps every file and `/restore` undoes it.
+
+
+The command was first named `/new`, but the analysts' own `/new` (start a fresh conversation) has the same name, and the channel answers its own commands first, so the analyst's `/new` could no longer be sent from Telegram. It was renamed `/create` the same day, before research-agent's bot existed.

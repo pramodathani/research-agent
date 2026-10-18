@@ -287,7 +287,7 @@ class AnalystBuilder:
             float | None: Seconds, or None when analysts never sleep.
         """
         minutes = self._configuration.analysts.sleep_after_minutes
-        if minutes is None:
+        if minutes == 0:
             return None
         return minutes * 60.0
 

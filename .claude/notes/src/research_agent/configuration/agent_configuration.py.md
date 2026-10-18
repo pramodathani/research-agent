@@ -49,3 +49,5 @@ The `[[analysts]]` list was replaced by an `[analysts]` table of defaults (`back
 Telegram's `default_analyst` became a plain name with the default `general`. It can no longer be checked against the analysts when the file loads, since they are not in it.
 
 `sleep_after_minutes` defaults to 30 and `maximum_running` to no limit, as the user chose on 2026-10-18.
+
+`sleep_after_minutes = 0` means analysts never sleep. It was first optional with None meaning "never", but TOML cannot write None and leaving the key out gives the default of 30, so there was no way to switch sleeping off from the file; the docs pass found this on 2026-10-18 and 0 replaced None the same day.

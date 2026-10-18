@@ -80,7 +80,7 @@ class AnalystsConfiguration(pydantic.BaseModel):
         heartbeat_minutes: A new analyst's minutes between heartbeats, or None for no heartbeat.
         rollover_time: A new analyst's daily rollover time in India time, as HH:MM.
         first_analyst: The analyst created when the workspace has none.
-        sleep_after_minutes: How long an analyst may sit idle before it stops its model processes, or None to keep them running; it wakes on its next trigger.
+        sleep_after_minutes: How long an analyst may sit idle before it stops its model processes, or 0 to keep them running; it wakes on its next trigger.
         maximum_running: The most analysts that may run a model turn at the same time, or None for no limit.
     """
 
@@ -96,7 +96,7 @@ class AnalystsConfiguration(pydantic.BaseModel):
         default='general',
         pattern=ANALYST_NAME_PATTERN,
     )
-    sleep_after_minutes: int | None = pydantic.Field(default=30, ge=1)
+    sleep_after_minutes: int = pydantic.Field(default=30, ge=0)
     maximum_running: int | None = pydantic.Field(default=None, ge=1)
 
 

@@ -38,4 +38,4 @@ The picture is read from the absolute `path` in the attachment dictionary rather
 
 After each successful connect, `_register_menu` sends `TelegramCommands.menu()` to Telegram with `setMyCommands`. A refusal is logged and ignored, because the bot works without a menu and a failed menu must not keep the channel from starting.
 
-Since 2026-10-18 (Phase 1) the channel sends the introduction of each analyst created with `/new` as the asking chat's own message, right after answering the command; see telegram_commands.py.
+Since 2026-10-18 (Phase 1) the channel sends the introduction of each analyst created with `/create` as the asking chat's own message, right after answering the command; see telegram_commands.py.
