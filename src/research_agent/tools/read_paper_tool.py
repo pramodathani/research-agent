@@ -84,7 +84,7 @@ class ReadPaperTool(tool.Tool):
         text = await self._text(str(path), arguments.first_page, last_page)
         pages = text.split('\f')
         parts = [
-            f'{arguments.path}: {page_count} pages; pages {arguments.first_page} to {last_page} follow.',
+            f'{arguments.path}: {page_count} pages; reading from page {arguments.first_page}.',
         ]
         length = len(parts[0])
         shown_last = arguments.first_page - 1

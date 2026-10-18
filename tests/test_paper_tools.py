@@ -105,7 +105,7 @@ class TestReadingPapers:
             tool.run(read_paper_tool.ReadPaperArguments(path=str(paper.hidden)))
         )
 
-        assert '2 pages' in whole.text
+        assert '2 pages; reading from page 1.' in whole.text
         assert '----- page 1 -----' in whole.text
         assert 'Returns to Buying Winners' in whole.text
         assert 'Table I' in whole.text

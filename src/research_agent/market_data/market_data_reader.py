@@ -2,7 +2,7 @@
 
 tradingmachine is synchronous, so each request runs in a worker thread and the analysts keep working while UBI answers. A lock lets one request run at a time, as the tradingmachine MCP server does, because UBI holds a single access token and the brokers' rate limits are shared.
 
-The client is built from tradingmachine's own `.env`, named by `tradingmachine_environment_file` in research_agent.toml. Left to itself, tradingmachine would look for a `.env` in the gateway's folder and find research-agent's, which has no UBI settings. The settings are read into the client only, never into the gateway's environment, so the analysts' sandboxes and Claude Code processes never see them.
+The client is built from tradingmachine's own `.env`, named by `tradingmachine_environment_file` in research_agent.toml. Left to itself, tradingmachine would look for a `.env` in the gateway's folder and find research-agent's, which has no UBI settings. tradingmachine's Configuration would also copy every value of that file into the process environment, which every program the gateway starts inherits; PrivateConfiguration reads the file into a dictionary of its own instead, so the passwords never enter the gateway's environment.
 
 Only read routes are used. UBI's batch prices route is a POST, because it takes a list of instruments in its body, but it reads.
 
@@ -18,6 +18,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TypeVar
 
+import dotenv
 from tradingmachine.unified_broker_interface import client as ubi_client
 from tradingmachine.utilities import (
     configuration as tradingmachine_configuration,
@@ -28,6 +29,36 @@ _Result = TypeVar('_Result')
 
 class MarketDataError(RuntimeError):
     """Market data cannot be read, because tradingmachine is not configured."""
+
+
+class PrivateConfiguration(tradingmachine_configuration.Configuration):
+    """tradingmachine's settings, read from its .env into a dictionary rather than into the process environment.
+
+    tradingmachine's Configuration reads every setting through its `_read` method, which loads the .env into `os.environ` and reads it from there; nothing else in the library reads the environment. This subclass replaces that one method.
+    """
+
+    def __init__(self, environment_file: Path):
+        """Reads the file's values without touching the process environment.
+
+        Args:
+            environment_file (Path): tradingmachine's `.env` file.
+        """
+        super().__init__(
+            environment_file=str(environment_file),
+            load_environment_file=False,
+        )
+        self._values = dotenv.dotenv_values(environment_file)
+
+    def _read(self, variable_name: str) -> str | None:
+        """Reads one setting from the file's values.
+
+        Args:
+            variable_name (str): The setting, such as TRADINGMACHINE_UBI_BASE_URL.
+
+        Returns:
+            str | None: Its value, or None when the file does not set it.
+        """
+        return self._values.get(variable_name)
 
 
 class MarketDataReader:
@@ -111,9 +142,7 @@ class MarketDataReader:
                 raise MarketDataError(
                     'Market data is not available: research_agent.toml names no tradingmachine_environment_file, or the file does not exist.'
                 )
-            settings = tradingmachine_configuration.Configuration(
-                environment_file=str(self._environment_file),
-            )
+            settings = PrivateConfiguration(self._environment_file)
             self._client = ubi_client.UnifiedBrokerInterface(
                 project_configuration=settings,
             )

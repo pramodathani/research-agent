@@ -304,7 +304,11 @@ class ExportPricesTool(tool.Tool):
             str: The summary.
         """
         with_candles = prices['symbol'].nunique()
-        time_column = 'time' if 'time' in prices.columns else prices.columns[2]
+        time_column = 'time'
+        if 'date' in prices.columns:
+            time_column = 'date'
+        elif 'time' not in prices.columns:
+            time_column = prices.columns[2]
         lines = [
             f'Saved {len(prices)} {arguments.interval} candles of {with_candles} instruments to {path}.',
             f'They run from {prices[time_column].min()} to {prices[time_column].max()}. Columns: {", ".join(prices.columns)}.',

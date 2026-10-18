@@ -19,3 +19,5 @@ The user asked on 2026-10-17 for the trading window to be each exchange's own op
 On 2026-10-17 the explanation of `maximum_order_value_percent` was changed, in the template and in the user's accepted TradingRules.md, from "caps the value" to "caps the margin any single order blocks", because the user chose margin over full value. The user's numbers were not changed.
 
 All of this was removed on 2026-10-18 with the risk engine, when TradingRules.md was replaced by ResearchRules.md.
+
+`ResearchRules.md` gained a line on 2026-10-18 (Phase 3) telling analysts to read the shared gaps register before working around something tradingmachine lacks, and to record new gaps with `record_gap`; before that only the tool's own description mentioned the register. The user's copy was updated too, as it still matched the template.

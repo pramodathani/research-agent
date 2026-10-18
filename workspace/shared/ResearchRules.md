@@ -16,6 +16,7 @@ These are the house rules every research project follows. They are yours to edit
 ## Data
 
 - Use UBI's historical prices through tradingmachine first. Download other data only when the study needs it, and keep it in the study's git-ignored data folder.
+- Before working around something tradingmachine or UBI cannot give, read workspace/shared/tradingmachine_gaps.md: an earlier study may have met it already. Record a new gap with record_gap, with an example, your workaround and a possible fix.
 - Never let a calculation see data from after the moment it is made for. Lag every signal by at least one period.
 - Include delisted shares wherever the data allows, and say so when it does not.
 - Adjust prices for splits, bonuses and dividends, and check the adjustment against known corporate actions.

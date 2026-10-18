@@ -4,7 +4,7 @@ SearXNG's science category asks arXiv, Semantic Scholar, Google Scholar, Europe 
 
 Typical usage example:
 
-  tool = SearchPapersTool('http://127.0.0.1:5001', result_limit=10)
+  tool = SearchPapersTool('http://127.0.0.1:5001')
 """
 
 from typing import Any

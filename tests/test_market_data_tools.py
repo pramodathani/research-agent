@@ -1,12 +1,15 @@
 """Tests for export_instruments and export_prices, with a stand-in for UBI."""
 
 import asyncio
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
+import pytest
 
+from research_agent.market_data import market_data_reader
 from research_agent.tools import export_instruments_tool
 from research_agent.tools import export_prices_tool
 from research_agent.tools import path_policy
@@ -171,6 +174,7 @@ class TestExportPrices:
 
         assert not result.is_error
         assert 'Saved 2 day candles of 1 instruments' in result.text
+        assert 'They run from 2026-01-01 to 2026-01-02' in result.text
         assert '2 of 3 had no candles' in result.text
         assert 'TCS (no data)' in result.text
         assert 'GHOST (not listed in this segment)' in result.text
@@ -294,3 +298,37 @@ class TestExportInstruments:
 
         assert 'Saved 3 instruments' in result.text
         assert len(pd.read_parquet(output)) == 3
+
+
+class TestPrivateConfiguration:
+    """tradingmachine's settings are read without entering the process environment."""
+
+    def test_settings_stay_out_of_the_environment(
+        self,
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """The UBI address and a password are read from the file, and neither appears in os.environ.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+            monkeypatch (pytest.MonkeyPatch): Clears the variables for this test.
+        """
+        for name in (
+            'TRADINGMACHINE_UBI_BASE_URL',
+            'TRADINGMACHINE_MONGODB_PASSWORD',
+            'PYTHONPATH',
+        ):
+            monkeypatch.delenv(name, raising=False)
+        environment_file = tmp_path / '.env'
+        environment_file.write_text(
+            'TRADINGMACHINE_UBI_BASE_URL=http://127.0.0.1:8080\nTRADINGMACHINE_MONGODB_PASSWORD=hunter2\nPYTHONPATH=/somewhere\n',
+            encoding='utf-8',
+        )
+
+        settings = market_data_reader.PrivateConfiguration(environment_file)
+
+        assert settings.ubi_base_url == 'http://127.0.0.1:8080'
+        assert settings.mongodb_password == 'hunter2'
+        assert 'TRADINGMACHINE_MONGODB_PASSWORD' not in os.environ
+        assert 'PYTHONPATH' not in os.environ
