@@ -1,6 +1,6 @@
 # The web page
 
-The gateway serves the web page at <http://127.0.0.1:8120>. It asks once for the access token, the value of `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, and keeps it in that browser. Its look is copied from Claude Code on the web: the colours, sizes and spacing were measured from Claude Code in both themes, and the page is shown 10% larger, as Chrome shows claude.ai, so the two look the same size side by side.
+The gateway serves the web page at <http://127.0.0.1:8140>. It asks once for the access token, the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, and keeps it in that browser. Its look is copied from Claude Code on the web: the colours, sizes and spacing were measured from Claude Code in both themes, and the page is shown 10% larger, as Chrome shows claude.ai, so the two look the same size side by side.
 
 The header shows the desk that the desk-specific pages follow, chosen from a menu that also shows each desk's state. It also says whether orders are a **DRY RUN** or **LIVE ORDERS**, and whether the live connection is up. On the Chat page it has a button that shows or hides the side panel.
 
@@ -94,4 +94,4 @@ The page lives in `frontend/` (React 19, TypeScript and Vite 8). Answers are dra
 source ~/.nvm/nvm.sh && cd frontend && npm run build
 ```
 
-`npm run dev` starts a development server on port 5175 with hot reload, which passes `/api` and `/ws` through to the running gateway.
+`npm run dev` starts a development server on port 5176 with hot reload, which passes `/api` and `/ws` through to the running gateway.

@@ -2,8 +2,8 @@
 
 import asyncio
 
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
 
 
 def _text_event(text: str) -> event_module.Event:

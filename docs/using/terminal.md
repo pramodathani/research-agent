@@ -1,6 +1,6 @@
 # The terminal program
 
-`bin/trading-agent` with no subcommand opens a full-screen chat with the desks, modelled on Claude Code's terminal interface. It can do everything the web page does: talk to any desk, answer its questions and permission requests, send and receive pictures and documents, watch the side panel's cards, and open every page, from Trading with its kill switch to Schedule and Files. The only web feature it lacks is voice input, because that uses Chrome's speech recognition, which a terminal does not have.
+`bin/research-agent` with no subcommand opens a full-screen chat with the desks, modelled on Claude Code's terminal interface. It can do everything the web page does: talk to any desk, answer its questions and permission requests, send and receive pictures and documents, watch the side panel's cards, and open every page, from Trading with its kill switch to Schedule and Files. The only web feature it lacks is voice input, because that uses Chrome's speech recognition, which a terminal does not have.
 
 It is a client of the running gateway, exactly as the web page is: it sends requests to the same routes with the access token, and it receives the same live events over one connection. The gateway, the desks and the risk engine do not know or care which of the two you use, and you can use both at once.
 
@@ -14,13 +14,13 @@ It is a client of the running gateway, exactly as the web page is: it sends requ
 The gateway must be running, as the service normally keeps it. Then, from any folder:
 
 ```bash
-bin/trading-agent                  # opens on the desk you used last, or general
-bin/trading-agent --desk scalper   # opens on the scalper desk
+bin/research-agent                  # opens on the desk you used last, or general
+bin/research-agent --desk scalper   # opens on the scalper desk
 ```
 
-The token is read from `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, so there is nothing to paste. Your earlier prompts, the theme, the last desk and which side panel cards you folded are kept in `~/.local/state/trading-agent/`. Leaving the program with `/exit`, or Ctrl+C twice, leaves the desks running.
+The token is read from `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, so there is nothing to paste. Your earlier prompts, the theme, the last desk and which side panel cards you folded are kept in `~/.local/state/research-agent/`. Leaving the program with `/exit`, or Ctrl+C twice, leaves the desks running.
 
-Starting the gateway itself now needs its subcommand, `bin/trading-agent serve`, which is what the service and every page of these docs already use.
+Starting the gateway itself now needs its subcommand, `bin/research-agent serve`, which is what the service and every page of these docs already use.
 
 ## The screen
 
@@ -139,10 +139,10 @@ Ctrl+V reads the clipboard with `wl-paste` on Wayland or `xclip` on X11. On a Wa
 `-p` sends one message or command, prints the reply and exits, as `claude -p` does. Text piped on standard input goes before the message, and `--output-format` chooses how the reply is printed.
 
 ```bash
-bin/trading-agent -p /status
-bin/trading-agent -p "What is NIFTY doing?" --desk intraday
-bin/trading-agent -p /context --output-format json
-cat notes.txt | bin/trading-agent -p "Summarise these notes"
+bin/research-agent -p /status
+bin/research-agent -p "What is NIFTY doing?" --desk intraday
+bin/research-agent -p /context --output-format json
+cat notes.txt | bin/research-agent -p "Summarise these notes"
 ```
 
 | Format | What it prints |
@@ -151,7 +151,7 @@ cat notes.txt | bin/trading-agent -p "Summarise these notes"
 | `json` | One object at the end, with the answer, the backend, the tool calls and any requests the desk raised |
 | `stream-json` | Every event of the turn as one line of JSON, then the same final object |
 
-This is the real output of `bin/trading-agent -p /status` against a gateway on 18 October 2026:
+This is the real output of `bin/research-agent -p /status` against a gateway on 18 October 2026:
 
 ```text
 Desk: general
@@ -180,8 +180,8 @@ Questions and permission requests the desk raises meanwhile are printed with the
 
 | What you see | What to do |
 |---|---|
-| "The gateway at http://127.0.0.1:8120 does not answer" | Start it: `systemctl --user start trading-agent`, or `bin/trading-agent serve` by hand |
-| The program ends with "The gateway refused the access token" | Check `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`; the gateway reads it when it starts, so restart the service after changing it |
+| "The gateway at http://127.0.0.1:8140 does not answer" | Start it: `systemctl --user start research-agent`, or `bin/research-agent serve` by hand |
+| The program ends with "The gateway refused the access token" | Check `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`; the gateway reads it when it starts, so restart the service after changing it |
 | The status line says Reconnecting… | The gateway restarted or stopped; the chat reloads by itself once it is back |
 | Shift+Enter sends instead of starting a line | The terminal does not report Shift+Enter; use Ctrl+J |
 | Pictures look blocky | The terminal has no picture protocol; Enter on a picture opens it in your image viewer |

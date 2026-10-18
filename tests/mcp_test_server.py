@@ -16,7 +16,7 @@ class TestServer:
 
     def __init__(self):
         """Creates the server and registers its tools."""
-        self._server = MCPServer('trading-agent-test')
+        self._server = MCPServer('research-agent-test')
         self._server.add_tool(
             self.add,
             name='add',

@@ -69,7 +69,7 @@ export function PhonesPanel() {
   return (
     <section className="panel">
       <h2>Phones</h2>
-      <p className="muted small">Phones running the Trading Agent app get push notifications for the kinds in [push] notifications, through Google&apos;s Firebase service.</p>
+      <p className="muted small">Phones running the Research Agent app get push notifications for the kinds in [push] notifications, through Google&apos;s Firebase service.</p>
       {devices.error !== null && <p className="error-text small">{devices.error}</p>}
       {document !== null && !document.enabled && <p className="small">{document.problem}</p>}
       {message !== null && <p className="small">{message}</p>}

@@ -7,13 +7,13 @@ import fastapi
 import fastapi.testclient
 import pytest
 
-from trading_agent.extensions import app_catalog
-from trading_agent.extensions import app_manifest
-from trading_agent.extensions import installed_packages
-from trading_agent.extensions import package_installer
-from trading_agent.extensions import systemd_user_units
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import app_routes
+from research_agent.extensions import app_catalog
+from research_agent.extensions import app_manifest
+from research_agent.extensions import installed_packages
+from research_agent.extensions import package_installer
+from research_agent.extensions import systemd_user_units
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import app_routes
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 _APP_TOML = """[app]

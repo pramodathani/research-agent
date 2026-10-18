@@ -12,7 +12,7 @@ from textual import screen
 from textual import widgets
 from textual.message_pump import MessagePump
 
-import trading_agent.terminal
+import research_agent.terminal
 
 _MEANT_TO_SET = (
     '_on_key',
@@ -104,7 +104,7 @@ class TestAttributeNames:
     def test_no_class_overwrites_a_textual_attribute(self) -> None:
         """No class of the terminal package assigns to a name Textual uses, except the ones meant to be set."""
         textual_names = _TextualNames().names()
-        root = Path(trading_agent.terminal.__file__).parent
+        root = Path(research_agent.terminal.__file__).parent
         clashes = []
         for path in sorted(root.rglob('*.py')):
             for class_name, assigned in _AssignedNames().by_class(path).items():

@@ -4,7 +4,7 @@ A message to a desk becomes a **turn**: the desk reads it with its instructions,
 
 ## Slash commands
 
-A message that starts with a slash is a command. They work in Chat, on Telegram and with `bin/trading-agent send`. Most are answered by code without asking a model; `/btw` and `/review` ask one, and say so. Several of them were borrowed from Claude Code, OpenClaw and Hermes Agent, which use the same names.
+A message that starts with a slash is a command. They work in Chat, on Telegram and with `bin/research-agent send`. Most are answered by code without asking a model; `/btw` and `/review` ask one, and say so. Several of them were borrowed from Claude Code, OpenClaw and Hermes Agent, which use the same names.
 
 The last column says when a command is answered. **At once** means it is answered straight away, even while the desk is in the middle of a turn. **Beside** means it runs next to the turn, without waiting for it or interrupting it, and only one such command runs on a desk at a time. **Queued** means it waits until the running turn has finished, because it changes the desk.
 
@@ -28,7 +28,7 @@ The last column says when a command is answered. **At once** means it is answere
 | `/pause`, `/resume` | Stops the desk asking any model, and starts it again; commands still work while paused, except `/btw` and `/review`, which ask a model | Queued |
 | `/<skill-name> ...` | Asks the desk to follow one of its skills | Queued |
 
-`/model` and `/think` last until the gateway restarts; lasting settings belong in `trading_agent.toml`. For Claude, a new `/think` level restarts Claude Code at the next turn and resumes the same session, so the conversation is kept. Qwen and Gemma think or not, so every level except `off` turns thinking on. DeepSeek and OpenAI decide for themselves.
+`/model` and `/think` last until the gateway restarts; lasting settings belong in `research_agent.toml`. For Claude, a new `/think` level restarts Claude Code at the next turn and resumes the same session, so the conversation is kept. Qwen and Gemma think or not, so every level except `off` turns thinking on. DeepSeek and OpenAI decide for themselves.
 
 `/btw` asks the model that answered last. For Claude it runs in a throwaway copy of the session, in which every tool call is refused, and the copy is deleted afterwards.
 

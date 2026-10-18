@@ -4,12 +4,12 @@ import asyncio
 
 import pytest
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
+from research_agent.configuration import agent_configuration
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
 
 
 class _SlowTurnRunner(turn_runner.TurnRunner):

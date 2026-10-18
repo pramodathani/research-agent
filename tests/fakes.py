@@ -6,10 +6,10 @@ from typing import Any
 
 import pydantic
 
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import messages
-from trading_agent.backends import backend
-from trading_agent.tools import tool
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import messages
+from research_agent.backends import backend
+from research_agent.tools import tool
 
 
 class ScriptedBackend(backend.ModelBackend):

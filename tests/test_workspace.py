@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from trading_agent.agent import prompt_builder
-from trading_agent.workspace import proposal_store
-from trading_agent.workspace import workspace_layout
+from research_agent.agent import prompt_builder
+from research_agent.workspace import proposal_store
+from research_agent.workspace import workspace_layout
 
 
 def _layout(tmp_path: Path) -> workspace_layout.WorkspaceLayout:

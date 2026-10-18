@@ -3,11 +3,11 @@ hide:
   - navigation
 ---
 
-# trading-agent
+# research-agent
 
 <div class="hero" markdown>
 
-<p class="lead"><code>trading-agent</code> is an always-on AI trading agent that trades on its own, without asking anyone to approve its orders. It runs four <strong>desks</strong> side by side: <em>general</em>, <em>intraday</em>, <em>scalper</em> and <em>positional</em>. Each desk has its own persona, models, schedule and memory, and every order from every desk passes through <strong>one risk engine</strong> that enforces the hard limits you write in <code>TradingRules.md</code>. It trades through <a href="https://pramodathani.github.io/tradingmachine/">tradingmachine</a> and the <a href="https://pramodathani.github.io/unified_broker_interface/">Unified Broker Interface</a> (UBI), and thinks with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on this machine.</p>
+<p class="lead"><code>research-agent</code> is an always-on AI research agent that trades on its own, without asking anyone to approve its orders. It runs four <strong>desks</strong> side by side: <em>general</em>, <em>intraday</em>, <em>scalper</em> and <em>positional</em>. Each desk has its own persona, models, schedule and memory, and every order from every desk passes through <strong>one risk engine</strong> that enforces the hard limits you write in <code>TradingRules.md</code>. It trades through <a href="https://pramodathani.github.io/tradingmachine/">tradingmachine</a> and the <a href="https://pramodathani.github.io/unified_broker_interface/">Unified Broker Interface</a> (UBI), and thinks with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on this machine.</p>
 
 </div>
 
@@ -26,7 +26,7 @@ The site is split into tabs along the top. If you are about to trade live, read 
 
     ---
 
-    Install it, fill in `trading_agent.toml` and `.env`, run the doctor, and start the service.
+    Install it, fill in `research_agent.toml` and `.env`, run the doctor, and start the service.
 
     [:octicons-arrow-right-24: Installation](get-started/index.md)
 
@@ -81,7 +81,7 @@ The table below lists the pieces a newcomer usually asks about first, and where 
 | Who approves the orders? | Nobody. The risk engine's hard limits are the only gate. | [The risk engine](desks/risk-engine.md) |
 | Does it ever ask me? | Only when it chooses to ask a question or show a plan, and before any tool you list in `[approvals]`, which is only `flatten_desk` on this machine. It never waits for the answer. | [Questions, plans and permissions](using/questions-and-permissions.md) |
 | Which models does it use? | Claude through your Max subscription, never the API; then DeepSeek V4 Pro, then Qwen and Gemma on Ollama when Claude is unavailable. | [Models](agent/models.md) |
-| How do I talk to it? | The web page at <http://127.0.0.1:8120>, the terminal program `bin/trading-agent`, Telegram, or `bin/trading-agent -p` from a script. | [Using it](using/index.md) |
+| How do I talk to it? | The web page at <http://127.0.0.1:8140>, the terminal program `bin/research-agent`, Telegram, or `bin/research-agent -p` from a script. | [Using it](using/index.md) |
 | How do I stop it? | Stop a turn, pause a desk, flatten a desk, or fire the kill switch. | [Going live](going_live.md#how-to-stop) |
 | What can it change? | Its own notes, memory and skills. It only proposes changes to your files. | [Your files](desks/your-files.md) |
 | Does it keep running? | Yes. It is a systemd user service that restarts after a crash and resumes every conversation. | [The service](get-started/service.md) |
@@ -91,9 +91,9 @@ The table below lists the pieces a newcomer usually asks about first, and where 
 The commands below check the setup, ask a desk a question from the terminal, and show the state of the service. The output of the second command is real, from Saturday 17 October 2026, when the market was closed.
 
 ```console
-$ bin/trading-agent doctor
-$ bin/trading-agent send --desk scalper "What time is it in India? Use your get_time tool."
+$ bin/research-agent doctor
+$ bin/research-agent send --desk scalper "What time is it in India? Use your get_time tool."
   [tool] get_time({})
 It's 14:04 IST on Saturday 17 October 2026 in India.
-$ systemctl --user status trading-agent
+$ systemctl --user status research-agent
 ```

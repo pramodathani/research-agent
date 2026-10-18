@@ -1,6 +1,6 @@
 # Project
 
-This section is for working on trading-agent itself.
+This section is for working on research-agent itself.
 
 | Page | What it covers |
 |---|---|

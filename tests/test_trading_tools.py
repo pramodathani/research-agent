@@ -10,10 +10,10 @@ import pytest
 from tradingmachine.assets import exceptions as instrument_exceptions
 from tradingmachine.unified_broker_interface import exceptions as ubi_exceptions
 
-from trading_agent.tools import get_portfolio_tool
-from trading_agent.tools import get_quote_tool
-from trading_agent.trading import instrument_arguments
-from trading_agent.trading import result_formatter
+from research_agent.tools import get_portfolio_tool
+from research_agent.tools import get_quote_tool
+from research_agent.trading import instrument_arguments
+from research_agent.trading import result_formatter
 
 
 class _FakeInstrument:

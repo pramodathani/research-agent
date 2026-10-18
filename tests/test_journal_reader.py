@@ -4,7 +4,7 @@ import datetime
 import zoneinfo
 from pathlib import Path
 
-from trading_agent.journal import journal_reader
+from research_agent.journal import journal_reader
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 

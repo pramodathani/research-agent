@@ -11,7 +11,7 @@ A **skill** is a written procedure in the open `SKILL.md` format, with optional 
 
 | Skills | Where | Who changes them |
 |---|---|---|
-| Yours | `workspace/shared/skills/installed/`, and the `skills/` folder of each package | Only you, with `bin/trading-agent skills import <folder, zip or git URL>` |
+| Yours | `workspace/shared/skills/installed/`, and the `skills/` folder of each package | Only you, with `bin/research-agent skills import <folder, zip or git URL>` |
 | The desk's own | `workspace/desks/<desk>/skills/agent/` | The desk, with `skill_create`, `skill_patch` and `skill_archive` |
 
 A skill can say which programs and environment variables it needs. When one is missing, the skill is hidden from the desk, and the Skills page lists it as hidden with what it lacks.

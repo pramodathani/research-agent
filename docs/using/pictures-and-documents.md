@@ -28,7 +28,7 @@ Every file is kept in the desk's `uploads/` folder, in its own folder under the 
 ```text
 desks/general/uploads/2026-10-17/3f9a1c2b7d4e/
 ├── report.pdf        the file as you sent it
-├── text.txt          a document's text, labelled as data from outside trading-agent
+├── text.txt          a document's text, labelled as data from outside research-agent
 └── attachment.json   what the store knows about it
 ```
 

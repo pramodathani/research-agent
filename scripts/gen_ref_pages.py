@@ -1,6 +1,6 @@
 """Builds the API reference pages from the source tree, at documentation build time.
 
-There is one page per module, and every page is generated, so a module added anywhere under src/trading_agent appears in the reference without anyone listing it. The module is the page's title, and each public class is a section in the order the module defines it, with its methods beneath it, so the page's table of contents lists every class with its members. The landing page of the section is a tree of every class by inheritance, as in tradingmachine's reference.
+There is one page per module, and every page is generated, so a module added anywhere under src/research_agent appears in the reference without anyone listing it. The module is the page's title, and each public class is a section in the order the module defines it, with its methods beneath it, so the page's table of contents lists every class with its members. The landing page of the section is a tree of every class by inheritance, as in tradingmachine's reference.
 
 Nothing is written into the project: mkdocs_gen_files holds the pages in memory for the length of the build, and the section's navigation is written to reference/SUMMARY.md for the literate-nav plugin to read.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 import mkdocs_gen_files
 
 _SOURCE_DIRECTORY = 'src'
-_PACKAGE = 'trading_agent'
+_PACKAGE = 'research_agent'
 _EXCLUDED_PARTS = ('__pycache__',)
 _HIERARCHY_PAGE_NAME = 'index.md'
 
@@ -27,7 +27,7 @@ class ModuleSource:
     """What the reference needs to know about one module, read from its source without importing it.
 
     Attributes:
-        dotted_path: The module's import path, such as trading_agent.risk.risk_engine.
+        dotted_path: The module's import path, such as research_agent.risk.risk_engine.
         class_names: The module's public top-level classes, in the order the module defines them.
         constant_names: The module's public top-level constants, in the order the module defines them.
         base_expressions: Each public class's bases, as the source text names them, such as tool.Tool.
@@ -86,7 +86,7 @@ class ModuleSource:
         self.constant_names.append(target.id)
 
     def _read_import_from(self, node: ast.ImportFrom) -> None:
-        """Records the names a from-import binds, such as tool for from trading_agent.tools import tool.
+        """Records the names a from-import binds, such as tool for from research_agent.tools import tool.
 
         Args:
             node (ast.ImportFrom): The import statement.
@@ -114,7 +114,7 @@ class ModuleSource:
             expression (str): The base as the source names it, such as tool.Tool or Exception.
 
         Returns:
-            str: The base's dotted path, such as trading_agent.tools.tool.Tool, or the expression unchanged when it names nothing this module defines or imports.
+            str: The base's dotted path, such as research_agent.tools.tool.Tool, or the expression unchanged when it names nothing this module defines or imports.
         """
         if expression in self.class_names:
             return f'{self.dotted_path}.{expression}'
@@ -180,7 +180,7 @@ class ClassHierarchyPage:
             self.module_of_class[class_path] = module.dotted_path
 
     def _project_bases(self, class_path: str) -> list[str]:
-        """Lists the bases of a class that are themselves classes of trading-agent.
+        """Lists the bases of a class that are themselves classes of research-agent.
 
         Args:
             class_path (str): The class's dotted path.
@@ -197,7 +197,7 @@ class ClassHierarchyPage:
     def _parent(self, class_path: str) -> str | None:
         """Chooses where a class hangs in the tree.
 
-        A class with exactly one base in trading-agent hangs under it. A class with none, or with several side by side, is a root of the tree, and its bases are named beside it instead.
+        A class with exactly one base in research-agent hangs under it. A class with none, or with several side by side, is a root of the tree, and its bases are named beside it instead.
 
         Args:
             class_path (str): The class's dotted path.
@@ -277,9 +277,9 @@ class ClassHierarchyPage:
         lines = [
             '# Class hierarchy\n',
             '\n',
-            'This section documents every public class of trading-agent, one page per module. The menu on the left follows the folders of `src/trading_agent`. On each page the module comes first, then each class in the order the module defines it, with its methods beneath it, and the menu on the right lists them.\n',
+            'This section documents every public class of research-agent, one page per module. The menu on the left follows the folders of `src/research_agent`. On each page the module comes first, then each class in the order the module defines it, with its methods beneath it, and the menu on the right lists them.\n',
             '\n',
-            f'The tree below shows all {len(self.bases)} classes by inheritance. A class hangs under its base when it has exactly one base in trading-agent. A class whose bases all come from outside trading-agent, or that inherits several of its classes side by side, starts a new branch, and those bases are named beside it.\n',
+            f'The tree below shows all {len(self.bases)} classes by inheritance. A class hangs under its base when it has exactly one base in research-agent. A class whose bases all come from outside research-agent, or that inherits several of its classes side by side, starts a new branch, and those bases are named beside it.\n',
             '\n',
         ]
         for root in roots:
@@ -288,7 +288,7 @@ class ClassHierarchyPage:
 
 
 class ReferencePageBuilder:
-    """Writes one reference page per module of the trading_agent package.
+    """Writes one reference page per module of the research_agent package.
 
     Attributes:
         root: The project folder, the parent of this file's folder.

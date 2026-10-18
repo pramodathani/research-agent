@@ -2,7 +2,7 @@
   <title id="request-flow-title">A message to a desk and its answer</title>
   <desc id="request-flow-description">You send a message over HTTP; the gateway checks the token, queues a trigger for the desk, the desk runs the turn, and every step is published on the event bus and streamed back over the WebSocket.</desc>
   <rect class="container" x="222" y="88" width="490" height="478" rx="10"/>
-  <text class="small" x="252" y="110">trading-agent gateway: one process, uvicorn on 127.0.0.1:8120</text>
+  <text class="small" x="252" y="110">research-agent gateway: one process, uvicorn on 127.0.0.1:8140</text>
   <path class="wire" d="M610,40 L690,40 L690,148"/>
   <path class="wire" d="M690,148 L690,540 L243,540 L243,40 L320,40"/>
   <path class="wire" d="M675,148 L690,148"/>
@@ -51,9 +51,9 @@
   <text class="small" x="865" y="496" text-anchor="middle">page, Telegram, hooks</text>
   <rect class="store" x="760" y="130" width="210" height="150" rx="8"/>
   <text class="title" x="865" y="162" text-anchor="middle">Outside the flow</text>
-  <text class="mono" x="865" y="190" text-anchor="middle">trading_agent.toml</text>
+  <text class="mono" x="865" y="190" text-anchor="middle">research_agent.toml</text>
   <text class="small" x="865" y="206" text-anchor="middle">checked at start, typos rejected</text>
-  <text class="mono" x="865" y="236" text-anchor="middle">trading-agent doctor</text>
+  <text class="mono" x="865" y="236" text-anchor="middle">research-agent doctor</text>
   <text class="small" x="865" y="252" text-anchor="middle">8 checks of this machine</text>
   <circle cx="268" cy="598" r="6" class="dot"/>
   <text x="282" y="602">your message going in</text>

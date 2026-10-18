@@ -3,10 +3,10 @@
 import asyncio
 from pathlib import Path
 
-from trading_agent.tools import edit_file_tool
-from trading_agent.tools import path_policy
-from trading_agent.tools import read_file_tool
-from trading_agent.tools import write_file_tool
+from research_agent.tools import edit_file_tool
+from research_agent.tools import path_policy
+from research_agent.tools import read_file_tool
+from research_agent.tools import write_file_tool
 
 
 class _Desk:

@@ -11,7 +11,7 @@ The desks can be given more than their own tools: tools from MCP servers, your d
 <figcaption>A desk turn finds a tool with tool_search, then calls it with call_mcp_tool; the client manager keeps one connection per server, here a stdio server and an HTTP one.</figcaption>
 </figure>
 
-`bin/trading-agent mcp list` shows each server's state and tools.
+`bin/research-agent mcp list` shows each server's state and tools.
 
 ## Untrusted text
 
@@ -30,11 +30,11 @@ Documents you put in `workspace/shared/knowledge/`, such as strategy write-ups, 
 
 ## Hooks
 
-An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `TRADING_AGENT_EVENT` and the desk in `TRADING_AGENT_DESK`. The folder can be named after any event kind, such as `order`, `risk_decision`, `kill_switch`, `session_started`, `desk_stopped` or `error`, or one of two narrower names: `order_placed` and `risk_rejected`. A failing hook is logged and cannot stop a desk.
+An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `RESEARCH_AGENT_EVENT` and the desk in `RESEARCH_AGENT_DESK`. The folder can be named after any event kind, such as `order`, `risk_decision`, `kill_switch`, `session_started`, `desk_stopped` or `error`, or one of two narrower names: `order_placed` and `risk_rejected`. A failing hook is logged and cannot stop a desk.
 
 ## Packages
 
-A **package** is one folder or git repository that holds any of `skills/`, `agents/`, `mcp_servers.json`, `hooks/` and an `app.toml`. `bin/trading-agent packages install <folder or git URL>` copies it into `workspace/shared/packages/` and shows what it brings, and its parts are used from there. No package code runs inside the gateway: its MCP servers, hooks and apps are separate programs.
+A **package** is one folder or git repository that holds any of `skills/`, `agents/`, `mcp_servers.json`, `hooks/` and an `app.toml`. `bin/research-agent packages install <folder or git URL>` copies it into `workspace/shared/packages/` and shows what it brings, and its parts are used from there. No package code runs inside the gateway: its MCP servers, hooks and apps are separate programs.
 
 ## Apps
 
@@ -57,4 +57,4 @@ unit_file = "%h/Projects/sridhara/services/sridhara.service"
 <figcaption>The orange dots are the package being installed, the gateway checking that the app's page answers, and a restart sent to its systemd unit; the blue dots are the answers reaching the sidebar.</figcaption>
 </figure>
 
-The gateway shows the app in a frame or a new tab, says whether its page answers, and can start, stop or restart its unit, but only units that installed packages name. `bin/trading-agent apps enable <package>` links and starts a unit that is not set up yet. The `packages/sridhara` package in this repository is the working example.
+The gateway shows the app in a frame or a new tab, says whether its page answers, and can start, stop or restart its unit, but only units that installed packages name. `bin/research-agent apps enable <package>` links and starts a unit that is not set up yet. The `packages/sridhara` package in this repository is the working example.

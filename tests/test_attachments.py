@@ -11,29 +11,29 @@ import fastapi.testclient
 import openpyxl
 import PIL.Image
 
-from tests import test_claude_code_backend
-from tests import test_openai_compatible_backend
-from trading_agent.agent import agent_loop
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import messages
-from trading_agent.attachments import (
+from research_agent.agent import agent_loop
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import messages
+from research_agent.attachments import (
     attachment_store as attachment_store_module,
 )
-from trading_agent.attachments import image_preparer as image_preparer_module
-from trading_agent.backends import ollama_backend
-from trading_agent.channels import notification_formatter
-from trading_agent.channels import pairing_store as pairing_store_module
-from trading_agent.channels import telegram_api
-from trading_agent.channels import telegram_channel
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import attachment_routes
-from trading_agent.gateway.routes import desk_routes
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.workspace import workspace_layout
+from research_agent.attachments import image_preparer as image_preparer_module
+from research_agent.backends import ollama_backend
+from research_agent.channels import notification_formatter
+from research_agent.channels import pairing_store as pairing_store_module
+from research_agent.channels import telegram_api
+from research_agent.channels import telegram_channel
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import attachment_routes
+from research_agent.gateway.routes import desk_routes
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.workspace import workspace_layout
+from tests import test_claude_code_backend
+from tests import test_openai_compatible_backend
 
 _TOKEN = 'test-access-token'
 _OWNER = 111

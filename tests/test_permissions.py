@@ -9,27 +9,27 @@ import fastapi
 import fastapi.testclient
 import pytest
 
+from research_agent.agent import loop_guard
+from research_agent.agent import messages
+from research_agent.channels import pairing_store as pairing_store_module
+from research_agent.channels import telegram_api
+from research_agent.channels import telegram_requests
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import request_routes
+from research_agent.requests import permission_gate
+from research_agent.requests import permission_grants
+from research_agent.requests import request_expiry_watcher
+from research_agent.requests import user_request as user_request_module
+from research_agent.requests import user_request_responder
+from research_agent.requests import user_request_store
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
+from research_agent.workspace import workspace_layout
 from tests import fakes
 from tests import test_telegram_requests
 from tests import test_user_requests
-from trading_agent.agent import loop_guard
-from trading_agent.agent import messages
-from trading_agent.channels import pairing_store as pairing_store_module
-from trading_agent.channels import telegram_api
-from trading_agent.channels import telegram_requests
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import request_routes
-from trading_agent.requests import permission_gate
-from trading_agent.requests import permission_grants
-from trading_agent.requests import request_expiry_watcher
-from trading_agent.requests import user_request as user_request_module
-from trading_agent.requests import user_request_responder
-from trading_agent.requests import user_request_store
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
-from trading_agent.workspace import workspace_layout
 
 _TOKEN = 'test-access-token'
 _OWNER = 111

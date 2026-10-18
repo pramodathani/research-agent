@@ -1,11 +1,11 @@
 # Installation
 
-trading-agent is a Python 3.14 project with a React web page. The table below lists what it needs on the machine, and what each piece is for.
+research-agent is a Python 3.14 project with a React web page. The table below lists what it needs on the machine, and what each piece is for.
 
 | Needed | What for | Check |
 |---|---|---|
 | Python 3.14 | The gateway and the desks | `python3.14 --version` |
-| UBI on 127.0.0.1:8080 and the `tradingmachine` project beside this one | Market data and orders | `bin/trading-agent doctor` |
+| UBI on 127.0.0.1:8080 and the `tradingmachine` project beside this one | Market data and orders | `bin/research-agent doctor` |
 | Ollama with `gemma4:31b` and `qwen3.8:27b` | The local models | `ollama list` |
 | Claude Code and a Max subscription | The Claude backend | `claude --version` |
 | `bwrap` (bubblewrap) | The desks' bash sandbox | `bwrap --version` |
@@ -27,7 +27,7 @@ The browser tools drive the installed Google Chrome through Playwright, so Playw
 
 ## The Claude token
 
-Claude is used through your Max subscription, never through the API. Create a one-year subscription token once, and keep it in `.env` as `TRADING_AGENT_CLAUDE_CODE_OAUTH_TOKEN`:
+Claude is used through your Max subscription, never through the API. Create a one-year subscription token once, and keep it in `.env` as `RESEARCH_AGENT_CLAUDE_CODE_OAUTH_TOKEN`:
 
 ```bash
 claude setup-token

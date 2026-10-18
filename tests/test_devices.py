@@ -8,15 +8,15 @@ import fastapi.testclient
 import pydantic
 import pytest
 
-from trading_agent.channels import notification_formatter
-from trading_agent.configuration import agent_configuration
-from trading_agent.devices import device_store
-from trading_agent.devices import push_channel
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_application
-from trading_agent.gateway.routes import device_routes
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
+from research_agent.channels import notification_formatter
+from research_agent.configuration import agent_configuration
+from research_agent.devices import device_store
+from research_agent.devices import push_channel
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_application
+from research_agent.gateway.routes import device_routes
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 _NOW = datetime.datetime(2026, 10, 19, 4, 0, tzinfo=datetime.UTC)

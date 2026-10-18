@@ -7,20 +7,20 @@ from typing import Any
 
 from textual import events
 
-from trading_agent.terminal import attachable_files
-from trading_agent.terminal import gateway_client
-from trading_agent.terminal import prompt_history
-from trading_agent.terminal import terminal_application
-from trading_agent.terminal import terminal_settings
-from trading_agent.terminal.widgets import command_menu
-from trading_agent.terminal.widgets import composer
-from trading_agent.terminal.widgets import funds_card
-from trading_agent.terminal.widgets import keys_screen
-from trading_agent.terminal.widgets import orders_card
-from trading_agent.terminal.widgets import permission_card
-from trading_agent.terminal.widgets import progress_line
-from trading_agent.terminal.widgets import side_panel
-from trading_agent.terminal.widgets import turn_view
+from research_agent.terminal import attachable_files
+from research_agent.terminal import gateway_client
+from research_agent.terminal import prompt_history
+from research_agent.terminal import terminal_application
+from research_agent.terminal import terminal_settings
+from research_agent.terminal.widgets import command_menu
+from research_agent.terminal.widgets import composer
+from research_agent.terminal.widgets import funds_card
+from research_agent.terminal.widgets import keys_screen
+from research_agent.terminal.widgets import orders_card
+from research_agent.terminal.widgets import permission_card
+from research_agent.terminal.widgets import progress_line
+from research_agent.terminal.widgets import side_panel
+from research_agent.terminal.widgets import turn_view
 
 _SIZE = (
     120,

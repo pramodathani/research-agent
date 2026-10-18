@@ -9,19 +9,19 @@ from pathlib import Path
 
 import pytest
 
-from trading_agent.memory import checkpoints as checkpoints_module
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import slash_commands
-from trading_agent.skills import skill as skill_module
-from trading_agent.skills import skill_curator
-from trading_agent.skills import skill_importer
-from trading_agent.skills import skill_library
-from trading_agent.skills import skill_usage
-from trading_agent.skills import skill_writer
-from trading_agent.tools import bash_sandbox
-from trading_agent.tools import load_skill_tool
-from trading_agent.workspace import workspace_layout
+from research_agent.memory import checkpoints as checkpoints_module
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import slash_commands
+from research_agent.skills import skill as skill_module
+from research_agent.skills import skill_curator
+from research_agent.skills import skill_importer
+from research_agent.skills import skill_library
+from research_agent.skills import skill_usage
+from research_agent.skills import skill_writer
+from research_agent.tools import bash_sandbox
+from research_agent.tools import load_skill_tool
+from research_agent.workspace import workspace_layout
 
 
 def _write_skill(

@@ -1,10 +1,10 @@
-site_name: trading-agent
-site_description: An always-on, multi-desk AI trading agent on tradingmachine and UBI - four desks with their own personas, models and memory, and one risk engine between them and the market.
+site_name: research-agent
+site_description: An always-on, multi-desk AI research agent on tradingmachine and UBI - four desks with their own personas, models and memory, and one risk engine between them and the market.
 site_author: Pramod Athani
 copyright: Copyright &copy; Pramod Athani
-site_url: https://pramodathani.github.io/trading-agent/
-repo_url: https://github.com/pramodathani/trading-agent
-repo_name: pramodathani/trading-agent
+site_url: https://pramodathani.github.io/research-agent/
+repo_url: https://github.com/pramodathani/research-agent
+repo_name: pramodathani/research-agent
 edit_uri: edit/main/docs/
 
 theme:

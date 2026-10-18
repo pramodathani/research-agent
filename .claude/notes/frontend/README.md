@@ -4,9 +4,9 @@ React 19, TypeScript and Vite 8, laid out like sridhara's frontend, with the sam
 
 | Task | Command |
 |---|---|
-| Build, which the gateway then serves at http://127.0.0.1:8120 | `source ~/.nvm/nvm.sh && cd frontend && npm run build` |
+| Build, which the gateway then serves at http://127.0.0.1:8140 | `source ~/.nvm/nvm.sh && cd frontend && npm run build` |
 | Type check only | `npm run typecheck` |
-| Development server with hot reload on port 5175, proxying /api and /ws to the gateway | `npm run dev` |
+| Development server with hot reload on port 5176, proxying /api and /ws to the gateway | `npm run dev` |
 
 ## How it is organised
 
@@ -27,4 +27,4 @@ Desk-specific pages follow the desk chosen in the header. The plan's Terminal an
 
 - Times are always shown in India time, whatever the browser's time zone, because the market's hours are India hours.
 - The desk switcher in the header chooses the desk for desk-specific pages. It is remembered in the browser.
-- Browser checks during development use a throwaway token passed in `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` when starting the gateway (environment variables take precedence over .env), so the real token is never typed into a page by an automated check.
+- Browser checks during development use a throwaway token passed in `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` when starting the gateway (environment variables take precedence over .env), so the real token is never typed into a page by an automated check.

@@ -6,13 +6,13 @@ from typing import Any
 import httpx
 import pytest
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_application
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import no_model_turn_runner
-from trading_agent.terminal import gateway_client
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_application
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import no_model_turn_runner
+from research_agent.terminal import gateway_client
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 
@@ -106,10 +106,10 @@ class TestGatewayClient:
 
     def test_events_address(self) -> None:
         """The event stream's address carries the token and the desk."""
-        client = gateway_client.GatewayClient('http://127.0.0.1:8120', 'a b')
+        client = gateway_client.GatewayClient('http://127.0.0.1:8140', 'a b')
 
         assert (
             client.events_address('general')
-            == 'ws://127.0.0.1:8120/ws/events?token=a+b&desk=general'
+            == 'ws://127.0.0.1:8140/ws/events?token=a+b&desk=general'
         )
         asyncio.run(client.close())

@@ -8,19 +8,19 @@ from typing import ClassVar
 import claude_agent_sdk
 import pytest
 
+from research_agent.agent import loop_guard
+from research_agent.agent import prompt_builder
+from research_agent.backends import backend
+from research_agent.backends import claude_code_turn_runner
+from research_agent.backends import claude_tool_allowlist_hook
+from research_agent.backends import claude_tool_bridge
+from research_agent.configuration import agent_configuration
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
 from tests import fakes
-from trading_agent.agent import loop_guard
-from trading_agent.agent import prompt_builder
-from trading_agent.backends import backend
-from trading_agent.backends import claude_code_turn_runner
-from trading_agent.backends import claude_tool_allowlist_hook
-from trading_agent.backends import claude_tool_bridge
-from trading_agent.configuration import agent_configuration
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
 
 
 class _FakeClient:
@@ -110,7 +110,7 @@ def _executor(event_bus: event_bus_module.EventBus):
 def _runner(
     event_bus: event_bus_module.EventBus,
     oauth_token: str = 'sk-ant-oat-test',
-    sessions_directory: Path = Path('/tmp/trading-agent-test-claude-sessions'),
+    sessions_directory: Path = Path('/tmp/research-agent-test-claude-sessions'),
 ) -> claude_code_turn_runner.ClaudeCodeTurnRunner:
     """Builds a runner whose settings point at a scratch folder.
 
@@ -135,7 +135,7 @@ def _runner(
         claude_code_turn_runner.ClaudeCodeSettings(
             prompt_builder=_FixedPromptBuilder(),
             oauth_token=oauth_token,
-            working_directory=Path('/tmp/trading-agent-test-scratch'),
+            working_directory=Path('/tmp/research-agent-test-scratch'),
             maximum_rounds=5,
             sessions_directory=sessions_directory,
             compression_threshold=0.70,
@@ -185,17 +185,17 @@ class TestClaudeToolAllowlistHook:
     """Tests for the PreToolUse allow list."""
 
     def test_own_tool_is_allowed(self) -> None:
-        """A trading-agent tool passes with an empty decision."""
+        """A research-agent tool passes with an empty decision."""
         hook = claude_tool_allowlist_hook.ClaudeToolAllowlistHook(
             [
-                'mcp__trading_agent__get_time',
+                'mcp__research_agent__get_time',
             ]
         )
 
         decision = asyncio.run(
             hook(
                 {
-                    'tool_name': 'mcp__trading_agent__get_time',
+                    'tool_name': 'mcp__research_agent__get_time',
                 },
                 None,
                 None,
@@ -208,7 +208,7 @@ class TestClaudeToolAllowlistHook:
         """Claude Code's own Bash is refused, because it would bypass the sandbox."""
         hook = claude_tool_allowlist_hook.ClaudeToolAllowlistHook(
             [
-                'mcp__trading_agent__get_time',
+                'mcp__research_agent__get_time',
             ]
         )
 
@@ -253,13 +253,13 @@ class TestClaudeToolBridge:
         ]
 
     def test_claude_tool_names_use_the_mcp_prefix(self) -> None:
-        """Tools are offered to Claude under the trading_agent server's prefix."""
+        """Tools are offered to Claude under the research_agent server's prefix."""
         bridge = claude_tool_bridge.ClaudeToolBridge(
             _executor(event_bus_module.EventBus())
         )
 
         assert bridge.claude_tool_names() == [
-            'mcp__trading_agent__echo',
+            'mcp__research_agent__echo',
         ]
 
 

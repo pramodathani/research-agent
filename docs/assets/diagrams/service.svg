@@ -25,7 +25,7 @@
 
   <rect class="box" x="30" y="60" width="200" height="110" rx="8"/>
   <text class="title" x="130" y="86" text-anchor="middle">systemd --user</text>
-  <text class="mono" x="130" y="108" text-anchor="middle">trading-agent.service</text>
+  <text class="mono" x="130" y="108" text-anchor="middle">research-agent.service</text>
   <text class="small" x="130" y="130" text-anchor="middle">Restart=always</text>
   <text class="small" x="130" y="146" text-anchor="middle">enabled; runs without a login</text>
 
@@ -44,7 +44,7 @@
   <text class="small" x="450" y="332" text-anchor="middle">after the crash</text>
 
   <rect class="group" x="620" y="40" width="350" height="400" rx="10"/>
-  <text class="title" x="795" y="70" text-anchor="middle">bin/trading-agent preflight</text>
+  <text class="title" x="795" y="70" text-anchor="middle">bin/research-agent preflight</text>
   <text class="small" x="795" y="88" text-anchor="middle">what stands between today and live orders</text>
 
   <text class="done" x="645" y="128">DONE</text>

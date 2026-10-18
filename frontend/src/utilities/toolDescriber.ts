@@ -358,7 +358,7 @@ export class ToolDescriber {
   /**
    * A tool's own name without the prefix Claude Code adds to tools served over MCP.
    * @param name The name as the event gives it.
-   * @returns Such as "get_quote" for "mcp__trading_agent__get_quote".
+   * @returns Such as "get_quote" for "mcp__research_agent__get_quote".
    */
   private baseName(name: string): string {
     const parts = name.split('__');

@@ -4,7 +4,7 @@ An agent that only answers messages is not always on. Two parts of the gateway w
 
 ## The cron scheduler
 
-Every desk has built-in jobs from `trading_agent.toml` and its own jobs from `cron/jobs.toml`. Times are in India time, and a job marked "trading days only" skips weekends and exchange holidays, read from UBI's calendars.
+Every desk has built-in jobs from `research_agent.toml` and its own jobs from `cron/jobs.toml`. Times are in India time, and a job marked "trading days only" skips weekends and exchange holidays, read from UBI's calendars.
 
 | Job | Set by | What it does |
 |---|---|---|
@@ -38,9 +38,9 @@ The watcher is a loop with no model. Every fifteen seconds while NSE equities or
 
 ## Webhooks
 
-`POST /hooks/wake/<desk>` lets TradingView alerts or your own scripts wake a desk with a message. The body is the message, as plain text or as JSON with a `text` or `message` field. The webhook's own token goes in a `token` query parameter, because TradingView cannot set headers, or in an `X-Webhook-Token` header. It is a separate token from the gateway's, so pasting it into another service never exposes the token that controls the gateway. Without `TRADING_AGENT_WEBHOOK_TOKEN` in `.env`, the route answers 404 as if it did not exist.
+`POST /hooks/wake/<desk>` lets TradingView alerts or your own scripts wake a desk with a message. The body is the message, as plain text or as JSON with a `text` or `message` field. The webhook's own token goes in a `token` query parameter, because TradingView cannot set headers, or in an `X-Webhook-Token` header. It is a separate token from the gateway's, so pasting it into another service never exposes the token that controls the gateway. Without `RESEARCH_AGENT_WEBHOOK_TOKEN` in `.env`, the route answers 404 as if it did not exist.
 
 ```bash
-curl -X POST "http://127.0.0.1:8120/hooks/wake/intraday?token=$WEBHOOK_TOKEN" \
+curl -X POST "http://127.0.0.1:8140/hooks/wake/intraday?token=$WEBHOOK_TOKEN" \
      -d "NIFTY broke above its opening range"
 ```

@@ -1,6 +1,6 @@
 # Commands
 
-`bin/trading-agent` with no subcommand opens [the terminal program](terminal.md), a full-screen chat that does everything the web page does. The subcommands below are for scripts, setup and checks. Run any command with `--help` for its options.
+`bin/research-agent` with no subcommand opens [the terminal program](terminal.md), a full-screen chat that does everything the web page does. The subcommands below are for scripts, setup and checks. Run any command with `--help` for its options.
 
 | Command | What it does |
 |---|---|
@@ -19,4 +19,4 @@
 | `subagents list` | The subagent definitions |
 | `pairing list`, `approve CODE`, `revoke CHAT_ID` | Telegram chats allowed to command the desks |
 
-`bin/trading-agent` changes to the project folder first, so it can be run from anywhere.
+`bin/research-agent` changes to the project folder first, so it can be run from anywhere.

@@ -9,21 +9,21 @@ import pydantic
 import pytest
 from tradingmachine.unified_broker_interface import exceptions as ubi_exceptions
 
-from trading_agent.risk import account_snapshot
-from trading_agent.risk import order_request
-from trading_agent.risk import risk_engine
-from trading_agent.risk import risk_ledger
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.tools import cancel_order_tool
-from trading_agent.tools import flatten_desk_tool
-from trading_agent.tools import modify_order_tool
-from trading_agent.tools import order_tool
-from trading_agent.tools import place_bracket_order_tool
-from trading_agent.tools import place_order_tool
-from trading_agent.trading import desk_order_book
-from trading_agent.trading import order_arguments
-from trading_agent.trading import result_formatter
+from research_agent.risk import account_snapshot
+from research_agent.risk import order_request
+from research_agent.risk import risk_engine
+from research_agent.risk import risk_ledger
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.tools import cancel_order_tool
+from research_agent.tools import flatten_desk_tool
+from research_agent.tools import modify_order_tool
+from research_agent.tools import order_tool
+from research_agent.tools import place_bracket_order_tool
+from research_agent.tools import place_order_tool
+from research_agent.trading import desk_order_book
+from research_agent.trading import order_arguments
+from research_agent.trading import result_formatter
 
 _INFY_ID = 'infy-id'
 _NIFTY_FUTURE_ID = 'nifty-future-id'

@@ -25,7 +25,7 @@
 
   <rect class="box" x="30" y="60" width="200" height="70" rx="8"/>
   <text class="title" x="130" y="88" text-anchor="middle">You</text>
-  <text class="mono" x="130" y="110" text-anchor="middle">trading-agent skills import</text>
+  <text class="mono" x="130" y="110" text-anchor="middle">research-agent skills import</text>
 
   <rect class="store" x="300" y="60" width="210" height="70" rx="8"/>
   <text class="title" x="405" y="88" text-anchor="middle">Your installed skills</text>

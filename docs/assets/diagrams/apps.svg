@@ -9,7 +9,7 @@
   <path class="wire" d="M520,248 L640,248"/>
   <path class="wire" d="M640,268 L520,268"/>
   <path class="wire" d="M520,300 L560,300 L560,410 L640,410"/>
-  <text class="small" x="134" y="215">trading-agent</text>
+  <text class="small" x="134" y="215">research-agent</text>
   <text class="small" x="134" y="229">packages install</text>
   <text class="small" x="734" y="190">shown in a frame</text>
   <text class="small" x="530" y="240">page answers?</text>

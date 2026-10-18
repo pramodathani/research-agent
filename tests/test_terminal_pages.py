@@ -7,15 +7,15 @@ from typing import Any
 
 import pytest
 
+from research_agent.terminal import prompt_history
+from research_agent.terminal import terminal_application
+from research_agent.terminal import terminal_settings
+from research_agent.terminal.screens import checkpoints_screen
+from research_agent.terminal.screens import files_screen
+from research_agent.terminal.screens import page_catalogue
+from research_agent.terminal.screens import trading_screen
+from research_agent.terminal.widgets import confirm_dialog
 from tests import test_terminal_chat_screen as chat_tests
-from trading_agent.terminal import prompt_history
-from trading_agent.terminal import terminal_application
-from trading_agent.terminal import terminal_settings
-from trading_agent.terminal.screens import checkpoints_screen
-from trading_agent.terminal.screens import files_screen
-from trading_agent.terminal.screens import page_catalogue
-from trading_agent.terminal.screens import trading_screen
-from trading_agent.terminal.widgets import confirm_dialog
 
 
 class _PagesGateway(chat_tests._StandInGateway):

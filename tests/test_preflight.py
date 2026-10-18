@@ -1,17 +1,17 @@
-"""Tests for the going-live checks of `trading-agent preflight`."""
+"""Tests for the going-live checks of `research-agent preflight`."""
 
 import json
 from pathlib import Path
 
-from trading_agent.channels import pairing_store
-from trading_agent.doctor import doctor_check
-from trading_agent.doctor.checks import desk_loss_limits_check
-from trading_agent.doctor.checks import dry_run_order_check
-from trading_agent.doctor.checks import journal_search
-from trading_agent.doctor.checks import ownership_conflict_check
-from trading_agent.doctor.checks import telegram_pairing_check
-from trading_agent.doctor.checks import trading_mode_check
-from trading_agent.workspace import workspace_layout
+from research_agent.channels import pairing_store
+from research_agent.doctor import doctor_check
+from research_agent.doctor.checks import desk_loss_limits_check
+from research_agent.doctor.checks import dry_run_order_check
+from research_agent.doctor.checks import journal_search
+from research_agent.doctor.checks import ownership_conflict_check
+from research_agent.doctor.checks import telegram_pairing_check
+from research_agent.doctor.checks import trading_mode_check
+from research_agent.workspace import workspace_layout
 
 
 def _journal(

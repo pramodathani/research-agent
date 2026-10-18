@@ -1,9 +1,9 @@
 # Repository structure
 
 ```text
-trading-agent/
-├── bin/trading-agent          the command; with no subcommand, the terminal program
-├── src/trading_agent/         the gateway and everything it runs
+research-agent/
+├── bin/research-agent          the command; with no subcommand, the terminal program
+├── src/research_agent/         the gateway and everything it runs
 ├── frontend/                  the web page: React 19, TypeScript, Vite 8
 │   └── android/               the Android app around it (Capacitor 8)
 ├── workspace/                 your files and the desks' memory, journals and sessions
@@ -12,7 +12,7 @@ trading-agent/
 ├── docs/                      this site's pages
 ├── scripts/                   the API reference generator for this site
 ├── tests/                     the pytest suite
-├── trading_agent.toml         the settings
+├── research_agent.toml         the settings
 ├── mcp_servers.json           the MCP servers
 ├── mkdocs.yml                 this site's configuration
 └── .claude/notes/             one note per source file, with the reasoning behind it
@@ -40,10 +40,10 @@ trading-agent/
 | `channels` | Telegram: the API wrapper, pairing, commands, request buttons and notifications |
 | `devices` | The Android app's notifications: the registered phones, the Firebase sender and the push channel |
 | `gateway` | The FastAPI application, the access guard and the route groups |
-| `configuration` | `trading_agent.toml` and `.env` |
+| `configuration` | `research_agent.toml` and `.env` |
 | `doctor` | The doctor's checks and the going-live checks |
 | `client` | The subcommands that are not `serve`, and the client behind `send` and `-p` |
 | `terminal` | The terminal program: the gateway client, the event stream, the chat transcript, the chat screen with its side panel and request dock, and one screen per page |
 | `workspace` | The workspace layout, its templates and proposals |
 
-`application.py` holds the `Application` class that `__main__.py` runs, and `desk_builder.py` builds each desk from its configuration. The [API reference](../reference/trading_agent/index.md) has one page per module.
+`application.py` holds the `Application` class that `__main__.py` runs, and `desk_builder.py` builds each desk from its configuration. The [API reference](../reference/research_agent/index.md) has one page per module.

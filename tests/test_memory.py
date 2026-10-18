@@ -11,21 +11,21 @@ from typing import Any
 import pydantic
 import pytest
 
-from trading_agent.backends import backend
-from trading_agent.backends import model_router
-from trading_agent.client import checkpoint_commands
-from trading_agent.memory import checkpoints as checkpoints_module
-from trading_agent.memory import session_keeper as session_keeper_module
-from trading_agent.memory import session_search
-from trading_agent.memory import session_store as session_store_module
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.tools import add_note_tool
-from trading_agent.tools import path_policy
-from trading_agent.tools import search_sessions_tool
-from trading_agent.tools import write_file_tool
+from research_agent.backends import backend
+from research_agent.backends import model_router
+from research_agent.client import checkpoint_commands
+from research_agent.memory import checkpoints as checkpoints_module
+from research_agent.memory import session_keeper as session_keeper_module
+from research_agent.memory import session_search
+from research_agent.memory import session_store as session_store_module
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.tools import add_note_tool
+from research_agent.tools import path_policy
+from research_agent.tools import search_sessions_tool
+from research_agent.tools import write_file_tool
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _MONDAY = datetime.date(2026, 10, 19)

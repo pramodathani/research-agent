@@ -4,10 +4,10 @@ import asyncio
 
 import pytest
 
+from research_agent.agent import messages
+from research_agent.tools import get_time_tool
+from research_agent.tools import tool_registry
 from tests import fakes
-from trading_agent.agent import messages
-from trading_agent.tools import get_time_tool
-from trading_agent.tools import tool_registry
 
 
 def _registry() -> tool_registry.ToolRegistry:

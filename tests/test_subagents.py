@@ -6,18 +6,18 @@ from pathlib import Path
 import pydantic
 import pytest
 
-from trading_agent.backends import backend
-from trading_agent.configuration import agent_configuration
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.subagents import subagent_definition
-from trading_agent.subagents import subagent_library
-from trading_agent.subagents import subagent_prompt_builder
-from trading_agent.subagents import subagent_runner
-from trading_agent.subagents import subagent_toolbox
-from trading_agent.tools import delegate_task_tool
-from trading_agent.tools import tool
+from research_agent.backends import backend
+from research_agent.configuration import agent_configuration
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.subagents import subagent_definition
+from research_agent.subagents import subagent_library
+from research_agent.subagents import subagent_prompt_builder
+from research_agent.subagents import subagent_runner
+from research_agent.subagents import subagent_toolbox
+from research_agent.tools import delegate_task_tool
+from research_agent.tools import tool
 
 
 def _write_agent(

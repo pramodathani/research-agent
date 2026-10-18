@@ -16,7 +16,7 @@ export function ExtensionsPage() {
     <div className="page">
       <div className="page-header">
         <h1>Extensions</h1>
-        <p className="muted">Shared by every desk. Install and remove them with the trading-agent command, which shows what each brings before it is added.</p>
+        <p className="muted">Shared by every desk. Install and remove them with the research-agent command, which shows what each brings before it is added.</p>
       </div>
       <section className="panel">
         <h2>Subagents</h2>

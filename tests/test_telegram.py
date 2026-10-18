@@ -8,23 +8,23 @@ from typing import Any
 import fastapi
 import fastapi.testclient
 
-from trading_agent.channels import notification_formatter
-from trading_agent.channels import pairing_store as pairing_store_module
-from trading_agent.channels import telegram_api
-from trading_agent.channels import telegram_channel
-from trading_agent.channels import telegram_commands
-from trading_agent.configuration import agent_configuration
-from trading_agent.configuration import secrets as secrets_module
-from trading_agent.doctor import doctor_check
-from trading_agent.doctor.checks import telegram_check
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_parts
-from trading_agent.gateway.routes import channel_routes
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
+from research_agent.channels import notification_formatter
+from research_agent.channels import pairing_store as pairing_store_module
+from research_agent.channels import telegram_api
+from research_agent.channels import telegram_channel
+from research_agent.channels import telegram_commands
+from research_agent.configuration import agent_configuration
+from research_agent.configuration import secrets as secrets_module
+from research_agent.doctor import doctor_check
+from research_agent.doctor.checks import telegram_check
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_parts
+from research_agent.gateway.routes import channel_routes
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
 
 _OWNER = 111
 _STRANGER = 999
@@ -387,7 +387,7 @@ class TestTelegramChannel:
         reply = scenario.api.sent_to(_STRANGER)[0]
         code = scenario.pairing.pending()[0].code
         assert code in reply
-        assert 'trading-agent pairing approve' in reply
+        assert 'research-agent pairing approve' in reply
         assert scenario.runner.texts == []
 
     def test_paired_chat_talks_to_its_desk(self, tmp_path: Path) -> None:

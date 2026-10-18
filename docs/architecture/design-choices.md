@@ -16,6 +16,6 @@ The table below lists the main decisions, what was chosen, and why.
 | What may the agent change? | Only its own notes, memory and skills | Your instructions and limits stay yours; changes to them are proposals |
 | How is a mistake undone? | Checkpoints of the desk's own files, before every write | Any change by the desk, the curator or you can be rolled back |
 | How do messages reach a busy desk? | Steering at the next tool round, and /stop that skips the queue | A long turn should not make you wait minutes to change course |
-| How are other apps added? | Packages with an app.toml, run as their own services | Nothing outside trading-agent's own code runs in the gateway |
+| How are other apps added? | Packages with an app.toml, run as their own services | Nothing outside research-agent's own code runs in the gateway |
 | How does it stay up? | A systemd user service with Restart=always | The system's own supervisor restarts it and starts it at boot |
 | How do Telegram messages arrive? | Long polling, not a webhook | No open port, no public address and no certificate are needed |

@@ -91,10 +91,10 @@ export function ChannelsPage() {
               </p>
               {!status.enabled && (
                 <p className="muted">
-                  Telegram is switched off. Follow <span className="mono">docs/telegram_setup.md</span> to create the bot, then set <span className="mono">enabled = true</span> under <span className="mono">[telegram]</span> in trading_agent.toml and restart.
+                  Telegram is switched off. Follow <span className="mono">docs/telegram_setup.md</span> to create the bot, then set <span className="mono">enabled = true</span> under <span className="mono">[telegram]</span> in research_agent.toml and restart.
                 </p>
               )}
-              {status.enabled && !status.token_present && <p className="error-text">Telegram is enabled, but TRADING_AGENT_TELEGRAM_BOT_TOKEN is not set in .env.</p>}
+              {status.enabled && !status.token_present && <p className="error-text">Telegram is enabled, but RESEARCH_AGENT_TELEGRAM_BOT_TOKEN is not set in .env.</p>}
               {status.error && <p className="error-text small">{status.error}</p>}
               <p className="muted small">
                 New chats talk to {status.default_desk}. Pushed to every paired chat: {status.notifications.join(', ').replaceAll('_', ' ')}.

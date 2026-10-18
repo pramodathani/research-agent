@@ -32,4 +32,4 @@ timeout: 300
 You read news for an Indian trading desk.
 ```
 
-Without `tools`, a subagent gets a default read-only set; without `model`, it uses the desk's model order. `bin/trading-agent subagents list` checks every definition.
+Without `tools`, a subagent gets a default read-only set; without `model`, it uses the desk's model order. `bin/research-agent subagents list` checks every definition.

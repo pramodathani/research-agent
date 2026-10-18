@@ -6,7 +6,7 @@ A desk works on its own, but sometimes a decision is genuinely yours: a detail m
 |---|---|---|---|
 | A question | The desk, with `ask_user` | One to four multiple-choice questions, each with a short header and options with descriptions | Pick one option, or several when the question allows it, or type your own answer under **Other** |
 | A plan | The desk, with `present_plan` | A plan written in Markdown | **Approve**, or **Keep planning** with what should change |
-| A permission request | trading-agent itself, when a desk calls a tool listed in `[approvals]` | The exact call the desk wants to make | **Allow once**, **Always allow**, or **Deny** |
+| A permission request | research-agent itself, when a desk calls a tool listed in `[approvals]` | The exact call the desk wants to make | **Allow once**, **Always allow**, or **Deny** |
 
 ## The desk never waits
 
@@ -29,7 +29,7 @@ A request answered in one place loses its buttons in the other, so it can never 
 
 ## Permission prompts
 
-A permission prompt is not something a desk chooses to ask for. The tools named in `[approvals]` in `trading_agent.toml` are held by trading-agent every time a desk or one of its subagents calls them, and the model has no way around that. This is the setting on this machine:
+A permission prompt is not something a desk chooses to ask for. The tools named in `[approvals]` in `research_agent.toml` are held by research-agent every time a desk or one of its subagents calls them, and the model has no way around that. This is the setting on this machine:
 
 ```toml
 [approvals]
@@ -43,7 +43,7 @@ The steps below are what happens to a held call.
 
 1. The desk calls `flatten_desk`. Instead of running, the call is saved as a permission request, and the desk is told to end its turn.
 2. You see the exact call, with its arguments, in Chat and on Telegram.
-3. If you allow it, trading-agent runs exactly that call, and it still passes through the risk engine like any other. If you deny it, the desk is told, with your reason if you gave one.
+3. If you allow it, research-agent runs exactly that call, and it still passes through the risk engine like any other. If you deny it, the desk is told, with your reason if you gave one.
 4. If nobody answers within `expiry_minutes`, the request lapses, the call is never run, and the desk is told. A lapse protects you from an action approved much later on prices that have moved.
 
 **Always allow** lets that desk use that tool without asking until you revoke it. The standing permissions are listed on the **Settings** page, where each can be revoked.

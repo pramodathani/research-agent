@@ -1,23 +1,23 @@
 # Configuration
 
-trading-agent reads two files from the project folder. `trading_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A typing mistake in either is reported by name when the program starts, because every value is checked against its type and range.
+research-agent reads two files from the project folder. `research_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A typing mistake in either is reported by name when the program starts, because every value is checked against its type and range.
 
 ## Secrets in .env
 
-Each secret can also be given as an environment variable of the same name, which then takes precedence over `.env`. A backend's own key, such as `DEEPSEEK_API_KEY`, is read by exactly the name its `api_key_variable` gives, without the `TRADING_AGENT_` prefix.
+Each secret can also be given as an environment variable of the same name, which then takes precedence over `.env`. A backend's own key, such as `DEEPSEEK_API_KEY`, is read by exactly the name its `api_key_variable` gives, without the `RESEARCH_AGENT_` prefix.
 
 | Variable | What it is | Needed |
 |---|---|---|
-| `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` | The token every web page and API request must show | Yes |
-| `TRADING_AGENT_CLAUDE_CODE_OAUTH_TOKEN` | The Max subscription token from `claude setup-token` | For Claude |
-| `TRADING_AGENT_OPENAI_API_KEY` | A key for OpenAI-compatible servers that need one | No |
+| `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` | The token every web page and API request must show | Yes |
+| `RESEARCH_AGENT_CLAUDE_CODE_OAUTH_TOKEN` | The Max subscription token from `claude setup-token` | For Claude |
+| `RESEARCH_AGENT_OPENAI_API_KEY` | A key for OpenAI-compatible servers that need one | No |
 | `DEEPSEEK_API_KEY` | DeepSeek's API key, named by `api_key_variable` in `[backends.deepseek]`; without it, DeepSeek is skipped | For DeepSeek |
-| `TRADING_AGENT_WEBHOOK_TOKEN` | The token incoming webhooks must show; empty switches webhooks off | No |
-| `TRADING_AGENT_TELEGRAM_BOT_TOKEN` | The bot token from BotFather | For Telegram |
-| `TRADING_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE` | The path of the Firebase service-account key that lets the gateway send notifications to the Android app; keep the file outside the repository | For app notifications |
-| `TRADING_AGENT_SEARXNG_SECRET` | SearXNG's own secret, read by docker-compose | For web search |
+| `RESEARCH_AGENT_WEBHOOK_TOKEN` | The token incoming webhooks must show; empty switches webhooks off | No |
+| `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN` | The bot token from BotFather | For Telegram |
+| `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE` | The path of the Firebase service-account key that lets the gateway send notifications to the Android app; keep the file outside the repository | For app notifications |
+| `RESEARCH_AGENT_SEARXNG_SECRET` | SearXNG's own secret, read by docker-compose | For web search |
 
-## trading_agent.toml
+## research_agent.toml
 
 ### The top level
 
@@ -34,7 +34,7 @@ Each secret can also be given as an environment variable of the same name, which
 | Setting | Default | Meaning |
 |---|---|---|
 | `host` | `"127.0.0.1"` | The address to listen on; 127.0.0.1 keeps it reachable from this machine only |
-| `port` | `8120` | The port of the web page, the API and the event stream |
+| `port` | `8140` | The port of the web page, the API and the event stream |
 | `frontend_directory` | `"frontend/dist"` | The built web page |
 | `allowed_origins` | `[]` | Other web origins whose pages may call the API; `["https://localhost"]` on this machine lets the [Android app](../using/android-app.md) call it |
 
@@ -63,7 +63,7 @@ One table per model a desk can use. [Models](../agent/models.md) shows the five 
 | `context_window` | required | How many tokens of context the model is given |
 | `thinking` | `true` | Whether the model reasons before answering, where it can |
 | `effort` | Claude Code's default | For claude_code, how hard Claude thinks: `"low"`, `"medium"`, `"high"`, `"xhigh"` or `"max"` |
-| `api_key_variable` | `TRADING_AGENT_OPENAI_API_KEY` | The `.env` entry holding this backend's key, such as `"DEEPSEEK_API_KEY"` |
+| `api_key_variable` | `RESEARCH_AGENT_OPENAI_API_KEY` | The `.env` entry holding this backend's key, such as `"DEEPSEEK_API_KEY"` |
 | `vision` | `true` | Whether the model can read pictures; when false, pictures are left out and the model is told so |
 | `other_models` | `[]` | Other models of the same provider that the chat page's model menu offers, such as `"claude-haiku-5-5"` |
 | `rupees_per_million_prompt_tokens`, `rupees_per_million_completion_tokens` | none | Prices, so `/usage` can show costs |
@@ -121,7 +121,7 @@ These settings are for notifications to the [Android app](../using/android-app.m
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `TRADING_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `true` on this machine |
+| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `true` on this machine |
 | `notifications` | all ten kinds | What is pushed to every registered phone: Telegram's kinds without `daily_summaries`, plus `requests` |
 
 ### [approvals]

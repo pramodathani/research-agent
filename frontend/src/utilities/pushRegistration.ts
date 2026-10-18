@@ -32,7 +32,7 @@ export class PushRegistration {
         permission = await PushNotifications.requestPermissions();
       }
       if (permission.receive !== 'granted') {
-        return 'Notifications are not allowed for Trading Agent. Allow them under Settings, Apps, Trading Agent, Notifications.';
+        return 'Notifications are not allowed for Research Agent. Allow them under Settings, Apps, Research Agent, Notifications.';
       }
       await PushNotifications.createChannel({
         id: ANDROID_CHANNEL,

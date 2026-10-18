@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'trading-agent.theme';
+const STORAGE_KEY = 'research-agent.theme';
 
 export type Theme = 'dark' | 'light';
 

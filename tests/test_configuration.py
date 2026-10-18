@@ -1,10 +1,10 @@
-"""Tests for reading and checking trading_agent.toml."""
+"""Tests for reading and checking research_agent.toml."""
 
 from pathlib import Path
 
 import pytest
 
-from trading_agent.configuration import configuration_loader
+from research_agent.configuration import configuration_loader
 
 _VALID_CONFIGURATION = '\n'.join(
     [
@@ -35,7 +35,7 @@ class TestConfigurationLoader:
         Returns:
             Path: The written file.
         """
-        path = directory / 'trading_agent.toml'
+        path = directory / 'research_agent.toml'
         path.write_text(text, encoding='utf-8')
         return path
 

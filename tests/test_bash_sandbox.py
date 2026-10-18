@@ -7,8 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from trading_agent.tools import bash_sandbox
-from trading_agent.tools import bash_session
+from research_agent.tools import bash_sandbox
+from research_agent.tools import bash_session
 
 pytestmark = pytest.mark.skipif(
     shutil.which('bwrap') is None,
@@ -113,14 +113,14 @@ class TestBashSandbox:
             tmp_path (Path): A temporary folder from pytest.
             monkeypatch (pytest.MonkeyPatch): Sets the variable for this test only.
         """
-        monkeypatch.setenv('TRADING_AGENT_GATEWAY_ACCESS_TOKEN', 'secret-token')
+        monkeypatch.setenv('RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN', 'secret-token')
         folders = _Folders(tmp_path)
 
         outcome = _run_all(folders.session(), ['env'])[0]
 
         assert 'secret-token' not in outcome.output
         assert (
-            os.environ['TRADING_AGENT_GATEWAY_ACCESS_TOKEN'] == 'secret-token'
+            os.environ['RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN'] == 'secret-token'
         )
 
     def test_only_scratch_is_writable(self, tmp_path: Path) -> None:

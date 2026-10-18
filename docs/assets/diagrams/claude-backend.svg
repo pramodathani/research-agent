@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 630" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="claude-backend-title claude-backend-description">
   <title id="claude-backend-title">The Claude Code backend</title>
-  <desc id="claude-backend-description">A trigger goes to the Claude turn runner, which drives Claude Code; Claude calls trading-agent tools through an in-process tool server and every step is published on the event bus.</desc>
+  <desc id="claude-backend-description">A trigger goes to the Claude turn runner, which drives Claude Code; Claude calls research-agent tools through an in-process tool server and every step is published on the event bus.</desc>
   <rect class="container" x="20" y="150" width="760" height="420" rx="10"/>
   <text class="small" x="300" y="172">this computer: the gateway process and its Claude Code process</text>
   <path class="wire" d="M130,55 L130,300 L660,300 L890,110"/>

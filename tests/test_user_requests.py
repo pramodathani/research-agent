@@ -10,17 +10,17 @@ import fastapi.testclient
 import pydantic
 import pytest
 
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import request_routes
-from trading_agent.requests import user_request as user_request_module
-from trading_agent.requests import user_request_responder
-from trading_agent.requests import user_request_store
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.tools import ask_user_tool
-from trading_agent.tools import present_plan_tool
-from trading_agent.workspace import workspace_layout
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import request_routes
+from research_agent.requests import user_request as user_request_module
+from research_agent.requests import user_request_responder
+from research_agent.requests import user_request_store
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import ask_user_tool
+from research_agent.tools import present_plan_tool
+from research_agent.workspace import workspace_layout
 
 _TOKEN = 'test-access-token'
 
@@ -423,7 +423,7 @@ class TestRequestRoutes:
     def test_the_terminal_names_itself_as_the_channel(
         self, tmp_path: Path
     ) -> None:
-        """A response sent with X-Trading-Agent-Client: terminal is recorded as via terminal; any other value as via web."""
+        """A response sent with X-Research-Agent-Client: terminal is recorded as via terminal; any other value as via web."""
         setup = _Setup(tmp_path)
         client = self._client(setup)
         first = setup.ask()
@@ -432,13 +432,13 @@ class TestRequestRoutes:
         from_terminal = client.post(
             f'/api/requests/{first.request_id}/dismiss',
             headers={
-                'X-Trading-Agent-Client': 'terminal',
+                'X-Research-Agent-Client': 'terminal',
             },
         )
         from_elsewhere = client.post(
             f'/api/requests/{second.request_id}/dismiss',
             headers={
-                'X-Trading-Agent-Client': 'something-else',
+                'X-Research-Agent-Client': 'something-else',
             },
         )
 

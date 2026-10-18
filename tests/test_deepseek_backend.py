@@ -8,11 +8,11 @@ import httpx
 import openai
 import pytest
 
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import messages
-from trading_agent.backends import backend
-from trading_agent.backends import deepseek_backend
-from trading_agent.configuration import agent_configuration
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import messages
+from research_agent.backends import backend
+from research_agent.backends import deepseek_backend
+from research_agent.configuration import agent_configuration
 
 _PEAK_MONDAY = datetime.datetime(2026, 10, 19, 7, 0, tzinfo=datetime.UTC)
 _OFF_PEAK_MONDAY = datetime.datetime(2026, 10, 19, 12, 0, tzinfo=datetime.UTC)

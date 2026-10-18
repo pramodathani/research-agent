@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-const OPEN_KEY = 'trading-agent.side-panel.open';
-const COLLAPSED_KEY = 'trading-agent.side-panel.collapsed';
+const OPEN_KEY = 'research-agent.side-panel.open';
+const COLLAPSED_KEY = 'research-agent.side-panel.collapsed';
 const WIDE_SCREEN_PIXELS = 1100;
 const PHONE_SCREEN_PIXELS = 760;
 

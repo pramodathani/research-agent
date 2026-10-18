@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'trading-agent.gateway-address';
+const STORAGE_KEY = 'research-agent.gateway-address';
 
 /**
  * Remembers which gateway the page talks to and builds addresses on it.

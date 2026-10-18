@@ -17,7 +17,7 @@ export function SettingsPage() {
       <div className="page-header">
         <h1>Settings</h1>
         <p className="muted">
-          This is trading_agent.toml as the gateway read it at start, with defaults filled in. Edit the file and restart the gateway to change it. Secrets live in .env and are never shown.
+          This is research_agent.toml as the gateway read it at start, with defaults filled in. Edit the file and restart the gateway to change it. Secrets live in .env and are never shown.
         </p>
       </div>
       <PermissionGrantsPanel />

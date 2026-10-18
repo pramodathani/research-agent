@@ -8,29 +8,29 @@ from typing import Any
 import fastapi
 import fastapi.testclient
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_application
-from trading_agent.gateway import gateway_parts
-from trading_agent.gateway.routes import account_routes
-from trading_agent.gateway.routes import extension_routes
-from trading_agent.gateway.routes import file_routes
-from trading_agent.gateway.routes import memory_routes
-from trading_agent.gateway.routes import route_group
-from trading_agent.gateway.routes import schedule_routes
-from trading_agent.gateway.routes import system_routes
-from trading_agent.journal import secret_redactor
-from trading_agent.journal import usage_tracker
-from trading_agent.memory import checkpoints as checkpoints_module
-from trading_agent.memory import session_store
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import no_model_turn_runner
-from trading_agent.scheduling import cron_job
-from trading_agent.scheduling import cron_job_store
-from trading_agent.scheduling import price_alert_store
-from trading_agent.workspace import proposal_store
-from trading_agent.workspace import workspace_layout
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_application
+from research_agent.gateway import gateway_parts
+from research_agent.gateway.routes import account_routes
+from research_agent.gateway.routes import extension_routes
+from research_agent.gateway.routes import file_routes
+from research_agent.gateway.routes import memory_routes
+from research_agent.gateway.routes import route_group
+from research_agent.gateway.routes import schedule_routes
+from research_agent.gateway.routes import system_routes
+from research_agent.journal import secret_redactor
+from research_agent.journal import usage_tracker
+from research_agent.memory import checkpoints as checkpoints_module
+from research_agent.memory import session_store
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import no_model_turn_runner
+from research_agent.scheduling import cron_job
+from research_agent.scheduling import cron_job_store
+from research_agent.scheduling import price_alert_store
+from research_agent.workspace import proposal_store
+from research_agent.workspace import workspace_layout
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 _HEADERS = {
@@ -421,7 +421,7 @@ class TestScheduleRoutes:
         assert response.status_code == 400
 
     def test_built_in_job_cannot_be_deleted(self, tmp_path: Path) -> None:
-        """Deleting the heartbeat is refused, because it is set in trading_agent.toml."""
+        """Deleting the heartbeat is refused, because it is set in research_agent.toml."""
         client = self._client(_Workspace(tmp_path))
 
         response = client.delete(

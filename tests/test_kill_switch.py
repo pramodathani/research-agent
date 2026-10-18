@@ -7,10 +7,10 @@ from pathlib import Path
 
 from tradingmachine.unified_broker_interface import exceptions as ubi_exceptions
 
-from trading_agent.risk import kill_switch
-from trading_agent.risk import risk_ledger
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
+from research_agent.risk import kill_switch
+from research_agent.risk import risk_ledger
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _NOW = datetime.datetime(2026, 10, 19, 11, 0, tzinfo=_INDIA)

@@ -29,7 +29,7 @@ export function SkillsPage() {
             <section className="panel">
               <h2>Usable</h2>
               {document.available.length === 0 ? (
-                <p className="muted">No skills yet. Import one with trading-agent skills import, or let the desk write its own.</p>
+                <p className="muted">No skills yet. Import one with research-agent skills import, or let the desk write its own.</p>
               ) : (
                 <div className="table-scroll">
                   <table>

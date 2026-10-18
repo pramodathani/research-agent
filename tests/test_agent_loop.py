@@ -2,16 +2,16 @@
 
 import asyncio
 
+from research_agent.agent import agent_loop
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import loop_guard
+from research_agent.agent import messages
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
 from tests import fakes
-from trading_agent.agent import agent_loop
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import loop_guard
-from trading_agent.agent import messages
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
 
 
 class _Harness:

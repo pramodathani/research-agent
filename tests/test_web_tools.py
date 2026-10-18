@@ -5,9 +5,9 @@ import asyncio
 import httpx
 import pytest
 
-from trading_agent.tools import address_guard
-from trading_agent.tools import web_fetch_tool
-from trading_agent.tools import web_search_tool
+from research_agent.tools import address_guard
+from research_agent.tools import web_fetch_tool
+from research_agent.tools import web_search_tool
 
 _ARTICLE = '\n'.join(
     [

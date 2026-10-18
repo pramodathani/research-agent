@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'trading-agent.access-token';
+const STORAGE_KEY = 'research-agent.access-token';
 
 type Listener = () => void;
 
@@ -22,7 +22,7 @@ export class TokenStore {
 
   /**
    * Saves a new token.
-   * @param token The token from TRADING_AGENT_GATEWAY_ACCESS_TOKEN in .env.
+   * @param token The token from RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN in .env.
    */
   save(token: string): void {
     this.token = token;

@@ -2,7 +2,7 @@
   <title id="web-page-title">The web page and the gateway</title>
   <desc id="web-page-description">The page loads once, sends requests with the token, and receives every event over one live connection.</desc>
   <rect class="group" x="370" y="40" width="240" height="390" rx="10"/>
-  <text class="small" x="490" y="60" text-anchor="middle">the gateway, port 8120</text>
+  <text class="small" x="490" y="60" text-anchor="middle">the gateway, port 8140</text>
 
   <path class="wire" d="M400,115 L280,115"/>
   <path class="wire" d="M280,205 L400,205"/>

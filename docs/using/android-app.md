@@ -1,6 +1,6 @@
 # The Android app
 
-Trading Agent for Android puts the web page on your phone, laid out like the Claude Android app, with the phone's own speech recognition for the microphone and notifications that arrive even when the app is closed. It is a [Capacitor](https://capacitorjs.com) app: a small Android shell around its own copy of the built web page, so every page, card and button is the same code as on the desktop.
+Research Agent for Android puts the web page on your phone, laid out like the Claude Android app, with the phone's own speech recognition for the microphone and notifications that arrive even when the app is closed. It is a [Capacitor](https://capacitorjs.com) app: a small Android shell around its own copy of the built web page, so every page, card and button is the same code as on the desktop.
 
 The app talks to the gateway on this computer over [Tailscale](https://tailscale.com), a private network between your own devices. The gateway keeps listening on 127.0.0.1 only; `tailscale serve` gives it an HTTPS address that only your devices can reach, wherever the phone is.
 
@@ -41,7 +41,7 @@ The app opens on the chat. The microphone uses Android's speech recognizer, whic
 4. Publish the gateway to your devices, in the background so it survives restarts:
 
     ```bash
-    sudo tailscale serve --bg 8120
+    sudo tailscale serve --bg 8140
     tailscale serve status
     ```
 
@@ -52,14 +52,14 @@ The app opens on the chat. The microphone uses Android's speech recognizer, whic
 Notifications go through Google's Firebase Cloud Messaging, because only Google's servers can wake an Android app that is closed.
 
 1. At [console.firebase.google.com](https://console.firebase.google.com), create a project (Analytics can stay off).
-2. Add an Android app with the package name `com.pramodathani.tradingagent`, download `google-services.json`, and put it in `frontend/android/app/`. Git ignores it.
+2. Add an Android app with the package name `com.pramodathani.researchagent`, download `google-services.json`, and put it in `frontend/android/app/`. Git ignores it.
 3. Under **Project settings → Service accounts**, generate a private key. Keep that file outside the repository, readable only by you, and name it in `.env`:
 
     ```bash
-    TRADING_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=/home/pramod/.config/trading-agent/firebase-service-account.json
+    RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=/home/pramod/.config/research-agent/firebase-service-account.json
     ```
 
-4. Switch push on in `trading_agent.toml` and restart the gateway:
+4. Switch push on in `research_agent.toml` and restart the gateway:
 
     ```toml
     [push]
@@ -84,7 +84,7 @@ Run it again after any change to the web page, because the app carries its own c
 
 ### 4. Sign in
 
-Open **Trading Agent** on the phone. The first page asks for the gateway's Tailscale address and the access token, the value of `TRADING_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`; both are kept on the phone. After signing in, the app asks to show notifications and registers the phone with the gateway.
+Open **Research Agent** on the phone. The first page asks for the gateway's Tailscale address and the access token, the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`; both are kept on the phone. After signing in, the app asks to show notifications and registers the phone with the gateway.
 
 ## Notifications
 

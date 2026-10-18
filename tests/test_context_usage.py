@@ -7,24 +7,24 @@ import claude_agent_sdk
 import fastapi
 import fastapi.testclient
 
+from research_agent.agent import agent_loop
+from research_agent.agent import agent_turn_runner
+from research_agent.agent import context_usage
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import loop_guard
+from research_agent.agent import messages
+from research_agent.agent import prompt_builder
+from research_agent.backends import backend
+from research_agent.backends import model_router
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import desk_routes
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
 from tests import fakes
 from tests import test_claude_code_backend
-from trading_agent.agent import agent_loop
-from trading_agent.agent import agent_turn_runner
-from trading_agent.agent import context_usage
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import loop_guard
-from trading_agent.agent import messages
-from trading_agent.agent import prompt_builder
-from trading_agent.backends import backend
-from trading_agent.backends import model_router
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import desk_routes
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
 
 _TOKEN = 'test-access-token'
 _CLAUDE_REPORT = {

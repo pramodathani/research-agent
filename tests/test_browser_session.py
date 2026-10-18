@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.tools import address_guard
-from trading_agent.tools import browser_session
+from research_agent.configuration import agent_configuration
+from research_agent.tools import address_guard
+from research_agent.tools import browser_session
 
 pytestmark = pytest.mark.skipif(
     shutil.which('google-chrome') is None,

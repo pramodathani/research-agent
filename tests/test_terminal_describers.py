@@ -1,8 +1,8 @@
 """Tests for the terminal's formatter, tool describer and event describer."""
 
-from trading_agent.terminal import event_describer
-from trading_agent.terminal import formatter
-from trading_agent.terminal import tool_describer
+from research_agent.terminal import event_describer
+from research_agent.terminal import formatter
+from research_agent.terminal import tool_describer
 
 
 class TestFormatter:
@@ -50,7 +50,7 @@ class TestToolDescriber:
         describer = tool_describer.ToolDescriber()
 
         assert (
-            describer.activity('mcp__trading_agent__get_quote')
+            describer.activity('mcp__research_agent__get_quote')
             == 'Fetching a quote'
         )
         assert describer.activity('mystery') == 'Using mystery'

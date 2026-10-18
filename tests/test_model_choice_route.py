@@ -3,13 +3,13 @@
 import fastapi
 import fastapi.testclient
 
-from trading_agent.backends import model_router
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import desk_routes
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
+from research_agent.backends import model_router
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import desk_routes
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
 
 _TOKEN = 'test-access-token'
 

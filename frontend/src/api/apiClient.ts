@@ -657,7 +657,7 @@ export class ApiClient {
 
   /**
    * The configuration, with secrets masked.
-   * @returns trading_agent.toml as the gateway read it.
+   * @returns research_agent.toml as the gateway read it.
    */
   configuration(): Promise<Record<string, unknown>> {
     return this.request('GET', '/api/configuration');

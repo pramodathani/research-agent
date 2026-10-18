@@ -6,13 +6,13 @@ import zoneinfo
 from pathlib import Path
 from typing import Any
 
-from trading_agent.agent import prompt_builder
-from trading_agent.risk import account_snapshot
-from trading_agent.risk import exchange_hours
-from trading_agent.scheduling import built_in_jobs
-from trading_agent.scheduling import market_calendar
-from trading_agent.scheduling import market_status
-from trading_agent.workspace import workspace_layout
+from research_agent.agent import prompt_builder
+from research_agent.risk import account_snapshot
+from research_agent.risk import exchange_hours
+from research_agent.scheduling import built_in_jobs
+from research_agent.scheduling import market_calendar
+from research_agent.scheduling import market_status
+from research_agent.workspace import workspace_layout
 
 
 class _FakeReader:

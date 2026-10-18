@@ -1,9 +1,9 @@
 """Tests for converting a conversation into Ollama's message format."""
 
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import messages
-from trading_agent.backends import ollama_backend
-from trading_agent.configuration import agent_configuration
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import messages
+from research_agent.backends import ollama_backend
+from research_agent.configuration import agent_configuration
 
 
 class TestOllamaBackend:

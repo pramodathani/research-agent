@@ -1,10 +1,10 @@
 # Gateway API
 
-The gateway listens on 127.0.0.1:8120. Every route under `/api` except `/api/health` needs the access token, sent as `Authorization: Bearer <token>`; a missing or wrong token gets 401. The web page uses exactly these routes, so anything it does can also be scripted.
+The gateway listens on 127.0.0.1:8140. Every route under `/api` except `/api/health` needs the access token, sent as `Authorization: Bearer <token>`; a missing or wrong token gets 401. The web page uses exactly these routes, so anything it does can also be scripted.
 
 ```bash
-TOKEN=$(grep ^TRADING_AGENT_GATEWAY_ACCESS_TOKEN .env | cut -d= -f2-)
-curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8120/api/desks
+TOKEN=$(grep ^RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN .env | cut -d= -f2-)
+curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8140/api/desks
 ```
 
 ## Health
@@ -42,7 +42,7 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8120/api/desks
 | <span class="method get">GET</span> | `/api/permissions` | The standing "Always allow" permissions | yes |
 | <span class="method post">POST</span> | `/api/permissions/revoke` | Make a desk ask again before using a tool | yes |
 
-Each answer is handed to the desk as a new message; the desk never waited for it. An answer is recorded as given "via web" unless the client sends the header `X-Trading-Agent-Client: terminal`, which the terminal program does; any other value counts as web.
+Each answer is handed to the desk as a new message; the desk never waited for it. An answer is recorded as given "via web" unless the client sends the header `X-Research-Agent-Client: terminal`, which the terminal program does; any other value counts as web.
 
 ## The account
 

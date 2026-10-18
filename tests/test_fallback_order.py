@@ -7,19 +7,19 @@ import types
 import claude_agent_sdk
 import pytest
 
+from research_agent.agent import loop_guard
+from research_agent.agent import messages
+from research_agent.backends import backend
+from research_agent.backends import model_router
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
 from tests import fakes
 from tests import test_claude_code_backend
 from tests import test_deepseek_backend
 from tests import test_model_router
-from trading_agent.agent import loop_guard
-from trading_agent.agent import messages
-from trading_agent.backends import backend
-from trading_agent.backends import model_router
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
 
 _FIVE_HOURS = 5 * 3600.0
 

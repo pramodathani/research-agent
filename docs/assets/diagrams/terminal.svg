@@ -2,7 +2,7 @@
   <title id="terminal-title">The terminal program and the gateway</title>
   <desc id="terminal-description">The terminal program reads today's journal once, sends messages and answers through the API with the token, and receives every event over one live connection, exactly as the web page does.</desc>
   <rect class="group" x="370" y="40" width="240" height="420" rx="10"/>
-  <text class="small" x="490" y="60" text-anchor="middle">the gateway, port 8120</text>
+  <text class="small" x="490" y="60" text-anchor="middle">the gateway, port 8140</text>
 
   <path class="wire" d="M280,130 L400,130"/>
   <path class="wire" d="M580,130 L620,130 L620,310 L700,310"/>
@@ -30,7 +30,7 @@
 
   <rect class="accent-box" x="30" y="70" width="250" height="380" rx="8"/>
   <text class="title" x="155" y="98" text-anchor="middle">Your terminal</text>
-  <text class="mono" x="155" y="116" text-anchor="middle">bin/trading-agent</text>
+  <text class="mono" x="155" y="116" text-anchor="middle">bin/research-agent</text>
   <text x="55" y="160">Chat</text>
   <text class="small" x="120" y="160">turns, tool runs, pictures</text>
   <text x="55" y="235">Request dock</text>

@@ -2,8 +2,8 @@
 
 from typing import Any
 
-from trading_agent.terminal import chat_items
-from trading_agent.terminal import chat_transcript
+from research_agent.terminal import chat_items
+from research_agent.terminal import chat_transcript
 
 
 class _Events:

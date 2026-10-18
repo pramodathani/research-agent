@@ -5,7 +5,7 @@ from pathlib import Path
 import fastapi
 import fastapi.testclient
 
-from trading_agent.gateway.routes import frontend_routes
+from research_agent.gateway.routes import frontend_routes
 
 
 def _client(directory: Path) -> fastapi.testclient.TestClient:

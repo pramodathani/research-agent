@@ -41,7 +41,7 @@ export function TokenPage() {
       }
       setError('The gateway did not accept this token.');
     } catch {
-      setError(inApp ? 'The gateway did not answer. Check the address, that Tailscale is on, and that trading-agent is running.' : 'The gateway did not answer. Is trading-agent running?');
+      setError(inApp ? 'The gateway did not answer. Check the address, that Tailscale is on, and that research-agent is running.' : 'The gateway did not answer. Is research-agent running?');
     } finally {
       setChecking(false);
     }
@@ -52,7 +52,7 @@ export function TokenPage() {
       <form className="token-card panel" onSubmit={handleSubmit}>
         <div className="brand">
           <img src="/favicon.svg" alt="" />
-          trading-agent
+          research-agent
         </div>
         {inApp && (
           <>
@@ -72,7 +72,7 @@ export function TokenPage() {
           </>
         )}
         <p>
-          Paste the gateway&apos;s access token. It is the value of <code>TRADING_AGENT_GATEWAY_ACCESS_TOKEN</code> in the project&apos;s <code>.env</code> file.
+          Paste the gateway&apos;s access token. It is the value of <code>RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN</code> in the project&apos;s <code>.env</code> file.
         </p>
         <p className="muted small">{inApp ? 'The address and token are kept on this phone only.' : 'The token is kept in this browser only, so you enter it once per browser.'}</p>
         <input

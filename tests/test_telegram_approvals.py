@@ -3,10 +3,10 @@
 import asyncio
 from pathlib import Path
 
+from research_agent.channels import pairing_store as pairing_store_module
+from research_agent.channels import telegram_commands
+from research_agent.requests import user_request as user_request_module
 from tests import test_permissions
-from trading_agent.channels import pairing_store as pairing_store_module
-from trading_agent.channels import telegram_commands
-from trading_agent.requests import user_request as user_request_module
 
 _OWNER = 111
 

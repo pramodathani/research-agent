@@ -4,13 +4,13 @@ import asyncio
 
 import fastapi.testclient
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_application
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import no_model_turn_runner
-from trading_agent.runtime import slash_commands
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_application
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import no_model_turn_runner
+from research_agent.runtime import slash_commands
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 

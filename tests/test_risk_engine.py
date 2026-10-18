@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 from tradingmachine.unified_broker_interface import exceptions as ubi_exceptions
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.risk import account_snapshot
-from trading_agent.risk import exchange_hours
-from trading_agent.risk import margin_estimator
-from trading_agent.risk import order_request
-from trading_agent.risk import risk_engine
-from trading_agent.risk import risk_ledger
-from trading_agent.risk import trading_limits
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
+from research_agent.configuration import agent_configuration
+from research_agent.risk import account_snapshot
+from research_agent.risk import exchange_hours
+from research_agent.risk import margin_estimator
+from research_agent.risk import order_request
+from research_agent.risk import risk_engine
+from research_agent.risk import risk_ledger
+from research_agent.risk import trading_limits
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _MONDAY_MORNING = datetime.datetime(2026, 10, 19, 10, 30, tzinfo=_INDIA)

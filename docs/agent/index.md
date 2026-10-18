@@ -13,11 +13,11 @@ In a turn the desk is given its instructions and the trigger, and its model eith
 <figcaption>The agent loop for Qwen and Gemma. The orange dots are the model's tool calls going through the tool registry; the blue dots are results going back to the model. The loop guard stops a call that repeats with the same arguments.</figcaption>
 </figure>
 
-Claude works the same way, but the loop runs inside Claude Code, which trading-agent drives through the Claude Agent SDK. trading-agent's tools are served to it in the same process, Claude Code's own tools are switched off, and a hook refuses any tool that is not one of trading-agent's.
+Claude works the same way, but the loop runs inside Claude Code, which research-agent drives through the Claude Agent SDK. research-agent's tools are served to it in the same process, Claude Code's own tools are switched off, and a hook refuses any tool that is not one of research-agent's.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/claude-backend.svg"
-<figcaption>The Claude backend. Claude Code runs the loop, calls trading-agent's tools through an in-process tool server, and every step is published on the event bus like a local model's.</figcaption>
+<figcaption>The Claude backend. Claude Code runs the loop, calls research-agent's tools through an in-process tool server, and every step is published on the event bus like a local model's.</figcaption>
 </figure>
 
 ## The pages in this section

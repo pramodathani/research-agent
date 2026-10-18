@@ -21,8 +21,8 @@ The prompt builder caps each file at 20,000 characters and all of them together 
 When a desk thinks one of your files should change, it calls `propose_file_change` with the complete new text and its reason. The proposal appears on the Files page with a coloured diff, and on the command line:
 
 ```bash
-bin/trading-agent proposals list
-bin/trading-agent proposals accept <id>
+bin/research-agent proposals list
+bin/research-agent proposals accept <id>
 ```
 
 Accepting a proposal for TradingRules.md is checked like any edit: if the risk engine could not read the new limits, nothing is saved.

@@ -2,7 +2,7 @@
 
 This is the plan for the first trading day: finish the checks that only a trading day allows, switch from dry runs to live orders, and watch the first live session. Every step says what to look at and how to stop.
 
-trading-agent already runs as the systemd user service `trading-agent.service`, in `dry_run` mode. It starts at boot, restarts ten seconds after a crash, and resumes each desk's conversation.
+research-agent already runs as the systemd user service `research-agent.service`, in `dry_run` mode. It starts at boot, restarts ten seconds after a crash, and resumes each desk's conversation.
 
 ## Before you start: what live means
 
@@ -16,7 +16,7 @@ In `dry_run` mode, UBI checks every order the desks place and sends none to a br
 | Option writing | forbidden | TradingRules.md |
 | Each desk's products | intraday and scalper `mis`, positional `cnc` and `nrml`, general any | TradingRules.md |
 | Desk loss limits | the scalper stops for the day at a 3% loss; the other desks have none | TradingRules.md |
-| A desk flattening itself | waits for your permission, and lapses after 5 minutes | `[approvals]` in trading_agent.toml |
+| A desk flattening itself | waits for your permission, and lapses after 5 minutes | `[approvals]` in research_agent.toml |
 | One stock, one desk | a desk cannot trade a stock another desk holds | the risk engine |
 
 Change any of these on the Files page or in `workspace/shared/TradingRules.md` before going live.
@@ -26,12 +26,12 @@ Change any of these on the Files page or in `workspace/shared/TradingRules.md` b
 1. Check that everything is in place:
 
    ```bash
-   bin/trading-agent preflight
+   bin/research-agent preflight
    ```
 
    Expect one failure, "Dry-run order through UBI", and warnings for the stock-sharing test, Telegram and the trading mode. Anything else that fails must be fixed first; the line says how.
 
-2. Open the web page at <http://127.0.0.1:8120>. The header must say **DRY RUN**, and the dot on the right **Live**.
+2. Open the web page at <http://127.0.0.1:8140>. The header must say **DRY RUN**, and the dot on the right **Live**.
 
 3. The positional desk's 08:45 check, the intraday desk's 09:05 check and the scalper's 09:10 check run by themselves, and from 09:15 the intraday and scalper heartbeats wake them every 10 and 2 minutes. Watch them on the Activity page; each answers on the Chat page of its desk.
 
@@ -58,14 +58,14 @@ Change any of these on the Files page or in `workspace/shared/TradingRules.md` b
 4. Run the check again:
 
    ```bash
-   bin/trading-agent preflight
+   bin/research-agent preflight
    ```
 
    It should now end with "Ready to go live", with warnings only for Telegram (if you have not paired a phone) and the trading mode.
 
 ## 3. Switch to live
 
-1. In `trading_agent.toml`, change the first line to:
+1. In `research_agent.toml`, change the first line to:
 
    ```toml
    mode = "live"
@@ -74,7 +74,7 @@ Change any of these on the Files page or in `workspace/shared/TradingRules.md` b
 2. Restart the service:
 
    ```bash
-   systemctl --user restart trading-agent
+   systemctl --user restart research-agent
    ```
 
 3. Reload the web page. The header must now say **LIVE ORDERS** in red.
@@ -110,9 +110,9 @@ From gentlest to strongest:
 | Stop every desk thinking | `/pause all` on Telegram, or Pause on each desk card | Nothing |
 | Close one desk's trades | Flatten on the desk's card | That desk's orders are cancelled and positions closed |
 | Stop everything | The kill switch on the Trading page (type FLATTEN), or `/kill CONFIRM <reason>` on Telegram | Every desk halts until tomorrow and UBI flattens the whole account |
-| Stop trading-agent itself | `systemctl --user stop trading-agent` | Nothing is closed: orders and bracket stops already at UBI stay in place |
+| Stop research-agent itself | `systemctl --user stop research-agent` | Nothing is closed: orders and bracket stops already at UBI stay in place |
 
-To go back to dry runs at any time, set `mode = "dry_run"` and run `systemctl --user restart trading-agent`.
+To go back to dry runs at any time, set `mode = "dry_run"` and run `systemctl --user restart research-agent`.
 
 ## After the close
 
@@ -121,8 +121,8 @@ At 15:45 each desk rolls over: it summarises the day, starts a fresh session for
 ## Useful commands
 
 ```bash
-systemctl --user status trading-agent      # is it running?
-journalctl --user -u trading-agent -f      # its log, live
-systemctl --user restart trading-agent     # after changing trading_agent.toml
-bin/trading-agent preflight                # everything, plus the going-live checks
+systemctl --user status research-agent      # is it running?
+journalctl --user -u research-agent -f      # its log, live
+systemctl --user restart research-agent     # after changing research_agent.toml
+bin/research-agent preflight                # everything, plus the going-live checks
 ```

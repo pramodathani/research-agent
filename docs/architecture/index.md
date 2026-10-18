@@ -1,6 +1,6 @@
 # Architecture
 
-trading-agent is one long-running process, the **gateway**. It owns every desk, serves the web page and the API, and runs the background loops that wake the desks. Nothing a package brings runs inside it: MCP servers, hooks and apps are separate programs.
+research-agent is one long-running process, the **gateway**. It owns every desk, serves the web page and the API, and runs the background loops that wake the desks. Nothing a package brings runs inside it: MCP servers, hooks and apps are separate programs.
 
 ## The parts
 

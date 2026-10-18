@@ -4,11 +4,11 @@ import datetime
 import json
 from pathlib import Path
 
-from trading_agent.journal import secret_redactor
-from trading_agent.journal import trade_journal
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.workspace import workspace_layout
+from research_agent.journal import secret_redactor
+from research_agent.journal import trade_journal
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.workspace import workspace_layout
 
 
 class TestSecretRedactor:

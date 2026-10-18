@@ -10,22 +10,22 @@ import httpx
 import pydantic
 import pytest
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.risk import exchange_hours
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.scheduling import built_in_jobs
-from trading_agent.scheduling import cron_job
-from trading_agent.scheduling import cron_job_store
-from trading_agent.scheduling import cron_scheduler
-from trading_agent.scheduling import market_calendar
-from trading_agent.subagents import subagent_runner
-from trading_agent.tools import cron_create_tool
-from trading_agent.tools import cron_delete_tool
-from trading_agent.tools import schedule_wakeup_tool
+from research_agent.configuration import agent_configuration
+from research_agent.risk import exchange_hours
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.scheduling import built_in_jobs
+from research_agent.scheduling import cron_job
+from research_agent.scheduling import cron_job_store
+from research_agent.scheduling import cron_scheduler
+from research_agent.scheduling import market_calendar
+from research_agent.subagents import subagent_runner
+from research_agent.tools import cron_create_tool
+from research_agent.tools import cron_delete_tool
+from research_agent.tools import schedule_wakeup_tool
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _CALENDAR_YAML = """year: 2026

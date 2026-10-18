@@ -3,10 +3,10 @@
 import json
 from types import SimpleNamespace
 
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import messages
-from trading_agent.backends import openai_compatible_backend
-from trading_agent.configuration import agent_configuration
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import messages
+from research_agent.backends import openai_compatible_backend
+from research_agent.configuration import agent_configuration
 
 
 def _backend() -> openai_compatible_backend.OpenAICompatibleBackend:

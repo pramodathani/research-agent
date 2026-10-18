@@ -1,10 +1,10 @@
 # Setting up Telegram
 
-This guide connects trading-agent to Telegram, so you can talk to the desks from your phone and get notified when an order fills, a desk is halted or a desk reports something at a scheduled check. It assumes you have never used Telegram before. It takes about fifteen minutes.
+This guide connects research-agent to Telegram, so you can talk to the desks from your phone and get notified when an order fills, a desk is halted or a desk reports something at a scheduled check. It assumes you have never used Telegram before. It takes about fifteen minutes.
 
 ## How it works, in one paragraph
 
-Telegram lets anyone create a *bot*: an account that a program, rather than a person, sends messages from. You create a bot for trading-agent with Telegram's own bot-making account, called BotFather, and BotFather gives you a *token*, which is the bot's password. trading-agent uses the token to read the messages you send the bot and to answer them. It asks Telegram for new messages every few seconds, so your computer needs no open port and no public address. Because anyone in the world can find a bot and message it, the bot obeys only the chats you *pair* by approving a code on your computer.
+Telegram lets anyone create a *bot*: an account that a program, rather than a person, sends messages from. You create a bot for research-agent with Telegram's own bot-making account, called BotFather, and BotFather gives you a *token*, which is the bot's password. research-agent uses the token to read the messages you send the bot and to answer them. It asks Telegram for new messages every few seconds, so your computer needs no open port and no public address. Because anyone in the world can find a bot and message it, the bot obeys only the chats you *pair* by approving a code on your computer.
 
 ## 1. Install Telegram and create an account
 
@@ -19,8 +19,8 @@ You can also use Telegram on this computer at <https://web.telegram.org>, signin
 1. In Telegram, tap the search icon and type `BotFather`. Open the account named **BotFather** with the username **@BotFather** and a blue tick next to the name. Other accounts with similar names are imitations; ignore them.
 2. Tap **Start**.
 3. Send `/newbot`.
-4. BotFather asks for a **name**. This is what you see at the top of the chat, and it can be anything, such as `Pramod's trading agent`.
-5. BotFather asks for a **username**. It must be unique across Telegram and end in `bot`, such as `pramod_trading_agent_bot`. If it is taken, try another.
+4. BotFather asks for a **name**. This is what you see at the top of the chat, and it can be anything, such as `Pramod's research agent`.
+5. BotFather asks for a **username**. It must be unique across Telegram and end in `bot`, such as `pramod_research_agent_bot`. If it is taken, try another.
 6. BotFather replies with a message that contains the **token**, a long line such as `123456789:AAH...`. Keep this message private.
 
 The token is the bot's password. Anyone who has it can read what you send the bot and send messages that look like they come from it. They still could not command the desks, because pairing stops that, but treat the token like a password all the same: do not paste it into a chat, an email, or a conversation with Claude.
@@ -31,20 +31,20 @@ Still in the BotFather chat:
 
 Send `/setjoingroups`, choose your bot, and choose **Disable**. The bot then cannot be added to group chats, where other people could see its messages.
 
-You do not need BotFather's `/setcommands`. Each time the gateway connects, it registers the bot's command menu itself, so the menu always matches the commands trading-agent has. `/kill` is left out of the menu on purpose, so it cannot be tapped by mistake.
+You do not need BotFather's `/setcommands`. Each time the gateway connects, it registers the bot's command menu itself, so the menu always matches the commands research-agent has. `/kill` is left out of the menu on purpose, so it cannot be tapped by mistake.
 
-## 3. Give the token to trading-agent
+## 3. Give the token to research-agent
 
 1. On this computer, open the project's `.env` file in a text editor, for example:
 
    ```bash
-   nano /home/pramod/Projects/trading-agent/.env
+   nano /home/pramod/Projects/research-agent/.env
    ```
 
 2. Add this line, with your token after the `=` and no spaces or quotes:
 
    ```text
-   TRADING_AGENT_TELEGRAM_BOT_TOKEN=123456789:AAH...
+   RESEARCH_AGENT_TELEGRAM_BOT_TOKEN=123456789:AAH...
    ```
 
 3. Save and close the file (in nano: Ctrl+O, Enter, Ctrl+X).
@@ -53,7 +53,7 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
 
 ## 4. Switch Telegram on
 
-1. Open `trading_agent.toml` and find the `[telegram]` section near the end:
+1. Open `research_agent.toml` and find the `[telegram]` section near the end:
 
    ```toml
    [telegram]
@@ -66,23 +66,23 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
 2. Check the setup:
 
    ```bash
-   bin/trading-agent doctor
+   bin/research-agent doctor
    ```
 
    The Telegram line should say that Telegram knows the bot as `@your_bot_username`. If it says the token was refused, copy the token again from BotFather.
 
-3. Restart the gateway: `systemctl --user restart trading-agent`.
+3. Restart the gateway: `systemctl --user restart research-agent`.
 
 ## 5. Pair your phone
 
 1. On your phone, search Telegram for your bot's username, or open `https://t.me/your_bot_username`, and tap **Start**.
 2. The bot replies with an eight-letter code, such as `K7MQ2XPA`, and the bot will obey nothing else from your chat until you approve it.
 3. On this computer, approve the code in either of two ways:
-   - In the web page (<http://127.0.0.1:8120>), open **Channels**. Your code is listed under "Waiting for approval" with your name; press **Approve**.
+   - In the web page (<http://127.0.0.1:8140>), open **Channels**. Your code is listed under "Waiting for approval" with your name; press **Approve**.
    - Or in a terminal:
 
      ```bash
-     bin/trading-agent pairing approve K7MQ2XPA
+     bin/research-agent pairing approve K7MQ2XPA
      ```
 
 4. If you approved in the web page, the bot answers "Paired" at once. After the terminal command, send the bot any message; it now obeys you. A code expires after an hour; if yours did, send the bot any message to get a new one.
@@ -140,9 +140,9 @@ and restart the gateway.
 
 | Problem | What to do |
 |---|---|
-| The bot does not answer at all | Run `bin/trading-agent doctor`; check the gateway is running and the Channels page says Connected |
+| The bot does not answer at all | Run `bin/research-agent doctor`; check the gateway is running and the Channels page says Connected |
 | The Channels page says "Cannot reach Telegram" | Check the internet connection; the gateway keeps retrying by itself |
 | The log says `Conflict: terminated by other getUpdates request` | Two gateways are using the same token; stop one |
-| You lost your phone | Unpair it on the Channels page, or run `bin/trading-agent pairing list` and then `bin/trading-agent pairing revoke <chat id>` |
+| You lost your phone | Unpair it on the Channels page, or run `bin/research-agent pairing list` and then `bin/research-agent pairing revoke <chat id>` |
 | The token may have leaked | In BotFather send `/revoke`, choose the bot, put the new token in `.env`, and restart. The old token stops working at once |
 | Someone else messaged the bot | They got a code and nothing else. Their message is logged on the Activity page; do not approve their code |

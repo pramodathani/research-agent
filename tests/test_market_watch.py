@@ -10,18 +10,18 @@ from typing import Any
 import fastapi
 import fastapi.testclient
 
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway.routes import webhook_routes
-from trading_agent.journal import usage_tracker
-from trading_agent.risk import exchange_hours
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.scheduling import market_watcher
-from trading_agent.scheduling import price_alert_store
-from trading_agent.tools import set_price_alert_tool
-from trading_agent.trading import desk_order_book
-from trading_agent.workspace import workspace_layout
+from research_agent.configuration import agent_configuration
+from research_agent.gateway.routes import webhook_routes
+from research_agent.journal import usage_tracker
+from research_agent.risk import exchange_hours
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.scheduling import market_watcher
+from research_agent.scheduling import price_alert_store
+from research_agent.tools import set_price_alert_tool
+from research_agent.trading import desk_order_book
+from research_agent.workspace import workspace_layout
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 

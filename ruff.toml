@@ -15,7 +15,7 @@ single-line-exclusions = [
     "typing",
 ]
 known-first-party = [
-    "trading_agent",
+    "research_agent",
     "tests",
 ]
 

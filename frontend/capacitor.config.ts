@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.pramodathani.tradingagent',
-  appName: 'Trading Agent',
+  appId: 'com.pramodathani.researchagent',
+  appName: 'Research Agent',
   webDir: 'dist',
   backgroundColor: '#151515',
   android: {

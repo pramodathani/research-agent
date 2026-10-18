@@ -34,15 +34,15 @@ Each model keeps its own conversation, so when one takes over it is first told w
 
 ## How hard a model thinks
 
-`effort` in `trading_agent.toml` sets how hard Claude thinks, and `thinking` turns reasoning on or off for the other models. `/think` changes it for every model of a desk from the next turn, until the gateway restarts, as [Talking to a desk](../using/chat.md#slash-commands) describes.
+`effort` in `research_agent.toml` sets how hard Claude thinks, and `thinking` turns reasoning on or off for the other models. `/think` changes it for every model of a desk from the next turn, until the gateway restarts, as [Talking to a desk](../using/chat.md#slash-commands) describes.
 
 ## Claude through the Max subscription
 
-trading-agent uses Claude through your Max subscription, never the API. The table below lists what could interrupt a Claude turn, and how each is avoided.
+research-agent uses Claude through your Max subscription, never the API. The table below lists what could interrupt a Claude turn, and how each is avoided.
 
 | Could interrupt | How it is avoided |
 |---|---|
-| A permission prompt | `permission_mode="bypassPermissions"` with no settings files loaded, so no rule of Claude Code's can ask; trading-agent's own [permission prompts](../using/questions-and-permissions.md#permission-prompts) are a separate thing and never block a turn |
+| A permission prompt | `permission_mode="bypassPermissions"` with no settings files loaded, so no rule of Claude Code's can ask; research-agent's own [permission prompts](../using/questions-and-permissions.md#permission-prompts) are a separate thing and never block a turn |
 | A login prompt | The one-year token from `claude setup-token`, passed as `CLAUDE_CODE_OAUTH_TOKEN` |
 | A usage limit | Claude's rate-limit event marks it unavailable until the limit resets, and the router falls back |
 | Billing the API by mistake | `ANTHROPIC_API_KEY` is removed from every Claude Code process; the doctor fails if it is set |
@@ -59,4 +59,4 @@ DeepSeek speaks the same protocol as OpenAI, with three differences that the `de
 | Prompt tokens cost less when DeepSeek's cache holds them, and off-peak hours cost half | Each call is costed from the cache hits, the cache misses and the time of day, and `/usage` and the Models page show the result |
 | V4 Pro cannot read pictures | `vision = false` leaves pictures out, and the model is told so |
 
-The key is `DEEPSEEK_API_KEY` in `.env`. Until it is there, DeepSeek is skipped, and `bin/trading-agent doctor` checks the key without showing it.
+The key is `DEEPSEEK_API_KEY` in `.env`. Until it is there, DeepSeek is skipped, and `bin/research-agent doctor` checks the key without showing it.

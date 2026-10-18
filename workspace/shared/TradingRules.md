@@ -43,7 +43,7 @@ allowed_products = ["cnc", "nrml"]
 
 ## Order types each desk may use
 
-Not yet enforced by the risk engine: today the desks can place only plain orders (market, limit, sl, sl-m) and brackets. This list applies once trading-agent exposes UBI's synthetic order types as tools; until the risk engine reads an `allowed_order_types` key, the desks follow it themselves. Plain orders are allowed to every desk. Names are UBI's type names.
+Not yet enforced by the risk engine: today the desks can place only plain orders (market, limit, sl, sl-m) and brackets. This list applies once research-agent exposes UBI's synthetic order types as tools; until the risk engine reads an `allowed_order_types` key, the desks follow it themselves. Plain orders are allowed to every desk. Names are UBI's type names.
 
 - Every desk, never: `square_off` and `close_on_trigger` (they act on a whole instrument or product across the shared account and could close or cancel another desk's positions; use flatten_desk instead).
 - While `allow_option_writing` is false, never on options: `stop_and_reverse`, `two_sided_breakout`, `grid`, `two_sided_quote`, `scale_with_profit_taker` and a `legged_spread` or `oto` whose sell leg would open a short option. On futures and stocks they follow the desk lists below.

@@ -117,7 +117,7 @@ export function AppLayout() {
         <nav className="sidebar">
           <div className="brand">
             <img src="/favicon.svg" alt="" />
-            trading-agent
+            research-agent
           </div>
           <div className="nav-section">Trade</div>
           <NavLink className="nav-link" to="/desks">

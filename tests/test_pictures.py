@@ -8,30 +8,30 @@ import fastapi
 import fastapi.testclient
 import PIL.Image
 
-from tests import test_openai_compatible_backend
-from trading_agent.agent import conversation as conversation_module
-from trading_agent.agent import loop_guard
-from trading_agent.agent import messages
-from trading_agent.attachments import (
+from research_agent.agent import conversation as conversation_module
+from research_agent.agent import loop_guard
+from research_agent.agent import messages
+from research_agent.attachments import (
     attachment_store as attachment_store_module,
 )
-from trading_agent.backends import ollama_backend
-from trading_agent.channels import notification_formatter
-from trading_agent.channels import pairing_store as pairing_store_module
-from trading_agent.channels import telegram_channel
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway.routes import attachment_routes
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.tools import path_policy
-from trading_agent.tools import send_image_tool
-from trading_agent.tools import tool
-from trading_agent.tools import tool_call_executor
-from trading_agent.tools import tool_registry
-from trading_agent.tools import view_image_tool
-from trading_agent.workspace import workspace_layout
+from research_agent.backends import ollama_backend
+from research_agent.channels import notification_formatter
+from research_agent.channels import pairing_store as pairing_store_module
+from research_agent.channels import telegram_channel
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import attachment_routes
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import path_policy
+from research_agent.tools import send_image_tool
+from research_agent.tools import tool
+from research_agent.tools import tool_call_executor
+from research_agent.tools import tool_registry
+from research_agent.tools import view_image_tool
+from research_agent.workspace import workspace_layout
+from tests import test_openai_compatible_backend
 
 _TOKEN = 'test-access-token'
 _OWNER = 111

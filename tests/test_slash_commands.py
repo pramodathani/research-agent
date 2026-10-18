@@ -6,22 +6,22 @@ import json
 import zoneinfo
 from pathlib import Path
 
+from research_agent.agent import context_usage as context_usage_module
+from research_agent.backends import backend
+from research_agent.backends import model_router
+from research_agent.configuration import agent_configuration
+from research_agent.journal import journal_reader
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event as event_module
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import slash_commands
+from research_agent.runtime import trigger as trigger_module
+from research_agent.runtime import turn_runner
+from research_agent.skills import skill_library
+from research_agent.subagents import subagent_library
+from research_agent.subagents import subagent_runner
+from research_agent.tools import tool_registry
 from tests import fakes
-from trading_agent.agent import context_usage as context_usage_module
-from trading_agent.backends import backend
-from trading_agent.backends import model_router
-from trading_agent.configuration import agent_configuration
-from trading_agent.journal import journal_reader
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event as event_module
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import slash_commands
-from trading_agent.runtime import trigger as trigger_module
-from trading_agent.runtime import turn_runner
-from trading_agent.skills import skill_library
-from trading_agent.subagents import subagent_library
-from trading_agent.subagents import subagent_runner
-from trading_agent.tools import tool_registry
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _MORNING = datetime.datetime(2026, 10, 19, 10, 0, tzinfo=_INDIA)

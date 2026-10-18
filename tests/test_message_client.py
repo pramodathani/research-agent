@@ -1,4 +1,4 @@
-"""Tests for the client behind `trading-agent send` and `trading-agent -p`."""
+"""Tests for the client behind `research-agent send` and `research-agent -p`."""
 
 import asyncio
 import io
@@ -10,14 +10,14 @@ from typing import Any
 
 import uvicorn
 
-from trading_agent.client import message_client
-from trading_agent.command_line import CommandLine
-from trading_agent.configuration import agent_configuration
-from trading_agent.gateway import access_guard
-from trading_agent.gateway import gateway_application
-from trading_agent.runtime import desk_runtime
-from trading_agent.runtime import event_bus as event_bus_module
-from trading_agent.runtime import no_model_turn_runner
+from research_agent.client import message_client
+from research_agent.command_line import CommandLine
+from research_agent.configuration import agent_configuration
+from research_agent.gateway import access_guard
+from research_agent.gateway import gateway_application
+from research_agent.runtime import desk_runtime
+from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import no_model_turn_runner
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 
@@ -247,7 +247,7 @@ class TestMessageClient:
         exit_code = asyncio.run(client.send('general', 'hello'))
 
         assert exit_code == 1
-        assert 'bin/trading-agent serve' in output.getvalue()
+        assert 'bin/research-agent serve' in output.getvalue()
 
 
 class TestCommandLine:

@@ -2,7 +2,7 @@
 
 import logging
 
-from trading_agent.gateway import token_redacting_filter
+from research_agent.gateway import token_redacting_filter
 
 
 def _record(message: str, arguments: tuple) -> logging.LogRecord:
