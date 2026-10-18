@@ -4,6 +4,7 @@ import asyncio
 import importlib.util
 import json
 import shutil
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -109,6 +110,7 @@ class TestRunBacktestTool:
         assert saved['net']['summary']['periods'] == 6
         assert saved['cost_model']['name'] == 'NSE equity delivery'
         assert (output / 'periods.csv').is_file()
+        assert f"gateway's {sys.executable}" in folders.tool.description
 
     def test_results_outside_the_project_are_refused(
         self,

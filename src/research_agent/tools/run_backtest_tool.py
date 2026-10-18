@@ -58,7 +58,7 @@ class RunBacktestTool(tool.Tool):
     """Runs a backtest with brahmagupta."""
 
     name = 'run_backtest'
-    description = "Backtests target weights over asset returns with the brahmagupta engine, after Indian trading costs. Give a returns table and a weights table (.parquet or .csv, one row per period such as 2024-03, one column per asset), an output folder in your project, and optionally a benchmark's returns. Costs: delivery (shares held overnight; STT 0.1% each side), intraday, futures (on notional), options (on premium) or none. impact_cost is an assumption: about 0.001 for the 500 most traded shares, 0.003 for all shares. Weights below 1 in total leave cash; negative weights are shorts; a weight on an asset with no return that period earns nothing and is warned about. Writes result.json (everything, ready for the study's website), periods.csv and report.md, and returns the report. For a Jegadeesh and Titman style portfolio of overlapping cohorts, build the weights with brahmagupta.overlapping_cohorts in your own Python code first."
+    description = "Backtests target weights over asset returns with the brahmagupta engine, after Indian trading costs. Give a returns table and a weights table (.parquet or .csv, one row per period such as 2024-03, one column per asset), an output folder in your project, and optionally a benchmark's returns. Costs: delivery (shares held overnight; STT 0.1% each side), intraday, futures (on notional), options (on premium) or none. impact_cost is an assumption: about 0.001 for the 500 most traded shares, 0.003 for all shares. Weights below 1 in total leave cash; negative weights are shorts; a weight on an asset with no return that period earns nothing and is warned about. Writes result.json (everything, ready for the study's website), periods.csv and report.md, and returns the report. In your own Python code (run it with the gateway's {python_executable}, which has brahmagupta, or install brahmagupta in the study's environment), build monthly returns from an export_prices file with `from brahmagupta.exported_prices import ExportedPrices`, and a Jegadeesh and Titman style portfolio of overlapping cohorts with `from brahmagupta.overlapping_cohorts import OverlappingCohorts`; brahmagupta.backtest, brahmagupta.performance_report and brahmagupta.strategy_comparison give the same engine for grids of strategies."
     arguments_model = RunBacktestArguments
 
     def __init__(
@@ -76,6 +76,9 @@ class RunBacktestTool(tool.Tool):
             timeout_seconds (float): How long one backtest may run.
             python_executable (str): The Python that has brahmagupta installed; the gateway's own by default.
         """
+        self.description = RunBacktestTool.description.format(
+            python_executable=python_executable
+        )
         self._sandbox = sandbox
         self._policy = policy
         self._timeout_seconds = timeout_seconds

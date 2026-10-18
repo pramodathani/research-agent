@@ -17,3 +17,7 @@ Ten minutes. The tool description points large grids to `job_start`, which has n
 ## Exit status
 
 brahmagupta exits with 2 and a one-line message for unusable inputs, which the tool passes back as an error. Any other non-zero status is a bug in brahmagupta, and its traceback is passed back, trimmed to the last 12,000 characters.
+
+## Naming brahmagupta's modules in the description
+
+In the live test on 18 October 2026 the general analyst guessed `from brahmagupta import ExportedPrices`, which fails, and had to read the package to find the module. The description now names the import lines and the interpreter that has brahmagupta installed. The interpreter's path is filled in when the tool is created, so the description is right on any machine.
