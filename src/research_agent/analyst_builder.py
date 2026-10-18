@@ -96,9 +96,11 @@ from research_agent.tools import path_policy
 from research_agent.tools import present_plan_tool
 from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
+from research_agent.tools import read_paper_tool
 from research_agent.tools import schedule_wakeup_tool
 from research_agent.tools import screenshot_page_tool
 from research_agent.tools import search_knowledge_tool
+from research_agent.tools import search_papers_tool
 from research_agent.tools import search_sessions_tool
 from research_agent.tools import search_text_tool
 from research_agent.tools import send_image_tool
@@ -110,6 +112,7 @@ from research_agent.tools import tool_call_executor
 from research_agent.tools import tool_registry
 from research_agent.tools import tool_search_tool
 from research_agent.tools import view_image_tool
+from research_agent.tools import view_paper_page_tool
 from research_agent.tools import web_fetch_tool
 from research_agent.tools import web_search_tool
 from research_agent.tools import write_file_tool
@@ -626,6 +629,13 @@ class AnalystBuilder:
                 / 'screenshots',
             ),
             find_files_tool.FindFilesTool(policy),
+            read_paper_tool.ReadPaperTool(policy),
+            view_paper_page_tool.ViewPaperPageTool(
+                policy,
+                self._layout.scratch_directory(analyst_configuration.name)
+                / 'screenshots',
+            ),
+            search_papers_tool.SearchPapersTool(web_settings.searxng_base_url),
             search_text_tool.SearchTextTool(policy),
             skill_create_tool.SkillCreateTool(writer),
             skill_patch_tool.SkillPatchTool(writer),
