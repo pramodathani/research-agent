@@ -15,6 +15,7 @@ import { AnalystsPage } from './pages/AnalystsPage';
 import { ExtensionsPage } from './pages/ExtensionsPage';
 import { FilesPage } from './pages/FilesPage';
 import { ModelsPage } from './pages/ModelsPage';
+import { ProjectsPage } from './pages/ProjectsPage';
 import { SessionsPage } from './pages/SessionsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SkillsPage } from './pages/SkillsPage';
@@ -49,6 +50,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<Navigate to={platform.isApp() ? '/chat' : '/analysts'} replace />} />
           <Route path="analysts" element={<AnalystsPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="activity" element={<ActivityPage />} />
           <Route path="sessions" element={<SessionsPage />} />

@@ -123,6 +123,9 @@ export function AppLayout() {
           <NavLink className="nav-link" to="/analysts">
             Analysts
           </NavLink>
+          <NavLink className="nav-link" to="/projects">
+            Projects
+          </NavLink>
           <NavLink className="nav-link" to="/chat">
             Chat
           </NavLink>

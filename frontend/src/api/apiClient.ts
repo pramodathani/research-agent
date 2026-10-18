@@ -25,6 +25,8 @@ import type {
   PackageEntry,
   PermissionGrant,
   PhoneDevice,
+  ProjectSummary,
+  ProjectsDocument,
   Proposal,
   QuestionAnswer,
   SearchHit,
@@ -82,6 +84,29 @@ export class ApiClient {
    */
   analystRecords(): Promise<AnalystRecordsDocument> {
     return this.request<AnalystRecordsDocument>('GET', '/api/analyst-records');
+  }
+
+  /**
+   * The ten project stages and every project analyst's stage, history and waiting gate card.
+   * @returns The stages and the projects, oldest first.
+   */
+  projects(): Promise<ProjectsDocument> {
+    return this.request<ProjectsDocument>('GET', '/api/projects');
+  }
+
+  /**
+   * Puts an analyst's project in any stage, forwards or back.
+   * @param analystName The analyst.
+   * @param stage The stage's short name, such as "data".
+   * @param reason Why, which the stage history keeps.
+   * @returns The project afterwards.
+   * @throws ApiError when there is no such analyst or stage.
+   */
+  setProjectStage(analystName: string, stage: string, reason: string): Promise<ProjectSummary> {
+    return this.request<ProjectSummary>('POST', `/api/projects/${analystName}/stage`, {
+      stage,
+      reason,
+    });
   }
 
   /**

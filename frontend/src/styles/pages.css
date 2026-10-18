@@ -1019,3 +1019,116 @@
 .model-menu-list > div {
   position: relative;
 }
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.project-card {
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.project-card p {
+  margin: 0;
+}
+
+.project-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.project-card-header h2 {
+  margin: 0;
+}
+
+.stage-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.stage-step {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  color: var(--color-text-muted);
+  min-width: 0;
+}
+
+.stage-step.gate {
+  border-style: dashed;
+  border-color: var(--color-warning);
+}
+
+.stage-step.done {
+  background: var(--color-fill-subtle);
+  color: var(--color-text-secondary);
+}
+
+.stage-step.current {
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-tint);
+  color: var(--color-text);
+}
+
+.stage-number {
+  font-size: var(--font-size-tiny);
+  font-weight: 600;
+}
+
+.stage-name {
+  font-size: var(--font-size-tiny);
+  line-height: 14px;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.state-badge.gate-waiting {
+  background: var(--color-warning-tint);
+  color: var(--color-warning);
+}
+
+.gate-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.project-card-buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.project-history ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-blue);
+  cursor: pointer;
+}

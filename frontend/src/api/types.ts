@@ -85,6 +85,47 @@ export interface AnalystRecord {
   retired: boolean;
   backend_order: string[];
   running?: boolean;
+  stage?: string | null;
+}
+
+/** One of the ten stages every research project moves through. */
+export interface ProjectStageDescription {
+  name: string;
+  title: string;
+  summary: string;
+  gate: boolean;
+  work_kind: 'planning' | 'coding';
+}
+
+/** One change of a project's stage, from its history. */
+export interface StageChange {
+  at: string;
+  from_stage: string | null;
+  to_stage: string;
+  by: 'analyst' | 'user';
+  reason: string;
+}
+
+/** One project analyst's project and where it stands. */
+export interface ProjectSummary {
+  analyst: string;
+  project: string;
+  source: string;
+  retired: boolean;
+  running: boolean;
+  stage: string;
+  stage_title: string | null;
+  position: number | null;
+  gate: boolean;
+  stage_started_at: string;
+  waiting_gate_request: string | null;
+  history: StageChange[];
+}
+
+/** The answer of GET /api/projects. */
+export interface ProjectsDocument {
+  stages: ProjectStageDescription[];
+  projects: ProjectSummary[];
 }
 
 /** The answer of GET /api/analyst-records. */

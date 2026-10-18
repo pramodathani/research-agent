@@ -307,3 +307,9 @@
     font-size: 13px;
   }
 }
+
+@media (max-width: 760px) {
+  .stage-strip {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
