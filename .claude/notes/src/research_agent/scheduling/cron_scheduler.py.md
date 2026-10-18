@@ -31,3 +31,5 @@ At start, a job with `catch_up` whose previous scheduled run was within 24 hours
 ## History
 
 On 2026-10-18, when trading-agent was turned into research-agent, the scheduler stopped taking the market calendar and exchange hours, because jobs no longer skip holidays or closed market hours. The 2026-10-17 catch-up of Friday's 15:45 rollover above happened under the old trading-day schedule; the rollover now runs daily at 23:30 by default.
+
+Since 2026-10-18 (Phase 1) a heartbeat is skipped only while the analyst is busy or waiting for a turn slot. It had been skipped whenever the analyst was not idle, which would have skipped every heartbeat of a sleeping analyst; a heartbeat now wakes a sleeping one, as any trigger does.

@@ -270,9 +270,12 @@ class CronScheduler:
             catching_up (bool): Whether this run makes up for a missed one.
         """
         analyst = schedule.analyst
+        busy_states = (
+            analyst_runtime_module.AnalystState.BUSY,
+            analyst_runtime_module.AnalystState.WAITING,
+        )
         if job.job_id == HEARTBEAT_JOB_ID and (
-            analyst.state != analyst_runtime_module.AnalystState.IDLE
-            or analyst.queued_count
+            analyst.state in busy_states or analyst.queued_count
         ):
             schedule.store.record_run(
                 job, moment, 'skipped', 'the analyst was busy'

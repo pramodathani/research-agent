@@ -28,6 +28,7 @@ from research_agent.runtime import slash_commands
 from research_agent.runtime import steering_inbox as steering_inbox_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner as turn_runner_module
+from research_agent.runtime import turn_slots as turn_slots_module
 from research_agent.skills import skill_library as skill_library_module
 from research_agent.tools import tool_registry as tool_registry_module
 
@@ -40,10 +41,12 @@ _STOPPED_REPLY = 'Stopped by the user before the turn finished. Tools that had a
 
 
 class AnalystState(enum.StrEnum):
-    """Whether an analyst is waiting for a trigger or running a turn."""
+    """Whether an analyst is waiting for a trigger, asleep, waiting for a turn slot, or running a turn."""
 
     STOPPED = 'stopped'
     IDLE = 'idle'
+    SLEEPING = 'sleeping'
+    WAITING = 'waiting'
     BUSY = 'busy'
 
 
@@ -69,6 +72,8 @@ class AnalystRuntime:
         usage_tracker: usage_tracker_module.UsageTracker | None = None,
         steering_inbox: steering_inbox_module.SteeringInbox | None = None,
         command_parts: slash_commands.CommandParts | None = None,
+        sleep_after_seconds: float | None = None,
+        turn_slots: turn_slots_module.TurnSlots | None = None,
     ):
         """Creates the analyst without starting its loop.
 
@@ -82,6 +87,8 @@ class AnalystRuntime:
             usage_tracker (usage_tracker_module.UsageTracker | None): Today's model usage, shown by /usage, or None.
             steering_inbox (steering_inbox_module.SteeringInbox | None): Where mid-turn messages wait for the running turn, shared with the turn runner; None creates one that only this analyst reads.
             command_parts (slash_commands.CommandParts | None): The subagents and journal some commands read, or None; the analyst's own tool registry is added to it.
+            sleep_after_seconds (float | None): How long the analyst may sit idle before it stops its model processes, or None to keep them running.
+            turn_slots (turn_slots_module.TurnSlots | None): The limit on model turns running at once, shared by every analyst, or None for no limit.
         """
         self.name = analyst_configuration.name
         self.state = AnalystState.STOPPED
@@ -109,6 +116,8 @@ class AnalystRuntime:
         self._stop_requested = False
         self._beside_tasks: set[asyncio.Task] = set()
         self._loop: asyncio.AbstractEventLoop | None = None
+        self._sleep_after_seconds = sleep_after_seconds
+        self._turn_slots = turn_slots or turn_slots_module.TurnSlots(None)
 
     def submit(self, trigger: trigger_module.Trigger) -> None:
         """Adds a trigger to the end of the analyst's queue.
@@ -319,7 +328,7 @@ class AnalystRuntime:
             if self._session_keeper is not None:
                 await self._session_keeper.start()
             while True:
-                trigger = await self._trigger_queue.get()
+                trigger = await self._next_trigger()
                 await self._handle(trigger)
         finally:
             for task in list(self._beside_tasks):
@@ -329,6 +338,31 @@ class AnalystRuntime:
                 await self._tool_registry.close()
             self.state = AnalystState.STOPPED
             self._publish(event_module.EventKind.ANALYST_STOPPED, {})
+
+    async def _next_trigger(self) -> trigger_module.Trigger:
+        """Waits for the next trigger, falling asleep when none comes for a while.
+
+        Returns:
+            trigger_module.Trigger: The trigger.
+        """
+        if (
+            self._sleep_after_seconds is None
+            or self.state == AnalystState.SLEEPING
+        ):
+            return await self._trigger_queue.get()
+        try:
+            return await asyncio.wait_for(
+                self._trigger_queue.get(), self._sleep_after_seconds
+            )
+        except TimeoutError:
+            await self._fall_asleep()
+        return await self._trigger_queue.get()
+
+    async def _fall_asleep(self) -> None:
+        """Stops the model processes kept between turns; the next trigger wakes the analyst and resumes its session."""
+        await self.turn_runner.release()
+        self.state = AnalystState.SLEEPING
+        self._publish(event_module.EventKind.ANALYST_SLEEPING, {})
 
     async def _handle(self, trigger: trigger_module.Trigger) -> None:
         """Answers one trigger and publishes what happened.
@@ -419,6 +453,21 @@ class AnalystRuntime:
             return _PAUSED_REPLY
         if self._session_keeper is not None:
             trigger = await self._session_keeper.prepare(trigger)
+        if not self._turn_slots.is_free():
+            self.state = AnalystState.WAITING
+        async with self._turn_slots.slot():
+            self.state = AnalystState.BUSY
+            return await self._run_model_turn(trigger)
+
+    async def _run_model_turn(self, trigger: trigger_module.Trigger) -> str:
+        """Runs one model turn, or answers the /stop that cancelled it.
+
+        Args:
+            trigger (trigger_module.Trigger): The trigger, prepared by the session keeper.
+
+        Returns:
+            str: The answer's text.
+        """
         self._running_trigger_id = trigger.trigger_id
         self._turn_task = asyncio.create_task(
             self.turn_runner.run_turn(self._with_context(trigger))

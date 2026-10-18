@@ -919,6 +919,10 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         self._session_prompt_fingerprint = None
         self._context_usage = None
 
+    async def release(self) -> None:
+        """Stops Claude Code while the analyst sleeps; the next turn starts a process that resumes the same session."""
+        await self._disconnect()
+
     async def close(self) -> None:
         """Stops the analyst's Claude Code process when the analyst stops."""
         await self._disconnect()

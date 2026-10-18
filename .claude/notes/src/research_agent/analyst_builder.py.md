@@ -97,3 +97,5 @@ On 2026-10-18 every "desk" in the code, the API, the configuration, the folders,
 ## Building for a registry (Phase 1, 2026-10-18)
 
 `analyst_parts()` returns the builder's own dictionary rather than a copy, so parts of an analyst built later are seen by the routes and Telegram. `forget()` drops what `build()` kept for a retired analyst. The prompt's list of other analysts comes from `set_roster()`, a function the registry provides, instead of the configuration's analyst list, which no longer exists.
+
+Each analyst is given the sleep time from `[analysts] sleep_after_minutes` and the one `TurnSlots` the builder makes from `maximum_running`, shared by every analyst (2026-10-18, Phase 1).

@@ -47,6 +47,7 @@ from research_agent.runtime import no_model_turn_runner
 from research_agent.runtime import slash_commands
 from research_agent.runtime import steering_inbox as steering_inbox_module
 from research_agent.runtime import turn_runner
+from research_agent.runtime import turn_slots
 from research_agent.scheduling import built_in_jobs
 from research_agent.scheduling import command_job_runner
 from research_agent.scheduling import cron_job
@@ -159,6 +160,9 @@ class AnalystBuilder:
         self._schedule_parts: dict[str, tuple] = {}
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
         self._roster: Callable[[], Sequence[str]] | None = None
+        self._turn_slots = turn_slots.TurnSlots(
+            configuration.analysts.maximum_running
+        )
         self._packages = installed_packages.InstalledPackages(
             self._layout.packages_directory
         )
@@ -272,7 +276,20 @@ class AnalystBuilder:
                     self._layout.analyst_directory(analyst_name) / 'journal'
                 ),
             ),
+            self._sleep_after_seconds(),
+            self._turn_slots,
         )
+
+    def _sleep_after_seconds(self) -> float | None:
+        """How long an analyst may sit idle before it falls asleep.
+
+        Returns:
+            float | None: Seconds, or None when analysts never sleep.
+        """
+        minutes = self._configuration.analysts.sleep_after_minutes
+        if minutes is None:
+            return None
+        return minutes * 60.0
 
     def analyst_parts(self) -> dict[str, gateway_parts.AnalystParts]:
         """The stores and tools of every analyst build() made, for the gateway's API.

@@ -17,3 +17,5 @@ Optional, for `/compact`. The default says there is nothing to compact.
 ## Side questions, since 2026-10-18
 
 `side_question` answers from the runner's conversation without changing it. `SIDE_QUESTION_NOTE` is put in front of the question by every runner, so all models are told the same thing: answer from what you know, use no tools, and nothing will be kept. The base class answers that there is no model, which only the no-model runner relies on.
+
+`release()` was added on 2026-10-18 for Phase 1, with an empty default, for runners that keep a process between turns; see the Claude runner.

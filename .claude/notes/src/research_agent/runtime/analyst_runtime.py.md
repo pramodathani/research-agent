@@ -78,3 +78,9 @@ This also makes `/stop` from the web page cancel the turn from the loop's own th
 ## History
 
 Milestone 16 added a market line: with a `MarketStatus`, the context line ended with " · market: ..." describing whether the exchanges were open. On 2026-10-18, when trading-agent was turned into research-agent, `MarketStatus` and the market line were removed, and so was the `mode` argument that `/status` used to report.
+
+## Sleeping and waiting (Phase 1, 2026-10-18)
+
+An analyst that receives no trigger for `[analysts] sleep_after_minutes` (30 by default) calls `turn_runner.release()`, which stops the Claude Code process it keeps between turns, shows the state `sleeping` and publishes `analyst_sleeping`. Nothing else changes: the next trigger is handled as usual, and the Claude runner starts a new process that resumes the same session, because it starts one lazily on the first turn after any disconnect. With any number of analysts, idle ones then hold no model process. Verified live on 2026-10-18 with a one-minute setting: the gateway's Claude process went away when `general` fell asleep, and after waking `general` quoted its previous reply from the conversation without reading its notes.
+
+The model turn moved into `_run_model_turn`, which runs inside a turn slot (see turn_slots.py). While a turn waits for a slot the analyst shows `waiting`.
