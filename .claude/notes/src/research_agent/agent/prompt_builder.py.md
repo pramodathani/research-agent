@@ -33,3 +33,5 @@ On 2026-10-18, when trading-agent was turned into research-agent, the header's m
 `other_analysts` became a function on 2026-10-18 (Phase 1). It is asked afresh for each prompt, so when the user creates an analyst, every other analyst's next prompt names it.
 
 The header names the analyst's project folder since 2026-10-18 (Phase 2), says the terminal starts there, and asks for absolute paths to it in the file tools.
+
+The header also says who git commits as, when `[workbench]` names an author (2026-10-18, Phase 2). In the Phase 2 acceptance run the analyst did not know the author was already set, passed it with `git -c user.name=...` on every commit, and noted that as a lesson to keep; the sentence tells it a plain `git commit` is enough.

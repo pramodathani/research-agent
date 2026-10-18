@@ -294,6 +294,17 @@ class AnalystBuilder:
             self._turn_slots,
         )
 
+    def _commit_author(self) -> str:
+        """The author of analysts' commits as git shows it, for the prompt.
+
+        Returns:
+            str: Such as "Pramod Athani <pramod.athani@gmail.com>", or an empty string when [workbench] names no author.
+        """
+        settings = self._configuration.workbench
+        if not settings.git_author_name or not settings.git_author_email:
+            return ''
+        return f'{settings.git_author_name} <{settings.git_author_email}>'
+
     def _git_environment(self) -> dict[str, str]:
         """git's author and committer variables for the commits analysts make, from [workbench].
 
@@ -843,6 +854,7 @@ class AnalystBuilder:
             self._layout.project_directory(
                 analyst_configuration.name
             ).resolve(),
+            self._commit_author(),
         )
 
     def _other_analyst_names(self, analyst_name: str) -> list[str]:
