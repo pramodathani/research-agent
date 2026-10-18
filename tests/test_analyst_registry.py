@@ -11,6 +11,10 @@ import pytest
 from research_agent import analyst_builder
 from research_agent.analysts import analyst_registry
 from research_agent.analysts import analyst_store
+from research_agent.channels import notification_formatter
+from research_agent.channels import pairing_store
+from research_agent.channels import telegram_channel
+from research_agent.channels import telegram_commands
 from research_agent.configuration import agent_configuration
 from research_agent.configuration import secrets as secrets_module
 from research_agent.gateway import access_guard
@@ -19,6 +23,9 @@ from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.workspace import workspace_layout
+from tests import test_telegram
+
+_OWNER_CHAT = 1001
 
 
 class _Workspace:
@@ -325,3 +332,79 @@ class TestRosterRoutes:
         assert restored.status_code == 200
         assert 'momentum' in workspace.registry.analysts
         assert unauthorised.status_code == 401
+
+
+class TestTelegramAnalystCommands:
+    """From Telegram, /new creates an analyst that introduces itself in that chat, and /retire and /analysts work."""
+
+    def test_new_introduces_itself_in_the_chat_that_asked(
+        self, tmp_path: Path
+    ) -> None:
+        """/new switches the chat to the new analyst and its introduction comes back there; /analysts lists it and /retire stops it.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        workspace.store.ensure_first()
+        workspace.registry.load()
+        pairing = pairing_store.PairingStore(tmp_path / 'pairing.json')
+        code = pairing.request(_OWNER_CHAT, 'Owner')
+        pairing.approve(code, 'general')
+        api = test_telegram._StandInApi()
+        analysts = workspace.registry.analysts
+        channel = telegram_channel.TelegramChannel(
+            api,
+            pairing,
+            telegram_commands.TelegramCommands(
+                analysts, pairing, registry=workspace.registry
+            ),
+            notification_formatter.NotificationFormatter([]),
+            analysts,
+            {},
+            workspace.event_bus,
+            'general',
+        )
+
+        async def scenario() -> None:
+            """Runs the registry and the channel through /new, /analysts and /retire."""
+            await workspace.registry.start()
+            channel_task = asyncio.create_task(channel.run())
+            api.receive(_OWNER_CHAT, '/new momentum Momentum on NSE shares.')
+            await self._wait_for(api, 2)
+            api.receive(_OWNER_CHAT, '/analysts')
+            await self._wait_for(api, 3)
+            api.receive(_OWNER_CHAT, '/retire momentum')
+            await self._wait_for(api, 4)
+            channel_task.cancel()
+            await asyncio.gather(channel_task, return_exceptions=True)
+            await workspace.registry.stop()
+
+        asyncio.run(scenario())
+        replies = api.sent_to(_OWNER_CHAT)
+
+        assert replies[0].startswith('Created momentum.')
+        assert replies[1].startswith('No model')
+        assert analyst_registry.INTRODUCTION in replies[1]
+        assert pairing.paired_chat(_OWNER_CHAT).analyst == 'momentum'
+        assert 'momentum (' in replies[2]
+        assert replies[3].startswith('Retired momentum.')
+        assert 'momentum' not in workspace.registry.analysts
+
+    async def _wait_for(
+        self, api: test_telegram._StandInApi, count: int
+    ) -> None:
+        """Waits until the owner's chat has received a number of messages.
+
+        Args:
+            api (test_telegram._StandInApi): The stand-in for Telegram.
+            count (int): How many messages to wait for.
+
+        Raises:
+            AssertionError: They did not arrive within three seconds.
+        """
+        for _ in range(300):
+            if len(api.sent_to(_OWNER_CHAT)) >= count:
+                return
+            await asyncio.sleep(0.01)
+        raise AssertionError(f'The chat got {api.sent_to(_OWNER_CHAT)}')

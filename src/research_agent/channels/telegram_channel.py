@@ -20,6 +20,7 @@ import logging
 from collections.abc import Mapping
 from pathlib import Path
 
+from research_agent.analysts import analyst_registry
 from research_agent.attachments import attachment as attachment_module
 from research_agent.attachments import (
     attachment_store as attachment_store_module,
@@ -225,6 +226,7 @@ class TelegramChannel:
         if not message.files and self._commands.handles(message.text):
             reply = await self._commands.answer(chat, message.text)
             await self._send(chat.chat_id, reply)
+            self._introduce_new_analysts()
             return
         analyst = self._analysts.get(chat.analyst)
         if analyst is None:
@@ -246,6 +248,20 @@ class TelegramChannel:
             chat.chat_id
         )
         analyst.submit(trigger)
+
+    def _introduce_new_analysts(self) -> None:
+        """Sends each analyst /new created its introduction, as the asking chat's message so the answer comes back to that chat."""
+        for chat_id, analyst_name in self._commands.take_introductions():
+            analyst = self._analysts.get(analyst_name)
+            if analyst is None:
+                continue
+            trigger = trigger_module.Trigger.now(
+                trigger_module.TriggerSource.USER_MESSAGE,
+                analyst_name,
+                analyst_registry.INTRODUCTION,
+            )
+            self._reply_chats.setdefault(trigger.trigger_id, set()).add(chat_id)
+            analyst.submit(trigger)
 
     async def _download(
         self,

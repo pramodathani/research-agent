@@ -39,3 +39,11 @@ Known limit: when an analyst's question is waiting for a typed "Other" answer, t
 The plan had also asked for /positions, /pnl and /kill. /kill needed the word CONFIRM so that a tap on a suggested command could not fire it, called the same kill switch as the loss limit and the web page, and was a dry run in dry_run mode. /status also showed the trading mode, the account balance, today's profit or loss and any halts. Until 2026-10-18 the only tool that needed permission was `flatten_analyst`.
 
 On 2026-10-18, when trading-agent was turned into research-agent, /positions, /pnl and /kill were removed, together with the /review entry of the menu and help, and /status stopped reading the account. The constructor no longer takes the shared parts, the mode or a clock.
+
+## Creating analysts from Telegram (Phase 1, 2026-10-18)
+
+`/new <name> <project>`, `/analysts`, `/retire <name>` and `/restore <name>` were added so analysts can be created and managed from the phone. They are answered by code through the analyst registry, like the other commands here, so they work while every model is down.
+
+`/new` takes the first word as the name and the rest as the project; a source can go in the project text. The chat is switched to the new analyst at once. The registry's own introduction is not used, because the channel sends an answer only to the chat whose message started the turn, and a turn the registry starts belongs to no chat. Instead the command creates the analyst with `introduce=False` and records the asking chat; the channel collects these with `take_introductions()` and sends the introduction as that chat's message, so the analyst's reply arrives in the chat that asked. A test drives `/new`, `/analysts` and `/retire` through the channel against a real registry.
+
+`/retire` asks for no confirmation, because retiring keeps every file and `/restore` undoes it.

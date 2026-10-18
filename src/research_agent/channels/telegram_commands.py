@@ -1,6 +1,8 @@
 """The Telegram commands answered by code, with no model.
 
-These work even when every model is unavailable or an analyst is paused, which is exactly when the user most needs them: what is happening, which analyst to talk to, pause or resume an analyst, and answer a held request. Any other message, including the analysts' own slash commands such as /usage or /stop, goes to the chat's analyst.
+These work even when every model is unavailable or an analyst is paused, which is exactly when the user most needs them: what is happening, which analyst to talk to, create, retire or restore an analyst, pause or resume one, and answer a held request.
+
+/new creates the analyst without the registry's own introduction and remembers which chat asked. The channel takes those with take_introductions() and sends each introduction as that chat's own message, because the channel sends an answer only to the chat whose message started the turn. Any other message, including the analysts' own slash commands such as /usage or /stop, goes to the chat's analyst.
 
 Typical usage example:
 
@@ -11,6 +13,8 @@ Typical usage example:
 
 from collections.abc import Mapping
 
+from research_agent.analysts import analyst_registry as analyst_registry_module
+from research_agent.analysts import analyst_store
 from research_agent.channels import pairing_store as pairing_store_module
 from research_agent.requests import user_request as user_request_module
 from research_agent.requests import user_request_responder
@@ -22,6 +26,10 @@ _COMMANDS = (
     '/start',
     '/help',
     '/analyst',
+    '/analysts',
+    '/new',
+    '/retire',
+    '/restore',
     '/status',
     '/pause',
     '/resume',
@@ -37,6 +45,22 @@ _MENU = (
     (
         'analyst',
         'Talk to another analyst: /analyst <name>',
+    ),
+    (
+        'analysts',
+        'Every analyst with its project, retired ones too',
+    ),
+    (
+        'new',
+        'Create an analyst: /new <name> <project>',
+    ),
+    (
+        'retire',
+        'Retire an analyst; its files stay: /retire <name>',
+    ),
+    (
+        'restore',
+        'Bring a retired analyst back: /restore <name>',
     ),
     (
         'stop',
@@ -114,6 +138,7 @@ class TelegramCommands:
         pairing: pairing_store_module.PairingStore,
         request_store: user_request_store.UserRequestStore | None = None,
         responder: user_request_responder.UserRequestResponder | None = None,
+        registry: analyst_registry_module.AnalystRegistry | None = None,
     ):
         """Creates the commands.
 
@@ -122,11 +147,14 @@ class TelegramCommands:
             pairing (pairing_store_module.PairingStore): Where each chat's analyst is kept.
             request_store (user_request_store.UserRequestStore | None): The analysts' requests, searched by /approve and /deny, or None.
             responder (user_request_responder.UserRequestResponder | None): Decides permission requests for /approve and /deny, or None.
+            registry (analyst_registry_module.AnalystRegistry | None): Creates, retires and restores analysts for /new, /retire and /restore, and lists them for /analysts, or None when those are not offered.
         """
         self._analysts = analysts
         self._pairing = pairing
         self._request_store = request_store
         self._responder = responder
+        self._registry = registry
+        self._introductions: list[tuple[int, str]] = []
 
     def handles(self, text: str) -> bool:
         """Says whether a message is one of these commands.
@@ -135,7 +163,7 @@ class TelegramCommands:
             text (str): The message.
 
         Returns:
-            bool: True for /start, /help, /analyst, /status, /pause, /resume, /approve and /deny.
+            bool: True for /start, /help, /analyst, /analysts, /new, /retire, /restore, /status, /pause, /resume, /approve and /deny.
         """
         return self._command_name(text) in _COMMANDS
 
@@ -163,6 +191,14 @@ class TelegramCommands:
         argument = text.strip()[len(text.strip().split()[0]) :].strip()
         if name == '/analyst':
             return self._analyst(chat, argument)
+        if name == '/analysts':
+            return self._list_analysts()
+        if name == '/new':
+            return await self._create(chat, argument)
+        if name == '/retire':
+            return await self._retire(argument)
+        if name == '/restore':
+            return await self._restore(chat, argument)
         if name == '/status':
             return self._status(chat)
         if name == '/pause':
@@ -174,6 +210,109 @@ class TelegramCommands:
         if name == '/deny':
             return await self._decide(argument, False)
         return self._help(chat)
+
+    def take_introductions(self) -> list[tuple[int, str]]:
+        """Hands over the analysts /new created that still need their introduction sent.
+
+        Returns:
+            list[tuple[int, str]]: Each as (the chat that asked, the analyst's name), oldest first; the list is emptied.
+        """
+        introductions = self._introductions
+        self._introductions = []
+        return introductions
+
+    def _list_analysts(self) -> str:
+        """Lists every analyst with its state and project.
+
+        Returns:
+            str: The reply.
+        """
+        if self._registry is None:
+            return 'Analysts cannot be listed here.'
+        lines = []
+        for record in self._registry.records():
+            state = 'retired'
+            analyst = self._analysts.get(record.name)
+            if analyst is not None:
+                state = str(analyst.state)
+            lines.append(f'{record.name} ({state}): {record.project}')
+        return '\n'.join(lines)
+
+    async def _create(
+        self, chat: pairing_store_module.PairedChat, argument: str
+    ) -> str:
+        """Creates an analyst, switches the chat to it, and queues its introduction for the chat.
+
+        Args:
+            chat (pairing_store_module.PairedChat): The chat.
+            argument (str): The name, then the project.
+
+        Returns:
+            str: The reply.
+        """
+        if self._registry is None:
+            return 'Analysts cannot be created here.'
+        words = argument.split(maxsplit=1)
+        if len(words) < 2:
+            return 'Send /new <name> <project>, for example: /new momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares.'
+        name, project = words
+        try:
+            await self._registry.create(
+                analyst_store.NewAnalyst(name=name, project=project),
+                introduce=False,
+            )
+        except analyst_store.AnalystStoreError as error:
+            return f'Not created: {error}.'
+        self._pairing.choose_analyst(chat.chat_id, name)
+        self._introductions.append(
+            (
+                chat.chat_id,
+                name,
+            )
+        )
+        return f'Created {name}. You are now talking to it; it will introduce itself and wait for you to say go.'
+
+    async def _retire(self, argument: str) -> str:
+        """Retires an analyst.
+
+        Args:
+            argument (str): The analyst's name.
+
+        Returns:
+            str: The reply.
+        """
+        if self._registry is None:
+            return 'Analysts cannot be retired here.'
+        if not argument:
+            return 'Send /retire <name>.'
+        try:
+            await self._registry.retire(argument)
+        except analyst_store.AnalystStoreError as error:
+            return f'Not retired: {error}.'
+        return f'Retired {argument}. Its files stay; bring it back with /restore {argument}.'
+
+    async def _restore(
+        self, chat: pairing_store_module.PairedChat, argument: str
+    ) -> str:
+        """Brings a retired analyst back and switches the chat to it.
+
+        Args:
+            chat (pairing_store_module.PairedChat): The chat.
+            argument (str): The analyst's name.
+
+        Returns:
+            str: The reply.
+        """
+        if self._registry is None:
+            return 'Analysts cannot be restored here.'
+        if not argument:
+            return 'Send /restore <name>.'
+        try:
+            await self._registry.restore(argument)
+        except analyst_store.AnalystStoreError as error:
+            return f'Not restored: {error}.'
+        self._pairing.choose_analyst(chat.chat_id, argument)
+        return f'{argument} is running again, with its memory, and you are talking to it.'
 
     async def _decide(self, argument: str, allow: bool) -> str:
         """Allows or refuses an action an analyst is holding for permission.
@@ -297,6 +436,10 @@ class TelegramCommands:
                 '',
                 '/status - every analyst and what it is doing',
                 '/analyst <name> - talk to another analyst',
+                '/analysts - every analyst with its project, retired ones too',
+                '/new <name> <project> - create an analyst and talk to it',
+                '/retire <name> - retire an analyst; its files stay',
+                '/restore <name> - bring a retired analyst back',
                 '/pause [analyst|all] - stop an analyst asking its models',
                 '/resume [analyst|all] - start it again',
                 '/approve [id] [always] - allow an action an analyst is holding for your permission',
