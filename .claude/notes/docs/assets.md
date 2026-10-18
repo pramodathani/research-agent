@@ -31,3 +31,7 @@ The caption under the diagram said each analyst sets `backend_order` in research
 ## bash-sandbox.svg, Phase 2, 2026-10-18
 
 The "Writable" box said "the analyst's scratch folder and /tmp"; since Phase 2 the sandbox also writes the project folder, so it now says "its project folder, scratch and /tmp", kept short enough to fit the 260-pixel box.
+
+## research-tools.svg, Phase 3, 2026-10-18
+
+Drawn for the Research tools page in the style of `mcp.svg`: an analyst turn on the left, the gateway's paper tools, call_mcp_tool with the MCP client manager, and the export tools with the market data reader in the middle, and SearXNG, the tradingmachine MCP server and UBI on the right, with the study's data folder below the export tools. Rows two and three are 80 units tall so that the hidden tool names fit on their own lines.

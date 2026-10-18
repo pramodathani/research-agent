@@ -1,6 +1,6 @@
 # Configuration
 
-research-agent reads two files from the project folder. `research_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A typing mistake in either is reported by name when the program starts, because every value is checked against its type and range.
+research-agent reads two files from the project folder. `research_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A third file, `mcp_servers.json`, names the MCP servers the analysts can use, as [the end of this page](#mcp_serversjson) describes. A typing mistake in any of them is reported by name when the program starts, because every value is checked against its type and range.
 
 ## Secrets in .env
 
@@ -26,8 +26,8 @@ These settings stand at the top of the file, before any table.
 | Setting | Default | Meaning |
 |---|---|---|
 | `workspace_directory` | `"workspace"` | Your files and the analysts' memory, journals and sessions |
-| `tradingmachine_environment_file` | none | tradingmachine's `.env`; when it is given, the secrets in it are masked in the journal and the live stream like research-agent's own. This machine names `/home/pramod/Projects/tradingmachine/.env` |
-| `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every analyst can use |
+| `tradingmachine_environment_file` | none | tradingmachine's `.env`, which holds UBI's address and credentials. The secrets in it are masked in the journal and the live stream like research-agent's own, and the export tools build their UBI client from it; without it, `export_instruments` and `export_prices` answer that market data is not available. This machine names `/home/pramod/Projects/tradingmachine/.env` |
+| `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every analyst can use, as [described below](#mcp_serversjson) |
 
 ### [gateway]
 
@@ -154,11 +154,11 @@ These settings tune web search, the browser and the skill curator.
 
 ### [telegram]
 
-These settings control the Telegram channel, which is switched off on this machine.
+These settings control the Telegram channel, which is switched on on this machine.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Whether the gateway talks to Telegram; it also needs `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN`. `false` on this machine until research-agent has its own bot |
+| `enabled` | `false` | Whether the gateway talks to Telegram; it also needs `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN`. `true` on this machine, with research-agent's own bot |
 | `default_analyst` | `"general"` | The analyst a paired chat talks to until it chooses another with `/analyst`, or creates one with `/create` |
 | `notifications` | all six kinds | What is pushed to your phone; see [Telegram](../telegram_setup.md#7-choose-what-is-pushed-to-you) |
 | `poll_seconds` | `30` | How long one request to Telegram waits for a message |
@@ -169,7 +169,7 @@ These settings are for notifications to the [Android app](../using/android-app.m
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `false` on this machine until research-agent has its own Firebase app |
+| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `true` on this machine, where research-agent is a second Android app in the existing Firebase project |
 | `notifications` | all six kinds | What is pushed to every registered phone: Telegram's kinds without `daily_summaries`, plus `requests` |
 
 ### [approvals]
@@ -182,3 +182,17 @@ These settings choose which of the analysts' actions wait for your permission, a
 | `expiry_minutes` | `5` | How long a permission request stays open before it lapses and the action is not run, from 1 to 1440 |
 
 The house rules for research are not here. They live in `workspace/shared/ResearchRules.md`, described in [Your files](../analysts/your-files.md), so the analysts read them as part of their instructions.
+
+## mcp_servers.json
+
+This file names the MCP servers every analyst can use, in the `"mcpServers"` format of Claude Code and Claude Desktop, as [Extensions](../agent/extensions.md#mcp-servers) explains. The table below lists the keys of one server's entry.
+
+| Key | Meaning |
+|---|---|
+| `type` | `"stdio"` for a program the gateway starts, or `"http"` for a server at an address |
+| `command`, `args`, `cwd` | For stdio, the program, its arguments and the folder to start it in |
+| `env` | For stdio, the environment variables it gets besides a few safe ones such as `PATH` and `HOME`; `${NAME}` is replaced from the gateway's environment |
+| `url`, `headers` | For http, the endpoint and the headers sent with every request |
+| `disabled_tools` | Tools of the server that the analysts are not given, such as the tradingmachine server's `get_portfolio` and `get_order_book`; this key is research-agent's own and is not part of Claude Code's format |
+
+On this machine the file names one server, tradingmachine, whose entry [Extensions](../agent/extensions.md#the-tradingmachine-server) shows.

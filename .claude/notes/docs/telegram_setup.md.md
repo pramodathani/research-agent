@@ -19,3 +19,7 @@ Step 6's table gained `/analysts`, `/create <name> <project>`, `/retire <name>` 
 ## Long jobs, 2026-10-18
 
 The `analyst_reports` row now includes the end of a long job, because `channels/notification_formatter.py` counts the `job` trigger source among the report sources.
+
+## Switched on, noted 2026-10-18
+
+The opening note said Telegram was off until research-agent had its own bot. Commit 4eb5ff7 switched it on with @pramod_research_agent_bot, and the doctor reported the bot and a paired chat on 2026-10-18, so the note now says it is on and keeps the reason it needs its own bot.

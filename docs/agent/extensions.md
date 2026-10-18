@@ -11,7 +11,37 @@ The analysts can be given more than their own tools: tools from MCP servers, you
 <figcaption>An analyst turn finds a tool with tool_search, then calls it with call_mcp_tool; the client manager keeps one connection per server, here a stdio server and an HTTP one.</figcaption>
 </figure>
 
-`bin/research-agent mcp list` shows each server's state and tools. `mcp_servers.json` is empty on this machine today.
+`bin/research-agent mcp list` shows each server's state and tools.
+
+### The tradingmachine server
+
+On this machine `mcp_servers.json` names one server, the user's read-only tradingmachine MCP server, which every analyst uses to look around Indian market data and to search tradingmachine's and UBI's documentation. Its entry is shown below.
+
+```json
+{
+  "mcpServers": {
+    "tradingmachine": {
+      "type": "stdio",
+      "command": "/home/pramod/Projects/tradingmachine_mcp/.venv/bin/python",
+      "args": [
+        "-m",
+        "tradingmachine_mcp"
+      ],
+      "cwd": "/home/pramod/Projects/tradingmachine_mcp",
+      "disabled_tools": [
+        "get_order_book",
+        "get_portfolio"
+      ]
+    }
+  }
+}
+```
+
+The entry passes no environment variables. The server reads UBI's address and credentials from tradingmachine's own `.env` file, so the gateway's environment never holds them. On 18 October 2026 `bin/research-agent mcp list` reported `tradingmachine (stdio): ready, 12 tools`; [Research tools](research-tools.md#the-tradingmachine-mcp-server) lists them and says when to use them rather than the export tools.
+
+### Hiding a server's tools
+
+`disabled_tools` is research-agent's own addition to the `"mcpServers"` format, so Claude Code and Claude Desktop do not know it. It lists tools of a server that the analysts are not given. Those tools are left out when the server's tools are listed, so they appear neither in the analysts' instructions nor in `tool_search` or `mcp list`, and `call_mcp_tool` refuses a call to one of them with "tradingmachine has no tool named get_portfolio". The tradingmachine server's `get_portfolio` and `get_order_book` read the live trading account, which a research study has no need of, so they are hidden; a check on 18 October 2026 confirmed that a call to `get_portfolio` was refused.
 
 ## Untrusted text
 

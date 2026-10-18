@@ -6,7 +6,7 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent has finished Phase 2 of the plan, the workbench. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. The next phase, Phase 3, adds research tools. The table below lists what is in place today.
+research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through the tradingmachine MCP server and through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, brahmagupta. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|
@@ -14,10 +14,13 @@ research-agent has finished Phase 2 of the plan, the workbench. Phase 1 made ana
 | Analysts | `general`, plus one per project that you create from the web page's Analysts page, `bin/research-agent analysts new`, Telegram's `/create` or `POST /api/analysts`; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes |
 | Project folders | `workspace/projects/<name>/`, one per analyst, where its study's own git repository lives; git ignores the folder, and the analysts' commits are authored by `[workbench]` in `research_agent.toml` |
 | Long jobs | `job_start` runs a download, backtest grid or preview server as a systemd user unit that survives a gateway restart, is stopped after a day, and wakes the analyst when it ends; `systemctl --user list-units 'research-agent-job-*'` lists the running ones |
+| Papers | `read_paper`, `view_paper_page` and `search_papers`; reading needs `pdftotext` and `pdftoppm` from `poppler-utils` |
+| Market data | The tradingmachine MCP server from `mcp_servers.json`, with `get_portfolio` and `get_order_book` hidden by `disabled_tools`; `export_instruments` and `export_prices` save UBI data as Parquet or CSV, using `tradingmachine_environment_file` |
+| Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, written from a template the first time the gateway starts and ignored by git; analysts add rows with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md` |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout`, in `workspace/shared/agents/` |
 | Web search | research-agent's own SearXNG on port 5001, from this repository's `docker-compose.yml` |
-| Telegram and phone notifications | Switched off until you set them up: Telegram needs research-agent's own bot from BotFather (`docs/telegram_setup.md`), and notifications need research-agent added as a second Android app in the existing Firebase project (`docs/using/android-app.md`) |
+| Telegram and phone notifications | Switched on: Telegram uses research-agent's own bot, @pramod_research_agent_bot (`docs/telegram_setup.md`), and notifications reach the Android app through research-agent's own entry in the existing Firebase project (`docs/using/android-app.md`) |
 
 ## Using it
 
@@ -28,7 +31,7 @@ The table below says where to find each way of reaching the analysts and their i
 | Web page | <http://127.0.0.1:8140>, with the token from `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env` |
 | Terminal program | `bin/research-agent` with no subcommand |
 | The documentation site | `.venv/bin/mkdocs serve -a 127.0.0.1:8150`, then <http://127.0.0.1:8150/research-agent/> |
-| Telegram, once research-agent has its own bot | See `docs/telegram_setup.md` |
+| Telegram | @pramod_research_agent_bot, once your chat is paired; see `docs/telegram_setup.md` |
 | Your instructions to the analysts | `workspace/shared/Agents.md`, `User.md`, `ResearchRules.md`, and each analyst's `Persona.md`, editable on the Files page |
 
 ## Commands
@@ -61,6 +64,7 @@ research-agent/
 ├── src/research_agent/       the gateway, analysts, backends, tools, scheduling, channels
 ├── frontend/                 the web page (React and Vite), served from frontend/dist, and the Android app
 ├── workspace/                your files and the analysts' memory, journals and sessions; of the analysts' folders, git tracks only general's
+│   ├── shared/               your files, and the gaps register tradingmachine_gaps.md, which git ignores
 │   └── projects/             one project folder per analyst, holding its study's own repository; ignored by git
 ├── deploy/                   the systemd unit and SearXNG's settings
 ├── docker-compose.yml        research-agent's own SearXNG, on port 5001

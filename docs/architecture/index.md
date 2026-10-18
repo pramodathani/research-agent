@@ -12,8 +12,11 @@ The table below lists the gateway's parts and the job of each.
 | Turn runners | The agent loop for Qwen, Gemma, DeepSeek and OpenAI-compatible servers; the Claude Code runner for Claude |
 | Model router | One per analyst: tries its models in order and falls back |
 | Prompt builder | Turns your files, the analyst's memory and the skills index into the instructions |
-| Tool registry | The 44 tools, as schemas for the other models and as an in-process MCP server for Claude |
+| Tool registry | The 50 tools, as schemas for the other models and as an in-process MCP server for Claude |
 | Tool-call executor and permission gate | Runs each tool call, publishes it, and holds the calls listed in `[approvals]` until you allow them |
+| MCP client manager | One connection per MCP server, shared by every analyst; it leaves out each server's `disabled_tools`, such as the tradingmachine server's two account tools |
+| Market data reader | Reads UBI for `export_instruments` and `export_prices`, through tradingmachine's client built from `tradingmachine_environment_file`, one request at a time for every analyst |
+| Gap register | Keeps `workspace/shared/tradingmachine_gaps.md`, the shared table of what tradingmachine lacks, and numbers the rows `record_gap` adds |
 | Request store and responder | Keeps the analysts' questions, plans and permission requests, and hands your answers back as new messages |
 | Attachment store | Keeps the pictures and documents sent to or by each analyst |
 | Event bus | Carries every step of every turn to everything that listens |

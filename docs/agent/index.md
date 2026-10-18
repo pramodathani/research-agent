@@ -27,8 +27,9 @@ The table below lists the pages of this section and what each covers.
 | Page | What it covers |
 |---|---|
 | [Models](models.md) | The backends, the model router and its fallback, and Claude through the Max subscription |
-| [Tools](tools.md) | All 44 tools, the bash sandbox, the browser, web search and the journal |
+| [Tools](tools.md) | All 50 tools, the bash sandbox, the browser, web search and the journal |
 | [The workbench](workbench.md) | The project folder, the git author, long jobs, code search, and pictures of the analyst's own pages |
+| [Research tools](research-tools.md) | Reading and searching papers, Indian market data through the tradingmachine MCP server and the export tools, what UBI's data cannot give, and the shared register of what tradingmachine lacks |
 | [Memory](memory.md) | Sessions, the daily rollover, notes, Memory.md, checkpoints and context compression |
 | [Skills](skills.md) | Procedures the analysts load when a task matches, and the ones they write themselves |
 | [Subagents](subagents.md) | Helpers an analyst hands tasks to, in parallel |

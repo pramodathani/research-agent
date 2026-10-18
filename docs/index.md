@@ -18,7 +18,7 @@ hide:
 
 ## Where it stands
 
-research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It has finished **Phase 2: the workbench**, and the next phase, Phase 3, adds research tools. Phase 1 made analysts something you create for each research project while the gateway runs, from the web page, the terminal, Telegram or the API; the analyst introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst what writing a study needs: a writable project folder, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages, as [The workbench](agent/workbench.md) describes. The table below summarises what that means today.
+research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It has finished **Phase 3: research tools**, and the next phase, Phase 4, adds a backtesting engine, brahmagupta. Phase 1 made analysts something you create for each research project while the gateway runs, from the web page, the terminal, Telegram or the API; the analyst introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst what writing a study needs: a writable project folder, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages, as [The workbench](agent/workbench.md) describes. Phase 3 gave each analyst tools for the first steps of a study: reading and searching papers, Indian market data from UBI through the tradingmachine MCP server and through exports to Parquet or CSV files, and a shared register of what tradingmachine lacks, as [Research tools](agent/research-tools.md) describes. The table below summarises what that means today.
 
 | Part | State today |
 |---|---|
@@ -26,10 +26,13 @@ research-agent started on 18 October 2026 as a copy of the trading-agent harness
 | Analysts | `general`, plus one per research project that you create; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes, as [The analysts](analysts/index.md#creating-an-analyst) describes |
 | Project folders | `workspace/projects/<name>/`, one per analyst, where its study's own git repository lives; the analysts' commits carry the author named in `[workbench]` |
 | Long jobs | Downloads, backtest grids and preview servers run as systemd user units that survive a gateway restart and wake the analyst when they end |
+| Papers | `read_paper` reads a PDF with page numbers, `view_paper_page` shows a page as a picture, and `search_papers` searches arXiv, Semantic Scholar, Google Scholar, Europe PMC and OpenAIRE |
+| Market data | The tradingmachine MCP server, with its two account tools hidden, for looking around; `export_instruments` and `export_prices` for saving a whole segment to a file, such as every NSE share's 2026 daily candles in 24 seconds |
+| Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, started from the Jegadeesh and Titman study's 22 gaps, which the analysts add to with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout` |
 | Web search | Its own SearXNG on port 5001, started with `docker compose up -d` |
-| Telegram and phone notifications | Switched off until you set them up: Telegram needs research-agent's own bot, made with BotFather as [Setting up Telegram](telegram_setup.md) explains, and notifications need research-agent added as a second Android app in the existing Firebase project, as [The Android app](using/android-app.md#2-firebase-for-notifications) explains |
+| Telegram and phone notifications | Switched on: Telegram uses research-agent's own bot, @pramod_research_agent_bot, set up as [Setting up Telegram](telegram_setup.md) explains, and notifications reach the Android app through research-agent's own entry in the existing Firebase project, as [The Android app](using/android-app.md#2-firebase-for-notifications) explains |
 
 ## How to use it
 
@@ -41,7 +44,7 @@ The steps below take you from a running machine to a first conversation with the
 4. Open <http://127.0.0.1:8140> and paste the access token, which is the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`.
 5. Talk to the analyst in **Chat**, or from a terminal with `bin/research-agent send --analyst general "..."`.
 
-These are the doctor's real results on 18 October 2026:
+These are the doctor's real results on 18 October 2026, after Phase 3:
 
 ```console
 $ bin/research-agent doctor
@@ -52,16 +55,16 @@ $ bin/research-agent doctor
 [ ok ] Backend claude (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
 [ ok ] Backend claude_sonnet (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
 [ ok ] Backend deepseek (DeepSeek): The key in DEEPSEEK_API_KEY works and deepseek-v4-pro is available.
-[ ok ] Web search (SearXNG): SearXNG at http://127.0.0.1:5001 returned 27 results.
-[ ok ] Telegram: Telegram is switched off. To set it up, follow docs/telegram_setup.md.
+[ ok ] Web search (SearXNG): SearXNG at http://127.0.0.1:5001 returned 20 results.
+[ ok ] Telegram: Telegram knows the bot as @pramod_research_agent_bot; chats must be paired before it obeys them.
 [ ok ] Prompt-injection scan of instructions and skills: Nothing suspicious in 5 files.
-[ ok ] MCP servers (mcp_servers.json): No MCP servers configured (mcp_servers.json is absent or empty).
+[ ok ] MCP servers (mcp_servers.json): 1 configured: tradingmachine (stdio). Run `research-agent mcp list` to connect to them.
 [ ok ] bwrap sandbox: A test sandbox started and exited cleanly.
 [ ok ] Google Chrome: Google Chrome 153.0.8010.36
-[warn] Telegram pairing: No phone is paired, so the analysts' reports, questions and approval requests are seen only on the web page. See docs/telegram_setup.md.
+[ ok ] Telegram pairing: Alerts go to Pramod.
 [ ok ] Service: research-agent.service is enabled and running; it restarts after a crash and starts at boot.
 
-0 failed, 1 warnings.
+0 failed, 0 warnings.
 ```
 
 ## Start here
@@ -98,7 +101,7 @@ The site is split into tabs along the top. The cards below say what each tab cov
 
     ---
 
-    Models and fallback, the 44 tools, the workbench, memory and compression, skills, subagents, scheduling and extensions.
+    Models and fallback, the 50 tools, the workbench, the research tools, memory and compression, skills, subagents, scheduling and extensions.
 
     [:octicons-arrow-right-24: How an analyst thinks](agent/index.md)
 

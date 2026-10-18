@@ -2,8 +2,8 @@
 
 This guide connects research-agent to Telegram, so you can talk to the analysts from your phone and hear from them when they report something at a scheduled check, finish a job, or need a decision from you. It assumes you have never used Telegram before. It takes about fifteen minutes.
 
-!!! note "Telegram is switched off for now"
-    research-agent was copied from trading-agent, which already has a Telegram bot. The two programs cannot share that bot, because Telegram gives each bot's messages to only one program at a time, so research-agent needs a bot of its own. Until you create it with the steps below, `[telegram] enabled` stays `false` in `research_agent.toml`, and the doctor reports Telegram as switched off.
+!!! note "Telegram is switched on"
+    research-agent was copied from trading-agent, which already has a Telegram bot. The two programs cannot share that bot, because Telegram gives each bot's messages to only one program at a time, so research-agent has a bot of its own, @pramod_research_agent_bot, made with the steps below. `[telegram] enabled` has been `true` in `research_agent.toml` since 18 October 2026. On another machine, `[telegram] enabled` stays `false` until you make a bot, and the doctor reports Telegram as switched off.
 
 ## How it works, in one paragraph
 

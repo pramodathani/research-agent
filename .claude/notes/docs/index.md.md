@@ -15,3 +15,7 @@ The "Going live" card and the "Who approves the orders?" and "How do I stop it?"
 ## Phase 2, 2026-10-18
 
 "Where it stands" now says Phase 2, the workbench, is finished and Phase 3 adds research tools, with rows for project folders and long jobs. The tool count in the Agent card went from 37 to 44, and "What can it change?" includes the project folder.
+
+## Phase 3, 2026-10-18
+
+"Where it stands" now says Phase 3, research tools, is finished and Phase 4, a backtesting engine called brahmagupta, is next, with rows for papers, market data and the gaps register. The 24-second export of every NSE share's 2026 daily candles is the figure from commit 48aa991. The Telegram and notifications row said both were switched off; commits 4eb5ff7 and 1a11fdf had switched them on, so the row now says so. The doctor's output was replaced with a real run made during the docs pass on 2026-10-18, which shows the tradingmachine MCP server, Telegram's bot and a paired chat, and no warnings. The agent card counts 50 tools.

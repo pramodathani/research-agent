@@ -9,3 +9,7 @@ The notification channel id was renamed from `trading` to `research` in `fronten
 ## Long jobs, 2026-10-18
 
 The `analyst_reports` row now mentions a long job ending, for the same reason as in the Telegram guide: the `job` trigger source is a report source in `channels/notification_formatter.py`.
+
+## Notifications switched on, noted 2026-10-18
+
+The opening note said notifications were off until research-agent was registered in Firebase. Commit 1a11fdf switched `[push] enabled` on after that registration, so the note now says they are on.

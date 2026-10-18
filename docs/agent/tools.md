@@ -1,6 +1,6 @@
 # Tools
 
-An analyst acts through tools. Each tool is a class with a JSON schema, and the same tools are offered to every model. The table below lists all 44, grouped by what they are for.
+An analyst acts through tools. Each tool is a class with a JSON schema, and the same tools are offered to every model. The table below lists all 50, grouped by what they are for.
 
 | Group | Tools |
 |---|---|
@@ -11,13 +11,16 @@ An analyst acts through tools. Each tool is a class with a JSON schema, and the 
 | The web | `web_search`, `web_fetch` |
 | Files and memory | `read_file`, `write_file`, `edit_file`, `add_note`, `search_sessions`, `propose_file_change` |
 | Code search | `find_files`, `search_text` |
+| Papers | `read_paper`, `view_paper_page`, `search_papers` |
+| Market data | `export_instruments`, `export_prices` |
+| The gaps register | `record_gap` |
 | Pictures | `view_image`, `send_image`, `screenshot_page` |
 | Skills | `load_skill`, `skill_create`, `skill_patch`, `skill_archive` |
 | Scheduling and messages | `cron_create`, `cron_list`, `cron_delete`, `schedule_wakeup`, `send_message` |
 | Asking you | `ask_user`, `present_plan` |
 | Extensions | `tool_search`, `call_mcp_tool`, `delegate_task`, `search_knowledge` |
 
-research-agent has no tools that read a broker account or place orders. At Phase 2 the analysts can download public data, such as NSE's bhavcopy archives, with code they run in the sandbox, but they cannot yet read UBI: the sandbox hides tradingmachine's `.env`, which holds UBI's credentials, and `mcp_servers.json`, where a tradingmachine MCP server could be added, is empty. The full description each model reads is in the API reference, one page per tool, such as [web_fetch](../reference/research_agent/tools/web_fetch_tool.md). A tool call that runs longer than 60 seconds is stopped, and the loop guard stops a tool called three times with the same arguments in one turn. A tool listed in `[approvals]`, which lists none on this machine, is held until you allow it, as [Questions, plans and permissions](../using/questions-and-permissions.md#permission-prompts) explains.
+`tool_search` and `call_mcp_tool` are given only when `mcp_servers.json` names at least one server; on this machine it names the tradingmachine MCP server, so every analyst has all 50. research-agent has no tools that read a broker account or place orders. The analysts read Indian market data from UBI in two ways, through the tradingmachine MCP server and through the export tools, and both reach UBI from the gateway, so the sandbox still hides tradingmachine's `.env`, which holds UBI's credentials. [Research tools](research-tools.md) describes the paper tools, the market data tools and the gaps register. The full description each model reads is in the API reference, one page per tool, such as [web_fetch](../reference/research_agent/tools/web_fetch_tool.md). A tool call that runs longer than 60 seconds is stopped, except for the tools that set their own limit, such as `bash_run`, `delegate_task` and `export_prices`, the last of which may run for 30 minutes. The loop guard stops a tool called three times with the same arguments in one turn. A tool listed in `[approvals]`, which lists none on this machine, is held until you allow it, as [Questions, plans and permissions](../using/questions-and-permissions.md#permission-prompts) explains.
 
 ## The terminal
 
@@ -35,6 +38,10 @@ A command in the terminal is stopped after `[sandbox] command_timeout_seconds`, 
 ## Code search and pictures of local pages
 
 `find_files` lists files by a glob pattern and `search_text` finds lines by a regular expression, in the analyst's project folder unless it names another folder it may read. `view_image` shows the model a PNG, JPEG, WebP, GIF or SVG file, drawing an SVG as a PNG with `rsvg-convert` first. `screenshot_page` opens one of the analyst's own HTML or SVG files, or a page on `127.0.0.1` or `localhost`, in a fresh headless Chrome and shows the model a picture of it. [The workbench](workbench.md#code-search) describes all four.
+
+## Papers, market data and the gaps register
+
+`read_paper` reads a PDF's text in parts of about 18,000 characters with a marker before each page, `view_paper_page` shows one page as a picture, and `search_papers` searches arXiv, Semantic Scholar, Google Scholar, Europe PMC and OpenAIRE through SearXNG. `export_instruments` and `export_prices` save a UBI segment's instruments, or many instruments' candles, to a Parquet or CSV file in the study's folder, and `record_gap` adds a row to the shared register of what tradingmachine lacks. These tools run in the gateway rather than in the sandbox, so the paper and export tools check the analyst's read or write rules for every file they open or write, and `record_gap` can change nothing but the register. [Research tools](research-tools.md) describes all six, the tradingmachine MCP server, and what UBI's data cannot give.
 
 ## The browser
 

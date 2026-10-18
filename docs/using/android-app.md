@@ -2,8 +2,8 @@
 
 Research Agent for Android puts the web page on your phone, laid out like the Claude Android app, with the phone's own speech recognition for the microphone and notifications that arrive even when the app is closed. It is a [Capacitor](https://capacitorjs.com) app: a small Android shell around its own copy of the built web page, so every page, card and button is the same code as on the desktop.
 
-!!! note "Notifications are switched off for now"
-    The app was copied from trading-agent's along with the rest of the project, and its package name is already `com.pramodathani.researchagent`. Notifications need research-agent to be registered as a second Android app in the Firebase project that trading-agent already uses, which has not been done yet, so `[push] enabled` stays `false` in `research_agent.toml` until you do it with [step 2](#2-firebase-for-notifications). Everything else in the app works without it.
+!!! note "Notifications are switched on"
+    The app was copied from trading-agent's along with the rest of the project, and its package name is `com.pramodathani.researchagent`. Notifications need research-agent to be registered as a second Android app in the Firebase project that trading-agent already uses. That was done on 18 October 2026 with [step 2](#2-firebase-for-notifications), and `[push] enabled` is `true` in `research_agent.toml`. Everything else in the app works without notifications.
 
 The app talks to the gateway on this computer over [Tailscale](https://tailscale.com), a private network between your own devices. The gateway keeps listening on 127.0.0.1 only; `tailscale serve` gives it an HTTPS address that only your devices can reach, wherever the phone is.
 

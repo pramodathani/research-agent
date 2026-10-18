@@ -13,3 +13,7 @@ The README was rewritten when research-agent was made from trading-agent. It now
 ## Phase 2, 2026-10-18
 
 "Where it stands" now says Phase 2, the workbench, is finished and Phase 3 adds research tools. It gained rows for the project folders, with the `[workbench]` git author, and for long jobs, with the systemctl command that lists them. The layout shows `workspace/projects/`, which `.gitignore` ignores because each study is its own repository.
+
+## Phase 3, 2026-10-18
+
+"Where it stands" now says Phase 3, research tools, is finished and Phase 4, the backtesting engine brahmagupta, is next. It gained rows for papers, market data and the gaps register, and the layout names `workspace/shared/` with the git-ignored register. The Telegram and notifications row said both were switched off; commits 4eb5ff7 and 1a11fdf had switched them on, so that row and the Telegram row of "Using it" were corrected.
