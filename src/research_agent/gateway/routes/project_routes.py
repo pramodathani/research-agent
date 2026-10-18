@@ -19,6 +19,7 @@ from research_agent.analysts import project_stages
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway.routes import route_group
+from research_agent.publishing import site_previews as site_previews_module
 from research_agent.requests import (
     user_request_store as user_request_store_module,
 )
@@ -48,6 +49,7 @@ class ProjectRoutes(route_group.RouteGroup):
         registry: analyst_registry_module.AnalystRegistry,
         keeper: keeper_module.ProjectStageKeeper,
         requests: user_request_store_module.UserRequestStore,
+        previews: site_previews_module.SitePreviews | None = None,
     ):
         """Creates the routes.
 
@@ -56,11 +58,13 @@ class ProjectRoutes(route_group.RouteGroup):
             registry (analyst_registry_module.AnalystRegistry): The analysts and their records.
             keeper (keeper_module.ProjectStageKeeper): Keeps each project's stage.
             requests (user_request_store_module.UserRequestStore): The requests, to find waiting gate cards.
+            previews (site_previews_module.SitePreviews | None): The site previews, whose addresses the projects show, or None.
         """
         super().__init__(guard)
         self._registry = registry
         self._keeper = keeper
         self._requests = requests
+        self._previews = previews
         self._stages = project_stages.ProjectStages()
 
     def _add_routes(self, router: fastapi.APIRouter) -> None:
@@ -152,7 +156,7 @@ class ProjectRoutes(route_group.RouteGroup):
             waiting (dict[str, str]): Waiting gate cards' request ids, keyed by analyst.
 
         Returns:
-            dict[str, Any]: analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, waiting_gate_request (a request id or None) and history.
+            dict[str, Any]: analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, waiting_gate_request (a request id or None), history, and preview_path (the site preview's address or None).
         """
         stage = self._keeper.stage(record.name)
         return {
@@ -170,7 +174,24 @@ class ProjectRoutes(route_group.RouteGroup):
             'stage_started_at': record.stage_started_at,
             'waiting_gate_request': waiting.get(record.name),
             'history': self._keeper.history(record.name),
+            'preview_path': self._preview_path(record.name),
         }
+
+    def _preview_path(self, analyst_name: str) -> str | None:
+        """The address of the project's site preview.
+
+        Args:
+            analyst_name (str): The analyst.
+
+        Returns:
+            str | None: The address on the gateway, or None when the analyst has not set up a preview.
+        """
+        if (
+            self._previews is None
+            or self._previews.folder(analyst_name) is None
+        ):
+            return None
+        return self._previews.path(analyst_name)
 
     def _waiting_gate_cards(self) -> dict[str, str]:
         """Finds the gate cards still waiting for the user.

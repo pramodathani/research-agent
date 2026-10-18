@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { apiClient } from '../api/apiClient';
+import { gatewayAddress } from '../api/gatewayAddress';
 import type { ProjectStageDescription, ProjectSummary } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useLiveEvents } from '../hooks/useLiveEvents';
@@ -148,6 +149,11 @@ function ProjectCard(properties: ProjectCardProperties) {
         <button type="button" onClick={openChat}>
           Chat
         </button>
+        {project.preview_path !== null && (
+          <a className="button-link" href={gatewayAddress.url(project.preview_path)} target="_blank" rel="noreferrer">
+            Site preview
+          </a>
+        )}
         <span className="spacer" />
         <label className="small muted" htmlFor={`stage-${project.analyst}`}>
           Move to
