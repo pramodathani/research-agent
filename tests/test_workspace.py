@@ -29,7 +29,7 @@ class TestWorkspaceLayout:
     def test_create_missing_writes_every_template_once(
         self, tmp_path: Path
     ) -> None:
-        """The first call writes five files and three starter subagents; a second call writes none, keeps edits, and does not bring back a deleted subagent.
+        """The first call writes five files and four starter subagents; a second call writes none, keeps edits, and does not bring back a deleted subagent.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -47,11 +47,12 @@ class TestWorkspaceLayout:
             if path.parent == layout.agents_directory
         )
         assert agent_names == [
+            'backtest_reviewer.md',
             'data_scout.md',
             'literature_scout.md',
             'paper_reader.md',
         ]
-        assert len(created) == 8
+        assert len(created) == 9
         assert created_again == []
         assert (
             layout.user_file.read_text(encoding='utf-8') == 'edited by the user'

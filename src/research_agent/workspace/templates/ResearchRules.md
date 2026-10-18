@@ -23,6 +23,8 @@ These are the house rules every research project follows. They are yours to edit
 
 ## Costs and statistics
 
+- Backtest with the shared brahmagupta engine, through run_backtest or by importing brahmagupta in the study's code, rather than writing a new engine. It already applies Indian costs, drifted-weight turnover and the statistics below. If it lacks something the study needs, say so to the user instead of working around it silently.
+- Before reporting a backtest's results, have the backtest_reviewer subagent check it, and fix or report what it finds.
 - Report every result both before and after realistic Indian trading costs: brokerage, securities transaction tax, stamp duty, exchange charges, SEBI fees, GST and market impact.
 - Give t-statistics with Newey-West standard errors, the number of periods, and the worst drawdown next to every average return.
 - When many variants are tried, say how many, and treat the best one with suspicion.
