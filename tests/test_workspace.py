@@ -53,9 +53,7 @@ class TestWorkspaceLayout:
             'paper_reader.md',
         ]
         skill_names = sorted(
-            path.parent.name
-            for path in created
-            if path.name == 'SKILL.md'
+            path.parent.name for path in created if path.name == 'SKILL.md'
         )
         assert skill_names == [
             'author-identity',
