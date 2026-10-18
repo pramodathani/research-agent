@@ -13,3 +13,7 @@ The `claude_sonnet` backend (Claude Sonnet 5.5 at low effort) is still configure
 - On 2026-10-18, in Phase 1, Telegram was switched on with research-agent's own bot, @pramod_research_agent_bot.
 - The same day, push notifications were switched on, with research-agent added as a second Android app (com.pramodathani.researchagent) in the existing Firebase project trading-agent-d3ad6 and its own copy of the project's service-account key in ~/.config/research-agent/.
 - On 2026-10-18, in Phase 2, `[workbench]` set the author of analysts' commits to the user's publishing identity, Pramod Athani <pramod.athani@gmail.com>.
+
+## [agent] maximum_rounds = 200 (Phase 5)
+
+The default of 20 model calls per turn came from trading-agent, whose turns are short. A research stage, such as writing the India plan after checking the paper and UBI, needs far more tool calls in one turn, and the user wants analysts to work on their own between gates, so this machine allows 200. The loop guard still stops a turn that repeats the same tool call.

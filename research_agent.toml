@@ -7,6 +7,9 @@ allowed_origins = [
     "https://localhost",
 ]
 
+[agent]
+maximum_rounds = 200
+
 [analysts]
 backend_order = [
     "claude",
