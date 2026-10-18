@@ -55,6 +55,7 @@ class McpServerConfiguration(pydantic.BaseModel):
         cwd: The folder to start it in, for stdio, or None for the gateway's folder.
         url: The endpoint, for http.
         headers: HTTP headers sent with every request, for http.
+        disabled_tools: Tools of the server that analysts are not given, such as one that reads the live account; research-agent's own addition to Claude Code's format.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -67,6 +68,7 @@ class McpServerConfiguration(pydantic.BaseModel):
     cwd: str | None = None
     url: str | None = None
     headers: dict[str, str] = {}
+    disabled_tools: list[str] = []
 
     @pydantic.model_validator(mode='after')
     def _require_what_the_type_needs(self) -> McpServerConfiguration:

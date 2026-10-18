@@ -225,13 +225,13 @@ class McpServerConnection:
         self,
         session: session_module.ClientSession,
     ) -> list[McpTool]:
-        """Lists every tool, following pagination.
+        """Lists every tool, following pagination, leaving out the ones the configuration disables.
 
         Args:
             session (session_module.ClientSession): The initialised session.
 
         Returns:
-            list[McpTool]: The tools.
+            list[McpTool]: The tools analysts may use.
         """
         tools = []
         cursor = None
@@ -241,6 +241,8 @@ class McpServerConnection:
                 parameters = mcp_types.PaginatedRequestParams(cursor=cursor)
             page = await session.list_tools(params=parameters)
             for tool in page.tools:
+                if tool.name in self.configuration.disabled_tools:
+                    continue
                 tools.append(
                     McpTool(
                         server=self.configuration.name,

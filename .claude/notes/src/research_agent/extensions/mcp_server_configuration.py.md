@@ -13,3 +13,7 @@ Reads `mcp_servers.json` (block 25), whose path is `mcp_servers_file` in researc
 ## Package servers (milestone 13, part 3)
 
 `read_with_packages` adds each installed package's servers after the project's. A package server whose name is taken is left out with a warning, so the user's file always wins, and a stdio server without a `cwd` starts in its package's folder so it can run a program shipped inside the package.
+
+## disabled_tools (Phase 3, 2026-10-18)
+
+`disabled_tools` is research-agent's own addition to Claude Code's `mcpServers` format, added so the user's tradingmachine MCP server could be given to the analysts without its two tools that read the live account: `get_portfolio` (holdings, positions and funds) and `get_order_book` (today's orders and trades at every broker). Research analysts need market data, analyses and documentation, not the account. Claude Code would refuse the key, so this file is no longer copy-compatible with Claude Code for servers that use it.

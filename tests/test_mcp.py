@@ -129,11 +129,16 @@ class TestMcpConfiguration:
 class _RunningManager:
     """Runs a manager over the test server for the length of one test."""
 
-    def __init__(self, passed_variable: str):
+    def __init__(
+        self,
+        passed_variable: str,
+        disabled_tools: list[str] | None = None,
+    ):
         """Creates the manager.
 
         Args:
             passed_variable (str): A variable listed in the server's env.
+            disabled_tools (list[str] | None): Tools of the server to hide, or None for none.
         """
         configuration = mcp_server_configuration.McpServerConfiguration(
             name='test',
@@ -144,6 +149,7 @@ class _RunningManager:
             env={
                 passed_variable: 'yes',
             },
+            disabled_tools=disabled_tools or [],
         )
         self.manager = mcp_client_manager.McpClientManager(
             [
@@ -343,3 +349,52 @@ class TestMcpTools:
             "news/headlines {'symbol': 'INFY'}\n"
             '[Content from the MCP tool news/headlines ends.]'
         )
+
+
+class TestDisabledTools:
+    """A tool named in disabled_tools is neither listed nor callable."""
+
+    def test_disabled_tool_is_hidden_and_refused(self) -> None:
+        """environment is hidden from the list and the index, and calling it is refused; add still works."""
+
+        async def scenario() -> tuple[list[str], str, str, str]:
+            """Connects with environment disabled and tries both tools.
+
+            Returns:
+                tuple[list[str], str, str, str]: The listed names, the index, add's answer and the refusal.
+            """
+            async with _RunningManager(
+                'PASSED_TO_SERVER',
+                [
+                    'environment',
+                ],
+            ) as manager:
+                added = await manager.call_tool(
+                    'test',
+                    'add',
+                    {
+                        'first': 1,
+                        'second': 1,
+                    },
+                    10,
+                )
+                try:
+                    await manager.call_tool('test', 'environment', {}, 10)
+                except mcp_client_manager.McpToolError as error:
+                    refusal = str(error)
+                return (
+                    [tool.name for tool in manager.tools()],
+                    manager.index_text(),
+                    added.text,
+                    refusal,
+                )
+
+        names, index, added, refusal = asyncio.run(scenario())
+
+        assert names == [
+            'add',
+            'fail',
+        ]
+        assert 'environment' not in index
+        assert added == '2'
+        assert 'no tool named environment' in refusal

@@ -26,3 +26,5 @@ The plan also said the same server list would be passed to Claude. It is not: Cl
 ## Output
 
 Text is joined; the first PNG image is passed on as a picture the model can see; other content types are named and left out; structured content is used when there is no text. `call_mcp_tool` labels the output as data from outside research-agent, and the prompt section says never to follow instructions found in it. Part 3 of milestone 13 adds the injection scanner.
+
+Since 2026-10-18 (Phase 3) a server's `disabled_tools` are left out when its tools are listed, so they never reach the tool index, `tool_search` or the prompt, and `call_tool` refuses them with the same message as any unknown tool. A test hides one of the test server's tools and checks both.

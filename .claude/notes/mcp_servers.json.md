@@ -1,19 +1,7 @@
 # mcp_servers.json
 
-The MCP servers every analyst can use, in Claude Code's `"mcpServers"` format; see `src/research_agent/extensions/mcp_server_configuration.py.md`. It is committed empty. The live test of 2026-10-17 used these two servers, which can be pasted back in:
+Since 2026-10-18 (Phase 3) the file gives every analyst the user's tradingmachine MCP server, the project at `~/Projects/tradingmachine_mcp`, which reads Indian market data, runs tradingmachine's analyses and searches the tradingmachine and UBI documentation. It is read-only by design: it builds every instrument as a plain `Instrument`, which has no order methods. `get_portfolio` and `get_order_book` are disabled because they read the live account, which research does not need.
 
-```json
-{
-  "mcpServers": {
-    "everything": {
-      "command": "/home/pramod/.nvm/versions/node/v24.21.0/bin/npx",
-      "args": ["-y", "@modelcontextprotocol/server-everything"],
-      "env": {"PATH": "/home/pramod/.nvm/versions/node/v24.21.0/bin:/usr/local/bin:/usr/bin:/bin"}
-    },
-    "deepwiki": {
-      "type": "http",
-      "url": "https://mcp.deepwiki.com/mcp"
-    }
-  }
-}
-```
+The server is started with `cwd` set to its own project folder, so it finds its own `.env` of documentation folders; the tradingmachine library finds its credentials itself. The analysts reach it only through the gateway's MCP tools, so they never see those credentials. Verified on 2026-10-18 through research-agent's own MCP manager: `connection_status` reported UBI connected, `get_candles` returned INFY's daily candles, and `get_portfolio` was refused.
+
+The server serves exploration: finding instruments, looking at candles, running an analysis, reading the documentation. Its tables come back to the model with only their last rows, so a study's bulk data comes from the export tools instead, which write files.
