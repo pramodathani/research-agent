@@ -2,6 +2,8 @@
 
 The stage lives in the analyst's analyst.toml, so it survives restarts, and every move is appended to the analyst's stage_history.jsonl with who made it and why. A move is published on the event bus, so the web page and Telegram see it at once.
 
+Entering Upkeep adds a monthly upkeep job to the analyst's schedule, at [analysts] upkeep_schedule in India time.
+
 Planning stages use the planning model and coding stages the coding model, both from the [analysts] table of research_agent.toml. A stage's model is given to every backend of the analyst that offers it, and only while the user has not chosen a model with /model.
 
 Typical usage example:
@@ -25,12 +27,17 @@ from research_agent.backends import model_router as model_router_module
 from research_agent.configuration import agent_configuration
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.scheduling import cron_job
+from research_agent.scheduling import cron_job_store
 from research_agent.workspace import workspace_layout
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 HISTORY_FILE_NAME = 'stage_history.jsonl'
 ANALYST = 'analyst'
 USER = 'user'
+UPKEEP_STAGE = 'upkeep'
+UPKEEP_JOB_NAME = 'Monthly upkeep'
+UPKEEP_MESSAGE = '[Monthly upkeep] Refresh the study as your Upkeep stage says: fetch the new month of data, rerun the tests and the results, rebuild the site snapshot and the target portfolios, commit, and push only with github_push after the user approves. Then tell the user in a few lines what changed in the results and anything that went wrong.'
 
 
 class StageError(ValueError):
@@ -360,6 +367,8 @@ class ProjectStageKeeper:
             ) as file:
                 file.write(json.dumps(entry) + '\n')
         self._apply_models(analyst_name)
+        if target.name == UPKEEP_STAGE:
+            self._schedule_upkeep(analyst_name)
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.PROJECT_STAGE,
@@ -370,6 +379,30 @@ class ProjectStageKeeper:
                     'position': self._stages.position(target.name),
                     'gate': target.gate,
                 },
+            )
+        )
+
+    def _schedule_upkeep(self, analyst_name: str) -> None:
+        """Adds the monthly upkeep job to the analyst's schedule, unless it is there already.
+
+        Args:
+            analyst_name (str): The analyst.
+        """
+        store = cron_job_store.CronJobStore(
+            self._layout.cron_directory(analyst_name)
+        )
+        for job in store.jobs():
+            if job.name == UPKEEP_JOB_NAME:
+                return
+        store.add(
+            cron_job.CronJob.new(
+                name=UPKEEP_JOB_NAME,
+                kind=cron_job.AGENT,
+                schedule=self._defaults.upkeep_schedule,
+                run_at=None,
+                text=UPKEEP_MESSAGE,
+                created_by='built-in',
+                catch_up=True,
             )
         )
 
