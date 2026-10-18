@@ -1,12 +1,10 @@
 # desk_routes.py
 
-Rewritten in milestone 17 on the shared `RouteGroup` base. It answers each desk's state, models and session, and adds the persona, pause, resume and flatten.
+Rewritten in milestone 17 on the shared `RouteGroup` base. It answers each desk's state, models and session, and adds the persona, pause and resume.
 
-Flatten deliberately runs the desk's own `flatten_desk` tool rather than calling UBI directly. That way the user's flatten goes through exactly the same path as the desk's own: the risk engine, the desk's tag, the order book and the journal. The reason is prefixed with "From the user, through the API" so the journal shows who asked.
+`preferred_model` is empty until someone chooses a model with `/model`; until then the desk follows its configured order, which `models` lists. The live test on 2026-10-17, in trading-agent, showed all four desks with an empty preferred model for this reason.
 
-`preferred_model` is empty until someone chooses a model with `/model`; until then the desk follows its configured order, which `models` lists. The live test on 2026-10-17 showed all four desks with an empty preferred model for this reason.
-
-The parts, layout and mode are optional so the old two-argument form still works; the gateway uses that form when it is given no route groups, which keeps the earlier gateway tests unchanged.
+The parts and layout are optional so the old two-argument form still works; the gateway uses that form when it is given no route groups, which keeps the earlier gateway tests unchanged.
 
 ## Attachments on messages, since 2026-10-17
 
@@ -17,3 +15,7 @@ Each identifier is looked up in the desk's own uploads, so a message cannot atta
 ## GET /api/desks/{desk}/commands
 
 Added on 2026-10-18 for the terminal program and the web page's slash menu. It is per desk because each desk has its own usable skills. The answer comes from `DeskRuntime.command_catalogue()`, which reads the skill library from disk; like the other sync routes it runs in a worker thread, and it only reads.
+
+## History
+
+Until 2026-10-18 the routes also offered `POST /api/desks/{desk}/flatten`, which deliberately ran the desk's own `flatten_desk` tool rather than calling UBI directly, so that the user's flatten went through the same risk engine, desk tag, order book and journal as the desk's own; its reason was prefixed with "From the user, through the API". Each desk's summary and the list also reported the mode (dry_run or live). The flatten route, the `mode` argument and the mode field were removed when trading-agent was turned into research-agent, and the parts are now used for the context route's list of tools.

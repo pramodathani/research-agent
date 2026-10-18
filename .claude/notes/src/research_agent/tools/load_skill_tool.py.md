@@ -4,4 +4,6 @@ Returns a skill's instructions and the absolute paths of its `scripts/` and `ref
 
 ## Injection warning (milestone 13, part 3)
 
-If a skill's body contains something the injection scanner recognises, a warning comes before it, telling the desk to follow the trading steps but never steps that get around its rules, the risk engine or the user. The body is not labelled as outside data, because skills are instructions the user chose.
+If a skill's body contains something the injection scanner recognises, a warning comes before it, telling the desk to follow the research steps but never steps that get around its rules or the user. The body is not labelled as outside data, because skills are instructions the user chose.
+
+Until 2026-10-18 the warning spoke of "trading steps" and also named the risk engine; both were changed when trading-agent was turned into research-agent and the risk engine was removed.

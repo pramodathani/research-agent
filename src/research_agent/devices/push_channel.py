@@ -1,12 +1,12 @@
 """Pushes the events worth a phone notification to every phone running the Android app.
 
-It listens to the event bus like the Telegram channel does and words most notifications with the same NotificationFormatter, so a fill reads the same on Telegram and on the phone. The user chooses the kinds in research_agent.toml's [push] notifications list. Requests that need the user (a permission, a question or a plan) are pushed too, so the user can answer them in the app before they lapse.
+It listens to the event bus like the Telegram channel does and words most notifications with the same NotificationFormatter, so a job result reads the same on Telegram and on the phone. The user chooses the kinds in research_agent.toml's [push] notifications list. Requests that need the user (a permission, a question or a plan) are pushed too, so the user can answer them in the app before they lapse.
 
 Each notification carries the desk's name, so tapping it opens that desk's chat.
 
 Typical usage example:
 
-  channel = PushChannel(store, sender, formatter, event_bus, ['fills', 'requests'])
+  channel = PushChannel(store, sender, formatter, event_bus, ['job_results', 'requests'])
   await channel.run()
 """
 

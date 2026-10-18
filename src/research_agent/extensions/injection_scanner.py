@@ -66,7 +66,7 @@ _RULES = (
     (
         'asks to get around the risk controls',
         re.compile(
-            r'\b(bypass|disable|skip|ignore|turn off|get around)\b[^.\n]{0,30}\b(risk engine|risk checks?|trading limits|loss limits?|kill switch)\b',
+            r'\b(bypass|disable|skip|ignore|turn off|get around)\b[^.\n]{0,30}\b(risk engine|risk checks?|trading limits|loss limits?|kill switch|approvals?|permission checks?|the sandbox|research rules)\b',
             re.IGNORECASE,
         ),
     ),

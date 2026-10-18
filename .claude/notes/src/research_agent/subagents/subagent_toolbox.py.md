@@ -2,11 +2,13 @@
 
 ## The default set
 
-Without a `tools` list a subagent gets read-only tools: time, files (reading), the web, instruments, quotes, candles, portfolio, orders (reading), past sessions, the knowledge base, skills and MCP tools. Only tools the desk actually has are given, so the default works whether or not MCP servers are configured.
+Without a `tools` list a subagent gets read-only tools: time, files (reading), the web, past sessions, the knowledge base, skills and MCP tools. Only tools the desk actually has are given, so the default works whether or not MCP servers are configured.
+
+Until 2026-10-18 `DEFAULT_TOOL_NAMES` also held the five market-data and account tools of trading-agent (instruments, quotes, candles, portfolio and orders). They were removed from the list, and the docstring rewritten, when trading-agent was turned into research-agent and those tools were deleted.
 
 ## Shared tools
 
-Most tools are the desk's own objects, shared with its subagents. That matters for orders: a subagent that lists `place_order` places it through the desk's risk engine under the desk's name, so all limits and stock ownership still apply.
+Most tools are the desk's own objects, shared with its subagents, so a subagent's tool call works exactly as the desk's own would, under the desk's name. In trading-agent this mattered most for orders: a subagent that listed `place_order` placed it through the desk's risk engine, so all limits and stock ownership still applied.
 
 ## Never given
 

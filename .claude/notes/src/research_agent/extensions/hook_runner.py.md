@@ -4,7 +4,7 @@ Hooks (block 28): the user's scripts, run as separate processes when events happ
 
 ## Decisions
 
-- **Folder per event.** `workspace/shared/hooks/<event>/` and each package's `hooks/<event>/`. Any event kind works as a folder name, plus two narrower names from the plan: `order_placed` (an order event with action "placed") and `risk_rejected` (a refused risk decision). The plan's other examples map to existing kinds: `desk_stopped` is a kind; `session_ended` is covered by `session_started`, whose payload names the previous session at a rollover.
+- **Folder per event.** `workspace/shared/hooks/<event>/` and each package's `hooks/<event>/`. Any event kind works as a folder name, such as `cron_result`, `session_started`, `desk_stopped` or `error`. The plan's examples map to existing kinds: `desk_stopped` is a kind; `session_ended` is covered by `session_started`, whose payload names the previous session at a rollover.
 - **Never on text pieces.** `text_delta` events are skipped, as in the journal.
 - **Isolation.** A hook gets the event as JSON on stdin with secrets masked by the same redactor as the journal, and a minimal environment (HOME, LANG, LOGNAME, PATH, USER, plus RESEARCH_AGENT_EVENT and RESEARCH_AGENT_DESK). Hooks are the user's own scripts, so they are not sandboxed, like git hooks.
 - **Cannot hurt a desk.** At most four run at once, each for at most 30 seconds; failures, timeouts and missing interpreters are logged and nothing else happens. Hook failures are deliberately not published on the event bus, because an `error` hook reacting to its own failure could loop forever.
@@ -16,4 +16,8 @@ The first version ran the hook by its path as found, relative to the project fol
 
 ## Verified on 2026-10-17
 
-With a demo package installed, its `session_started` hook ran when the gateway started, and its `risk_rejected` hook ran when the risk engine refused Claude's weekend order; both appended the event JSON to a log file.
+With a demo package installed in trading-agent, its `session_started` hook ran when the gateway started and appended the event JSON to a log file. The same test also ran a `risk_rejected` hook, a folder name that no longer exists (see History). The mechanism the test verified is unchanged in research-agent.
+
+## History
+
+Until 2026-10-18 there were two narrower folder names from the plan: `order_placed` (an order event with action "placed") and `risk_rejected` (a refused risk decision), and the 2026-10-17 test above used `risk_rejected` on the risk engine's refusal of a weekend order. Both names, and the order, risk decision and kill switch event kinds, were removed when trading-agent was turned into research-agent, so a hook folder is now named after exactly one event kind.

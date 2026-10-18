@@ -4,7 +4,7 @@ The documentation site is configured like the tradingmachine and UBI sites, with
 
 `site_url` and `repo_url` name a GitHub repository, pramodathani/research-agent, that did not exist when the site was built on 2026-10-17; they are what the published site will use once the repository exists.
 
-The two guides that code refers to by path, docs/telegram_setup.md and docs/going_live.md, stay at those paths and are placed in the Using it tab by the nav, so the doctor's messages still point at real files.
+The guide that code refers to by path, docs/telegram_setup.md, stays at that path and is placed in the Using it tab by the nav, so the doctor's messages still point at a real file. docs/going_live.md was kept at its path for the same reason while trading-agent could trade live; since live trading was removed on 2026-10-18, no code refers to it, although the nav still lists it.
 
 ## Why `navigation.instant` is off, since 2026-10-17
 

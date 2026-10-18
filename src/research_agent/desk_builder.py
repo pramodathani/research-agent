@@ -7,11 +7,9 @@ Typical usage example:
   desk = DeskBuilder(configuration, secrets, event_bus).build(desk_configuration)
 """
 
-import datetime
 import functools
 import logging
 import os
-from collections.abc import Mapping
 from pathlib import Path
 
 from research_agent.agent import agent_loop
@@ -42,13 +40,6 @@ from research_agent.memory import session_store
 from research_agent.requests import permission_gate
 from research_agent.requests import permission_grants
 from research_agent.requests import user_request_store
-from research_agent.risk import account_snapshot
-from research_agent.risk import exchange_hours
-from research_agent.risk import kill_switch
-from research_agent.risk import margin_estimator
-from research_agent.risk import risk_engine
-from research_agent.risk import risk_ledger
-from research_agent.risk import trading_limits
 from research_agent.runtime import desk_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
@@ -60,10 +51,6 @@ from research_agent.scheduling import command_job_runner
 from research_agent.scheduling import cron_job
 from research_agent.scheduling import cron_job_store
 from research_agent.scheduling import cron_scheduler
-from research_agent.scheduling import market_calendar
-from research_agent.scheduling import market_status
-from research_agent.scheduling import market_watcher
-from research_agent.scheduling import price_alert_store
 from research_agent.skills import skill_curator
 from research_agent.skills import skill_library
 from research_agent.skills import skill_usage
@@ -89,35 +76,22 @@ from research_agent.tools import browser_snapshot_tool
 from research_agent.tools import browser_tabs_tool
 from research_agent.tools import browser_type_tool
 from research_agent.tools import call_mcp_tool_tool
-from research_agent.tools import cancel_order_tool
-from research_agent.tools import cancel_price_alert_tool
 from research_agent.tools import cron_create_tool
 from research_agent.tools import cron_delete_tool
 from research_agent.tools import cron_list_tool
 from research_agent.tools import delegate_task_tool
 from research_agent.tools import edit_file_tool
-from research_agent.tools import flatten_desk_tool
-from research_agent.tools import get_candles_tool
-from research_agent.tools import get_orders_tool
-from research_agent.tools import get_portfolio_tool
-from research_agent.tools import get_quote_tool
 from research_agent.tools import get_time_tool
 from research_agent.tools import load_skill_tool
-from research_agent.tools import modify_order_tool
-from research_agent.tools import order_tool
 from research_agent.tools import path_policy
-from research_agent.tools import place_bracket_order_tool
-from research_agent.tools import place_order_tool
 from research_agent.tools import present_plan_tool
 from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import schedule_wakeup_tool
-from research_agent.tools import search_instruments_tool
 from research_agent.tools import search_knowledge_tool
 from research_agent.tools import search_sessions_tool
 from research_agent.tools import send_image_tool
 from research_agent.tools import send_message_tool
-from research_agent.tools import set_price_alert_tool
 from research_agent.tools import skill_archive_tool
 from research_agent.tools import skill_create_tool
 from research_agent.tools import skill_patch_tool
@@ -128,9 +102,6 @@ from research_agent.tools import view_image_tool
 from research_agent.tools import web_fetch_tool
 from research_agent.tools import web_search_tool
 from research_agent.tools import write_file_tool
-from research_agent.trading import broker_reader
-from research_agent.trading import desk_order_book
-from research_agent.trading import result_formatter
 from research_agent.workspace import proposal_store
 from research_agent.workspace import workspace_layout
 
@@ -162,7 +133,6 @@ class DeskBuilder:
         self._event_bus = event_bus
         self._mcp_manager = mcp_manager
         self._usage_tracker = usage_tracker
-        self._alert_stores: dict[str, price_alert_store.PriceAlertStore] = {}
         self._desk_parts: dict[str, gateway_parts.DeskParts] = {}
         self._steering_inboxes: dict[
             str, steering_inbox_module.SteeringInbox
@@ -185,16 +155,7 @@ class DeskBuilder:
             event_bus,
         )
         self._attachment_store = attachment_store.AttachmentStore(self._layout)
-        self._broker_reader = broker_reader.BrokerReader(
-            configuration.tradingmachine_environment_file
-        )
-        self._result_formatter = result_formatter.ResultFormatter()
-        self.calendar = market_calendar.MarketCalendar(
-            configuration.market_calendar_directory
-        )
-        self.hours = exchange_hours.ExchangeHours(self.calendar)
         self._schedule_parts: dict[str, tuple] = {}
-        self._order_services = self._build_order_services()
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
         self._packages = installed_packages.InstalledPackages(
             self._layout.packages_directory
@@ -206,52 +167,6 @@ class DeskBuilder:
         self._knowledge_base = knowledge_base.KnowledgeBase(
             self._layout.knowledge_directory,
             self._layout.knowledge_index_file,
-        )
-
-    def _build_order_services(self) -> order_tool.OrderServices:
-        """Builds the one risk engine and order book that every desk shares.
-
-        Returns:
-            order_tool.OrderServices: What the order tools use.
-        """
-        ledger = risk_ledger.RiskLedger(self._layout.risk_ledger_file)
-        snapshot_reader = account_snapshot.AccountSnapshotReader(
-            self._broker_reader
-        )
-        risk_settings = self._configuration.risk
-        self._kill_switch = kill_switch.KillSwitch(
-            self._broker_reader,
-            ledger,
-            self._event_bus,
-            self._configuration.mode,
-        )
-        services = risk_engine.RiskServices(
-            limits_reader=trading_limits.TradingLimitsReader(
-                self._layout.trading_rules_file
-            ),
-            snapshot_reader=snapshot_reader,
-            ledger=ledger,
-            kill_switch=self._kill_switch,
-            margin_estimator=margin_estimator.MarginEstimator(
-                risk_settings.margin_rates
-            ),
-            exchange_hours=self.hours,
-        )
-        engine = risk_engine.RiskEngine(
-            services,
-            self._event_bus,
-            datetime.timedelta(minutes=risk_settings.ownership_grace_minutes),
-        )
-        return order_tool.OrderServices(
-            reader=self._broker_reader,
-            risk_engine=engine,
-            order_book=desk_order_book.DeskOrderBook(
-                self._layout.desk_orders_file
-            ),
-            snapshot_reader=snapshot_reader,
-            ledger=ledger,
-            event_bus=self._event_bus,
-            formatter=self._result_formatter,
         )
 
     def build(
@@ -303,10 +218,6 @@ class DeskBuilder:
             desk_configuration.rollover_time,
             desk_configuration.scheduled_checks,
         )
-        alerts = price_alert_store.PriceAlertStore(
-            self._layout.alerts_file(desk_name)
-        )
-        self._alert_stores[desk_name] = alerts
         executor = self._executor(
             desk_configuration,
             checkpoints,
@@ -315,13 +226,11 @@ class DeskBuilder:
             writer,
             jobs,
             built_ins,
-            alerts,
         )
         self._desk_parts[desk_name] = gateway_parts.DeskParts(
             sessions=store,
             jobs=jobs,
             built_in_jobs=built_ins,
-            alerts=alerts,
             skills=library,
             checkpoints=checkpoints,
             tools=executor.tool_registry,
@@ -344,24 +253,20 @@ class DeskBuilder:
                 self._event_bus,
                 curator,
             )
-        _, _, _, subagents = self._schedule_parts[desk_name]
         return desk_runtime.DeskRuntime(
             desk_configuration,
             self._event_bus,
             runner,
-            self._configuration.mode,
             executor.tool_registry,
             keeper,
             library,
             self._usage_tracker,
-            market_status.MarketStatus(self.calendar, self.hours),
             self._steering_inboxes[desk_name],
             slash_commands.CommandParts(
                 subagent_library=self._subagent_library,
                 journal_reader=journal_reader.JournalReader(
                     self._layout.desk_directory(desk_name) / 'journal'
                 ),
-                subagent_runner=subagents,
             ),
         )
 
@@ -381,40 +286,10 @@ class DeskBuilder:
         """
         return gateway_parts.SharedParts(
             layout=self._layout,
-            reader=self._broker_reader,
-            snapshot_reader=self._order_services.snapshot_reader,
-            risk_engine=self._order_services.risk_engine,
-            ledger=self._order_services.ledger,
-            kill_switch=self._kill_switch,
-            order_book=self._order_services.order_book,
             proposals=self._proposal_store,
             subagents=self._subagent_library,
             packages=self._packages,
-            calendar=self.calendar,
             attachments=self._attachment_store,
-        )
-
-    def market_watcher(
-        self,
-        desks: Mapping[str, desk_runtime.DeskRuntime],
-    ) -> market_watcher.MarketWatcher:
-        """The market watcher over the desks build() made.
-
-        Args:
-            desks (Mapping[str, desk_runtime.DeskRuntime]): The desks, keyed by name.
-
-        Returns:
-            market_watcher.MarketWatcher: The watcher, sharing the desks' order book, risk engine and alert stores.
-        """
-        return market_watcher.MarketWatcher(
-            desks,
-            self._alert_stores,
-            self._order_services.order_book,
-            self._broker_reader,
-            self._order_services.risk_engine,
-            self.hours,
-            self._event_bus,
-            self._layout.market_watcher_state_file,
         )
 
     def desk_schedule(
@@ -561,7 +436,6 @@ class DeskBuilder:
         writer: skill_writer.SkillWriter,
         jobs: cron_job_store.CronJobStore,
         built_ins: list[cron_job.CronJob],
-        alerts: price_alert_store.PriceAlertStore,
     ) -> tool_call_executor.ToolCallExecutor:
         """Builds the desk's tools and the executor that runs them.
 
@@ -573,7 +447,6 @@ class DeskBuilder:
             writer (skill_writer.SkillWriter): Changes the desk's own skills.
             jobs (cron_job_store.CronJobStore): The desk's scheduled jobs.
             built_ins (list[cron_job.CronJob]): The desk's heartbeat and rollover jobs.
-            alerts (price_alert_store.PriceAlertStore): The desk's price alerts.
 
         Returns:
             tool_call_executor.ToolCallExecutor: The executor.
@@ -620,17 +493,10 @@ class DeskBuilder:
             ),
             load_skill_tool.LoadSkillTool(library),
             search_knowledge_tool.SearchKnowledgeTool(self._knowledge_base),
-            cron_create_tool.CronCreateTool(jobs, self.calendar, self.hours),
-            cron_list_tool.CronListTool(
-                jobs,
-                built_ins,
-                self.calendar,
-                self.hours,
-            ),
+            cron_create_tool.CronCreateTool(jobs),
+            cron_list_tool.CronListTool(jobs, built_ins),
             cron_delete_tool.CronDeleteTool(jobs),
             schedule_wakeup_tool.ScheduleWakeupTool(jobs),
-            set_price_alert_tool.SetPriceAlertTool(self._broker_reader, alerts),
-            cancel_price_alert_tool.CancelPriceAlertTool(alerts),
             send_message_tool.SendMessageTool(
                 self._event_bus,
                 desk_configuration.name,
@@ -663,51 +529,6 @@ class DeskBuilder:
             ),
             browser_back_tool.BrowserBackTool(browser),
             browser_tabs_tool.BrowserTabsTool(browser),
-            search_instruments_tool.SearchInstrumentsTool(
-                self._broker_reader,
-                self._result_formatter,
-            ),
-            get_quote_tool.GetQuoteTool(
-                self._broker_reader,
-                self._result_formatter,
-            ),
-            get_candles_tool.GetCandlesTool(
-                self._broker_reader,
-                self._result_formatter,
-            ),
-            get_portfolio_tool.GetPortfolioTool(
-                self._broker_reader,
-                self._result_formatter,
-            ),
-            get_orders_tool.GetOrdersTool(
-                self._broker_reader,
-                self._result_formatter,
-            ),
-            place_order_tool.PlaceOrderTool(
-                self._order_services,
-                desk_configuration.name,
-                self._configuration.mode,
-            ),
-            place_bracket_order_tool.PlaceBracketOrderTool(
-                self._order_services,
-                desk_configuration.name,
-                self._configuration.mode,
-            ),
-            modify_order_tool.ModifyOrderTool(
-                self._order_services,
-                desk_configuration.name,
-                self._configuration.mode,
-            ),
-            cancel_order_tool.CancelOrderTool(
-                self._order_services,
-                desk_configuration.name,
-                self._configuration.mode,
-            ),
-            flatten_desk_tool.FlattenDeskTool(
-                self._order_services,
-                desk_configuration.name,
-                self._configuration.mode,
-            ),
         ]
         if self._mcp_manager is not None and self._mcp_manager.connections:
             tools.append(tool_search_tool.ToolSearchTool(self._mcp_manager))
@@ -776,7 +597,6 @@ class DeskBuilder:
         )
         return subagent_runner.SubagentRunner(
             desk_configuration.name,
-            self._configuration.mode,
             self._subagent_library,
             toolbox,
             functools.partial(self.backend_runner, desk_configuration),
@@ -906,7 +726,6 @@ class DeskBuilder:
         return prompt_builder.PromptBuilder(
             self._layout,
             desk_configuration.name,
-            self._configuration.mode,
             self._skill_libraries.get(desk_configuration.name),
             self._mcp_manager,
             self._subagent_library,

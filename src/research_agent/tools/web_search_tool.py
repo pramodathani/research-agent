@@ -4,7 +4,7 @@ SearXNG asks several search engines at once and merges their answers, so one eng
 
 Typical usage example:
 
-  tool = WebSearchTool('http://127.0.0.1:4001', result_limit=8)
+  tool = WebSearchTool('http://127.0.0.1:5001', result_limit=8)
 """
 
 from typing import Any, Literal

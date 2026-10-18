@@ -176,9 +176,9 @@ class _Setup:
         self.behaviours = {}
         toolbox = subagent_toolbox.SubagentToolbox(
             [
-                _NamedTool('get_quote'),
+                _NamedTool('search_knowledge'),
                 _NamedTool('web_search'),
-                _NamedTool('place_order'),
+                _NamedTool('add_note'),
                 _NamedTool('browser_open'),
             ],
             self._bash_session,
@@ -199,7 +199,6 @@ class _Setup:
         }
         self.runner = subagent_runner.SubagentRunner(
             'main',
-            'dry_run',
             subagent_library.SubagentLibrary(self.agents),
             toolbox,
             self._make_runner,
@@ -354,7 +353,7 @@ class TestSubagentToolbox:
     """Subagents get safe tools by default and never delegate or browse."""
 
     def test_default_set_and_explicit_list(self, tmp_path: Path) -> None:
-        """No list gives the read-only tools the desk has; a list may add orders but never delegate or browser tools.
+        """No list gives the read-only tools the desk has; a list may add other desk tools but never delegate or browser tools.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -367,20 +366,20 @@ class TestSubagentToolbox:
         )
         assert default.registry.tool_names == [
             'web_search',
-            'get_quote',
+            'search_knowledge',
         ]
         assert default.bash_session is None
         explicit = toolbox.prepare(
             parser.parse(
                 _write_agent(
                     tmp_path / 'a',
-                    'trader',
-                    'tools: place_order, delegate_task, browser_open, bash_run, bash_check, mystery\n',
+                    'note_taker',
+                    'tools: add_note, delegate_task, browser_open, bash_run, bash_check, mystery\n',
                 )
             )
         )
         assert explicit.registry.tool_names == [
-            'place_order',
+            'add_note',
             'bash_run',
             'bash_check',
         ]
@@ -419,8 +418,8 @@ class TestSubagentRunner:
         reports = asyncio.run(
             setup.runner.run_all(
                 [
-                    subagent_runner.SubagentTask('reader', 'INFY news'),
-                    subagent_runner.SubagentTask('reviewer', 'Check the trade'),
+                    subagent_runner.SubagentTask('reader', 'momentum papers'),
+                    subagent_runner.SubagentTask('reviewer', 'Check it'),
                     subagent_runner.SubagentTask('crasher', 'Anything'),
                     subagent_runner.SubagentTask('nobody', 'Anything'),
                 ]
@@ -432,7 +431,7 @@ class TestSubagentRunner:
             'failed',
             'unknown subagent',
         ]
-        assert reports[0].text == 'claude:opus reports on: INFY news'
+        assert reports[0].text == 'claude:opus reports on: momentum papers'
         assert reports[0].backend_name == 'claude'
         assert 'boom' in reports[2].text
         assert 'crasher, reader, reviewer' in reports[3].text
@@ -505,10 +504,10 @@ class TestDelegateTaskTool:
                 delegate_task_tool.DelegateTaskArguments(
                     tasks=[
                         delegate_task_tool.DelegatedTask(
-                            subagent='reader', task='INFY'
+                            subagent='reader', task='momentum'
                         ),
                         delegate_task_tool.DelegatedTask(
-                            subagent='broken', task='TCS'
+                            subagent='broken', task='value'
                         ),
                     ],
                 )
@@ -523,7 +522,7 @@ class TestDelegateTaskTool:
                 delegate_task_tool.DelegateTaskArguments(
                     tasks=[
                         delegate_task_tool.DelegatedTask(
-                            subagent='broken', task='TCS'
+                            subagent='broken', task='value'
                         ),
                     ],
                 )

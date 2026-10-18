@@ -6,6 +6,8 @@ A check that crashes is reported as failed rather than stopping the report, beca
 
 The exit status is 1 when any check failed, so the doctor can be used in scripts and before starting the service.
 
-## preflight (milestone 21)
+## History
 
-`research-agent preflight` is the doctor with `going_live=True`: every ordinary check, then the service, desk limits, dry-run order, stock-sharing, Telegram pairing and trading mode checks, and a verdict line. It is the same code path as doctor, so the two never disagree about the basics.
+Milestone 21 added `research-agent preflight`, which was the doctor with `going_live=True`: every ordinary check, then the service, desk loss limits, dry-run order, stock-sharing, Telegram pairing and trading mode checks, and a verdict line saying whether research-agent was ready to trade live.
+
+On 2026-10-18, when trading-agent was turned into research-agent, `preflight`, the `going_live` flag and the verdict were removed, together with the UBI, trading limits, market calendar, desk loss limits, dry-run order, ownership conflict and trading mode checks. The two going-live checks that still make sense without trading, the Telegram pairing check and the systemd service check, now run in every `doctor` run.

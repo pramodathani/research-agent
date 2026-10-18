@@ -44,7 +44,7 @@ class _StandInSkillLibrary:
             list[_StandInSkill]: One skill, and one that shares a built-in command's name.
         """
         return [
-            _StandInSkill('opening-range', 'Trade the first range.'),
+            _StandInSkill('literature-review', 'Survey the published work.'),
             _StandInSkill('status', 'Shadows /status.'),
         ]
 
@@ -56,7 +56,6 @@ class TestCommandCatalogue:
         """Usable skills are listed after the commands, except one that a command shadows."""
         commands = slash_commands.SlashCommands(
             None,
-            'dry_run',
             skill_library=_StandInSkillLibrary(),
         )
 
@@ -67,13 +66,13 @@ class TestCommandCatalogue:
             if entry['kind'] == 'skill':
                 skills.append(entry['name'])
         assert skills == [
-            '/opening-range',
+            '/literature-review',
         ]
         assert catalogue[0]['name'] == '/status'
 
     def test_help_still_lists_every_line(self) -> None:
         """/help prints each catalogue line with its usage padded to 20 characters."""
-        commands = slash_commands.SlashCommands(None, 'dry_run')
+        commands = slash_commands.SlashCommands(None)
 
         help_text = asyncio.run(commands.handle('/help'))
 

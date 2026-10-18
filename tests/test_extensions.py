@@ -237,43 +237,43 @@ class TestKnowledgeBase:
 class TestHookRunner:
     """Hooks start for matching events, receive the event, and fail quietly."""
 
-    def test_matching_programs_include_the_narrow_names(
+    def test_matching_programs_are_found_by_the_event_kind(
         self, tmp_path: Path
     ) -> None:
-        """order_placed and the kind both match; a non-executable file does not.
+        """An executable file in the folder named after the event's kind matches; a non-executable file and other kinds do not.
 
         Args:
             tmp_path (Path): A scratch folder.
         """
         hooks = tmp_path / 'hooks'
-        _write_executable(hooks / 'order' / 'all.sh', '#!/bin/sh\n')
-        _write_executable(hooks / 'order_placed' / 'placed.sh', '#!/bin/sh\n')
-        (hooks / 'order_placed' / 'notes.txt').write_text(
+        _write_executable(hooks / 'cron_result' / 'all.sh', '#!/bin/sh\n')
+        _write_executable(hooks / 'cron_result' / 'notify.sh', '#!/bin/sh\n')
+        (hooks / 'cron_result' / 'notes.txt').write_text(
             'not a hook', encoding='utf-8'
         )
         runner = hook_runner.HookRunner(event_bus_module.EventBus(), hooks)
-        placed = event_module.Event.now(
-            event_module.EventKind.ORDER,
+        finished = event_module.Event.now(
+            event_module.EventKind.CRON_RESULT,
             'main',
             {
-                'action': 'placed',
+                'job': 'morning-papers',
             },
         )
         names = [
-            (name, path.name) for name, path in runner.programs_for(placed)
+            (name, path.name) for name, path in runner.programs_for(finished)
         ]
         assert names == [
-            ('order', 'all.sh'),
-            ('order_placed', 'placed.sh'),
+            ('cron_result', 'all.sh'),
+            ('cron_result', 'notify.sh'),
         ]
-        refused = event_module.Event.now(
-            event_module.EventKind.RISK_DECISION,
+        failed = event_module.Event.now(
+            event_module.EventKind.ERROR,
             'main',
             {
-                'approved': False,
+                'message': 'backend down',
             },
         )
-        assert runner.programs_for(refused) == []
+        assert runner.programs_for(failed) == []
 
     def test_hook_gets_masked_json_and_a_clean_environment(
         self,
@@ -290,11 +290,11 @@ class TestHookRunner:
         monkeypatch.chdir(tmp_path)
         output = tmp_path / 'seen.txt'
         script = _write_executable(
-            Path('hooks') / 'kill_switch' / 'record.sh',
+            Path('hooks') / 'error' / 'record.sh',
             f'#!/bin/sh\ncat > {output}\necho >> {output}\necho "event=$RESEARCH_AGENT_EVENT desk=$RESEARCH_AGENT_DESK secret=$GATEWAY_SECRET" >> {output}\n',
         )
         failing = _write_executable(
-            Path('hooks') / 'kill_switch' / 'fail.sh',
+            Path('hooks') / 'error' / 'fail.sh',
             '#!/bin/sh\nexit 3\n',
         )
         runner = hook_runner.HookRunner(
@@ -307,25 +307,25 @@ class TestHookRunner:
             ),
         )
         published = event_module.Event.now(
-            event_module.EventKind.KILL_SWITCH,
+            event_module.EventKind.ERROR,
             'main',
             {
-                'reason': 'loss limit',
+                'reason': 'search service unreachable',
                 'note': 'token-1234567890',
             },
         )
 
         async def scenario() -> None:
             """Runs both hooks."""
-            await runner._run_hook('kill_switch', failing, published)
-            await runner._run_hook('kill_switch', script, published)
+            await runner._run_hook('error', failing, published)
+            await runner._run_hook('error', script, published)
 
         asyncio.run(scenario())
         seen = output.read_text(encoding='utf-8').splitlines()
         data = json.loads(seen[0])
-        assert data['payload']['reason'] == 'loss limit'
+        assert data['payload']['reason'] == 'search service unreachable'
         assert 'token-1234567890' not in seen[0]
-        assert seen[1] == 'event=kill_switch desk=main secret='
+        assert seen[1] == 'event=error desk=main secret='
 
 
 class TestPackages:
@@ -363,12 +363,12 @@ class TestPackages:
             encoding='utf-8',
         )
         _write_executable(
-            folder / 'hooks' / 'order_placed' / 'notify.sh', '#!/bin/sh\n'
+            folder / 'hooks' / 'cron_result' / 'notify.sh', '#!/bin/sh\n'
         )
-        (folder / 'hooks' / 'order_placed' / 'broken.sh').write_text(
+        (folder / 'hooks' / 'cron_result' / 'broken.sh').write_text(
             '#!/bin/sh\n'
         )
-        os.chmod(folder / 'hooks' / 'order_placed' / 'broken.sh', 0o644)
+        os.chmod(folder / 'hooks' / 'cron_result' / 'broken.sh', 0o644)
         return folder
 
     def test_install_list_use_and_remove(self, tmp_path: Path) -> None:
@@ -384,10 +384,10 @@ class TestPackages:
         )
         assert report.summary.name == 'news-pack'
         assert report.summary.describe() == (
-            '1 skills (headline-scan); MCP servers: news, shared-name; hooks for: order_placed'
+            '1 skills (headline-scan); MCP servers: news, shared-name; hooks for: cron_result'
         )
         assert report.warnings == (
-            'hooks/order_placed/broken.sh is not executable, so it will never run.',
+            'hooks/cron_result/broken.sh is not executable, so it will never run.',
         )
         library = skill_library.SkillLibrary(
             tmp_path / 'installed',

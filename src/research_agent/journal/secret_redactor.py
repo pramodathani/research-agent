@@ -49,13 +49,13 @@ class SecretRedactor:
     def from_files(
         cls,
         secrets: secrets_module.Secrets,
-        tradingmachine_environment_file: Path,
+        tradingmachine_environment_file: Path | None,
     ) -> Self:
         """Builds a redactor that knows the agent's secrets and tradingmachine's.
 
         Args:
             secrets (secrets_module.Secrets): The agent's own secrets.
-            tradingmachine_environment_file (Path): tradingmachine's `.env`; its values whose names contain PASSWORD, SECRET, TOKEN or KEY are masked.
+            tradingmachine_environment_file (Path | None): tradingmachine's `.env`, or None; its values whose names contain PASSWORD, SECRET, TOKEN or KEY are masked.
 
         Returns:
             SecretRedactor: The redactor.
@@ -67,7 +67,10 @@ class SecretRedactor:
             secrets.webhook_token,
             secrets.telegram_bot_token,
         ]
-        if tradingmachine_environment_file.is_file():
+        if (
+            tradingmachine_environment_file is not None
+            and tradingmachine_environment_file.is_file()
+        ):
             for name, value in dotenv.dotenv_values(
                 tradingmachine_environment_file
             ).items():

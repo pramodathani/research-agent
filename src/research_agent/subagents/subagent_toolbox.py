@@ -2,8 +2,8 @@
 
 A subagent gets tools from its desk:
 
-- Without a `tools` list, a safe read-only set: market data, the web, the knowledge base, past sessions, skills and MCP tools.
-- With a list, exactly the tools named. Order tools are given only this way, and they still go through the desk's risk engine under the desk's name.
+- Without a `tools` list, a safe read-only set: the time, reading files, the web, the knowledge base, past sessions, skills and MCP tools.
+- With a list, exactly the tools named. Tools that change things, such as the bash and file-writing tools, are given only this way, and a tool that needs the user's permission still asks for it under the desk's name.
 - The bash tools get a fresh bash session for each task, in the desk's sandbox, so tasks running side by side never type into the same shell.
 - delegate_task is never given, so a subagent cannot start subagents. The browser tools are never given, because each desk has one Chrome profile, which two tasks cannot drive at once.
 
@@ -30,11 +30,6 @@ DEFAULT_TOOL_NAMES = (
     'read_file',
     'web_search',
     'web_fetch',
-    'search_instruments',
-    'get_quote',
-    'get_candles',
-    'get_portfolio',
-    'get_orders',
     'search_sessions',
     'search_knowledge',
     'load_skill',

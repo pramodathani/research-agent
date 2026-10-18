@@ -2,7 +2,7 @@
 
 Typical usage example:
 
-  result = SearxngCheck('http://127.0.0.1:4001').run()
+  result = SearxngCheck('http://127.0.0.1:5001').run()
 """
 
 import httpx

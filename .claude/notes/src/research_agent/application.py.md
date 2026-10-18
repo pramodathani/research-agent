@@ -32,9 +32,9 @@ From milestone 8 the application builds the secret redactor and the trade journa
 
 `serve` builds a `CronScheduler` over every desk's schedule and runs it as a fifth background worker.
 
-## Watcher, webhooks and usage (milestone 15, part 2)
+## Webhooks and usage (milestone 15, part 2)
 
-`serve` creates the usage tracker before the desks, runs it, the market watcher and the scheduler as background workers, and gives the gateway the webhook token. The skill-usage tracker's variable was renamed `skill_uses` to keep the two trackers apart.
+`serve` creates the usage tracker before the desks, runs it and the scheduler as background workers, and gives the gateway the webhook token. The skill-usage tracker's variable was renamed `skill_uses` to keep the two trackers apart.
 
 ## The API's route groups (milestone 17)
 
@@ -47,3 +47,7 @@ From milestone 8 the application builds the secret redactor and the trade journa
 ## Attachments, since 2026-10-17
 
 `_route_groups` adds `AttachmentRoutes` and gives `DeskRoutes` the attachment store; `_telegram_channel` gives the channel the same store.
+
+## History
+
+On 2026-10-18, when trading-agent was turned into research-agent, the `preflight` command, the market watcher worker, the account routes and every use of the trading `mode` were removed. The scheduler is no longer given the market calendar and exchange hours, and the Telegram commands are no longer given the shared parts. Milestone 15 part 2 had run the market watcher as a background worker beside the usage tracker and the scheduler.

@@ -33,15 +33,15 @@ class GatewayConfiguration(pydantic.BaseModel):
 
 
 class DeskConfiguration(pydantic.BaseModel):
-    """One trading desk, which is one independent agent.
+    """One desk, which is one independent agent.
 
     Attributes:
-        name: The desk's name, used in folder names, order tags and the web interface.
+        name: The desk's name, used in folder names and the web interface.
         enabled: Whether the desk starts with the gateway.
         backend_order: The backends the desk may use, most preferred first, by their names in [backends].
-        heartbeat_minutes: Minutes between heartbeats while NSE equities trade, or None for no heartbeat; each heartbeat is a model turn.
-        rollover_time: The India time on trading days, as HH:MM, when the desk's session rolls over with a summary.
-        scheduled_checks: India times on trading days, as HH:MM, when the desk is woken to do what its Persona.md says for that time of day.
+        heartbeat_minutes: Minutes between heartbeats, or None for no heartbeat; each heartbeat is a model turn.
+        rollover_time: The India time each day, as HH:MM, when the desk's session rolls over with a summary.
+        scheduled_checks: India times each day, as HH:MM, when the desk is woken to do what its Persona.md says for that time of day.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -51,7 +51,7 @@ class DeskConfiguration(pydantic.BaseModel):
     backend_order: list[str] = []
     heartbeat_minutes: int | None = pydantic.Field(default=None, ge=1, le=240)
     rollover_time: str = pydantic.Field(
-        default='15:45',
+        default='23:30',
         pattern=r'^([01][0-9]|2[0-3]):[0-5][0-9]$',
     )
     scheduled_checks: list[
@@ -151,46 +151,10 @@ class WebConfiguration(pydantic.BaseModel):
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
-    searxng_base_url: str = 'http://127.0.0.1:4001'
+    searxng_base_url: str = 'http://127.0.0.1:5001'
     search_result_limit: int = pydantic.Field(default=8, gt=0, le=30)
     fetch_timeout_seconds: float = pydantic.Field(default=20.0, gt=0)
     maximum_page_characters: int = pydantic.Field(default=15000, gt=0)
-
-
-class MarginRatesConfiguration(pydantic.BaseModel):
-    """The rates used to estimate the margin an order blocks.
-
-    The defaults are the deliberately high segment-wide rates UBI's broker selector uses.
-
-    Attributes:
-        intraday_rate: The share of an intraday (mis) cash order's value blocked as margin.
-        index_derivative_rate: The share of an index future's value, or of a sold index option's, blocked as margin.
-        stock_derivative_rate: The same for stock futures and options.
-        commodity_derivative_rate: The same for commodity futures and options.
-        currency_derivative_rate: The same for currency futures and options.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    intraday_rate: float = pydantic.Field(default=0.20, gt=0, le=1)
-    index_derivative_rate: float = pydantic.Field(default=0.15, gt=0, le=1)
-    stock_derivative_rate: float = pydantic.Field(default=0.40, gt=0, le=1)
-    commodity_derivative_rate: float = pydantic.Field(default=0.47, gt=0, le=1)
-    currency_derivative_rate: float = pydantic.Field(default=0.10, gt=0, le=1)
-
-
-class RiskConfiguration(pydantic.BaseModel):
-    """How the risk engine works, apart from the limits in TradingRules.md.
-
-    Attributes:
-        ownership_grace_minutes: How long a desk keeps its claim on an instrument it ordered but does not yet hold, before the claim lapses.
-        margin_rates: The rates used to estimate an order's margin.
-    """
-
-    model_config = pydantic.ConfigDict(extra='forbid')
-
-    ownership_grace_minutes: float = pydantic.Field(default=30.0, gt=0)
-    margin_rates: MarginRatesConfiguration = MarginRatesConfiguration()
 
 
 class SkillsConfiguration(pydantic.BaseModel):
@@ -290,27 +254,19 @@ class BackendConfiguration(pydantic.BaseModel):
 
 
 TELEGRAM_NOTIFICATIONS = (
-    'fills',
-    'rejections',
     'model_switches',
     'job_results',
     'desk_reports',
     'messages',
-    'alerts',
-    'halts',
     'errors',
     'daily_summaries',
 )
 
 PUSH_NOTIFICATIONS = (
-    'fills',
-    'rejections',
     'model_switches',
     'job_results',
     'desk_reports',
     'messages',
-    'alerts',
-    'halts',
     'errors',
     'requests',
 )
@@ -320,7 +276,7 @@ class ApprovalConfiguration(pydantic.BaseModel):
     """Which of the desks' actions wait for the user's permission.
 
     Attributes:
-        tools: The tools whose every call by a desk or subagent waits for the user's permission, such as "flatten_desk"; empty for none.
+        tools: The tools whose every call by a desk or subagent waits for the user's permission; empty for none.
         expiry_minutes: How long a permission request stays open before it lapses and the action is not run.
     """
 
@@ -336,7 +292,7 @@ class TelegramConfiguration(pydantic.BaseModel):
     Attributes:
         enabled: Whether the gateway talks to Telegram; it also needs RESEARCH_AGENT_TELEGRAM_BOT_TOKEN in .env.
         default_desk: The desk a paired chat talks to until it chooses another with /desk; when left out, the first desk in the configuration.
-        notifications: What is pushed to every paired chat without being asked: fills, rejections, model_switches, job_results, desk_reports, messages, alerts, halts, errors and daily_summaries.
+        notifications: What is pushed to every paired chat without being asked: model_switches, job_results, desk_reports, messages, errors and daily_summaries.
         poll_seconds: How long one long-poll request to Telegram waits for new messages before asking again.
     """
 
@@ -376,7 +332,7 @@ class PushConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway sends notifications; it also needs RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE in .env.
-        notifications: What is pushed to every registered phone: fills, rejections, model_switches, job_results, desk_reports, messages, alerts, halts, errors and requests (permissions, questions and plans waiting for the user).
+        notifications: What is pushed to every registered phone: model_switches, job_results, desk_reports, messages, errors and requests (permissions, questions and plans waiting for the user).
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -412,11 +368,9 @@ class AgentConfiguration(pydantic.BaseModel):
     """Everything in research_agent.toml.
 
     Attributes:
-        mode: "dry_run" sends every order to UBI as a dry run, and "live" sends real orders.
         workspace_directory: The folder holding the desks' files, memory and journals.
-        tradingmachine_environment_file: The .env file that tradingmachine reads its UBI and MongoDB settings from.
+        tradingmachine_environment_file: The .env file that tradingmachine reads its UBI and database settings from, whose secrets are masked in the journal, or None.
         mcp_servers_file: The JSON file listing the MCP servers every desk can use.
-        market_calendar_directory: UBI's folder of yearly exchange calendars, or None to know weekends only.
         gateway: Where the web server listens.
         desks: The desks to run.
         backends: The model backends, keyed by the name desks refer to them by.
@@ -424,7 +378,6 @@ class AgentConfiguration(pydantic.BaseModel):
         sandbox: How the bash terminal's sandbox is built.
         web: Where web search goes and how pages are fetched.
         browser: How each desk's Chrome browser runs.
-        risk: How the risk engine works, apart from the limits in TradingRules.md.
         skills: How the desks' skills are kept.
         telegram: The Telegram channel.
         push: Push notifications to the Android app.
@@ -433,11 +386,9 @@ class AgentConfiguration(pydantic.BaseModel):
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
-    mode: Literal['dry_run', 'live'] = 'dry_run'
     workspace_directory: Path = Path('workspace')
-    tradingmachine_environment_file: Path
+    tradingmachine_environment_file: Path | None = None
     mcp_servers_file: Path = Path('mcp_servers.json')
-    market_calendar_directory: Path | None = None
     gateway: GatewayConfiguration = GatewayConfiguration()
     desks: list[DeskConfiguration] = pydantic.Field(min_length=1)
     backends: dict[str, BackendConfiguration] = {}
@@ -445,7 +396,6 @@ class AgentConfiguration(pydantic.BaseModel):
     sandbox: SandboxConfiguration = SandboxConfiguration()
     web: WebConfiguration = WebConfiguration()
     browser: BrowserConfiguration = BrowserConfiguration()
-    risk: RiskConfiguration = RiskConfiguration()
     skills: SkillsConfiguration = SkillsConfiguration()
     telegram: TelegramConfiguration = TelegramConfiguration()
     push: PushConfiguration = PushConfiguration()

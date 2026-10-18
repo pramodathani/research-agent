@@ -1,17 +1,17 @@
 """One scheduled job of a desk, and when it next runs.
 
-A job either repeats on a five-field cron schedule in India time ("45 15 * * 1-5" is 15:45 on weekdays) or runs once at a given moment. Two options narrow a repeating schedule: trading_days_only skips weekends and exchange holidays, and market_hours_only keeps only the times when NSE equities are open.
+A job either repeats on a five-field cron schedule in India time ("45 15 * * 1-5" is 15:45 on weekdays) or runs once at a given moment.
 
 There are three kinds of job:
 
 - an agent job gives the desk a message, as if the user had sent it; with a subagent target, a subagent does the task instead and its report is published;
 - a command job runs a shell command in the desk's sandbox, with no model;
-- the built-in jobs, the heartbeat and the after-close rollover, come from research_agent.toml rather than from the jobs file.
+- the built-in jobs, the heartbeat and the daily rollover, come from research_agent.toml rather than from the jobs file.
 
 Typical usage example:
 
   job = CronJob.repeating('Morning check', '0 9 * * 1-5', 'Review overnight news', created_by='user')
-  moment = job.next_run_after(now, calendar, hours)
+  moment = job.next_run_after(now)
 """
 
 import dataclasses
@@ -22,11 +22,7 @@ from typing import Any, Self
 
 import croniter
 
-from research_agent.risk import exchange_hours as exchange_hours_module
-from research_agent.scheduling import market_calendar as market_calendar_module
-
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
-_MOST_CANDIDATES = 2000
 AGENT = 'agent'
 COMMAND = 'command'
 DESK_TARGET = 'desk'
@@ -49,8 +45,6 @@ class CronJob:
         run_at: The moment of a one-off job, or None for a repeating one.
         text: For an agent job, the message for the desk or the subagent's task; for a command job, the command.
         target: "desk", or "subagent:<name>" for an agent job a subagent does.
-        trading_days_only: Whether to skip weekends and exchange holidays.
-        market_hours_only: Whether to run only while NSE equities trade.
         deliver_url: An address to POST the result to, or None.
         created_by: "user", "desk" or "built-in".
         created_at: When the job was created, as an ISO 8601 string.
@@ -64,8 +58,6 @@ class CronJob:
     run_at: str | None
     text: str
     target: str = DESK_TARGET
-    trading_days_only: bool = True
-    market_hours_only: bool = False
     deliver_url: str | None = None
     created_by: str = 'user'
     created_at: str = ''
@@ -169,18 +161,14 @@ class CronJob:
     def next_run_after(
         self,
         moment: datetime.datetime,
-        calendar: market_calendar_module.MarketCalendar,
-        hours: exchange_hours_module.ExchangeHours,
     ) -> datetime.datetime | None:
         """The first moment after the given one when the job runs.
 
         Args:
             moment (datetime.datetime): The moment to count from, not included.
-            calendar (market_calendar_module.MarketCalendar): Decides trading days.
-            hours (exchange_hours_module.ExchangeHours): Decides market hours.
 
         Returns:
-            datetime.datetime | None: The next run in India time, or None when a one-off job's time has passed or no allowed time is found.
+            datetime.datetime | None: The next run in India time, or None when a one-off job's time has passed.
         """
         if self.run_at is not None:
             run_moment = self.run_moment()
@@ -188,27 +176,19 @@ class CronJob:
                 return run_moment
             return None
         candidates = croniter.croniter(self.schedule, moment.astimezone(_INDIA))
-        for _ in range(_MOST_CANDIDATES):
-            candidate = candidates.get_next(datetime.datetime)
-            if self._allowed(candidate, calendar, hours):
-                return candidate
-        return None
+        return candidates.get_next(datetime.datetime)
 
     def previous_run_before(
         self,
         moment: datetime.datetime,
-        calendar: market_calendar_module.MarketCalendar,
-        hours: exchange_hours_module.ExchangeHours,
     ) -> datetime.datetime | None:
         """The last moment before the given one when the job should have run.
 
         Args:
             moment (datetime.datetime): The moment to count back from.
-            calendar (market_calendar_module.MarketCalendar): Decides trading days.
-            hours (exchange_hours_module.ExchangeHours): Decides market hours.
 
         Returns:
-            datetime.datetime | None: The previous run in India time, or None for a one-off job still to come or when none is found.
+            datetime.datetime | None: The previous run in India time, or None for a one-off job still to come.
         """
         if self.run_at is not None:
             run_moment = self.run_moment()
@@ -216,17 +196,13 @@ class CronJob:
                 return run_moment
             return None
         candidates = croniter.croniter(self.schedule, moment.astimezone(_INDIA))
-        for _ in range(_MOST_CANDIDATES):
-            candidate = candidates.get_prev(datetime.datetime)
-            if self._allowed(candidate, calendar, hours):
-                return candidate
-        return None
+        return candidates.get_prev(datetime.datetime)
 
     def describe(self) -> str:
         """The job in one line, for lists.
 
         Returns:
-            str: Such as "Morning check (agent, 0 9 * * 1-5, trading days only)".
+            str: Such as "Morning check (agent, 0 9 * * 1-5)".
         """
         when = (
             self.schedule
@@ -234,10 +210,6 @@ class CronJob:
             else f'once at {self.run_at}'
         )
         options = []
-        if self.trading_days_only and self.schedule is not None:
-            options.append('trading days only')
-        if self.market_hours_only:
-            options.append('market hours only')
         if self.target != DESK_TARGET:
             options.append(self.target)
         if self.deliver_url:
@@ -246,30 +218,3 @@ class CronJob:
         if options:
             suffix = ', ' + ', '.join(options)
         return f'{self.name} ({self.kind}, {when}{suffix})'
-
-    def _allowed(
-        self,
-        candidate: datetime.datetime,
-        calendar: market_calendar_module.MarketCalendar,
-        hours: exchange_hours_module.ExchangeHours,
-    ) -> bool:
-        """Says whether a schedule's candidate time passes the job's options.
-
-        Args:
-            candidate (datetime.datetime): A time from the cron schedule.
-            calendar (market_calendar_module.MarketCalendar): Decides trading days.
-            hours (exchange_hours_module.ExchangeHours): Decides market hours.
-
-        Returns:
-            bool: True when the job may run then.
-        """
-        if self.trading_days_only and not calendar.is_trading_day(
-            candidate.date()
-        ):
-            return False
-        if self.market_hours_only:
-            is_open, _ = hours.is_open(
-                'nse', 'nse_equities', candidate, 'exchange_hours'
-            )
-            return is_open
-        return True

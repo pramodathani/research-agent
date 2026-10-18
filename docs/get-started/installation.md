@@ -48,7 +48,7 @@ Without the key, the desks skip DeepSeek and fall back from Claude straight to Q
 
 ## Web search
 
-The `web_search` tool asks a local SearXNG server, which `docker-compose.yml` starts on port 4001:
+The `web_search` tool asks a local SearXNG server, which `docker-compose.yml` starts on port 5001:
 
 ```bash
 docker compose up -d

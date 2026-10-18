@@ -506,7 +506,7 @@ class TestSkillInvocation:
         self,
         tmp_path: Path,
     ) -> None:
-        """/breakout NIFTY asks the model to follow it; /status stays a command.
+        """/breakout momentum studies asks the model to follow it; /status stays a command.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -514,11 +514,11 @@ class TestSkillInvocation:
         skills = _Skills(tmp_path)
         _write_skill(skills.installed, 'breakout')
         _write_skill(skills.installed, 'status')
-        commands = slash_commands.SlashCommands(None, 'dry_run', skills.library)
-        request = commands.skill_request('/breakout NIFTY')
+        commands = slash_commands.SlashCommands(None, skills.library)
+        request = commands.skill_request('/breakout momentum studies')
         assert request == (
             '[The user invoked your skill breakout with /breakout. Load it with load_skill and follow it.]\n'
-            'NIFTY'
+            'momentum studies'
         )
         assert commands.skill_request('/status') is None
         assert commands.skill_request('/unknown') is None

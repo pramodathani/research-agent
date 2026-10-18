@@ -8,7 +8,6 @@ Typical usage example:
 
 import dataclasses
 import datetime
-import json
 import zoneinfo
 from collections.abc import Awaitable, Callable
 from typing import TYPE_CHECKING
@@ -21,7 +20,6 @@ from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner as turn_runner_module
 from research_agent.skills import skill_library as skill_library_module
 from research_agent.subagents import subagent_library as subagent_library_module
-from research_agent.subagents import subagent_runner as subagent_runner_module
 from research_agent.tools import tool_registry as tool_registry_module
 
 if TYPE_CHECKING:
@@ -36,12 +34,7 @@ _INSTANT_COMMANDS = (
     '/skills',
     '/subagents',
 )
-_BACKGROUND_COMMANDS = (
-    '/btw',
-    '/review',
-)
-_REVIEWER = 'trade_reviewer'
-_MOST_REVIEWED_EVENTS = 200
+_BACKGROUND_COMMANDS = ('/btw',)
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _FULL = 'full'
 _DEFAULT = 'default'
@@ -142,10 +135,6 @@ _COMMAND_HELP = (
         "ask a side question; it is not kept in the desk's conversation",
     ),
     CommandHelp(
-        '/review [notes]',
-        "have the trade reviewer judge today's orders and fills",
-    ),
-    CommandHelp(
         '/stop',
         'stop the running turn at once (it skips the queue)',
     ),
@@ -175,14 +164,12 @@ class CommandParts:
     Attributes:
         tool_registry: The desk's tools, listed by /tools, or None.
         subagent_library: The subagents the desk can delegate to, listed by /subagents, or None.
-        journal_reader: The desk's journal, read by /subagents and /review, or None.
-        subagent_runner: Runs the trade reviewer for /review, or None.
+        journal_reader: The desk's journal, read by /subagents, or None.
     """
 
     tool_registry: tool_registry_module.ToolRegistry | None = None
     subagent_library: subagent_library_module.SubagentLibrary | None = None
     journal_reader: journal_reader_module.JournalReader | None = None
-    subagent_runner: subagent_runner_module.SubagentRunner | None = None
 
 
 class SlashCommands:
@@ -191,7 +178,6 @@ class SlashCommands:
     def __init__(
         self,
         desk: desk_runtime.DeskRuntime,
-        mode: str,
         skill_library: skill_library_module.SkillLibrary | None = None,
         parts: CommandParts | None = None,
     ):
@@ -199,12 +185,10 @@ class SlashCommands:
 
         Args:
             desk (desk_runtime.DeskRuntime): The desk the commands act on.
-            mode (str): "dry_run" or "live", reported by /status.
             skill_library (skill_library_module.SkillLibrary | None): The desk's skills, each of which can be invoked as /<skill-name>, or None.
             parts (CommandParts | None): The tools, subagents and journal some commands read, or None when none are available.
         """
         self._desk = desk
-        self._mode = mode
         self._skill_library = skill_library
         self._parts = parts or CommandParts()
         self._background_command: str | None = None
@@ -220,7 +204,6 @@ class SlashCommands:
             '/resume': self._resume,
             '/think': self._think,
             '/btw': self._btw,
-            '/review': self._review,
             '/context': self._context,
             '/tools': self._tools,
             '/skills': self._skills,
@@ -270,7 +253,7 @@ class SlashCommands:
             text (str): The message.
 
         Returns:
-            bool: True for /btw and /review.
+            bool: True for /btw.
         """
         return self.command_name(text) in _BACKGROUND_COMMANDS
 
@@ -388,7 +371,7 @@ class SlashCommands:
             [
                 '',
                 '/help, /status, /usage, /context, /tools, /skills and /subagents answer at once, even while the desk is working.',
-                '/btw and /review run beside the desk, without waiting for or interrupting its turn.',
+                '/btw runs beside the desk, without waiting for or interrupting its turn.',
             ]
         )
         return '\n'.join(lines)
@@ -405,7 +388,6 @@ class SlashCommands:
         del argument
         lines = [
             f'Desk: {self._desk.name}',
-            f'Mode: {self._mode}',
             f'State: {self._desk.state}, paused: {"yes" if self._desk.paused else "no"}, triggers waiting: {self._desk.queued_count}',
         ]
         router = self._router()
@@ -575,97 +557,6 @@ class SlashCommands:
         except backend_module.BackendUnavailableError as error:
             return f'No model could answer: {error}'
         return f"Side answer from {backend_name}, not kept in the desk's conversation:\n{answer}"
-
-    async def _review(self, argument: str) -> str:
-        """Has the trade reviewer subagent review the desk's orders and fills of today.
-
-        Args:
-            argument (str): Extra instructions for the reviewer, or empty.
-
-        Returns:
-            str: The reviewer's report, or why there is none.
-        """
-        runner = self._parts.subagent_runner
-        reader = self._parts.journal_reader
-        if runner is None or reader is None:
-            return 'This desk cannot run the trade reviewer.'
-        if self._desk.paused:
-            return (
-                'The desk is paused, so no model was asked. Send /resume first.'
-            )
-        if not self._trading_events():
-            return 'The desk has placed no orders today, so there is nothing to review.'
-        return await self._one_at_a_time('/review', self._run_review, argument)
-
-    async def _run_review(self, argument: str) -> str:
-        """Runs the trade reviewer on today's orders and fills.
-
-        Args:
-            argument (str): Extra instructions for the reviewer, or empty.
-
-        Returns:
-            str: The reviewer's report, with its outcome, backend and duration.
-        """
-        report = await self._parts.subagent_runner.run_one(
-            subagent_runner_module.SubagentTask(
-                subagent=_REVIEWER,
-                task=self._review_task(argument),
-            )
-        )
-        backend_name = report.backend_name or 'no backend'
-        heading = f'Trade review by {_REVIEWER} ({report.outcome}, {backend_name}, {report.seconds:.0f} s):'
-        return f'{heading}\n{report.text}'
-
-    def _review_task(self, argument: str) -> str:
-        """Writes the reviewer's task: today's orders and fills from the journal, and the user's extra instructions.
-
-        Args:
-            argument (str): Extra instructions for the reviewer, or empty.
-
-        Returns:
-            str: The task.
-        """
-        events = self._trading_events()
-        lines = [
-            f"Review the {self._desk.name} desk's trading today, {self._parts.journal_reader.today()}.",
-            'These are its order actions and fills from the journal, oldest first, with India times. An order with "dry_run": true was checked by UBI and never reached a broker.',
-        ]
-        if len(events) > _MOST_REVIEWED_EVENTS:
-            lines.append(
-                f'Only the latest {_MOST_REVIEWED_EVENTS} of {len(events)} events are listed; use get_orders for the rest.'
-            )
-            events = events[-_MOST_REVIEWED_EVENTS:]
-        for event in events:
-            created = datetime.datetime.fromisoformat(event['created_at'])
-            details = json.dumps(
-                event['payload'], ensure_ascii=False, default=str
-            )
-            lines.append(
-                f'- {created.astimezone(_INDIA):%H:%M} {event["kind"]}: {details}'
-            )
-        lines.append(
-            'Judge the day as a whole: which trades fit the rules, which did not, and what the desk should do differently tomorrow.'
-        )
-        if argument:
-            lines.append(f'The user adds: {argument}')
-        return '\n'.join(lines)
-
-    def _trading_events(self) -> list[dict]:
-        """Today's order and fill events from the desk's journal, oldest first.
-
-        Returns:
-            list[dict]: The events, or an empty list when the desk has no journal.
-        """
-        reader = self._parts.journal_reader
-        if reader is None:
-            return []
-        return reader.events(
-            reader.today(),
-            (
-                event_module.EventKind.ORDER,
-                event_module.EventKind.FILL,
-            ),
-        )
 
     async def _one_at_a_time(
         self,

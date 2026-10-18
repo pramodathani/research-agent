@@ -1,6 +1,6 @@
 """Stops a model from calling the same tool with the same arguments over and over in one turn.
 
-Small models sometimes get stuck repeating one call. For a research agent that could mean sending the same order again and again, so the guard refuses a call once it has been made too many times in a turn. The risk engine (milestone 9) also limits orders per minute; the guard catches the loop earlier and for every tool.
+Small models sometimes get stuck repeating one call, such as fetching the same page or running the same command again and again, so the guard refuses a call once it has been made too many times in a turn.
 
 Typical usage example:
 

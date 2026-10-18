@@ -4,7 +4,7 @@ The user chooses which kinds are pushed in research_agent.toml's [telegram] noti
 
 Typical usage example:
 
-  formatter = NotificationFormatter(['fills', 'halts'])
+  formatter = NotificationFormatter(['job_results', 'errors'])
   text = formatter.format(event, trigger_source)
 """
 
@@ -16,7 +16,6 @@ from research_agent.runtime import trigger as trigger_module
 _REPORT_SOURCES = (
     trigger_module.TriggerSource.CRON,
     trigger_module.TriggerSource.HEARTBEAT,
-    trigger_module.TriggerSource.MARKET_WATCHER,
     trigger_module.TriggerSource.WEBHOOK,
 )
 
@@ -50,18 +49,7 @@ class NotificationFormatter:
         """
         kind = published_event.kind
         payload = published_event.payload
-        desk = published_event.desk or 'account'
-        if kind == event_module.EventKind.FILL and self._wants('fills'):
-            return self._fill(desk, payload)
-        if (
-            kind == event_module.EventKind.RISK_DECISION
-            and not payload.get('approved')
-            and self._wants('rejections')
-        ):
-            reasons = ' '.join(
-                str(reason) for reason in payload.get('reasons', [])
-            )
-            return f'{desk}: the risk engine refused {payload.get("order", "an order")}. {reasons}'
+        desk = published_event.desk or 'gateway'
         if (
             kind == event_module.EventKind.BACKEND_SWITCH
             and payload.get('from')
@@ -81,18 +69,6 @@ class NotificationFormatter:
             if payload.get('urgent'):
                 prefix = 'URGENT from'
             return f'{prefix} {desk}:\n{payload.get("text", "")}'.strip()
-        if kind == event_module.EventKind.PRICE_ALERT and self._wants('alerts'):
-            note = f' Note: {payload["note"]}' if payload.get('note') else ''
-            return f'{desk}: {payload.get("symbol")} traded at {payload.get("last_price")}, {payload.get("condition")} the alert at {payload.get("price")}.{note}'
-        if kind == event_module.EventKind.DESK_HALT and self._wants('halts'):
-            return f'{desk} is halted for the day: {payload.get("reason")}'
-        if (
-            kind == event_module.EventKind.KILL_SWITCH
-            and payload.get('stage') == 'fired'
-            and self._wants('halts')
-        ):
-            mode = ' (dry run)' if payload.get('dry_run') else ''
-            return f'KILL SWITCH fired{mode}: {payload.get("reason")}. Every desk is halted until {payload.get("until_date")}.'
         if kind == event_module.EventKind.ERROR and self._wants('errors'):
             return f'{desk}: a turn failed: {payload.get("error")}'
         return None
@@ -115,23 +91,6 @@ class NotificationFormatter:
             bool: True when it is in the notifications list.
         """
         return name in self._notifications
-
-    def _fill(self, desk: str, payload: dict) -> str:
-        """Describes a finished broker order.
-
-        Args:
-            desk (str): The desk.
-            payload (dict): The fill event's payload.
-
-        Returns:
-            str: Such as "intraday: COMPLETE buy 10 INFY, 10 filled at 1501.2".
-        """
-        side = str(payload.get('transaction_type') or '').lower()
-        order = f'{side} {payload.get("quantity", "")} {payload.get("symbol", "")}'.strip()
-        line = f'{desk}: {payload.get("status")} {order}, {payload.get("filled_quantity")} filled at {payload.get("average_price")}'
-        if payload.get('message'):
-            line = f'{line}. {payload["message"]}'
-        return line
 
     def _report(
         self,

@@ -19,7 +19,6 @@ from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
 from research_agent.skills import skill_library
 from research_agent.subagents import subagent_library
-from research_agent.subagents import subagent_runner
 from research_agent.tools import tool_registry
 from tests import fakes
 
@@ -155,7 +154,6 @@ class _Desk:
             agent_configuration.DeskConfiguration(name='main'),
             self._event_bus,
             router,
-            'dry_run',
             tools,
             skill_library=skills,
             command_parts=parts,
@@ -212,7 +210,7 @@ class TestSlashCommands:
         reply = setup.send(['/status'])[0]
 
         assert 'Desk: main' in reply
-        assert 'Mode: dry_run' in reply
+        assert 'Mode:' not in reply
         assert '1. claude: ready' in reply
         assert setup.claude.received_texts == []
 
@@ -433,8 +431,8 @@ class TestInformationCommands:
     ) -> None:
         """/subagents lists each subagent, and today's runs with their outcome, or as running."""
         _write_file(
-            tmp_path / 'agents' / 'trade_reviewer.md',
-            '---\nname: trade_reviewer\ndescription: Reviews trades. Reads the journal.\n---\nReview.\n',
+            tmp_path / 'agents' / 'market_researcher.md',
+            '---\nname: market_researcher\ndescription: Researches markets. Reads the papers.\n---\nResearch.\n',
         )
         started = _MORNING.replace(hour=9, minute=30)
         _write_file(
@@ -445,7 +443,7 @@ class TestInformationCommands:
                         'subagent_started',
                         {
                             'trigger_id': 'one',
-                            'subagent': 'trade_reviewer',
+                            'subagent': 'market_researcher',
                         },
                         started,
                     ),
@@ -481,8 +479,8 @@ class TestInformationCommands:
 
         reply = _Desk(parts=parts).send(['/subagents'])[0]
 
-        assert 'Subagents:\n- trade_reviewer: Reviews trades.' in reply
-        assert '- 09:30 trade_reviewer: done on claude in 42.0 s' in reply
+        assert 'Subagents:\n- market_researcher: Researches markets.' in reply
+        assert '- 09:30 market_researcher: done on claude in 42.0 s' in reply
         assert '- 10:00 news_reader: running' in reply
 
     def test_subagents_with_nothing_to_show(self) -> None:
@@ -536,124 +534,3 @@ class TestSideQuestions:
         assert 'Write the question after /btw' in empty
         assert 'paused' in paused
         assert setup.claude.side_questions == []
-
-
-class _StandInSubagentRunner:
-    """Stands in for a desk's subagent runner, recording each task and answering with a fixed report.
-
-    Attributes:
-        tasks: Every task it was given.
-    """
-
-    def __init__(self):
-        """Creates the runner with no tasks."""
-        self.tasks: list[subagent_runner.SubagentTask] = []
-
-    async def run_one(
-        self, task: subagent_runner.SubagentTask
-    ) -> subagent_runner.SubagentReport:
-        """Records the task and reports.
-
-        Args:
-            task (subagent_runner.SubagentTask): The task.
-
-        Returns:
-            subagent_runner.SubagentReport: A fixed report that the trades fit the rules.
-        """
-        self.tasks.append(task)
-        return subagent_runner.SubagentReport(
-            subagent=task.subagent,
-            outcome='answered',
-            text='Fits the rules.',
-            backend_name='claude',
-            seconds=12.0,
-            notes=(),
-        )
-
-
-def _review_parts(
-    directory: Path, reviewer: _StandInSubagentRunner, with_orders: bool
-) -> slash_commands.CommandParts:
-    """Builds the parts /review needs, with or without orders in today's journal.
-
-    Args:
-        directory (Path): A scratch folder for the journal.
-        reviewer (_StandInSubagentRunner): The stand-in subagent runner.
-        with_orders (bool): True to write an order and a fill into today's journal.
-
-    Returns:
-        slash_commands.CommandParts: The journal reader and the subagent runner.
-    """
-    lines = [
-        _journal_line(
-            'text',
-            {
-                'text': 'thinking',
-            },
-            _MORNING,
-        ),
-    ]
-    if with_orders:
-        lines.append(
-            _journal_line(
-                'order',
-                {
-                    'dry_run': True,
-                    'symbol': 'INFY',
-                },
-                _MORNING.replace(hour=9, minute=30),
-            )
-        )
-        lines.append(
-            _journal_line(
-                'fill',
-                {
-                    'symbol': 'INFY',
-                    'status': 'COMPLETE',
-                },
-                _MORNING.replace(hour=9, minute=31),
-            )
-        )
-    _write_file(directory / 'journal' / '2026-10-19.jsonl', '\n'.join(lines))
-    return slash_commands.CommandParts(
-        journal_reader=journal_reader.JournalReader(
-            directory / 'journal', lambda: _MORNING
-        ),
-        subagent_runner=reviewer,
-    )
-
-
-class TestReview:
-    """Tests for /review."""
-
-    def test_review_sends_todays_orders_and_fills(self, tmp_path: Path) -> None:
-        """/review gives the trade reviewer today's orders and fills and the user's notes, and replies with its report."""
-        reviewer = _StandInSubagentRunner()
-        parts = _review_parts(tmp_path, reviewer, True)
-
-        reply = _Desk(parts=parts).send(['/review focus on stops'])[0]
-
-        task = reviewer.tasks[0]
-        assert reply == (
-            'Trade review by trade_reviewer (answered, claude, 12 s):\n'
-            'Fits the rules.'
-        )
-        assert task.subagent == 'trade_reviewer'
-        assert '- 09:30 order: {"dry_run": true, "symbol": "INFY"}' in task.task
-        assert '- 09:31 fill:' in task.task
-        assert 'thinking' not in task.task
-        assert task.task.endswith('The user adds: focus on stops')
-
-    def test_review_without_orders_runs_no_subagent(
-        self, tmp_path: Path
-    ) -> None:
-        """/review on a day without orders says so and starts no subagent; a desk without a runner says it cannot review."""
-        reviewer = _StandInSubagentRunner()
-        parts = _review_parts(tmp_path, reviewer, False)
-
-        empty = _Desk(parts=parts).send(['/review'])[0]
-        bare = _Desk().send(['/review'])[0]
-
-        assert 'placed no orders today' in empty
-        assert reviewer.tasks == []
-        assert bare == 'This desk cannot run the trade reviewer.'

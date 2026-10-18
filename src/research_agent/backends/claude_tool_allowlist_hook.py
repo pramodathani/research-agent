@@ -1,6 +1,6 @@
 """A PreToolUse hook that lets Claude Code run only research-agent's own tools.
 
-Claude Code's built-in tools are already switched off with `tools=[]`. This hook is a second lock: if a later Claude Code version, a plugin or a setting ever offered another tool, the call would still be refused. Claude Code's own Bash in particular would bypass the bwrap sandbox and the risk engine.
+Claude Code's built-in tools are already switched off with `tools=[]`. This hook is a second lock: if a later Claude Code version, a plugin or a setting ever offered another tool, the call would still be refused. Claude Code's own Bash in particular would bypass the bwrap sandbox.
 
 Typical usage example:
 

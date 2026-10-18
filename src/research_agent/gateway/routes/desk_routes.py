@@ -1,4 +1,4 @@
-"""Routes for the desks: their state, messages, and pause, resume and flatten.
+"""Routes for the desks: their state, messages, and pause and resume.
 
   GET  /api/desks                     every desk's state, models and session
   GET  /api/desks/{desk}              one desk, with its persona
@@ -8,13 +8,10 @@
   POST /api/desks/{desk}/model        try one backend first, optionally with another of its provider's models, or return to the configured order
   POST /api/desks/{desk}/pause        stop asking models until resumed (commands still work)
   POST /api/desks/{desk}/resume       start answering again
-  POST /api/desks/{desk}/flatten      cancel the desk's orders and close its positions
-
-Flatten runs the desk's own flatten_desk tool, so it goes through the risk engine and the journal exactly as when the desk calls it.
 
 Typical usage example:
 
-  application.include_router(DeskRoutes(desks, guard, parts, layout, 'dry_run').router())
+  application.include_router(DeskRoutes(desks, guard, parts, layout).router())
 """
 
 from collections.abc import Mapping
@@ -23,7 +20,6 @@ from typing import Any, Self
 import fastapi
 import pydantic
 
-from research_agent.agent import messages
 from research_agent.attachments import attachment as attachment_module
 from research_agent.attachments import (
     attachment_store as attachment_store_module,
@@ -80,16 +76,6 @@ class ModelRequest(pydantic.BaseModel):
     model: str | None = None
 
 
-class FlattenRequest(pydantic.BaseModel):
-    """The body of a flatten request.
-
-    Attributes:
-        reason: Why, for the journal.
-    """
-
-    reason: str = pydantic.Field(min_length=1)
-
-
 class DeskRoutes(route_group.RouteGroup):
     """The /api/desks routes."""
 
@@ -99,7 +85,6 @@ class DeskRoutes(route_group.RouteGroup):
         guard: access_guard.AccessGuard,
         parts: Mapping[str, gateway_parts.DeskParts] | None = None,
         layout: workspace_layout.WorkspaceLayout | None = None,
-        mode: str = 'dry_run',
         attachment_store: attachment_store_module.AttachmentStore | None = None,
         backend_configurations: Mapping[
             str, agent_configuration.BackendConfiguration
@@ -111,9 +96,8 @@ class DeskRoutes(route_group.RouteGroup):
         Args:
             desks (Mapping[str, desk_runtime.DeskRuntime]): The running desks, keyed by name.
             guard (access_guard.AccessGuard): Checks the access token.
-            parts (Mapping[str, gateway_parts.DeskParts] | None): Each desk's tools, for flatten, or None when flatten is not offered.
+            parts (Mapping[str, gateway_parts.DeskParts] | None): Each desk's tools, for the context route, or None.
             layout (workspace_layout.WorkspaceLayout | None): Where the personas are, or None to leave them out.
-            mode (str): "dry_run" or "live", reported with each desk.
             attachment_store (attachment_store_module.AttachmentStore | None): Where uploads are kept, or None when messages cannot carry files.
             backend_configurations (Mapping[str, agent_configuration.BackendConfiguration] | None): Each backend's settings, keyed by name, for the model menu, or None to leave them out.
         """
@@ -121,7 +105,6 @@ class DeskRoutes(route_group.RouteGroup):
         self._desks = desks
         self._parts = parts or {}
         self._layout = layout
-        self._mode = mode
         self._attachment_store = attachment_store
         self._backend_configurations = backend_configurations or {}
 
@@ -156,21 +139,17 @@ class DeskRoutes(route_group.RouteGroup):
         router.add_api_route(
             '/api/desks/{desk_name}/resume', self.resume, methods=['POST']
         )
-        router.add_api_route(
-            '/api/desks/{desk_name}/flatten', self.flatten, methods=['POST']
-        )
 
     def list_desks(self) -> dict[str, Any]:
         """Every desk's state.
 
         Returns:
-            dict[str, Any]: The desks, in configuration order, and the mode.
+            dict[str, Any]: The desks, in configuration order.
         """
         desks = []
         for desk in self._desks.values():
             desks.append(self._summary(desk))
         return {
-            'mode': self._mode,
             'desks': desks,
         }
 
@@ -365,34 +344,6 @@ class DeskRoutes(route_group.RouteGroup):
         desk.paused = False
         return self._summary(desk)
 
-    async def flatten(
-        self,
-        desk_name: str,
-        request: FlattenRequest,
-    ) -> dict[str, Any]:
-        """Cancels a desk's orders and closes its positions, through its own flatten_desk tool.
-
-        Args:
-            desk_name (str): The desk.
-            request (FlattenRequest): Why.
-
-        Returns:
-            dict[str, Any]: The tool's report and whether it failed.
-        """
-        parts = self._find(self._parts, desk_name, 'desk')
-        result = await parts.tools.run(
-            messages.ToolCall.new(
-                'flatten_desk',
-                {
-                    'reason': f'From the user, through the API: {request.reason}',
-                },
-            )
-        )
-        return {
-            'text': result.text,
-            'is_error': result.is_error,
-        }
-
     def _summary(self, desk: desk_runtime.DeskRuntime) -> dict[str, Any]:
         """Describes a desk's state.
 
@@ -407,7 +358,6 @@ class DeskRoutes(route_group.RouteGroup):
             'state': str(desk.state),
             'paused': desk.paused,
             'queued': desk.queued_count,
-            'mode': self._mode,
             'models': [],
             'preferred_model': None,
             'last_model': None,

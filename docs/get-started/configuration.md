@@ -94,7 +94,7 @@ One table per model a desk can use. [Models](../agent/models.md) shows the five 
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `web.searxng_base_url` | `"http://127.0.0.1:4001"` | The local search server |
+| `web.searxng_base_url` | `"http://127.0.0.1:5001"` | The local search server |
 | `web.search_result_limit` | `8` | The most results one search returns |
 | `web.fetch_timeout_seconds` | `20` | How long fetching one page may take |
 | `web.maximum_page_characters` | `15000` | How much of a page the model sees |

@@ -23,15 +23,11 @@ workspace/desks/*/memory/
 workspace/desks/*/browser_profile/
 workspace/desks/*/journal/
 workspace/journal/
-workspace/shared/risk_ledger.db
-workspace/shared/desk_orders.db
 workspace/shared/knowledge.db
 workspace/desks/*/sessions/
 workspace/desks/*/skills/
 workspace/desks/*/cron/
-workspace/desks/*/alerts.json
 workspace/desks/*/requests/
-workspace/shared/market_watcher.json
 workspace/shared/telegram_pairing.json
 workspace/shared/phone_devices.json
 workspace/shared/permission_grants.json

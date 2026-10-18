@@ -4,4 +4,4 @@ The journal is the audit trail: every event of every desk, as one JSON line, in 
 
 Streamed text pieces are skipped because the final `text` event holds the whole reply; everything else, including tool calls with their arguments and results, rate limits and backend switches, is kept.
 
-Dates are India dates, so a trading day's events share one file. The journals are out of git: they are written continuously by the agent, and git is for files people edit. A backup command is in the plan's backlog.
+Dates are India dates, so one India day's events share one file. The journals are out of git: they are written continuously by the agent, and git is for files people edit. A backup command is in the plan's backlog.

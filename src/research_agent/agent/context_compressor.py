@@ -28,8 +28,8 @@ _ASSISTANT_TEXT_CHARACTERS = 4000
 _ARGUMENT_CHARACTERS = 300
 _RESULT_CHARACTERS = 1500
 _SHORTENED_MARK = ' [… shortened for this summary; the desk saw the full text]'
-FLUSH_REQUEST = "[Memory flush: your conversation is about to be compressed into a summary to free up context. Before it is, save anything you will need later that is not saved yet: record lessons with add_note, and put lasting facts in Memory.md. Do not place, change or cancel orders in this turn. Reply with one short line saying what you saved, or 'Nothing to save'.]"
-SUMMARY_FOCUS = "open positions and orders with their ids, prices and quantities; the decisions made and why; the user's instructions and preferences; plans and pending tasks; errors and what was learned from them"
+FLUSH_REQUEST = "[Memory flush: your conversation is about to be compressed into a summary to free up context. Before it is, save anything you will need later that is not saved yet: record lessons with add_note, and put lasting facts in Memory.md. Do not start new work in this turn. Reply with one short line saying what you saved, or 'Nothing to save'.]"
+SUMMARY_FOCUS = "the project's stage, the files and results produced so far with their paths, and the background jobs still running with their ids; the decisions made and why; the user's instructions and preferences; plans and pending tasks; errors and what was learned from them"
 _SUMMARISER_PROMPT = f'You compress the conversation of a trading desk so it can continue in a smaller context. Write a factual summary in plain text, under 600 words, addressed to the desk as "you". Keep {SUMMARY_FOCUS}. Leave out greetings and anything finished that no longer matters. Never invent a number that is not in the transcript. Long tool results in the transcript were shortened only for this summary and are marked as shortened; the desk saw them in full at the time, so trust the answers it gave then and never report the shortening as missing or cut-off data.'
 
 

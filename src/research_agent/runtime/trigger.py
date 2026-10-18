@@ -2,7 +2,7 @@
 
 Typical usage example:
 
-  trigger = Trigger.now(TriggerSource.USER_MESSAGE, desk='main', text='How is the market?')
+  trigger = Trigger.now(TriggerSource.USER_MESSAGE, desk='main', text='How far has the download got?')
 """
 
 import dataclasses
@@ -20,7 +20,6 @@ class TriggerSource(enum.StrEnum):
     USER_MESSAGE = 'user_message'
     CRON = 'cron'
     HEARTBEAT = 'heartbeat'
-    MARKET_WATCHER = 'market_watcher'
     WEBHOOK = 'webhook'
     ROLLOVER = 'rollover'
     COMPRESSION = 'compression'

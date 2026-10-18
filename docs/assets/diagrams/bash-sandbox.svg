@@ -47,7 +47,7 @@
   <text class="mono" x="840" y="303" text-anchor="middle">/api/orders/place → 401</text>
   <rect class="box" x="720" y="405" width="240" height="100" rx="8"/>
   <text class="title" x="840" y="433" text-anchor="middle">web_search · web_fetch</text>
-  <text class="small" x="840" y="455" text-anchor="middle">SearXNG in Docker on 127.0.0.1:4001</text>
+  <text class="small" x="840" y="455" text-anchor="middle">SearXNG in Docker on 127.0.0.1:5001</text>
   <text class="small" x="840" y="471" text-anchor="middle">pages on this machine or the home</text>
   <text class="small" x="840" y="487" text-anchor="middle">network are refused, redirects too</text>
   <text class="small" x="160" y="545">web tools run in the gateway, outside the sandbox</text>

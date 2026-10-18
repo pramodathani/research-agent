@@ -3,7 +3,6 @@
 import asyncio
 import datetime
 from pathlib import Path
-from typing import Any
 
 import fastapi
 import fastapi.testclient
@@ -18,7 +17,6 @@ from research_agent.configuration import secrets as secrets_module
 from research_agent.doctor import doctor_check
 from research_agent.doctor.checks import telegram_check
 from research_agent.gateway import access_guard
-from research_agent.gateway import gateway_parts
 from research_agent.gateway.routes import channel_routes
 from research_agent.runtime import desk_runtime
 from research_agent.runtime import event as event_module
@@ -155,37 +153,6 @@ class _EchoTurnRunner(turn_runner.TurnRunner):
         )
 
 
-class _StandInKillSwitch:
-    """A kill switch that records each time it fires.
-
-    Attributes:
-        reasons: Each reason it fired with.
-    """
-
-    def __init__(self):
-        """Creates the stand-in."""
-        self.reasons: list[str] = []
-
-    async def trigger(
-        self, reason: str, until_date: datetime.date, now: datetime.datetime
-    ) -> dict[str, Any]:
-        """Records the reason.
-
-        Args:
-            reason (str): Why.
-            until_date (datetime.date): The first day trading is allowed again.
-            now (datetime.datetime): The current time.
-
-        Returns:
-            dict[str, Any]: A made-up answer.
-        """
-        del until_date, now
-        self.reasons.append(reason)
-        return {
-            'flattened': True,
-        }
-
-
 class _Scenario:
     """A gateway with two desks, a pairing file and a Telegram channel on the stand-in."""
 
@@ -199,7 +166,7 @@ class _Scenario:
         self.event_bus = event_bus_module.EventBus()
         self.runner = _EchoTurnRunner()
         self.desks = {}
-        for name in ('main', 'intraday'):
+        for name in ('main', 'literature'):
             self.desks[name] = desk_runtime.DeskRuntime(
                 agent_configuration.DeskConfiguration(name=name),
                 self.event_bus,
@@ -209,28 +176,11 @@ class _Scenario:
         self.pairing = pairing_store_module.PairingStore(
             directory / 'telegram_pairing.json', self.clock
         )
-        self.kill_switch = _StandInKillSwitch()
-        shared = gateway_parts.SharedParts(
-            layout=None,
-            reader=None,
-            snapshot_reader=None,
-            risk_engine=None,
-            ledger=None,
-            kill_switch=self.kill_switch,
-            order_book=None,
-            proposals=None,
-            subagents=None,
-            packages=None,
-            calendar=None,
-            attachments=None,
-        )
         self.api = _StandInApi()
         self.channel = telegram_channel.TelegramChannel(
             self.api,
             self.pairing,
-            telegram_commands.TelegramCommands(
-                self.desks, shared, self.pairing, 'dry_run'
-            ),
+            telegram_commands.TelegramCommands(self.desks, self.pairing),
             notification_formatter.NotificationFormatter(
                 notifications
                 or list(agent_configuration.TELEGRAM_NOTIFICATIONS)
@@ -382,7 +332,7 @@ class TestTelegramChannel:
         """A chat that is not paired gets a pairing code, and its message never reaches a desk."""
         scenario = _Scenario(tmp_path)
 
-        asyncio.run(scenario.converse(_STRANGER, ['buy everything'], 1))
+        asyncio.run(scenario.converse(_STRANGER, ['show me everything'], 1))
 
         reply = scenario.api.sent_to(_STRANGER)[0]
         code = scenario.pairing.pending()[0].code
@@ -413,21 +363,23 @@ class TestTelegramChannel:
         names = [name for name, _ in scenario.api.menu]
         assert 'status' in names
         assert 'stop' in names
-        assert 'kill' in names
+        assert 'approve' in names
+        assert 'kill' not in names
+        assert 'positions' not in names
         for name, description in scenario.api.menu:
             assert name == name.lower()
             assert not name.startswith('/')
             assert 0 < len(description) <= 256
 
     def test_desk_command_changes_the_desk(self, tmp_path: Path) -> None:
-        """/desk intraday makes later messages go to intraday."""
+        """/desk literature makes later messages go to literature."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
-        asyncio.run(scenario.converse(_OWNER, ['/desk intraday'], 1))
+        asyncio.run(scenario.converse(_OWNER, ['/desk literature'], 1))
 
-        assert scenario.pairing.paired_chat(_OWNER).desk == 'intraday'
-        assert 'now talking to intraday' in scenario.api.sent_to(_OWNER)[0]
+        assert scenario.pairing.paired_chat(_OWNER).desk == 'literature'
+        assert 'now talking to literature' in scenario.api.sent_to(_OWNER)[0]
 
     def test_pause_all(self, tmp_path: Path) -> None:
         """/pause all pauses every desk without asking a model."""
@@ -439,28 +391,18 @@ class TestTelegramChannel:
         assert all(desk.paused for desk in scenario.desks.values())
         assert scenario.runner.texts == []
 
-    def test_kill_needs_confirm(self, tmp_path: Path) -> None:
-        """/kill without CONFIRM explains itself and does not fire."""
+    def test_status_lists_only_the_desks(self, tmp_path: Path) -> None:
+        """/status gives one line per desk with its state, marking the chat's own desk, and asks no model."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
-        asyncio.run(scenario.converse(_OWNER, ['/kill now'], 1))
+        asyncio.run(scenario.converse(_OWNER, ['/status'], 1))
 
-        assert scenario.kill_switch.reasons == []
-        assert '/kill CONFIRM' in scenario.api.sent_to(_OWNER)[0]
-
-    def test_kill_with_confirm_fires(self, tmp_path: Path) -> None:
-        """/kill CONFIRM fires the kill switch with the reason."""
-        scenario = _Scenario(tmp_path)
-        scenario.pair_owner()
-
-        asyncio.run(
-            scenario.converse(_OWNER, ['/kill CONFIRM market crash'], 1)
-        )
-
-        assert scenario.kill_switch.reasons == [
-            'The user fired the kill switch from Telegram: market crash',
-        ]
+        lines = scenario.api.sent_to(_OWNER)[0].splitlines()
+        assert len(lines) == 2
+        assert lines[0].startswith('main (yours): ')
+        assert lines[1].startswith('literature: ')
+        assert scenario.runner.texts == []
 
     def test_desk_commands_are_passed_to_the_desk(self, tmp_path: Path) -> None:
         """A desk's own command, such as /usage, goes to the desk rather than being answered by the channel."""
@@ -479,46 +421,43 @@ class TestTelegramChannel:
 class TestNotifications:
     """Tests for what is pushed without being asked."""
 
-    def test_fill_is_pushed_with_its_symbol(self, tmp_path: Path) -> None:
-        """A fill goes to every paired chat, naming the desk and the stock."""
+    def test_job_result_is_pushed_with_the_desk(self, tmp_path: Path) -> None:
+        """A finished job goes to every paired chat, naming the desk and the job."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
-        fill = event_module.Event.now(
-            event_module.EventKind.FILL,
-            'intraday',
+        job_result = event_module.Event.now(
+            event_module.EventKind.CRON_RESULT,
+            'literature',
             {
-                'symbol': 'INFY',
-                'transaction_type': 'BUY',
-                'quantity': 10,
-                'status': 'COMPLETE',
-                'filled_quantity': 10,
-                'average_price': 1501.2,
-                'message': '',
+                'name': 'morning-papers',
+                'outcome': 'ok',
+                'text': 'Three new papers on momentum.',
             },
         )
 
-        asyncio.run(scenario.publish_then_wait(fill, 1))
+        asyncio.run(scenario.publish_then_wait(job_result, 1))
 
         assert scenario.api.sent_to(_OWNER) == [
-            'intraday: COMPLETE buy 10 INFY, 10 filled at 1501.2',
+            'literature: job morning-papers finished (ok).\nThree new papers on momentum.',
         ]
 
     def test_switched_off_notifications_are_not_pushed(self) -> None:
         """A kind left out of the notifications list is not pushed."""
         formatter = notification_formatter.NotificationFormatter(
             [
-                'halts',
+                'errors',
             ]
         )
-        fill = event_module.Event.now(
-            event_module.EventKind.FILL,
-            'intraday',
+        job_result = event_module.Event.now(
+            event_module.EventKind.CRON_RESULT,
+            'literature',
             {
-                'status': 'COMPLETE',
+                'name': 'morning-papers',
+                'outcome': 'ok',
             },
         )
 
-        assert formatter.format(fill, None, None) is None
+        assert formatter.format(job_result, None, None) is None
 
     def test_scheduled_report_is_pushed_but_answers_and_silence_are_not(
         self,
@@ -529,61 +468,55 @@ class TestNotifications:
         )
         report = event_module.Event.now(
             event_module.EventKind.TEXT,
-            'positional',
+            'literature',
             {
-                'text': 'Holding INFY overnight.',
+                'text': 'Two new papers on momentum.',
                 'silent': False,
             },
         )
         silent = event_module.Event.now(
             event_module.EventKind.TEXT,
-            'scalper',
+            'main',
             {
                 'text': 'NOTHING_TO_DO',
                 'silent': True,
             },
         )
 
-        assert 'Holding INFY overnight.' in formatter.format(
+        assert 'Two new papers on momentum.' in formatter.format(
             report, 'cron', '[Scheduled check at 15:40]'
         )
         assert formatter.format(report, 'user_message', 'hello') is None
         assert formatter.format(silent, 'heartbeat', '[Heartbeat]') is None
         assert formatter.format(report, 'cron', '/rollover') is None
 
-    def test_rejection_and_kill_switch_are_pushed(self) -> None:
-        """Risk refusals and the kill switch read as plain sentences."""
+    def test_errors_name_the_desk_or_the_gateway(self) -> None:
+        """A failed turn reads as a plain sentence, labelled with its desk, or with the gateway when no desk is named."""
         formatter = notification_formatter.NotificationFormatter(
             list(agent_configuration.TELEGRAM_NOTIFICATIONS)
         )
-        refusal = event_module.Event.now(
-            event_module.EventKind.RISK_DECISION,
-            'scalper',
+        desk_error = event_module.Event.now(
+            event_module.EventKind.ERROR,
+            'literature',
             {
-                'approved': False,
-                'order': 'buy 1 IDEA',
-                'reasons': [
-                    'IDEA belongs to intraday.',
-                ],
+                'error': 'the search service is unreachable',
             },
         )
-        kill = event_module.Event.now(
-            event_module.EventKind.KILL_SWITCH,
+        gateway_error = event_module.Event.now(
+            event_module.EventKind.ERROR,
             None,
             {
-                'stage': 'fired',
-                'reason': 'loss limit',
-                'until_date': '2026-10-21',
-                'dry_run': True,
+                'error': 'the journal folder is full',
             },
         )
 
         assert (
-            formatter.format(refusal, None, None)
-            == 'scalper: the risk engine refused buy 1 IDEA. IDEA belongs to intraday.'
+            formatter.format(desk_error, None, None)
+            == 'literature: a turn failed: the search service is unreachable'
         )
-        assert formatter.format(kill, None, None).startswith(
-            'KILL SWITCH fired (dry run)'
+        assert (
+            formatter.format(gateway_error, None, None)
+            == 'gateway: a turn failed: the journal folder is full'
         )
 
 

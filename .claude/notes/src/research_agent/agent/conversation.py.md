@@ -20,7 +20,7 @@ Compression keeps no pictures: the summary is written from the messages' text, a
 
 ## Taking older pictures out
 
-`keep_newest_pictures` breaks the old rule that messages are never edited one by one, and it is the only method that does. The reason is cost: Ollama and Chat Completions servers are sent the whole conversation with every call, so a picture left in the history is paid for again, at about 1,500 tokens, on every later call. A scalper taking a screenshot every few minutes would otherwise fill Gemma's 32,768-token window with pictures in under twenty calls.
+`keep_newest_pictures` breaks the old rule that messages are never edited one by one, and it is the only method that does. The reason is cost: Ollama and Chat Completions servers are sent the whole conversation with every call, so a picture left in the history is paid for again, at about 1,500 tokens, on every later call. A desk taking a screenshot every few minutes (the example at the time was the scalper) would otherwise fill Gemma's 32,768-token window with pictures in under twenty calls.
 
 A removed picture is replaced by a note in the message's text, not dropped silently, so the model knows something was there. The tool results of `browser_screenshot` and `view_image`, and the attachment line of a user message, already name the saved file, which is why the note points at "a saved path given above" and `view_image`. An MCP tool's picture has no saved path and cannot be brought back.
 

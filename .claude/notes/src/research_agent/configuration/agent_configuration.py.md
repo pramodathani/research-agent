@@ -1,8 +1,8 @@
 # agent_configuration.py
 
-Every model uses `extra='forbid'`, so a misspelt key such as `modde` is reported rather than silently ignored. A research agent whose `mode` setting was mistyped and quietly fell back to a default would be dangerous in either direction.
+Every model uses `extra='forbid'`, so a misspelt key is reported rather than silently ignored. The rule was chosen in trading-agent, where a mistyped `mode` setting that quietly fell back to a default would have been dangerous in either direction; it still guards every other setting. It also means that a research_agent.toml still carrying a removed key, such as `mode`, `market_calendar_directory` or a `[risk]` table, is refused at start rather than silently ignored.
 
-Desk names are limited to lower-case letters, digits and underscores, because a desk name becomes a folder name, an order tag sent to UBI and part of web addresses.
+Desk names are limited to lower-case letters, digits and underscores, because a desk name becomes a folder name and part of web addresses. In trading-agent it was also an order tag sent to UBI.
 
 The `base_url` rule is a validator rather than a separate model per backend kind, because only that one field differs between kinds today. If the kinds grow apart, each can become its own model.
 
@@ -20,7 +20,7 @@ Defaults to `mcp_servers.json` beside research_agent.toml.
 
 ## Scheduling settings (milestone 15)
 
-`market_calendar_directory` (UBI's calendars folder), and per desk `heartbeat_minutes` (off by default) and `rollover_time` (15:45).
+Per desk, `heartbeat_minutes` (off by default) and `rollover_time` (23:30 since 2026-10-18; it was 15:45, right after the market closed, in trading-agent). Milestone 15 also added `market_calendar_directory`, UBI's calendars folder, which was removed on 2026-10-18.
 
 ## Backend prices (milestone 15)
 
@@ -37,3 +37,7 @@ The built web page's folder, `frontend/dist` by default. It is relative to the p
 ## [telegram] (milestone 19)
 
 Off by default, because it needs a bot token the user creates. `notifications` is checked against the known names when the file is read, so a typing mistake is reported at start instead of silently pushing nothing. `default_desk` must be one of the desks.
+
+## History
+
+On 2026-10-18, when trading-agent was turned into research-agent, these settings were removed: `mode` (dry_run or live), `market_calendar_directory`, the `[risk]` table with its ownership grace period and margin rates, and the notification names `fills`, `rejections`, `alerts` and `halts`. `tradingmachine_environment_file` became optional, because research-agent may run without tradingmachine; when it is set, its secrets are still masked in the journal. The heartbeat and scheduled checks no longer run only on trading days or during market hours.

@@ -1,10 +1,6 @@
 # file_routes.py
 
-The user's files (Agents.md, User.md, TradingRules.md and each desk's Persona.md) can be edited through the API, because the agents cannot edit them and the user needs a way to. Each desk's Memory.md is listed too, because the user may want to correct what a desk remembers.
-
-## Why TradingRules.md is checked before saving
-
-The risk engine reads its limits from TradingRules.md. If a typing mistake made the limits unreadable, the engine would refuse every new position. Saving first and finding out later would leave the desks stuck until the user noticed. So the new text is written to a temporary file and read with the same `TradingLimitsReader`; if that fails, nothing is saved and the answer is 400 with the reason.
+The user's files (Agents.md, User.md, ResearchRules.md and each desk's Persona.md) can be edited through the API, because the agents cannot edit them and the user needs a way to. Each desk's Memory.md is listed too, because the user may want to correct what a desk remembers.
 
 ## Why Memory.md is checkpointed first
 
@@ -17,3 +13,7 @@ Every name goes through `WorkspaceLayout.user_owned_file`, which accepts only th
 ## Proposals
 
 The proposal list includes the difference each proposal would make, so the frontend can show it without a second request. Accepting or rejecting a proposal that is not pending answers 409, because the request conflicts with the proposal's current state rather than being malformed.
+
+## History
+
+Until 2026-10-18 a new TradingRules.md was checked before saving. The risk engine read its limits from that file, and a typing mistake that made them unreadable would have made it refuse every new position, so the new text was written to a temporary file and read with the same `TradingLimitsReader`; if that failed, nothing was saved and the answer was 400 with the reason. When trading-agent was turned into research-agent, TradingRules.md was replaced by ResearchRules.md, which no code parses, so the check was removed.

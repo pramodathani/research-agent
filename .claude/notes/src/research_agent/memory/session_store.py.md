@@ -16,7 +16,7 @@ Everything lives in `workspace/desks/<desk>/sessions/`, which is code-owned: the
 
 - A session id is `<India date>-<n>`. `new_session_id` creates the empty log file at once, so the numbering stays unique even for a session that never finishes a turn, such as one started by `/new` and immediately replaced.
 - `state.json` is written to a temporary file and renamed over the old one. A rename is atomic on Linux, so a crash mid-write leaves the previous state, never half a file.
-- A damaged state file is treated as missing and logged. The desk then starts a new session instead of refusing to start, because a desk that does not start cannot trade or be flattened.
+- A damaged state file is treated as missing and logged. The desk then starts a new session instead of refusing to start, because a desk that does not start cannot do any work or answer the user. (In trading-agent the reason was that a desk that does not start cannot trade or be flattened.)
 - A damaged log line (typically the last one, cut short by a crash) is skipped rather than failing the whole read.
 - `Exchange` moved here from `model_router.py`, so the memory package does not import the backends package. It gained `finished_at`, used by search snippets and by anyone reading the logs.
 - "Today" is the India date, through an injectable date source, so tests can move from Monday to Tuesday without waiting.

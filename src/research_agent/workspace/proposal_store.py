@@ -1,6 +1,6 @@
 """Proposed changes to the user's files, waiting for the user to accept or reject them.
 
-The agent cannot edit Agents.md, User.md, TradingRules.md or a Persona.md. It writes a proposal instead: the complete new text of one file and the reason. Accepting a proposal keeps a copy of the file it replaces.
+The agent cannot edit Agents.md, User.md, ResearchRules.md or a Persona.md. It writes a proposal instead: the complete new text of one file and the reason. Accepting a proposal keeps a copy of the file it replaces.
 
 Typical usage example:
 

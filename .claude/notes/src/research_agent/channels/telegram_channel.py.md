@@ -1,6 +1,6 @@
 # telegram_channel.py
 
-The channel is a background worker of the gateway, like the market watcher. It has two loops in one task group: the message loop (Telegram to the desks) and the event loop (the desks to Telegram).
+The channel is a background worker of the gateway, like the scheduler. (Until 2026-10-18 the comparison was the market watcher, which was removed when trading-agent was turned into research-agent.) It has two loops in one task group: the message loop (Telegram to the desks) and the event loop (the desks to Telegram).
 
 ## Strangers
 

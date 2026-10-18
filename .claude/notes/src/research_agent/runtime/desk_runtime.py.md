@@ -1,6 +1,6 @@
 # desk_runtime.py
 
-A desk handles one trigger at a time, so it can never run two turns that trade at once. Separate desks each have their own runtime and run side by side, so a slow positional decision never delays the scalper.
+A desk handles one trigger at a time, so it can never run two turns that act at once. Separate desks each have their own runtime and run side by side, so a slow turn on one desk never delays another. (In trading-agent the reasons given were that a desk could never run two turns that trade at once, and that a slow positional decision never delayed the scalper.)
 
 A turn that raises is caught at this level and published as an `error` event, and the loop carries on. This is the isolation point for a desk: one bad turn, for example a model that returns garbage, must not stop the desk for the rest of the day. The exception is logged with its traceback for the logs page.
 
@@ -34,10 +34,6 @@ Every `text` event now carries `silent`: true when a heartbeat or scheduled job 
 
 The desk holds the gateway's usage tracker so /usage can read it.
 
-## Market line (milestone 16)
-
-With a `MarketStatus`, the context line ends with " · market: ..." (see scheduling/market_status.py.md).
-
 ## Steering and /stop (milestone 18)
 
 `submit` handles two cases before queueing:
@@ -47,7 +43,7 @@ With a `MarketStatus`, the context line ends with " · market: ..." (see schedul
 
 The model turn runs as its own asyncio task so it can be cancelled without cancelling the desk's loop. A `_stop_requested` flag tells a cancellation from /stop apart from the gateway shutting down: only the first is turned into the "Stopped by the user" answer and a `stopped` event; a shutdown's cancellation is passed on.
 
-Stopping does not undo tools that already ran, such as an order already placed; the reply says so.
+Stopping does not undo tools that already ran, such as a file already written; the reply says so.
 
 After every model turn, messages the turn never picked up are queued as their own turns.
 
@@ -78,3 +74,7 @@ The gateway's web routes, such as `POST /api/desks/{desk}/messages`, are plain `
 `run` now records the desk's loop, and `submit`, when called from another thread while that loop runs, hands the trigger over with `call_soon_threadsafe` and returns. `_accept` does the real work on the loop. The trigger id is created before the hand-over, so the route still returns it at once. Before the loop starts, as in tests that submit first, `submit` works directly as before.
 
 This also makes `/stop` from the web page cancel the turn from the loop's own thread.
+
+## History
+
+Milestone 16 added a market line: with a `MarketStatus`, the context line ended with " · market: ..." describing whether the exchanges were open. On 2026-10-18, when trading-agent was turned into research-agent, `MarketStatus` and the market line were removed, and so was the `mode` argument that `/status` used to report.

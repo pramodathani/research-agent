@@ -8,8 +8,6 @@ from research_agent.configuration import configuration_loader
 
 _VALID_CONFIGURATION = '\n'.join(
     [
-        'tradingmachine_environment_file = "/tmp/tradingmachine.env"',
-        '',
         '[[desks]]',
         'name = "main"',
         '',
@@ -49,7 +47,8 @@ class TestConfigurationLoader:
 
         configuration = configuration_loader.ConfigurationLoader(path).load()
 
-        assert configuration.mode == 'dry_run'
+        assert configuration.tradingmachine_environment_file is None
+        assert configuration.desks[0].rollover_time == '23:30'
         assert configuration.gateway.host == '127.0.0.1'
         assert configuration.desks[0].name == 'main'
         assert configuration.backends['gemma'].context_window == 32768
@@ -123,11 +122,11 @@ class TestConfigurationLoader:
         Args:
             tmp_path (Path): A temporary directory from pytest.
         """
-        text = 'modde = "live"\n' + _VALID_CONFIGURATION
+        text = 'workspace_directry = "workspace"\n' + _VALID_CONFIGURATION
         path = self._write(tmp_path, text)
 
         with pytest.raises(
-            configuration_loader.ConfigurationError, match='modde'
+            configuration_loader.ConfigurationError, match='workspace_directry'
         ):
             configuration_loader.ConfigurationLoader(path).load()
 

@@ -4,7 +4,7 @@ Context compression is block 35 of the plan, for the agent-loop backends (Qwen a
 
 ## Why it is needed
 
-Qwen and Gemma are given 32,768 tokens. About 6,200 of those go on the instructions and tool descriptions before any conversation (measured on 2026-10-17), and one `get_candles` turn adds about 1,600. When a request exceeds `num_ctx`, Ollama does not fail: it silently drops the oldest tokens, which can include the system prompt and therefore the trading rules. The desk would carry on without knowing its limits. Compression stops the conversation getting there.
+Qwen and Gemma are given 32,768 tokens. About 6,200 of those go on the instructions and tool descriptions before any conversation (measured on 2026-10-17), and one `get_candles` turn of trading-agent added about 1,600 (that tool was removed on 2026-10-18). When a request exceeds `num_ctx`, Ollama does not fail: it silently drops the oldest tokens, which can include the system prompt and therefore the desk's rules (ResearchRules.md since 2026-10-18; the trading rules and their limits in trading-agent). The desk would carry on without knowing them. Compression stops the conversation getting there.
 
 ## Two thresholds
 
@@ -17,7 +17,7 @@ The flush cannot happen mid-turn: the last message is a tool result waiting for 
 
 ## The memory flush
 
-A silent turn, run through the normal loop with tools, asking the desk to save what it will need with `add_note` and Memory.md, and not to trade. Its trigger has source `compression`. It is silent in that its reply is not shown to the user as an answer; its tool calls and model usage are still journaled. Its exchange is then summarised along with everything else.
+A silent turn, run through the normal loop with tools, asking the desk to save what it will need with `add_note` and Memory.md, and not to start new work in that turn. On 2026-10-18 the flush request's ban on placing, changing or cancelling orders and the summary's focus on open positions and orders were rewritten for research: the summary now keeps the project's stage, the files and results produced with their paths, and the background jobs still running. Its trigger has source `compression`. It is silent in that its reply is not shown to the user as an answer; its tool calls and model usage are still journaled. Its exchange is then summarised along with everything else.
 
 ## The summary
 

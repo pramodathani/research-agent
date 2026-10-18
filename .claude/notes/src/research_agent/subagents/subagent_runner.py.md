@@ -19,4 +19,6 @@
 
 ## Verified on 2026-10-17
 
-Asked to research INFY's news and TCS's candles at once, Claude called delegate_task with two tasks. news_reader and market_researcher started in the same second on Qwen, finished after 103 and 89 seconds, and made 13 and 9 tool calls (market_researcher computed its numbers in its own bash session). Claude then checked the quotes itself and flagged the news figures it could not verify.
+In trading-agent, asked to research INFY's news and TCS's candles at once, Claude called delegate_task with two tasks. news_reader and market_researcher started in the same second on Qwen, finished after 103 and 89 seconds, and made 13 and 9 tool calls (market_researcher computed its numbers in its own bash session). Claude then checked the quotes itself and flagged the news figures it could not verify. The candle and quote tools used in that test were removed on 2026-10-18, but the parallel running it verified is unchanged.
+
+On 2026-10-18, when trading-agent was turned into research-agent, the runner stopped taking the `mode` argument, because the subagent's prompt no longer states whether orders are real.

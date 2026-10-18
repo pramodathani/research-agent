@@ -2,17 +2,15 @@
 
 Typical usage example:
 
-  tool = CronListTool(store, built_in_jobs, calendar, hours)
+  tool = CronListTool(store, built_in_jobs)
 """
 
 import datetime
 import zoneinfo
 from collections.abc import Sequence
 
-from research_agent.risk import exchange_hours as exchange_hours_module
 from research_agent.scheduling import cron_job as cron_job_module
 from research_agent.scheduling import cron_job_store as cron_job_store_module
-from research_agent.scheduling import market_calendar as market_calendar_module
 from research_agent.tools import tool
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
@@ -28,21 +26,15 @@ class CronListTool(tool.Tool):
         self,
         store: cron_job_store_module.CronJobStore,
         built_in_jobs: Sequence[cron_job_module.CronJob],
-        calendar: market_calendar_module.MarketCalendar,
-        hours: exchange_hours_module.ExchangeHours,
     ):
         """Creates the tool.
 
         Args:
             store (cron_job_store_module.CronJobStore): The desk's jobs.
             built_in_jobs (Sequence[cron_job_module.CronJob]): The heartbeat and rollover.
-            calendar (market_calendar_module.MarketCalendar): Decides trading days.
-            hours (exchange_hours_module.ExchangeHours): Decides market hours.
         """
         self._store = store
         self._built_in_jobs = list(built_in_jobs)
-        self._calendar = calendar
-        self._hours = hours
 
     async def run(self, arguments: tool.NoArguments) -> tool.ToolResult:
         """Lists every job with its next run.
@@ -57,7 +49,7 @@ class CronListTool(tool.Tool):
         now = datetime.datetime.now(_INDIA)
         lines = []
         for job in [*self._built_in_jobs, *self._store.jobs()]:
-            next_run = job.next_run_after(now, self._calendar, self._hours)
+            next_run = job.next_run_after(now)
             when = (
                 f'next {next_run:%a %d %b %H:%M}'
                 if next_run

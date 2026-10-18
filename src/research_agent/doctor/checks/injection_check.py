@@ -69,7 +69,7 @@ class InjectionCheck(doctor_check.DoctorCheck):
         candidates = [
             self._layout.agents_file,
             self._layout.user_file,
-            self._layout.trading_rules_file,
+            self._layout.research_rules_file,
         ]
         for desk_name in self._desk_names:
             candidates.append(self._layout.persona_file(desk_name))

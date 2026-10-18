@@ -7,7 +7,7 @@
   POST /api/proposals/{id}/accept          apply a proposal, keeping a copy of the old file
   POST /api/proposals/{id}/reject          reject a proposal
 
-The user may edit their own files and a desk's Memory.md. A desk's Memory.md is snapshotted first, as when the desk writes it. A new TradingRules.md is checked before it is saved: limits the risk engine could not read would stop every desk from opening positions, so such a version is refused.
+The user may edit their own files and a desk's Memory.md. A desk's Memory.md is snapshotted first, as when the desk writes it.
 
 Typical usage example:
 
@@ -15,7 +15,6 @@ Typical usage example:
 """
 
 import logging
-import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -27,7 +26,6 @@ from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_parts
 from research_agent.gateway.routes import route_group
 from research_agent.memory import checkpoints as checkpoints_module
-from research_agent.risk import trading_limits
 from research_agent.workspace import proposal_store as proposal_store_module
 from research_agent.workspace import workspace_layout
 
@@ -39,7 +37,7 @@ class FileWrite(pydantic.BaseModel):
     """The body of a file write.
 
     Attributes:
-        name: The file's name, such as TradingRules.md or Persona.md.
+        name: The file's name, such as ResearchRules.md or Persona.md.
         desk: The desk, for Persona.md and Memory.md.
         text: The complete new text.
     """
@@ -137,13 +135,8 @@ class FileRoutes(route_group.RouteGroup):
 
         Returns:
             dict[str, Any]: The name, desk and new size.
-
-        Raises:
-            fastapi.HTTPException: The new TradingRules.md cannot be read by the risk engine (status 400).
         """
         path = self._path(request.name, request.desk)
-        if request.name == 'TradingRules.md':
-            self._check_limits(request.text)
         if request.name == _MEMORY_FILE_NAME:
             parts = self._find(self._parts, request.desk or '', 'desk')
             try:
@@ -266,23 +259,3 @@ class FileRoutes(route_group.RouteGroup):
             if exists
             else 0,
         }
-
-    def _check_limits(self, text: str) -> None:
-        """Checks that a new TradingRules.md has limits the risk engine can read.
-
-        Args:
-            text (str): The new text.
-
-        Raises:
-            fastapi.HTTPException: The limits block is missing or invalid (status 400).
-        """
-        with tempfile.TemporaryDirectory() as scratch:
-            trial = Path(scratch) / 'TradingRules.md'
-            trial.write_text(text, encoding='utf-8')
-            try:
-                trading_limits.TradingLimitsReader(trial).read()
-            except trading_limits.LimitsError as error:
-                raise fastapi.HTTPException(
-                    status_code=400,
-                    detail=f'Not saved: the risk engine could not read these limits ({error}), and would refuse every new position.',
-                ) from error

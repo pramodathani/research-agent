@@ -8,7 +8,7 @@ A message that starts with a slash is a command and is answered by code. Anythin
 
 Typical usage example:
 
-  desk = DeskRuntime(desk_configuration, event_bus, turn_runner, 'dry_run')
+  desk = DeskRuntime(desk_configuration, event_bus, turn_runner)
   task = asyncio.create_task(desk.run())
   desk.submit(trigger)
 """
@@ -28,7 +28,6 @@ from research_agent.runtime import slash_commands
 from research_agent.runtime import steering_inbox as steering_inbox_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner as turn_runner_module
-from research_agent.scheduling import market_status as market_status_module
 from research_agent.skills import skill_library as skill_library_module
 from research_agent.tools import tool_registry as tool_registry_module
 
@@ -64,12 +63,10 @@ class DeskRuntime:
         desk_configuration: agent_configuration.DeskConfiguration,
         event_bus: event_bus_module.EventBus,
         turn_runner: turn_runner_module.TurnRunner,
-        mode: str = 'dry_run',
         tool_registry: tool_registry_module.ToolRegistry | None = None,
         session_keeper: session_keeper_module.SessionKeeper | None = None,
         skill_library: skill_library_module.SkillLibrary | None = None,
         usage_tracker: usage_tracker_module.UsageTracker | None = None,
-        market_status: market_status_module.MarketStatus | None = None,
         steering_inbox: steering_inbox_module.SteeringInbox | None = None,
         command_parts: slash_commands.CommandParts | None = None,
     ):
@@ -79,12 +76,10 @@ class DeskRuntime:
             desk_configuration (agent_configuration.DeskConfiguration): The desk's settings.
             event_bus (event_bus_module.EventBus): The bus to publish the desk's events on.
             turn_runner (turn_runner_module.TurnRunner): What runs each turn.
-            mode (str): "dry_run" or "live", reported by /status.
             tool_registry (tool_registry_module.ToolRegistry | None): The desk's tools, closed when the desk stops, or None.
             session_keeper (session_keeper_module.SessionKeeper | None): Keeps the desk's sessions across restarts and days, or None to keep nothing.
             skill_library (skill_library_module.SkillLibrary | None): The desk's skills, invocable as /<skill-name>, or None.
             usage_tracker (usage_tracker_module.UsageTracker | None): Today's model usage, shown by /usage, or None.
-            market_status (market_status_module.MarketStatus | None): Describes the market for the context line, or None to leave it out.
             steering_inbox (steering_inbox_module.SteeringInbox | None): Where mid-turn messages wait for the running turn, shared with the turn runner; None creates one that only this desk reads.
             command_parts (slash_commands.CommandParts | None): The subagents and journal some commands read, or None; the desk's own tool registry is added to it.
         """
@@ -96,7 +91,6 @@ class DeskRuntime:
         self._trigger_queue = asyncio.Queue()
         self._commands = slash_commands.SlashCommands(
             self,
-            mode,
             skill_library,
             dataclasses.replace(
                 command_parts or slash_commands.CommandParts(),
@@ -106,7 +100,6 @@ class DeskRuntime:
         self._tool_registry = tool_registry
         self._session_keeper = session_keeper
         self.usage_tracker = usage_tracker
-        self._market_status = market_status
         self.steering_inbox = (
             steering_inbox
             or steering_inbox_module.SteeringInbox(event_bus, self.name)
@@ -469,10 +462,7 @@ class DeskRuntime:
             trigger_module.Trigger: A copy whose text starts with the context line and ends with the attachment notes.
         """
         now = trigger.created_at.astimezone(_INDIA)
-        market = ''
-        if self._market_status is not None:
-            market = f' · market: {self._market_status.describe(now)}'
-        context_line = f'[India time: {now:%A %Y-%m-%d %H:%M:%S} IST · woken by: {trigger.source}{market}]'
+        context_line = f'[India time: {now:%A %Y-%m-%d %H:%M:%S} IST · woken by: {trigger.source}]'
         lines = [
             context_line,
             trigger.text,

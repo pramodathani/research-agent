@@ -1,4 +1,4 @@
-"""Tests for the market calendar, cron jobs, the scheduler, the heartbeat and the scheduling tools."""
+"""Tests for cron jobs, the scheduler, the heartbeat and the scheduling tools."""
 
 import asyncio
 import datetime
@@ -11,7 +11,6 @@ import pydantic
 import pytest
 
 from research_agent.configuration import agent_configuration
-from research_agent.risk import exchange_hours
 from research_agent.runtime import desk_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
@@ -21,29 +20,12 @@ from research_agent.scheduling import built_in_jobs
 from research_agent.scheduling import cron_job
 from research_agent.scheduling import cron_job_store
 from research_agent.scheduling import cron_scheduler
-from research_agent.scheduling import market_calendar
 from research_agent.subagents import subagent_runner
 from research_agent.tools import cron_create_tool
 from research_agent.tools import cron_delete_tool
 from research_agent.tools import schedule_wakeup_tool
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
-_CALENDAR_YAML = """year: 2026
-holidays:
-  nse:
-    equity:
-      - {date: 2026-10-20, closed: all, name: "Dussehra"}
-  mcx:
-    commodity:
-      - {date: 2026-10-20, closed: morning, name: "Dussehra"}
-special_sessions:
-  - date: 2026-11-08
-    name: "Muhurat trading"
-    exchanges: [nse, mcx]
-    calendars: [equity, commodity]
-    opens: "18:00"
-    closes: "19:15"
-"""
 
 
 def _moment(
@@ -63,96 +45,22 @@ def _moment(
     return datetime.datetime(2026, month, day, hour, minute, tzinfo=_INDIA)
 
 
-def _calendar(tmp_path: Path) -> market_calendar.MarketCalendar:
-    """Writes the test calendar and reads it.
-
-    Args:
-        tmp_path (Path): A scratch folder.
-
-    Returns:
-        market_calendar.MarketCalendar: The calendar.
-    """
-    folder = tmp_path / 'calendars'
-    folder.mkdir(exist_ok=True)
-    (folder / '2026.yaml').write_text(_CALENDAR_YAML, encoding='utf-8')
-    return market_calendar.MarketCalendar(folder)
-
-
-class TestMarketCalendar:
-    """The calendar and the exchange hours know holidays and special sessions."""
-
-    def test_holiday_half_day_and_special_session(self, tmp_path: Path) -> None:
-        """NSE closes for Dussehra, MCX only in the morning, and Muhurat opens a Sunday evening.
-
-        Args:
-            tmp_path (Path): A scratch folder.
-        """
-        calendar = _calendar(tmp_path)
-        assert calendar.years == [
-            2026,
-        ]
-        assert not calendar.is_trading_day(datetime.date(2026, 10, 20))
-        assert calendar.next_trading_day(
-            datetime.date(2026, 10, 19)
-        ) == datetime.date(2026, 10, 21)
-        assert calendar.is_trading_day(datetime.date(2026, 11, 8))
-        hours = exchange_hours.ExchangeHours(calendar)
-        nse_holiday = hours.is_open(
-            'nse', 'nse_equities', _moment(20, 10, 0), 'exchange_hours'
-        )
-        assert nse_holiday == (
-            False,
-            'it is an exchange holiday (Dussehra); the session is 09:15-15:30 India time on weekdays',
-        )
-        assert not hours.is_open(
-            'mcx', 'mcx_commodities', _moment(20, 10, 0), 'exchange_hours'
-        )[0]
-        assert hours.is_open(
-            'mcx', 'mcx_commodities', _moment(20, 18, 0), 'exchange_hours'
-        )[0]
-        assert hours.is_open(
-            'nse', 'nse_equities', _moment(8, 18, 30, 11), 'exchange_hours'
-        )[0]
-        assert not hours.is_open(
-            'nse', 'nse_equities', _moment(8, 10, 0, 11), 'exchange_hours'
-        )[0]
-
-    def test_missing_folder_knows_weekends_only(self, tmp_path: Path) -> None:
-        """Without files every weekday trades.
-
-        Args:
-            tmp_path (Path): A scratch folder.
-        """
-        calendar = market_calendar.MarketCalendar(tmp_path / 'absent')
-        assert calendar.years == []
-        assert calendar.is_trading_day(datetime.date(2026, 10, 20))
-        assert not calendar.is_trading_day(datetime.date(2026, 10, 18))
-
-
 class TestCronJob:
     """Jobs check their fields and find their runs."""
 
-    def test_trading_days_and_market_hours_shape_the_runs(
-        self, tmp_path: Path
-    ) -> None:
-        """A 15:45 job skips Dussehra; a five-minute heartbeat jumps from Monday's close to Wednesday's open.
-
-        Args:
-            tmp_path (Path): A scratch folder.
-        """
-        calendar = _calendar(tmp_path)
-        hours = exchange_hours.ExchangeHours(calendar)
-        rollover, heartbeat = built_in_jobs.BuiltInJobs().jobs(5, '15:45')
-        assert rollover.next_run_after(
-            _moment(19, 16, 0), calendar, hours
-        ) == _moment(21, 15, 45)
-        assert heartbeat.next_run_after(
-            _moment(19, 15, 26), calendar, hours
-        ) == _moment(21, 9, 15)
-        assert heartbeat.previous_run_before(
-            _moment(21, 9, 0), calendar, hours
-        ) == _moment(19, 15, 25)
-        assert built_in_jobs.BuiltInJobs().jobs(None, '15:45') == [
+    def test_daily_and_heartbeat_runs(self) -> None:
+        """A 23:30 rollover runs every evening, and a five-minute heartbeat runs every five minutes, weekends included."""
+        rollover, heartbeat = built_in_jobs.BuiltInJobs().jobs(5, '23:30')
+        assert rollover.next_run_after(_moment(17, 16, 0)) == _moment(
+            17, 23, 30
+        )
+        assert heartbeat.next_run_after(_moment(18, 15, 26)) == _moment(
+            18, 15, 30
+        )
+        assert heartbeat.previous_run_before(_moment(21, 9, 0)) == _moment(
+            21, 8, 55
+        )
+        assert built_in_jobs.BuiltInJobs().jobs(None, '23:30') == [
             rollover,
         ]
 
@@ -310,7 +218,6 @@ class _Setup:
             start (datetime.datetime): When the scheduler starts.
             heartbeat_minutes (int | None): The heartbeat setting.
         """
-        calendar = _calendar(tmp_path)
         self.clock = _Clock(start)
         self.desk = _FakeDesk()
         self.store = cron_job_store.CronJobStore(tmp_path / 'cron')
@@ -329,8 +236,6 @@ class _Setup:
             {
                 'main': schedule,
             },
-            calendar,
-            exchange_hours.ExchangeHours(calendar),
             self.event_bus,
             clock=self.clock,
         )
@@ -392,7 +297,7 @@ class TestCronScheduler:
     def test_missed_run_is_made_up_once_and_heartbeat_is_not(
         self, tmp_path: Path
     ) -> None:
-        """Down at 09:30, started at 10:00: the job catches up once; the heartbeat does not.
+        """Down at 09:30, started at 10:00: the job and the previous evening's rollover catch up once; the heartbeat does not.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -417,10 +322,11 @@ class TestCronScheduler:
             return first
 
         assert asyncio.run(scenario()) == [
+            'Daily rollover',
             'Open check',
         ]
-        assert 'running late' in setup.desk.submitted[0].text
-        assert len(setup.desk.submitted) == 1
+        assert 'running late' in setup.desk.submitted[1].text
+        assert len(setup.desk.submitted) == 2
 
     def test_heartbeat_waits_for_an_idle_desk(self, tmp_path: Path) -> None:
         """A heartbeat on a busy desk is skipped and recorded; the next one on an idle desk runs.
@@ -493,7 +399,6 @@ class TestCronScheduler:
             schedule=None,
             run_at=_moment(19, 9, 5).isoformat(),
             text='Wake up.',
-            trading_days_only=False,
         )
         setup.job(
             job_id='scan',
@@ -619,11 +524,8 @@ class TestSchedulingTools:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        calendar = _calendar(tmp_path)
         store = cron_job_store.CronJobStore(tmp_path / 'cron')
-        create = cron_create_tool.CronCreateTool(
-            store, calendar, exchange_hours.ExchangeHours(calendar)
-        )
+        create = cron_create_tool.CronCreateTool(store)
         bad = asyncio.run(
             create.run(
                 cron_create_tool.CronCreateArguments(
@@ -642,7 +544,7 @@ class TestSchedulingTools:
             )
         )
         assert good.text.startswith(
-            'Scheduled Close review (agent, 0 16 * * 1-5, trading days only) as job '
+            'Scheduled Close review (agent, 0 16 * * 1-5) as job '
         )
         assert 'Next runs:' in good.text
         job_id = store.jobs()[0].job_id
@@ -656,7 +558,6 @@ class TestSchedulingTools:
                     name='Clock',
                     schedule='* * * * *',
                     command='date',
-                    trading_days_only=False,
                 )
             )
         )
@@ -670,7 +571,7 @@ class TestSchedulingTools:
         asyncio.run(
             wakeup.run(
                 schedule_wakeup_tool.ScheduleWakeupArguments(
-                    minutes=30, message='Check the fill.'
+                    minutes=30, message='Check the download.'
                 )
             )
         )

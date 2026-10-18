@@ -1,6 +1,6 @@
 # browser_session.py
 
-Playwright (1.64.0) drives the Google Chrome already installed (`channel='chrome'`, version 153), so no separate browser is downloaded. Each desk has its own persistent profile in `workspace/desks/<desk>/browser_profile`, which is out of git and never the user's own profile, because the user's Chrome holds broker logins that would let a desk trade around the risk engine.
+Playwright (1.64.0) drives the Google Chrome already installed (`channel='chrome'`, version 153), so no separate browser is downloaded. Each desk has its own persistent profile in `workspace/desks/<desk>/browser_profile`, which is out of git and never the user's own profile, because the user's Chrome holds broker logins that would let a desk trade. In trading-agent that would have bypassed the risk engine; in research-agent, which has no trading at all since 2026-10-18, it would let a research desk trade, which it must never do.
 
 ## Getting past bot protection
 

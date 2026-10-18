@@ -1,11 +1,9 @@
-"""Routes for each desk's scheduled jobs and price alerts.
+"""Routes for each desk's scheduled jobs.
 
   GET    /api/desks/{desk}/jobs              the jobs, built-in ones included, with their next runs, and the recent runs
   POST   /api/desks/{desk}/jobs              create a job, as cron_create does
   DELETE /api/desks/{desk}/jobs/{job_id}     delete a job; the built-in ones cannot be deleted here
   POST   /api/desks/{desk}/jobs/{job_id}/run start a job now
-  GET    /api/desks/{desk}/alerts            the desk's price alerts
-  DELETE /api/desks/{desk}/alerts/{alert_id} remove an alert
 
 Typical usage example:
 
@@ -38,8 +36,6 @@ class JobRequest(pydantic.BaseModel):
         instructions: For an agent job, the message or the subagent's task.
         command: For a command job instead, the shell command.
         target: "desk" or "subagent:<name>".
-        trading_days_only: Whether to skip weekends and exchange holidays.
-        market_hours_only: Whether to run only while NSE equities trade.
         deliver_url: An address to POST the result to, or None.
     """
 
@@ -49,13 +45,11 @@ class JobRequest(pydantic.BaseModel):
     instructions: str | None = None
     command: str | None = None
     target: str = cron_job.DESK_TARGET
-    trading_days_only: bool = True
-    market_hours_only: bool = False
     deliver_url: str | None = None
 
 
 class ScheduleRoutes(route_group.RouteGroup):
-    """The job and alert routes."""
+    """The job routes."""
 
     def __init__(
         self,
@@ -98,14 +92,6 @@ class ScheduleRoutes(route_group.RouteGroup):
             '/api/desks/{desk_name}/jobs/{job_id}/run',
             self.run_job,
             methods=['POST'],
-        )
-        router.add_api_route(
-            '/api/desks/{desk_name}/alerts', self.list_alerts, methods=['GET']
-        )
-        router.add_api_route(
-            '/api/desks/{desk_name}/alerts/{alert_id}',
-            self.delete_alert,
-            methods=['DELETE'],
         )
 
     def list_jobs(self, desk_name: str) -> dict[str, Any]:
@@ -161,8 +147,6 @@ class ScheduleRoutes(route_group.RouteGroup):
                 run_at=request.run_at,
                 text=request.instructions or request.command,
                 target=request.target,
-                trading_days_only=request.trading_days_only,
-                market_hours_only=request.market_hours_only,
                 deliver_url=request.deliver_url,
                 created_by='user',
             )
@@ -228,46 +212,4 @@ class ScheduleRoutes(route_group.RouteGroup):
             )
         return {
             'started': job_id,
-        }
-
-    def list_alerts(self, desk_name: str) -> dict[str, Any]:
-        """The desk's price alerts.
-
-        Args:
-            desk_name (str): The desk.
-
-        Returns:
-            dict[str, Any]: The alerts, oldest first.
-        """
-        parts = self._find(self._parts, desk_name, 'desk')
-        alerts = []
-        for alert in parts.alerts.alerts():
-            entry = dataclasses.asdict(alert)
-            entry['description'] = alert.describe()
-            alerts.append(entry)
-        return {
-            'alerts': alerts,
-        }
-
-    def delete_alert(self, desk_name: str, alert_id: str) -> dict[str, Any]:
-        """Removes a price alert.
-
-        Args:
-            desk_name (str): The desk.
-            alert_id (str): The alert.
-
-        Returns:
-            dict[str, Any]: The removed alert's description.
-
-        Raises:
-            fastapi.HTTPException: The alert is unknown (status 404).
-        """
-        parts = self._find(self._parts, desk_name, 'desk')
-        removed = parts.alerts.remove(alert_id)
-        if removed is None:
-            raise fastapi.HTTPException(
-                status_code=404, detail=f'No alert {alert_id!r}'
-            )
-        return {
-            'deleted': removed.describe(),
         }

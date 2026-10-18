@@ -53,7 +53,7 @@ class ScheduleWakeupTool(tool.Tool):
     """Adds a one-off job that messages the desk."""
 
     name = 'schedule_wakeup'
-    description = 'Wakes you once, later, with a message to yourself: in a number of minutes, or at an India time today (tomorrow if it has passed). Use it to come back to something, such as checking whether a limit order filled by 14:00. It runs even on a holiday; check the market calendar yourself if that matters.'
+    description = 'Wakes you once, later, with a message to yourself: in a number of minutes, or at an India time today (tomorrow if it has passed). Use it to come back to something, such as checking whether a long download has finished.'
     arguments_model = ScheduleWakeupArguments
 
     def __init__(self, store: cron_job_store_module.CronJobStore):
@@ -90,7 +90,6 @@ class ScheduleWakeupTool(tool.Tool):
             schedule=None,
             run_at=moment.isoformat(timespec='seconds'),
             text=arguments.message,
-            trading_days_only=False,
             created_by='desk',
         )
         self._store.add(job)

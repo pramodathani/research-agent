@@ -1,10 +1,12 @@
 # bash_sandbox.py
 
-The user chose a full shell with no approvals, and the plan put it inside bwrap so that the shell cannot get around the risk engine. What the sandbox must therefore prevent is reaching the broker or rewriting the rules; everything else it may do.
+The user chose a full shell with no approvals, and the plan put it inside bwrap so that the shell cannot get around the harness's protections. What the sandbox must therefore prevent is reaching the broker or rewriting the rules; everything else it may do.
+
+In trading-agent the protection the shell must not get around was the risk engine, which every order had to pass. Since 2026-10-18 research-agent has no order path at all, and the reason for hiding the broker's credentials is stronger rather than weaker: a research desk must never be able to trade, so the shell must not be able to reach UBI, the databases behind it or the user's broker logins.
 
 ## What is hidden, and why (checked on 2026-10-17)
 
-- Every `.env` under `~/Projects` and the whole `unified_broker_interface` folder: they hold the credentials for UBI, MongoDB and Redis. Without them the shell cannot trade: UBI answered 401 to every route without a token, including `/api/orders/place`, and the MongoDB servers on ports 1003, 2003 and 3003 and the Redis servers on 1002 and 2002 all refused unauthenticated access.
+- Every `.env` under `~/Projects` and the whole `unified_broker_interface` folder: they hold the credentials for UBI, MongoDB and Redis. Without them the shell cannot trade or read the account: UBI answered 401 to every route without a token, including `/api/orders/place`, and the MongoDB servers on ports 1003, 2003 and 3003 and the Redis servers on 1002 and 2002 all refused unauthenticated access.
 - `/run/docker.sock`: the user is in the `docker` group, so with the socket the shell could start a container that mounts any database's files.
 - `/run/user`: the user's session bus lives there, and through it `systemd-run --user` could start programs outside the sandbox.
 - `~/.claude`, `~/.claude.json`, `~/.config/anthropic`, `~/.hermes`, `~/.ssh`, `~/.gnupg`, `~/.config/gh`, `~/.git-credentials`, `~/.docker`, `~/.ollama`: logins and keys.

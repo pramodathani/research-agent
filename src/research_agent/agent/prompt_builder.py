@@ -4,7 +4,7 @@ The prompt is read fresh before every turn, so an edit to a file reaches the des
 
 Typical usage example:
 
-  builder = PromptBuilder(layout, 'main', 'dry_run')
+  builder = PromptBuilder(layout, 'main')
   prompt = builder.build()
   prompt.text, prompt.fingerprint
 """
@@ -43,7 +43,6 @@ class PromptBuilder:
         self,
         layout: workspace_layout.WorkspaceLayout,
         desk_name: str,
-        mode: str,
         skill_library: skill_library_module.SkillLibrary | None = None,
         mcp_manager: mcp_client_manager.McpClientManager | None = None,
         subagent_library: subagent_library_module.SubagentLibrary | None = None,
@@ -54,15 +53,13 @@ class PromptBuilder:
         Args:
             layout (workspace_layout.WorkspaceLayout): Where the files are.
             desk_name (str): The desk the prompt is for.
-            mode (str): "dry_run" or "live", stated in the prompt.
             skill_library (skill_library_module.SkillLibrary | None): The desk's skills, listed as an index at the end, or None for no index.
             mcp_manager (mcp_client_manager.McpClientManager | None): The MCP connections, whose tool names are listed last, or None.
             subagent_library (subagent_library_module.SubagentLibrary | None): The subagents the desk can delegate to, listed after the skills, or None.
-            other_desks (Sequence[str]): The other desks sharing the account, named in the header.
+            other_desks (Sequence[str]): The other desks, named in the header.
         """
         self._layout = layout
         self._desk_name = desk_name
-        self._mode = mode
         self._skill_library = skill_library
         self._mcp_manager = mcp_manager
         self._subagent_library = subagent_library
@@ -82,7 +79,7 @@ class PromptBuilder:
                 'Persona.md', self._layout.persona_file(self._desk_name)
             ),
             self._section('User.md', self._layout.user_file),
-            self._section('TradingRules.md', self._layout.trading_rules_file),
+            self._section('ResearchRules.md', self._layout.research_rules_file),
             self._section(
                 'Memory.md', self._layout.memory_file(self._desk_name)
             ),
@@ -109,29 +106,22 @@ class PromptBuilder:
         return SystemPrompt(text=text, fingerprint=fingerprint)
 
     def _header(self) -> str:
-        """States which desk this is and whether orders are real.
+        """States which desk this is and who else works beside it.
 
         Returns:
             str: The prompt's opening lines.
         """
-        if self._mode == 'live':
-            mode_line = (
-                'Mode: live. Orders reach the exchange and use real money.'
-            )
-        else:
-            mode_line = 'Mode: dry_run. Orders go to UBI as dry runs and never reach the exchange.'
         lines = [
-            f'You are the "{self._desk_name}" desk of research-agent.',
-            mode_line,
+            f'You are the "{self._desk_name}" desk of research-agent, an AI research harness that studies published work in quantitative investing and algorithmic trading and adapts it to Indian markets.',
         ]
         if self._other_desks:
             lines.append(
-                f'Other desks share the same broker account: {", ".join(self._other_desks)}. The risk engine gives each instrument to one desk at a time, so an instrument another desk holds or is trading is not yours to trade, and positions you do not own are not yours to close.'
+                f'Other desks work beside you on their own projects: {", ".join(self._other_desks)}. Their folders are theirs, not yours to change.'
             )
         return '\n'.join(
             [
                 *lines,
-                'After a note on how your memory works, the files below are your instructions, in this order: how every desk works, your persona, the user, the trading rules, and your own memory. An index of your skills comes last.',
+                'After a note on how your memory works, the files below are your instructions, in this order: how every desk works, your persona, the user, the research rules, and your own memory. An index of your skills comes last.',
             ]
         )
 
@@ -144,10 +134,10 @@ class PromptBuilder:
         return '\n'.join(
             [
                 '===== How your memory works =====',
-                '- This conversation is one session. Each India trading day starts a fresh session, whose first message carries the summary of your previous session. After a restart you continue the same session.',
+                '- This conversation is one session. Each India day starts a fresh session, whose first message carries the summary of your previous session. After a restart you continue the same session.',
                 "- When a session ends you are asked to fold the day's notes into Memory.md and to summarise the session. Memory.md is your lasting knowledge: keep it short, organised and true, and remove lessons that proved wrong.",
-                "- After a turn in which you learned something worth keeping, about the market, your strategy, a tool, a mistake or the user's wishes, record one to three short notes with add_note. Skip routine turns.",
-                '- search_sessions finds what happened before: earlier exchanges, daily summaries, notes, and the journal of your orders and tool calls.',
+                "- After a turn in which you learned something worth keeping, about your research, your methods, a tool, a mistake or the user's wishes, record one to three short notes with add_note. Skip routine turns.",
+                '- search_sessions finds what happened before: earlier exchanges, daily summaries, notes, and the journal of your tool calls.',
                 '- Every change to Memory.md, memory/ and notes/ is snapshotted first, so the user can undo it.',
             ]
         )

@@ -3,7 +3,7 @@
 The workspace has a shared part that belongs to the user, and one folder per desk:
 
   workspace/
-    shared/   Agents.md  User.md  TradingRules.md
+    shared/   Agents.md  User.md  ResearchRules.md
     shared/skills/installed/   the user's imported skills
     shared/knowledge/   the user's documents, searched with search_knowledge
     shared/agents/   the user's subagent definitions, starting with four starters
@@ -16,7 +16,7 @@ Typical usage example:
 
   layout = WorkspaceLayout(Path('workspace'))
   layout.create_missing(['main'])
-  text = layout.trading_rules_file.read_text()
+  text = layout.research_rules_file.read_text()
 """
 
 import importlib.resources
@@ -26,7 +26,7 @@ from pathlib import Path
 SHARED_FILE_NAMES = (
     'Agents.md',
     'User.md',
-    'TradingRules.md',
+    'ResearchRules.md',
 )
 DESK_FILE_NAMES = (
     'Persona.md',
@@ -35,7 +35,7 @@ DESK_FILE_NAMES = (
 USER_OWNED_FILE_NAMES = (
     'Agents.md',
     'User.md',
-    'TradingRules.md',
+    'ResearchRules.md',
     'Persona.md',
 )
 TEMPLATE_STATUS_LINE = 'Status: template, not filled in yet.'
@@ -49,7 +49,7 @@ class WorkspaceLayout:
         shared_directory: The folder of the files every desk shares.
         agents_file: The operating manual every desk follows.
         user_file: What the agent knows about the user.
-        trading_rules_file: The strategies and hard limits.
+        research_rules_file: The house rules for data, costs, statistics and publishing.
     """
 
     def __init__(self, root: Path):
@@ -62,17 +62,7 @@ class WorkspaceLayout:
         self.shared_directory = root / 'shared'
         self.agents_file = self.shared_directory / 'Agents.md'
         self.user_file = self.shared_directory / 'User.md'
-        self.trading_rules_file = self.shared_directory / 'TradingRules.md'
-
-    @property
-    def risk_ledger_file(self) -> Path:
-        """The risk engine's SQLite ledger, shared by every desk."""
-        return self.shared_directory / 'risk_ledger.db'
-
-    @property
-    def desk_orders_file(self) -> Path:
-        """The SQLite record of which desk placed which order."""
-        return self.shared_directory / 'desk_orders.db'
+        self.research_rules_file = self.shared_directory / 'ResearchRules.md'
 
     def desk_directory(self, desk_name: str) -> Path:
         """The folder that belongs to one desk.
@@ -180,22 +170,6 @@ class WorkspaceLayout:
             Path: The desk's notes folder.
         """
         return self.desk_directory(desk_name) / 'notes'
-
-    def alerts_file(self, desk_name: str) -> Path:
-        """The desk's price alerts.
-
-        Args:
-            desk_name (str): The desk's name.
-
-        Returns:
-            Path: The desk's alerts.json.
-        """
-        return self.desk_directory(desk_name) / 'alerts.json'
-
-    @property
-    def market_watcher_state_file(self) -> Path:
-        """The ids of broker orders the market watcher has already reported."""
-        return self.shared_directory / 'market_watcher.json'
 
     @property
     def telegram_pairing_file(self) -> Path:
@@ -306,7 +280,7 @@ class WorkspaceLayout:
     def create_missing(self, desk_names: Sequence[str]) -> list[Path]:
         """Creates the folders, and writes each missing file from its template.
 
-        Existing files are never overwritten. The intraday, scalper and positional desks get their own starter Persona.md; other desks get the general template. The starter subagents are written only when the agents folder does not exist yet, so one the user deleted stays deleted.
+        Existing files are never overwritten. A desk with its own persona template under templates/personas gets that as its starter Persona.md; other desks get the general template. The starter subagents are written only when the agents folder does not exist yet, so one the user deleted stays deleted.
 
         Args:
             desk_names (Sequence[str]): The desks to prepare.
@@ -344,10 +318,10 @@ class WorkspaceLayout:
         """Says whether a starter desk has its own persona template.
 
         Args:
-            desk_name (str): The desk's name, such as intraday.
+            desk_name (str): The desk's name.
 
         Returns:
-            bool: True for the intraday, scalper and positional desks.
+            bool: True when templates/personas holds a file named after the desk.
         """
         templates = (
             importlib.resources.files('research_agent.workspace') / 'templates'

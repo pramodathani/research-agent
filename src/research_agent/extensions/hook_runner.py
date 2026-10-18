@@ -2,10 +2,10 @@
 
 A hook is any executable file in a folder named after an event, under workspace/shared/hooks/ or under an installed package's hooks/ folder:
 
-  workspace/shared/hooks/order_placed/notify.sh
-  workspace/shared/hooks/kill_switch/page-me.py
+  workspace/shared/hooks/cron_result/notify.sh
+  workspace/shared/hooks/error/page-me.py
 
-Each matching hook runs as its own process with the event as JSON on its standard input, the event's name in RESEARCH_AGENT_EVENT and the desk in RESEARCH_AGENT_DESK. The folder name can be any event kind, such as order, risk_decision, kill_switch, session_started, desk_stopped or error, or one of two narrower names: order_placed (an order event whose action is "placed") and risk_rejected (a risk decision that refused an order).
+Each matching hook runs as its own process with the event as JSON on its standard input, the event's name in RESEARCH_AGENT_EVENT and the desk in RESEARCH_AGENT_DESK. The folder name can be any event kind, such as cron_result, session_started, desk_stopped or error.
 
 Hooks run outside the gateway's process, at most four at a time, each for at most 30 seconds. A hook that fails, hangs or is missing is logged and has no effect on any desk. Secrets are masked in the JSON a hook receives, and a hook gets only a few safe environment variables, as MCP servers do.
 
@@ -130,20 +130,11 @@ class HookRunner:
             published_event (event_module.Event): The event.
 
         Returns:
-            list[str]: The event's kind, plus order_placed or risk_rejected when they apply.
+            list[str]: The event's kind.
         """
-        names = [
+        return [
             str(published_event.kind),
         ]
-        kind = published_event.kind
-        payload = published_event.payload
-        placed = payload.get('action') == 'placed'
-        if kind == event_module.EventKind.ORDER and placed:
-            names.append('order_placed')
-        refused = payload.get('approved') is False
-        if kind == event_module.EventKind.RISK_DECISION and refused:
-            names.append('risk_rejected')
-        return names
 
     async def _run_hook(
         self,

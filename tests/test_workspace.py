@@ -29,7 +29,7 @@ class TestWorkspaceLayout:
     def test_create_missing_writes_every_template_once(
         self, tmp_path: Path
     ) -> None:
-        """The first call writes five files and four starter subagents; a second call writes none, keeps edits, and does not bring back a deleted subagent.
+        """The first call writes five files and three starter subagents; a second call writes none, keeps edits, and does not bring back a deleted subagent.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -50,9 +50,8 @@ class TestWorkspaceLayout:
             'market_researcher.md',
             'news_reader.md',
             'strategy_tester.md',
-            'trade_reviewer.md',
         ]
-        assert len(created) == 9
+        assert len(created) == 8
         assert created_again == []
         assert (
             layout.user_file.read_text(encoding='utf-8') == 'edited by the user'
@@ -88,17 +87,15 @@ class TestWorkspaceLayout:
 class TestPromptBuilder:
     """Tests for building the system prompt."""
 
-    def test_sections_appear_in_order_with_the_mode(
+    def test_sections_appear_in_order_after_the_header(
         self, tmp_path: Path
     ) -> None:
-        """The prompt names the desk and mode and holds the files in their order.
+        """The prompt names the desk and its research purpose and holds the files in their order.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        prompt = prompt_builder.PromptBuilder(
-            _layout(tmp_path), 'main', 'dry_run'
-        ).build()
+        prompt = prompt_builder.PromptBuilder(_layout(tmp_path), 'main').build()
 
         positions = [
             prompt.text.index(f'===== {title} =====')
@@ -106,13 +103,14 @@ class TestPromptBuilder:
                 'Agents.md',
                 'Persona.md',
                 'User.md',
-                'TradingRules.md',
+                'ResearchRules.md',
                 'Memory.md',
             ]
         ]
         assert positions == sorted(positions)
-        assert 'You are the "main" desk' in prompt.text
-        assert 'Mode: dry_run' in prompt.text
+        assert prompt.text.startswith('You are the "main" desk')
+        assert 'an AI research harness' in prompt.text
+        assert 'Mode:' not in prompt.text
 
     def test_interview_is_added_only_while_user_file_is_a_template(
         self,
@@ -124,7 +122,7 @@ class TestPromptBuilder:
             tmp_path (Path): A temporary folder from pytest.
         """
         layout = _layout(tmp_path)
-        builder = prompt_builder.PromptBuilder(layout, 'main', 'dry_run')
+        builder = prompt_builder.PromptBuilder(layout, 'main')
 
         before = builder.build()
         layout.user_file.write_text(
@@ -144,9 +142,7 @@ class TestPromptBuilder:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        builder = prompt_builder.PromptBuilder(
-            _layout(tmp_path), 'main', 'live'
-        )
+        builder = prompt_builder.PromptBuilder(_layout(tmp_path), 'main')
 
         assert builder.build() == builder.build()
 
@@ -159,7 +155,7 @@ class TestPromptBuilder:
         layout = _layout(tmp_path)
         layout.memory_file('main').write_text('x' * 30000, encoding='utf-8')
 
-        prompt = prompt_builder.PromptBuilder(layout, 'main', 'dry_run').build()
+        prompt = prompt_builder.PromptBuilder(layout, 'main').build()
 
         assert 'Memory.md was cut here' in prompt.text
         assert len(prompt.text) < 60000 + 200
@@ -210,13 +206,13 @@ class TestProposalStore:
         store = proposal_store.ProposalStore(layout)
 
         proposal = store.create(
-            'main', 'Persona.md', 'Scalper.', 'Chosen style'
+            'main', 'Persona.md', 'Literature reviewer.', 'Chosen style'
         )
         store.accept(proposal.proposal_id)
 
         assert (
             layout.persona_file('main').read_text(encoding='utf-8')
-            == 'Scalper.'
+            == 'Literature reviewer.'
         )
 
     def test_reject_changes_nothing_and_cannot_be_accepted_later(
@@ -230,14 +226,14 @@ class TestProposalStore:
         """
         layout = _layout(tmp_path)
         store = proposal_store.ProposalStore(layout)
-        before = layout.trading_rules_file.read_text(encoding='utf-8')
+        before = layout.research_rules_file.read_text(encoding='utf-8')
 
         proposal = store.create(
-            'main', 'TradingRules.md', 'no limits', 'Bad idea'
+            'main', 'ResearchRules.md', 'no rules', 'Bad idea'
         )
         store.reject(proposal.proposal_id)
 
-        assert layout.trading_rules_file.read_text(encoding='utf-8') == before
+        assert layout.research_rules_file.read_text(encoding='utf-8') == before
         with pytest.raises(
             proposal_store.ProposalError, match='already rejected'
         ):

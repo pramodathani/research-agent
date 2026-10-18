@@ -34,9 +34,7 @@ class _Approvals:
         self.chat = pairing.paired_chat(_OWNER)
         self.commands = telegram_commands.TelegramCommands(
             {},
-            None,
             pairing,
-            'dry_run',
             request_store=self.permissions.store,
             responder=self.permissions.responder,
         )

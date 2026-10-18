@@ -1,4 +1,4 @@
-"""Runs every desk's scheduled jobs: the user's, the desk's own, the heartbeat and the after-close rollover.
+"""Runs every desk's scheduled jobs: the user's, the desk's own, the heartbeat and the daily rollover.
 
 The scheduler is a loop with no model. When it starts, it makes up once for each run missed while the gateway was down, if the missed run was within the last 24 hours and the job allows it. Then, every 30 seconds or sooner, it starts each job whose next run has come:
 
@@ -11,7 +11,7 @@ Each run is recorded in the desk's runs.jsonl before it starts, so a crash canno
 
 Typical usage example:
 
-  scheduler = CronScheduler(desk_schedules, calendar, hours, event_bus, redactor)
+  scheduler = CronScheduler(desk_schedules, event_bus, redactor)
   task = asyncio.create_task(scheduler.run())
 """
 
@@ -26,7 +26,6 @@ from typing import Any
 import httpx
 
 from research_agent.journal import secret_redactor as secret_redactor_module
-from research_agent.risk import exchange_hours as exchange_hours_module
 from research_agent.runtime import desk_runtime as desk_runtime_module
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
@@ -36,7 +35,6 @@ from research_agent.scheduling import (
 )
 from research_agent.scheduling import cron_job as cron_job_module
 from research_agent.scheduling import cron_job_store as cron_job_store_module
-from research_agent.scheduling import market_calendar as market_calendar_module
 from research_agent.subagents import subagent_runner as subagent_runner_module
 
 _LOGGER = logging.getLogger(__name__)
@@ -81,8 +79,6 @@ class CronScheduler:
     def __init__(
         self,
         schedules: Mapping[str, DeskSchedule],
-        calendar: market_calendar_module.MarketCalendar,
-        hours: exchange_hours_module.ExchangeHours,
         event_bus: event_bus_module.EventBus,
         redactor: secret_redactor_module.SecretRedactor | None = None,
         clock: Callable[[], datetime.datetime] | None = None,
@@ -91,15 +87,11 @@ class CronScheduler:
 
         Args:
             schedules (Mapping[str, DeskSchedule]): Each desk's schedule, keyed by desk name.
-            calendar (market_calendar_module.MarketCalendar): Decides trading days.
-            hours (exchange_hours_module.ExchangeHours): Decides market hours.
             event_bus (event_bus_module.EventBus): Where runs and results are published, and desk answers are read for delivery.
             redactor (secret_redactor_module.SecretRedactor | None): Masks secrets in delivered results, or None.
             clock (Callable[[], datetime.datetime] | None): Returns the current time; None uses the system clock. Tests replace it.
         """
         self._schedules = schedules
-        self._calendar = calendar
-        self._hours = hours
         self._event_bus = event_bus
         self._redactor = redactor
         self._clock = clock
@@ -206,7 +198,7 @@ class CronScheduler:
         runs = []
         moment = self.now()
         for _ in range(count):
-            moment = job.next_run_after(moment, self._calendar, self._hours)
+            moment = job.next_run_after(moment)
             if moment is None:
                 break
             runs.append(moment)
@@ -233,7 +225,7 @@ class CronScheduler:
         created = self._created_at(job)
         if created is not None and created > since:
             since = created
-        return job.next_run_after(since, self._calendar, self._hours)
+        return job.next_run_after(since)
 
     def _missed_run(
         self,
@@ -251,9 +243,7 @@ class CronScheduler:
         """
         if not job.catch_up:
             return None
-        previous = job.previous_run_before(
-            self._started_at, self._calendar, self._hours
-        )
+        previous = job.previous_run_before(self._started_at)
         if previous is None or self._started_at - previous > _CATCH_UP_WINDOW:
             return None
         created = self._created_at(job)

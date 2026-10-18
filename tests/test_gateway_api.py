@@ -12,7 +12,6 @@ from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
 from research_agent.gateway import gateway_parts
-from research_agent.gateway.routes import account_routes
 from research_agent.gateway.routes import extension_routes
 from research_agent.gateway.routes import file_routes
 from research_agent.gateway.routes import memory_routes
@@ -28,7 +27,6 @@ from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
 from research_agent.scheduling import cron_job
 from research_agent.scheduling import cron_job_store
-from research_agent.scheduling import price_alert_store
 from research_agent.workspace import proposal_store
 from research_agent.workspace import workspace_layout
 
@@ -80,36 +78,6 @@ class _StandInScheduler:
         return True
 
 
-class _StandInKillSwitch:
-    """A kill switch that records each time it fires."""
-
-    def __init__(self):
-        """Creates the stand-in, not yet fired."""
-        self.reasons: list[str] = []
-
-    async def trigger(
-        self,
-        reason: str,
-        until_date: datetime.date,
-        now: datetime.datetime,
-    ) -> dict[str, Any]:
-        """Records the reason.
-
-        Args:
-            reason (str): Why.
-            until_date (datetime.date): The first day trading is allowed again.
-            now (datetime.datetime): The current time.
-
-        Returns:
-            dict[str, Any]: A made-up flatten answer.
-        """
-        del until_date, now
-        self.reasons.append(reason)
-        return {
-            'flattened': True,
-        }
-
-
 class _StandInUsage:
     """A usage tracker with one backend's usage for every desk."""
 
@@ -152,7 +120,6 @@ class _Workspace:
             ]
         )
         self.scheduler = _StandInScheduler()
-        self.kill_switch = _StandInKillSwitch()
         self.checkpoints = checkpoints_module.Checkpoints(
             directory / '.checkpoints' / 'main.git',
             self.layout.desk_directory('main'),
@@ -172,9 +139,6 @@ class _Workspace:
                         created_by='built-in',
                     ),
                 ],
-                alerts=price_alert_store.PriceAlertStore(
-                    directory / 'alerts.json'
-                ),
                 skills=None,
                 checkpoints=self.checkpoints,
                 tools=None,
@@ -182,16 +146,9 @@ class _Workspace:
         }
         self.shared = gateway_parts.SharedParts(
             layout=self.layout,
-            reader=None,
-            snapshot_reader=None,
-            risk_engine=None,
-            ledger=None,
-            kill_switch=self.kill_switch,
-            order_book=None,
             proposals=proposal_store.ProposalStore(self.layout),
             subagents=None,
             packages=None,
-            calendar=None,
             attachments=None,
         )
 
@@ -247,33 +204,10 @@ class TestFileRoutes:
 
         assert client.get('/api/files').status_code == 401
 
-    def test_unreadable_trading_rules_are_not_saved(
-        self, tmp_path: Path
-    ) -> None:
-        """A TradingRules.md whose limits the risk engine cannot read is refused and the old file is kept."""
+    def test_research_rules_are_saved(self, tmp_path: Path) -> None:
+        """The user's ResearchRules.md is saved as sent."""
         workspace = _Workspace(tmp_path)
-        rules_file = workspace.layout.user_owned_file('', 'TradingRules.md')
-        before = rules_file.read_text(encoding='utf-8')
-        client = self._client(workspace)
-
-        response = client.put(
-            '/api/files/content',
-            headers=_HEADERS,
-            json={
-                'name': 'TradingRules.md',
-                'desk': None,
-                'text': 'Trade carefully.',
-            },
-        )
-
-        assert response.status_code == 400
-        assert 'Not saved' in response.json()['detail']
-        assert rules_file.read_text(encoding='utf-8') == before
-
-    def test_readable_trading_rules_are_saved(self, tmp_path: Path) -> None:
-        """A TradingRules.md with valid limits is saved."""
-        workspace = _Workspace(tmp_path)
-        rules_file = workspace.layout.user_owned_file('', 'TradingRules.md')
+        rules_file = workspace.layout.user_owned_file('', 'ResearchRules.md')
         new_text = rules_file.read_text(encoding='utf-8') + '\nOne more rule.\n'
         client = self._client(workspace)
 
@@ -281,7 +215,7 @@ class TestFileRoutes:
             '/api/files/content',
             headers=_HEADERS,
             json={
-                'name': 'TradingRules.md',
+                'name': 'ResearchRules.md',
                 'desk': None,
                 'text': new_text,
             },
@@ -475,33 +409,6 @@ class TestScheduleRoutes:
             ),
         ]
 
-    def test_alert_can_be_listed_and_removed(self, tmp_path: Path) -> None:
-        """A price alert is listed and can be removed once."""
-        workspace = _Workspace(tmp_path)
-        alert = price_alert_store.PriceAlert.new(
-            instrument_id='NSE:EQ:IDEA',
-            exchange='NSE',
-            segment='EQ',
-            symbol='IDEA',
-            condition=price_alert_store.ABOVE,
-            price=13.0,
-            note='breakout',
-        )
-        workspace.parts['main'].alerts.add(alert)
-        client = self._client(workspace)
-
-        listing = client.get('/api/desks/main/alerts', headers=_HEADERS)
-        removed = client.delete(
-            f'/api/desks/main/alerts/{alert.alert_id}', headers=_HEADERS
-        )
-        again = client.delete(
-            f'/api/desks/main/alerts/{alert.alert_id}', headers=_HEADERS
-        )
-
-        assert listing.json()['alerts'][0]['alert_id'] == alert.alert_id
-        assert removed.status_code == 200
-        assert again.status_code == 404
-
 
 class TestExtensionRoutes:
     """Tests for the checkpoint routes."""
@@ -549,67 +456,6 @@ class TestExtensionRoutes:
         )
 
         assert response.status_code == 422
-
-
-class TestAccountRoutes:
-    """Tests for the kill switch route."""
-
-    def _client(self, workspace: _Workspace) -> fastapi.testclient.TestClient:
-        """Builds a client for the account routes.
-
-        Args:
-            workspace (_Workspace): The workspace.
-
-        Returns:
-            fastapi.testclient.TestClient: The client.
-        """
-        return workspace.client(
-            account_routes.AccountRoutes(
-                _guard(),
-                workspace.shared,
-                [
-                    'main',
-                ],
-            )
-        )
-
-    def test_kill_needs_the_confirmation_word(self, tmp_path: Path) -> None:
-        """The kill switch does not fire without the word FLATTEN."""
-        workspace = _Workspace(tmp_path)
-        client = self._client(workspace)
-
-        response = client.post(
-            '/api/account/kill',
-            headers=_HEADERS,
-            json={
-                'confirm': 'yes',
-                'reason': 'testing',
-            },
-        )
-
-        assert response.status_code == 400
-        assert workspace.kill_switch.reasons == []
-
-    def test_kill_fires_with_the_confirmation_word(
-        self, tmp_path: Path
-    ) -> None:
-        """With FLATTEN, the kill switch fires with the user's reason."""
-        workspace = _Workspace(tmp_path)
-        client = self._client(workspace)
-
-        response = client.post(
-            '/api/account/kill',
-            headers=_HEADERS,
-            json={
-                'confirm': 'FLATTEN',
-                'reason': 'market crash',
-            },
-        )
-
-        assert response.status_code == 200
-        assert workspace.kill_switch.reasons == [
-            'The user fired the kill switch: market crash',
-        ]
 
 
 class TestMemoryRoutes:

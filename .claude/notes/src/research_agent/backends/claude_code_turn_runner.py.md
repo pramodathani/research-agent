@@ -4,7 +4,7 @@ Claude Code runs its own agent loop, so Claude is a turn runner rather than a `M
 
 ## Changed workspace files reach Claude inside the message
 
-A resumed Claude Code session keeps the system prompt it started with and ignores the one passed when it is resumed. This was found on 2026-10-17 with Claude Code 2.1.301: after `TradingRules.md` changed, the restarted process's command line held the new prompt (`capital_percent` present, the old rupee keys absent), yet the model quoted the old keys word for word. The milestone 5 design of restarting Claude Code with the new prompt was therefore removed.
+A resumed Claude Code session keeps the system prompt it started with and ignores the one passed when it is resumed. This was found on 2026-10-17 with Claude Code 2.1.301, in trading-agent: after `TradingRules.md` changed, the restarted process's command line held the new prompt (`capital_percent` present, the old rupee keys absent), yet the model quoted the old keys word for word. The milestone 5 design of restarting Claude Code with the new prompt was therefore removed.
 
 Instead, when the prompt's fingerprint differs from the one the session last saw, the next message starts with a marked block holding the complete current prompt, which the model is told replaces the earlier versions. Because the block is part of the conversation, it survives a later crash and resume. The cost is the prompt's length once per change, which Claude Code's own compaction absorbs over time.
 
@@ -31,7 +31,7 @@ A `RateLimitEvent` with status `rejected` (the 5-hour or weekly limit) raises `B
 
 Three turns through the gateway took 3.4 s (with a `get_time` call), 2.0 s and 1.2 s. About 1,100 to 1,300 prompt tokens per turn were read from Anthropic's prompt cache, with only 2 to 4 new ones, because the system prompt and history stay the same between turns.
 
-Verified live on 2026-10-17: after `TradingRules.md` changed mid-interview, the next reply began "Yes, I received updated instructions in this message" and quoted the new `allow_option_writing` key, without a restart.
+Verified live on 2026-10-17, in trading-agent: after `TradingRules.md` (now ResearchRules.md) changed mid-interview, the next reply began "Yes, I received updated instructions in this message" and quoted the new `allow_option_writing` key, without a restart.
 
 ## tradingmachine's settings are blanked
 

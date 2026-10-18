@@ -16,11 +16,11 @@ Commands that belong to later milestones (`/compact`, `/usage`, `/think`, `/stop
 
 ## /<skill-name> (milestone 13)
 
-`skill_request` turns `/breakout NIFTY` into a model turn asking the desk to load and follow that skill, with the rest of the line as its input. Built-in commands win over a skill of the same name, so a skill called `status` can never take over `/status`.
+`skill_request` turns a message such as `/breakout NIFTY` into a model turn asking the desk to load and follow that skill, with the rest of the line as its input. Built-in commands win over a skill of the same name, so a skill called `status` can never take over `/status`.
 
 ## /rollover (milestone 15)
 
-Summarises the day and starts a fresh session now; the built-in after-close job sends it at 15:45 on trading days.
+Summarises the day and starts a fresh session now; the built-in daily rollover job sends it at 23:30 by default. In trading-agent that job ran at 15:45 on trading days, right after the close.
 
 ## /usage (milestone 15)
 
@@ -57,7 +57,7 @@ It lasts until the gateway restarts. That matches `/model`, and it keeps `resear
 
 ## /btw, since 2026-10-18
 
-`/btw` copies the side question of Claude Code, OpenClaw and Hermes. The use on a trading desk is asking "why did you take that trade?" without the question and answer becoming part of the conversation the desk trades from.
+`/btw` copies the side question of Claude Code, OpenClaw and Hermes. The use on a research desk is asking something like "why did you pick that dataset?" without the question and answer becoming part of the conversation the desk works from. (On a trading desk the example was "why did you take that trade?".)
 
 It is a background command (`is_background`): the desk answers it in its own task, like an instant command, so it neither waits for nor interrupts a running turn. Only one background command runs per desk at a time, tracked in `_background_command`, because each one costs a model call and two at once from a phone are almost always a double tap. All handlers run on the one event loop thread, so the check-then-set needs no lock.
 
@@ -65,14 +65,10 @@ A paused desk asks no model, so `/btw` respects `/pause` like a model turn does.
 
 The answer names the backend that gave it, because a fallback model may lack the latest exchanges (see the note on `model_router.py`).
 
-## /review, since 2026-10-18
+## /review, removed on 2026-10-18
 
-`/review` borrows Hermes's `/review`, which spawns a reviewer subagent for recent work, and points it at the desk's trading. It runs the existing `trade_reviewer` subagent through the desk's `SubagentRunner.run_one`, the same call the cron scheduler uses for subagent jobs, so it gets the reviewer's own tools, model order and five-minute limit.
-
-The task lists today's `order` and `fill` events from the desk's journal, because the journal is the only record that ties each order to the desk, dry runs included. UBI's order book is shared by every desk. The reviewer can still call `get_orders` and `get_portfolio` for live prices and positions, so the task does not repeat the profit and loss. At most 200 events are listed, the latest ones, so a busy scalper day cannot overflow the reviewer's context.
-
-With no orders today it answers at once and starts no subagent, because a review of nothing would only spend the subscription. It is a background command, sharing the one-at-a-time guard with `/btw` through `_one_at_a_time`, because a review can take minutes.
+Earlier on 2026-10-18 `/review` was added, borrowing Hermes's `/review`: it ran the `trade_reviewer` subagent through the desk's `SubagentRunner.run_one` on today's `order` and `fill` events from the journal, as a background command sharing the one-at-a-time guard with `/btw`. Later the same day, when trading-agent was turned into research-agent, `/review`, the trade_reviewer subagent and the `subagent_runner` field of `CommandParts` were removed. `_one_at_a_time` stays, now used by `/btw` alone. The `mode` argument that `/status` reported was removed at the same time.
 
 ## The command catalogue
 
-The `/help` lines live in `_COMMAND_HELP`, a tuple of `CommandHelp` entries, so `/help` and `catalogue()` cannot drift apart. `catalogue()` feeds `GET /api/desks/{desk}/commands`, which the web page's slash menu and the terminal program both read; before 2026-10-18 the web page had its own list of nine names. Each entry says how it runs: `at_once` for the instant commands and `/stop`, `beside` for `/btw` and `/review`, `queued` for the rest. The `/<skill-name>` help line is left out of the catalogue, because each usable skill is listed by its own name instead, after the commands; a skill whose name a built-in command takes is left out, matching `skill_request`.
+The `/help` lines live in `_COMMAND_HELP`, a tuple of `CommandHelp` entries, so `/help` and `catalogue()` cannot drift apart. `catalogue()` feeds `GET /api/desks/{desk}/commands`, which the web page's slash menu and the terminal program both read; before 2026-10-18 the web page had its own list of nine names. Each entry says how it runs: `at_once` for the instant commands and `/stop`, `beside` for `/btw`, `queued` for the rest. The `/<skill-name>` help line is left out of the catalogue, because each usable skill is listed by its own name instead, after the commands; a skill whose name a built-in command takes is left out, matching `skill_request`.

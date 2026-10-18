@@ -94,41 +94,38 @@ def _channel(
     )
 
 
-def _fill() -> event_module.Event:
-    """A fill event on the scalper desk.
+def _job_result() -> event_module.Event:
+    """A finished scheduled job on the research desk.
 
     Returns:
-        event_module.Event: The event.
+        event_module.Event: The cron_result event.
     """
     return event_module.Event.now(
-        event_module.EventKind.FILL,
-        'scalper',
+        event_module.EventKind.CRON_RESULT,
+        'research',
         {
-            'status': 'COMPLETE',
-            'transaction_type': 'BUY',
-            'quantity': 50,
-            'symbol': 'RELIANCE',
-            'filled_quantity': 50,
-            'average_price': 2912.5,
+            'name': 'morning-papers',
+            'outcome': 'ok',
+            'text': 'Three new papers on momentum.',
         },
     )
 
 
 def _permission_request() -> event_module.Event:
-    """A permission request from the scalper desk.
+    """A permission request from the research desk.
 
     Returns:
         event_module.Event: The user_request event.
     """
     return event_module.Event.now(
         event_module.EventKind.USER_REQUEST,
-        'scalper',
+        'research',
         {
             'request_id': 'request-1',
-            'desk': 'scalper',
+            'desk': 'research',
             'kind': 'permission',
             'content': {
-                'tool_name': 'flatten_desk',
+                'tool_name': 'bash_run',
                 'arguments': {},
             },
             'created_at': _NOW.isoformat(),
@@ -186,35 +183,37 @@ class TestDeviceStore:
 class TestPushChannel:
     """Tests for the worker that turns events into notifications."""
 
-    def test_fill_is_pushed_with_the_desk_as_title(
+    def test_job_result_is_pushed_with_the_desk_as_title(
         self, tmp_path: Path
     ) -> None:
-        """A fill reaches every phone, titled with the desk and carrying it for the tap."""
+        """A job result reaches every phone, titled with the desk and carrying it for the tap."""
         store = _store(tmp_path)
         store.register('firebase-token-1', 'Galaxy M53')
         sender = FakeSender()
 
-        asyncio.run(_channel(store, sender, ['fills']).handle(_fill()))
+        asyncio.run(
+            _channel(store, sender, ['job_results']).handle(_job_result())
+        )
 
         assert sender.sent == [
             (
                 'firebase-token-1',
-                'scalper',
-                'COMPLETE buy 50 RELIANCE, 50 filled at 2912.5',
+                'research',
+                'job morning-papers finished (ok).\nThree new papers on momentum.',
                 {
-                    'desk': 'scalper',
-                    'kind': 'fill',
+                    'desk': 'research',
+                    'kind': 'cron_result',
                 },
             ),
         ]
 
     def test_kinds_not_chosen_are_not_pushed(self, tmp_path: Path) -> None:
-        """A fill is not pushed when fills are not in the notifications list."""
+        """A job result is not pushed when job_results is not in the notifications list."""
         store = _store(tmp_path)
         store.register('firebase-token-1', 'Galaxy M53')
         sender = FakeSender()
 
-        asyncio.run(_channel(store, sender, ['halts']).handle(_fill()))
+        asyncio.run(_channel(store, sender, ['errors']).handle(_job_result()))
 
         assert sender.sent == []
 
@@ -230,8 +229,8 @@ class TestPushChannel:
 
         token, title, body, data = sender.sent[0]
         assert token == 'firebase-token-1'
-        assert title == 'scalper needs your permission'
-        assert 'flatten_desk' in body
+        assert title == 'research needs your permission'
+        assert 'bash_run' in body
         assert data['request_id'] == 'request-1'
 
     def test_requests_off_means_no_request_push(self, tmp_path: Path) -> None:
@@ -241,7 +240,9 @@ class TestPushChannel:
         sender = FakeSender()
 
         asyncio.run(
-            _channel(store, sender, ['fills']).handle(_permission_request())
+            _channel(store, sender, ['job_results']).handle(
+                _permission_request()
+            )
         )
 
         assert sender.sent == []
@@ -252,9 +253,13 @@ class TestPushChannel:
         store.register('firebase-token-1', 'Galaxy M53')
 
         asyncio.run(
-            _channel(store, FakeSender('unregistered'), ['fills']).handle(
-                _fill()
-            )
+            _channel(
+                store,
+                FakeSender('unregistered'),
+                [
+                    'job_results',
+                ],
+            ).handle(_job_result())
         )
 
         assert store.devices() == []
@@ -268,7 +273,7 @@ class TestPushConfiguration:
         with pytest.raises(pydantic.ValidationError):
             agent_configuration.PushConfiguration(
                 notifications=[
-                    'fils',
+                    'job_result',
                 ]
             )
 
@@ -355,7 +360,7 @@ class TestDeviceRoutes:
         store = _store(tmp_path)
         phone = store.register('firebase-token-1', 'Galaxy M53')
         sender = FakeSender()
-        with _client(store, _channel(store, sender, ['fills'])) as client:
+        with _client(store, _channel(store, sender, ['job_results'])) as client:
             sent = client.post(
                 f'/api/devices/{phone.device_id}/test', headers=headers
             ).json()

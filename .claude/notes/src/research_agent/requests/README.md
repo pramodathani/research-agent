@@ -4,12 +4,16 @@ The desks' questions, plans and permission requests to the user, built on 2026-1
 
 Decisions the user made:
 
-- A desk never waits for an answer. The request is saved, the turn ends, and the answer arrives as a new user message carrying `request_id`, so the desk keeps reacting to the market and an unanswered question costs nothing.
+- A desk never waits for an answer. The request is saved, the turn ends, and the answer arrives as a new user message carrying `request_id`, so the desk keeps working and an unanswered question costs nothing.
 - Requests are shown in the web chat and, with buttons, on Telegram. Whichever answers first wins; the other loses its buttons.
-- Only `flatten_desk` needs permission (`[approvals] tools` in research_agent.toml), permission requests lapse after 5 minutes, and "Always allow" lasts until revoked on the Settings page.
+- The tools that need permission are listed in `[approvals] tools` in research_agent.toml, permission requests lapse after 5 minutes, and "Always allow" lasts until revoked on the Settings page. Since 2026-10-18 the list is empty, so today only questions and plans reach the user this way.
 
-Why permissions are enforced in the tool-call executor, not by a tool the desk calls: a desk that could choose whether to ask could choose not to. The executor holds the call for desks and subagents alike; the user's own Flatten button calls the desk's tool registry directly and is not held. When allowed, the responder runs exactly the held call through the desk's registry, so the risk engine still checks it.
+Why permissions are enforced in the tool-call executor, not by a tool the desk calls: a desk that could choose whether to ask could choose not to. The executor holds the call for desks and subagents alike. When allowed, the responder runs exactly the held call through the desk's registry, so every check the registry and its tool make still applies.
 
 Why a lapsed request is saved only by `expire_lapsed`: listing requests shows lapsed ones as expired without saving them, so the expiry watcher is the only place that saves the change and tells the desk, exactly once.
 
 The answer texts call the person "the user" rather than a name, because User.md is the place that names them.
+
+## History
+
+When this folder was built, the only tool that needed permission was `flatten_desk`. The user's own Flatten button called the desk's tool registry directly and was not held, and an allowed flatten still went through the risk engine. A desk's never waiting was described as keeping it reacting to the market. On 2026-10-18, when trading-agent was turned into research-agent, `flatten_desk`, the Flatten button and the risk engine were removed and `[approvals] tools` became empty.

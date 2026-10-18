@@ -32,10 +32,14 @@ The `Agents.md` template's line "Notes and memory tools arrive in later mileston
 
 ## Per-desk personas (milestone 16)
 
-`create_missing` writes `templates/personas/<desk>.md` as a desk's Persona.md when such a template exists. `template_text` accepts a path with a folder for that.
+`create_missing` writes `templates/personas/<desk>.md` as a desk's Persona.md when such a template exists. `template_text` accepts a path with a folder for that. Since 2026-10-18 the package ships no such templates, so every desk gets the general Persona.md template, but the mechanism is kept for future starter desks.
 
 `telegram_pairing_file` (milestone 19) is in workspace/shared, which the desks cannot write.
 
 ## `uploads/`, since 2026-10-17
 
 `uploads_directory` is the desk's folder of files the user sent. It is not created up front; the store creates each upload's folder when one arrives.
+
+## History
+
+On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules_file` (TradingRules.md, "the strategies and hard limits") was replaced by `research_rules_file` (ResearchRules.md, the house rules for data, costs, statistics and publishing), in the shared and user-owned file lists too. These trading paths were removed: `risk_ledger_file` (`shared/risk_ledger.db`), `desk_orders_file` (`shared/desk_orders.db`), `alerts_file` (each desk's `alerts.json`) and `market_watcher_state_file` (`shared/market_watcher.json`). The intraday, scalper and positional persona templates, which milestone 16 had added, were removed too.

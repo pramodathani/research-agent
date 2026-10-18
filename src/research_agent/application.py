@@ -46,7 +46,6 @@ from research_agent.extensions import systemd_user_units
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
 from research_agent.gateway import token_redacting_filter
-from research_agent.gateway.routes import account_routes
 from research_agent.gateway.routes import app_routes
 from research_agent.gateway.routes import attachment_routes
 from research_agent.gateway.routes import channel_routes
@@ -121,10 +120,6 @@ class Application:
             )
         if arguments.command == 'doctor':
             sys.exit(doctor.Doctor(configuration, secrets).run())
-        if arguments.command == 'preflight':
-            sys.exit(
-                doctor.Doctor(configuration, secrets, going_live=True).run()
-            )
         if arguments.command == 'send':
             client = message_client.MessageClient(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
@@ -352,8 +347,6 @@ class Application:
             schedules[name] = builder.desk_schedule(desk)
         scheduler = cron_scheduler.CronScheduler(
             schedules,
-            builder.calendar,
-            builder.hours,
             event_bus,
             redactor,
         )
@@ -384,7 +377,6 @@ class Application:
             manager,
             hooks,
             scheduler,
-            builder.market_watcher(desks),
             request_expiry_watcher.RequestExpiryWatcher(
                 builder.user_request_store,
                 responder,
@@ -480,7 +472,6 @@ class Application:
                 guard,
                 parts,
                 shared.layout,
-                configuration.mode,
                 shared.attachments,
                 configuration.backends,
             ),
@@ -490,7 +481,6 @@ class Application:
                 shared.layout,
                 guard,
             ),
-            account_routes.AccountRoutes(guard, shared, desk_names),
             memory_routes.MemoryRoutes(guard, parts, shared.layout),
             file_routes.FileRoutes(
                 guard,
@@ -616,9 +606,7 @@ class Application:
             pairing,
             telegram_commands.TelegramCommands(
                 desks,
-                builder.shared_parts(),
                 pairing,
-                configuration.mode,
                 request_store=builder.user_request_store,
                 responder=responder,
             ),

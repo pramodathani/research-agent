@@ -6,7 +6,7 @@ Every task publishes subagent_started and subagent_finished, and its tool calls 
 
 Typical usage example:
 
-  runner = SubagentRunner(desk_name, mode, library, toolbox, runner_factory, ['claude', 'qwen'], backends, event_bus, 3)
+  runner = SubagentRunner(desk_name, library, toolbox, runner_factory, ['claude', 'qwen'], backends, event_bus, 3)
   reports = await runner.run_all([SubagentTask('news_reader', 'What moved INFY today?')])
 """
 
@@ -90,7 +90,6 @@ class SubagentRunner:
     def __init__(
         self,
         desk_name: str,
-        mode: str,
         library: subagent_library_module.SubagentLibrary,
         toolbox: subagent_toolbox_module.SubagentToolbox,
         runner_factory: RunnerFactory,
@@ -104,7 +103,6 @@ class SubagentRunner:
 
         Args:
             desk_name (str): The desk the subagents work for.
-            mode (str): "dry_run" or "live".
             library (subagent_library_module.SubagentLibrary): The definitions.
             toolbox (subagent_toolbox_module.SubagentToolbox): Builds each task's tools.
             runner_factory (RunnerFactory): Builds a turn runner from a backend name, its settings, an executor, a prompt builder and a round limit.
@@ -115,7 +113,6 @@ class SubagentRunner:
             permission_gate (permission_gate_module.PermissionGate | None): Holds the tasks' calls that need the user's permission, or None when none do.
         """
         self._desk_name = desk_name
-        self._mode = mode
         self._library = library
         self._toolbox = toolbox
         self._runner_factory = runner_factory
@@ -181,7 +178,6 @@ class SubagentRunner:
         prompt = subagent_prompt_builder.SubagentPromptBuilder(
             definition,
             self._desk_name,
-            self._mode,
         )
         routes = []
         for backend_name, backend_configuration in routes_wanted:

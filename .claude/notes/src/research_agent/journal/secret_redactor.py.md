@@ -11,3 +11,7 @@ On 2026-10-17 the journal of a live turn was checked against five real secret va
 The webhook token is masked like the other secrets.
 
 The Telegram bot token was added to the masked values in milestone 19.
+
+## Optional tradingmachine `.env`, since 2026-10-18
+
+When trading-agent was turned into research-agent on 2026-10-18, `tradingmachine_environment_file` became optional in the configuration, so `from_files` now accepts `None` and then masks only the agent's own secrets and the shapes above.
