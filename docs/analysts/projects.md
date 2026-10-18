@@ -24,7 +24,7 @@ The table below says what each stage produces and which model does the work.
 | 9. Hand-off, a gate | The trading-agent package: strategy skill, monthly target command, risk limits, capital minimum and backtest summary | Coding |
 | 10. Upkeep | A monthly refresh of the data, results, site and target portfolios | Coding |
 
-The Publish and Hand-off gates already stop the analyst. The tools that act once you approve them, gated GitHub publishing and the trading-agent package builder, arrive in Phase 6.
+The tools that act once you pass the Publish and Hand-off gates, and the monthly upkeep job, are described in [Publishing, hand-off and test orders](publishing.md).
 
 ## How a project moves
 
@@ -70,7 +70,7 @@ The terminal's `bin/research-agent analysts list` also prints each project's sta
 
 ## Starter skills
 
-Four starter skills give the analysts what you decided during the Jegadeesh and Titman study. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
+Five starter skills give the analysts what you decided during the Jegadeesh and Titman study. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
 
 | Skill | What it holds | Used at |
 |---|---|---|
@@ -78,3 +78,4 @@ Four starter skills give the analysts what you decided during the Jegadeesh and 
 | `nse-market-data` | UBI through tradingmachine first, with its known gaps, then NSE's bhavcopy, corporate action and index archives, with the J&T study's recipe | Adapt to India and Data |
 | `companion-site` | The paper-styled static page, its typography and charts, how it is checked, and the publishing steps that worked | Companion site and Publish |
 | `author-identity` | Your name, email, ORCID, SSRN ID, LinkedIn and GitHub, and how to show them in `CITATION.cff`, `pyproject.toml` and the page | Whenever writing anything that names you |
+| `trading-agent-handoff` | The hand-off package's layout, its five required sections and the rules for the target script, added in Phase 6 | Hand-off |

@@ -1,0 +1,63 @@
+<svg class="ta-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="publishing-title publishing-description">
+  <title id="publishing-title">How an approved push reaches GitHub</title>
+  <desc id="publishing-description">The analyst calls github_push. The gateway works out the commits and files the push sends and scans every added line for secrets, then holds the call as an approval card. You approve it on the web page, the app or Telegram. The gateway checks again and runs git with your own GitHub login, outside the sandbox, and the result goes back to the analyst.</desc>
+  <rect class="container" x="225" y="40" width="530" height="300" rx="10"/>
+  <text class="small" x="245" y="62">The gateway, outside the sandbox, with your gh login</text>
+
+  <path class="wire" d="M200,190 L255,190"/>
+  <path class="wire" d="M455,130 L520,130"/>
+  <path class="wire" d="M355,165 L355,225"/>
+  <path class="wire" d="M620,165 L620,380"/>
+  <path class="wire" d="M455,260 L520,260"/>
+  <path class="wire" d="M720,260 L800,260"/>
+  <text class="small" x="635" y="372">card</text>
+
+  <path id="publishing-call-path" class="hidden-path" d="M115,190 L240,190 L240,130 L355,130 L620,130 L620,405"/>
+  <path id="publishing-approve-path" class="hidden-path" d="M620,405 L620,260"/>
+  <path id="publishing-push-path" class="hidden-path" d="M620,260 L890,260"/>
+  <path id="publishing-answer-path" class="hidden-path" d="M890,260 L760,260 L760,300 L240,300 L240,190 L115,190"/>
+
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.3;1" keyPoints="0;1;1"><mpath href="#publishing-call-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.38;0.48;1" keyPoints="0;0;1;1"><mpath href="#publishing-approve-path"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.5;0.62;1" keyPoints="0;0;1;1"><mpath href="#publishing-push-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.66;0.95;1" keyPoints="0;0;1;1"><mpath href="#publishing-answer-path"/></animateMotion></circle>
+
+  <rect class="box" x="30" y="120" width="170" height="140" rx="8"/>
+  <text class="title" x="115" y="180" text-anchor="middle">An analyst turn</text>
+  <text class="mono" x="115" y="202" text-anchor="middle">github_push</text>
+  <text class="small" x="115" y="220" text-anchor="middle">branch and tip commit</text>
+
+  <rect class="box" x="255" y="95" width="200" height="70" rx="6"/>
+  <text class="title" x="355" y="120" text-anchor="middle">Approval details</text>
+  <text class="small" x="355" y="140" text-anchor="middle">commits, files, size; secret</text>
+  <text class="small" x="355" y="155" text-anchor="middle">scan of every added line</text>
+
+  <rect class="accent-box" x="520" y="95" width="200" height="70" rx="8"/>
+  <text class="title" x="620" y="120" text-anchor="middle">Permission gate</text>
+  <text class="small" x="620" y="140" text-anchor="middle">held every time,</text>
+  <text class="small" x="620" y="155" text-anchor="middle">no Always allow</text>
+
+  <rect class="box" x="255" y="225" width="200" height="70" rx="6"/>
+  <text class="title" x="355" y="250" text-anchor="middle">Refused early</text>
+  <text class="small" x="355" y="270" text-anchor="middle">a secret, a stale commit,</text>
+  <text class="small" x="355" y="285" text-anchor="middle">or a gate not yet passed</text>
+
+  <rect class="box" x="520" y="225" width="200" height="70" rx="6"/>
+  <text class="title" x="620" y="250" text-anchor="middle">Checked again, run</text>
+  <text class="mono" x="620" y="270" text-anchor="middle">git push origin</text>
+  <text class="mono" x="620" y="285" text-anchor="middle">&lt;commit&gt;:main</text>
+
+  <rect class="store" x="800" y="225" width="170" height="70" rx="6"/>
+  <text class="title" x="885" y="252" text-anchor="middle">GitHub</text>
+  <text class="small" x="885" y="272" text-anchor="middle">private until the</text>
+  <text class="small" x="885" y="287" text-anchor="middle">Publish gate</text>
+
+  <rect class="box" x="520" y="380" width="200" height="60" rx="8"/>
+  <text class="title" x="620" y="405" text-anchor="middle">You</text>
+  <text class="small" x="620" y="425" text-anchor="middle">web page, app or Telegram</text>
+
+  <circle cx="150" cy="475" r="6" class="dot"/>
+  <text x="164" y="475" dominant-baseline="middle">the call held for you, then the approved push</text>
+  <circle cx="580" cy="475" r="6" class="dot alt"/>
+  <text x="594" y="475" dominant-baseline="middle">your approval, then the result to the analyst</text>
+</svg>

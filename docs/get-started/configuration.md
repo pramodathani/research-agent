@@ -54,6 +54,7 @@ This table holds the defaults for analysts and the settings that decide how they
 | `maximum_running` | none | The most analysts that may run a model turn at the same time; a turn beyond the limit waits, and its analyst shows as waiting. Unset means no limit |
 | `planning_model` | none | The model for a project's planning stages, given to each backend that offers it; unset keeps each backend's configured model, as [Projects and stages](../analysts/projects.md#models-per-stage) explains |
 | `coding_model` | none | The model for a project's coding stages; this machine sets `claude-sonnet-5-5` |
+| `upkeep_schedule` | `0 9 2 * *` | When the monthly upkeep job runs for a project in the Upkeep stage, as a cron expression in India time; the default is 09:00 on the 2nd of each month |
 
 ### The analyst record, analyst.toml
 
@@ -174,6 +175,25 @@ These settings are for notifications to the [Android app](../using/android-app.m
 | `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `true` on this machine, where research-agent is a second Android app in the existing Firebase project |
 | `notifications` | all six kinds | What is pushed to every registered phone: Telegram's kinds without `daily_summaries`, plus `requests` |
 
+### [publishing]
+
+These settings say where finished studies go, as [Publishing, hand-off and test orders](../analysts/publishing.md) explains.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `github_owner` | `pramodathani` | The GitHub account study repositories are created under |
+| `github_command` | `gh` | The gh program, run by the gateway with your own login |
+| `trading_agent_command` | none | trading-agent's program, whose `packages install` installs a hand-off package; this machine names `/home/pramod/Projects/trading-agent/bin/trading-agent` |
+
+### [test_orders]
+
+These settings limit the real test orders the analysts may place, each only after you approve it.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `maximum_order_value` | `2000` | The most one order may be worth, in rupees, at its limit price or else the last price |
+| `maximum_daily_value` | `5000` | The most all real test orders on one India day may be worth together, in rupees |
+
 ### [approvals]
 
 These settings choose which of the analysts' actions wait for your permission, as [Questions, plans and permissions](../using/questions-and-permissions.md#permission-prompts) explains.
@@ -182,6 +202,7 @@ These settings choose which of the analysts' actions wait for your permission, a
 |---|---|---|
 | `tools` | `[]` | The tools whose every call by an analyst or a subagent waits for your permission; empty on this machine |
 | `expiry_minutes` | `5` | How long a permission request stays open before it lapses and the action is not run, from 1 to 1440 |
+| `publishing_expiry_minutes` | `60` | How long a request from the GitHub tools or `install_into_trading_agent` stays open; a real test order keeps `expiry_minutes`, because its price goes stale |
 
 The house rules for research are not here. They live in `workspace/shared/ResearchRules.md`, described in [Your files](../analysts/your-files.md), so the analysts read them as part of their instructions.
 

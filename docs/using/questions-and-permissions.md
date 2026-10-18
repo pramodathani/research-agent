@@ -29,7 +29,7 @@ A request answered in one place loses its buttons in the other, so it can never 
 
 ## Permission prompts
 
-A permission prompt is not something an analyst chooses to ask for. The tools named in `[approvals]` in `research_agent.toml` are held by research-agent every time an analyst or one of its subagents calls them, and the model has no way around that. The list is empty on this machine, so nothing is held today. To see every scheduled job before an analyst creates it, for example, the setting would be:
+A permission prompt is not something an analyst chooses to ask for. The tools named in `[approvals]` in `research_agent.toml` are held by research-agent every time an analyst or one of its subagents calls them, and the model has no way around that. Six more tools are always held, whatever the list says, and their prompts offer no **Always allow**: the four GitHub tools, `install_into_trading_agent` and `place_test_order`, as [Publishing, hand-off and test orders](../analysts/publishing.md) explains. Their prompts also show details the gateway worked out, such as the commits a push sends. The list itself is empty on this machine. To see every scheduled job before an analyst creates it, for example, the setting would be:
 
 ```toml
 [approvals]

@@ -164,6 +164,7 @@ nav:
       - analysts/index.md
       - Your files: analysts/your-files.md
       - Projects and stages: analysts/projects.md
+      - Publishing, hand-off and test orders: analysts/publishing.md
   - The agent:
       - agent/index.md
       - Models: agent/models.md

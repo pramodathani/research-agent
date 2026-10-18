@@ -43,7 +43,8 @@ These routes change which analysts exist, while the gateway runs. A refused requ
 | <span class="method post">POST</span> | `/api/analysts` | Create an analyst and start it; answers its record with status 201 | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/retire` | Stop an analyst and mark it retired; its files stay | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/restore` | Bring a retired analyst back, with its memory and sessions | yes |
-| <span class="method get">GET</span> | `/api/projects` | The ten project stages, and every project analyst's stage, history and waiting gate card | yes |
+| <span class="method get">GET</span> | `/api/projects` | The ten project stages, and every project analyst's stage, history, waiting gate card and site preview address | yes |
+| <span class="method get">GET</span> | `/preview/{analyst}/{key}/{path}` | A file of the analyst's study site, for the site preview; the key in the address stands in for the access token | no |
 | <span class="method post">POST</span> | `/api/projects/{analyst}/stage` | Put a project in any stage, with `stage` and an optional `reason`, as [Projects and stages](../analysts/projects.md) describes | yes |
 
 The body of `POST /api/analysts` holds the fields in the table below. The records have their own address, `/api/analyst-records`, because `/api/analysts/records` would be read as an analyst named "records".
