@@ -4,7 +4,7 @@ tradingmachine is synchronous, so each request runs in a worker thread and the a
 
 The client is built from tradingmachine's own `.env`, named by `tradingmachine_environment_file` in research_agent.toml. Left to itself, tradingmachine would look for a `.env` in the gateway's folder and find research-agent's, which has no UBI settings. tradingmachine's Configuration would also copy every value of that file into the process environment, which every program the gateway starts inherits; PrivateConfiguration reads the file into a dictionary of its own instead, so the passwords never enter the gateway's environment.
 
-Only read routes are used. UBI's batch prices route is a POST, because it takes a list of instruments in its body, but it reads.
+The export tools use only read routes; UBI's batch prices route is a POST, because it takes a list of instruments in its body, but it reads. The one exception is the test order tools, which look up a tradeable instrument here and place an order through it: a dry run freely, and a real order only after the user approves it on a card.
 
 Typical usage example:
 
@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, TypeVar
 
 import dotenv
+from tradingmachine.assets import instruments
 from tradingmachine.unified_broker_interface import client as ubi_client
 from tradingmachine.utilities import (
     configuration as tradingmachine_configuration,
@@ -112,6 +113,29 @@ class MarketDataReader:
             Any: UBI's decoded JSON answer.
         """
         return self._shared_client().post(path, body=body)
+
+    def tradeable_instrument(
+        self,
+        exchange: str,
+        segment: str,
+        symbol: str,
+    ) -> instruments.TradeableInstrument:
+        """Looks a security up as a TradeableInstrument, which has the order methods. Call it inside call().
+
+        Args:
+            exchange (str): The exchange, such as "nse".
+            segment (str): The segment, such as "equities".
+            symbol (str): The symbol, such as "INFY".
+
+        Returns:
+            instruments.TradeableInstrument: The instrument.
+        """
+        return instruments.TradeableInstrument(
+            exchange=exchange,
+            segment=segment,
+            symbol=symbol,
+            unified_broker_interface=self._shared_client(),
+        )
 
     def _locked(self, work: Callable[[], _Result]) -> _Result:
         """Runs the work while holding the UBI lock.
