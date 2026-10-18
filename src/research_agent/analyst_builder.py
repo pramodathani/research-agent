@@ -85,6 +85,7 @@ from research_agent.tools import cron_delete_tool
 from research_agent.tools import cron_list_tool
 from research_agent.tools import delegate_task_tool
 from research_agent.tools import edit_file_tool
+from research_agent.tools import find_files_tool
 from research_agent.tools import get_time_tool
 from research_agent.tools import job_list_tool
 from research_agent.tools import job_log_tool
@@ -96,8 +97,10 @@ from research_agent.tools import present_plan_tool
 from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import schedule_wakeup_tool
+from research_agent.tools import screenshot_page_tool
 from research_agent.tools import search_knowledge_tool
 from research_agent.tools import search_sessions_tool
+from research_agent.tools import search_text_tool
 from research_agent.tools import send_image_tool
 from research_agent.tools import send_message_tool
 from research_agent.tools import skill_archive_tool
@@ -599,7 +602,20 @@ class AnalystBuilder:
                 self._event_bus,
                 analyst_configuration.name,
             ),
-            view_image_tool.ViewImageTool(policy),
+            view_image_tool.ViewImageTool(
+                policy,
+                conversion_directory=self._layout.scratch_directory(
+                    analyst_configuration.name
+                )
+                / 'screenshots',
+            ),
+            screenshot_page_tool.ScreenshotPageTool(
+                policy,
+                self._layout.scratch_directory(analyst_configuration.name)
+                / 'screenshots',
+            ),
+            find_files_tool.FindFilesTool(policy),
+            search_text_tool.SearchTextTool(policy),
             skill_create_tool.SkillCreateTool(writer),
             skill_patch_tool.SkillPatchTool(writer),
             skill_archive_tool.SkillArchiveTool(writer),

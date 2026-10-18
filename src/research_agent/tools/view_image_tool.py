@@ -1,11 +1,14 @@
 """The view_image tool: shows the model a picture file, such as a chart it made or one the user sent earlier.
 
+An SVG file, which many charts are, is first drawn as a PNG with rsvg-convert into the analyst's screenshots folder, because models are sent pixels, not drawings.
+
 Typical usage example:
 
   tool = ViewImageTool(policy)
 """
 
 import asyncio
+import shutil
 from pathlib import Path
 
 import pydantic
@@ -28,24 +31,27 @@ class ViewImageArguments(pydantic.BaseModel):
 
 
 class ViewImageTool(tool.Tool):
-    """Shows the model a PNG, JPEG, WebP or GIF file."""
+    """Shows the model a PNG, JPEG, WebP, GIF or SVG file."""
 
     name = 'view_image'
-    description = 'Looks at a picture file (PNG, JPEG, WebP or GIF) and shows it to you, for example a chart you drew in scratch/, a screenshot you took earlier, or a picture the user sent in an earlier message. A relative path starts at your analyst folder. Models that cannot see pictures get nothing useful from it.'
+    description = 'Looks at a picture file (PNG, JPEG, WebP, GIF or SVG) and shows it to you, for example a chart you drew in scratch/, a screenshot you took earlier, or a picture the user sent in an earlier message. A relative path starts at your analyst folder. Models that cannot see pictures get nothing useful from it.'
     arguments_model = ViewImageArguments
 
     def __init__(
         self,
         policy: path_policy_module.PathPolicy,
         image_preparer: image_preparer_module.ImagePreparer | None = None,
+        conversion_directory: Path | None = None,
     ):
         """Creates the tool.
 
         Args:
             policy (path_policy_module.PathPolicy): The analyst's read rules.
             image_preparer (image_preparer_module.ImagePreparer | None): Checks and resizes pictures; None for a new one.
+            conversion_directory (Path | None): Where SVG files are drawn as PNG, or None to refuse SVG files.
         """
         self._policy = policy
+        self._conversion_directory = conversion_directory
         self._image_preparer = (
             image_preparer or image_preparer_module.ImagePreparer()
         )
@@ -65,6 +71,11 @@ class ViewImageTool(tool.Tool):
             return tool.ToolResult.error(str(error))
         if not path.is_file():
             return tool.ToolResult.error(f'{arguments.path} is not a file.')
+        if path.suffix.lower() == '.svg':
+            try:
+                path = await self._drawn(path)
+            except ValueError as error:
+                return tool.ToolResult.error(f'{arguments.path}: {error}')
         try:
             await asyncio.to_thread(self._image_preparer.check, path)
         except image_preparer_module.ImageError as error:
@@ -77,6 +88,42 @@ class ViewImageTool(tool.Tool):
             image=image,
             picture_analyst_path=self._analyst_path(path),
         )
+
+    async def _drawn(self, path: Path) -> Path:
+        """Draws an SVG file as a PNG with rsvg-convert.
+
+        Args:
+            path (Path): The SVG file.
+
+        Returns:
+            Path: The PNG, in the conversion folder.
+
+        Raises:
+            ValueError: SVG files cannot be drawn here, or rsvg-convert failed.
+        """
+        converter = shutil.which('rsvg-convert')
+        if self._conversion_directory is None or converter is None:
+            raise ValueError(
+                'SVG files cannot be drawn here; use screenshot_page instead.'
+            )
+        self._conversion_directory.mkdir(parents=True, exist_ok=True)
+        target = self._conversion_directory / f'{path.stem}.png'
+        process = await asyncio.create_subprocess_exec(
+            converter,
+            '--zoom',
+            '2',
+            str(path),
+            '--output',
+            str(target),
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        _, errors = await process.communicate()
+        if process.returncode != 0:
+            raise ValueError(
+                f'rsvg-convert could not draw it: {errors.decode(errors="replace").strip()}'
+            )
+        return target
 
     def _analyst_path(self, path: Path) -> str | None:
         """The picture's path relative to the analyst folder, for the web page.

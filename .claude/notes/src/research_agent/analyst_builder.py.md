@@ -103,3 +103,5 @@ Each analyst is given the sleep time from `[analysts] sleep_after_minutes` and t
 Since 2026-10-18 (Phase 2) `build()` creates the analyst's project folder and gives it to the sandbox, the file policy and the prompt; `_git_environment()` turns `[workbench]` into git's author and committer variables for the sandbox.
 
 Each analyst gets a `JobRunner` over its sandbox, its `jobs/` records and its scratch folder, and the four job tools, since 2026-10-18 (Phase 2). `job_runners()` returns the builder's own dictionary, for the job watcher, as `analyst_parts()` does for the routes.
+
+`find_files`, `search_text` and `screenshot_page` join the analyst's tools, and `view_image` gets the screenshots folder for drawing SVG files, since 2026-10-18 (Phase 2).
