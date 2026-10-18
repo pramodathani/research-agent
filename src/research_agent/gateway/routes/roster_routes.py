@@ -192,4 +192,5 @@ class RosterRoutes(route_group.RouteGroup):
             'created_at': record.created_at,
             'retired': record.retired,
             'backend_order': list(record.backend_order),
+            'stage': record.stage,
         }

@@ -10,6 +10,8 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
+from research_agent.analysts import project_stages
+
 
 class CommandLine:
     """The `research-agent` command and its subcommands."""
@@ -130,6 +132,24 @@ class CommandLine:
         restore_parser.add_argument(
             'name',
             help='The analyst.',
+        )
+        stage_parser = analyst_actions.add_parser(
+            'stage',
+            help="Put an analyst's project in a stage, forwards or back.",
+        )
+        stage_parser.add_argument(
+            'name',
+            help='The analyst.',
+        )
+        stage_parser.add_argument(
+            'stage',
+            choices=project_stages.ProjectStages().names(),
+            help='The stage.',
+        )
+        stage_parser.add_argument(
+            '--reason',
+            default='',
+            help='Why, which the stage history keeps.',
         )
         proposals_parser = subparsers.add_parser(
             'proposals',

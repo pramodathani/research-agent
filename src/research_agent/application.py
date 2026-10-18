@@ -57,6 +57,7 @@ from research_agent.gateway.routes import device_routes
 from research_agent.gateway.routes import extension_routes
 from research_agent.gateway.routes import file_routes
 from research_agent.gateway.routes import memory_routes
+from research_agent.gateway.routes import project_routes
 from research_agent.gateway.routes import request_routes
 from research_agent.gateway.routes import roster_routes
 from research_agent.gateway.routes import route_group
@@ -163,6 +164,16 @@ class Application:
                 sys.exit(asyncio.run(commands.retire(arguments.name)))
             if arguments.analyst_action == 'restore':
                 sys.exit(asyncio.run(commands.restore(arguments.name)))
+            if arguments.analyst_action == 'stage':
+                sys.exit(
+                    asyncio.run(
+                        commands.set_stage(
+                            arguments.name,
+                            arguments.stage,
+                            arguments.reason,
+                        )
+                    )
+                )
             sys.exit(asyncio.run(commands.list()))
         if arguments.command == 'print':
             client = message_client.MessageClient(
@@ -447,6 +458,14 @@ class Application:
             device_routes.DeviceRoutes(guard, phones, push, push_problem)
         )
         route_groups.append(roster_routes.RosterRoutes(guard, registry))
+        route_groups.append(
+            project_routes.ProjectRoutes(
+                guard,
+                registry,
+                builder.stage_keeper,
+                builder.user_request_store,
+            )
+        )
         gateway = gateway_application.GatewayApplication(
             event_bus,
             analysts,

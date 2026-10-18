@@ -1,4 +1,4 @@
-"""The `research-agent analysts` commands: list, create, retire and restore analysts through the running gateway.
+"""The `research-agent analysts` commands: list, create, retire and restore analysts, and set a project's stage, through the running gateway.
 
 They talk to the gateway rather than writing the analysts' folders themselves, because the gateway owns the running analysts: a new analyst must be built and started inside it, and a retired one stopped there.
 
@@ -11,6 +11,7 @@ Typical usage example:
 import sys
 from typing import Any, TextIO
 
+from research_agent.analysts import project_stages
 from research_agent.terminal import gateway_client
 
 
@@ -54,6 +55,30 @@ class AnalystCommands:
             self._print(f'{record["name"]} ({state}): {record["project"]}')
             if record['source']:
                 self._print(f'  source: {record["source"]}')
+            if record.get('stage'):
+                stage = project_stages.ProjectStages().find(record['stage'])
+                self._print(f'  stage: {stage.title}')
+        return 0
+
+    async def set_stage(self, name: str, stage: str, reason: str) -> int:
+        """Puts an analyst's project in a stage.
+
+        Args:
+            name (str): The analyst.
+            stage (str): The stage's short name.
+            reason (str): Why, or an empty string.
+
+        Returns:
+            int: 0 when the stage was set, 1 otherwise.
+        """
+        try:
+            async with self._gateway() as gateway:
+                project = await gateway.set_project_stage(name, stage, reason)
+        except gateway_client.GatewayError as error:
+            return self._problem(error)
+        self._print(
+            f'{name} is now in stage {project["position"]} of 10, {project["stage_title"]}. It sees the change from its next turn.'
+        )
         return 0
 
     async def create(

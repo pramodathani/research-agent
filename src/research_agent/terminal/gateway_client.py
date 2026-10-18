@@ -307,6 +307,31 @@ class GatewayClient:
         """
         return await self._json('POST', '/api/analysts', body=analyst)
 
+    async def set_project_stage(
+        self,
+        analyst_name: str,
+        stage: str,
+        reason: str,
+    ) -> dict[str, Any]:
+        """Puts an analyst's project in a stage.
+
+        Args:
+            analyst_name (str): The analyst.
+            stage (str): The stage's short name.
+            reason (str): Why, or an empty string.
+
+        Returns:
+            dict[str, Any]: The project afterwards.
+        """
+        return await self._json(
+            'POST',
+            f'/api/projects/{self._part(analyst_name)}/stage',
+            body={
+                'stage': stage,
+                'reason': reason,
+            },
+        )
+
     async def retire_analyst(self, analyst_name: str) -> dict[str, Any]:
         """Stops an analyst and marks it retired; its files stay.
 
