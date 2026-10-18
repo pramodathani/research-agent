@@ -151,9 +151,11 @@ class ExportPricesTool(tool.Tool):
         prices = pd.concat(frames, ignore_index=True)
         self._table_file.write(prices, path)
         asked_count = len(listed) + len(not_listed)
-        return tool.ToolResult.success(
-            self._summary(prices, asked_count, missing, path, arguments)
-        )
+        summary = self._summary(prices, asked_count, missing, path, arguments)
+        if not wanted:
+            left_out = len(master) - len(listed)
+            summary = f'{summary}\nThe segment lists {len(master)} instruments; {left_out} exchange test symbols ({", ".join(_EXCLUDED_SYMBOL_FRAGMENTS)}) were left out, so {len(listed)} were asked for.'
+        return tool.ToolResult.success(summary)
 
     def _wanted_symbols(self, arguments: ExportPricesArguments) -> list[str]:
         """The symbols asked for, from the list and the file; empty means the whole segment.

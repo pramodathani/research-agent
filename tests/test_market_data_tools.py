@@ -209,6 +209,10 @@ class TestExportPrices:
         )
 
         assert not result.is_error
+        assert (
+            '1 exchange test symbols (NSETEST) were left out, so 2 were asked for'
+            in result.text
+        )
         assert reader.batches == [
             [
                 'nse-infy',
