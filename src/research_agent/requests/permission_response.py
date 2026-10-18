@@ -54,7 +54,9 @@ class PermissionResponse:
             ValueError: The decision is not one of DECISIONS.
         """
         if self.decision not in DECISIONS:
-            raise ValueError(f'Permission is allow_once, always_allow or deny, not {self.decision!r}')
+            raise ValueError(
+                f'Permission is allow_once, always_allow or deny, not {self.decision!r}'
+            )
 
     def stored(self, result: tool_module.ToolResult | None) -> dict[str, Any]:
         """The response as saved with the request.

@@ -67,8 +67,12 @@ class _Setup:
         self.store = user_request_store.UserRequestStore(layout)
         self.event_bus = event_bus_module.EventBus()
         self.desk = _StandInDesk()
-        self.ask_user = ask_user_tool.AskUserTool(self.store, self.event_bus, 'main')
-        self.present_plan = present_plan_tool.PresentPlanTool(self.store, self.event_bus, 'main')
+        self.ask_user = ask_user_tool.AskUserTool(
+            self.store, self.event_bus, 'main'
+        )
+        self.present_plan = present_plan_tool.PresentPlanTool(
+            self.store, self.event_bus, 'main'
+        )
         self.responder = user_request_responder.UserRequestResponder(
             self.store,
             self.event_bus,
@@ -77,7 +81,9 @@ class _Setup:
             },
         )
 
-    def ask(self, multi_select: bool = False) -> user_request_module.UserRequest:
+    def ask(
+        self, multi_select: bool = False
+    ) -> user_request_module.UserRequest:
         """Asks one question with two options.
 
         Args:
@@ -92,8 +98,14 @@ class _Setup:
                     question='Which stop loss should the desk use?',
                     header='Stop loss',
                     options=[
-                        ask_user_tool.QuestionOption(label='1% (Recommended)', description='Tight stop'),
-                        ask_user_tool.QuestionOption(label='2%', description='Wider stop', preview='| Level | Price |\n|---|---|\n| Stop | 98 |'),
+                        ask_user_tool.QuestionOption(
+                            label='1% (Recommended)', description='Tight stop'
+                        ),
+                        ask_user_tool.QuestionOption(
+                            label='2%',
+                            description='Wider stop',
+                            preview='| Level | Price |\n|---|---|\n| Stop | 98 |',
+                        ),
                     ],
                     multi_select=multi_select,
                 ),
@@ -188,7 +200,9 @@ class TestTools:
 
         assert request.kind == user_request_module.QUESTION
         assert request.status == user_request_module.PENDING
-        assert request.content['questions'][0]['options'][1]['preview'].startswith('| Level')
+        assert request.content['questions'][0]['options'][1][
+            'preview'
+        ].startswith('| Level')
         assert published.kind == event_module.EventKind.USER_REQUEST
         assert published.payload['request_id'] == request.request_id
 
@@ -205,7 +219,9 @@ class TestTools:
 class TestResponder:
     """Tests for answering, deciding and dismissing."""
 
-    def test_answer_reaches_the_desk_as_a_message_naming_the_request(self, tmp_path: Path) -> None:
+    def test_answer_reaches_the_desk_as_a_message_naming_the_request(
+        self, tmp_path: Path
+    ) -> None:
         """An answer is saved, and the desk gets a user message with the answer and the request id."""
         setup = _Setup(tmp_path)
         request = setup.ask()
@@ -249,7 +265,9 @@ class TestResponder:
 
         assert 'Use 1.5%' in setup.desk.triggers[-1].text
 
-    def test_single_choice_with_two_answers_is_refused(self, tmp_path: Path) -> None:
+    def test_single_choice_with_two_answers_is_refused(
+        self, tmp_path: Path
+    ) -> None:
         """A single-choice question with two answers is refused and stays pending."""
         setup = _Setup(tmp_path)
         request = setup.ask()
@@ -268,10 +286,15 @@ class TestResponder:
                 'web',
             )
 
-        assert setup.store.get(request.request_id).status == user_request_module.PENDING
+        assert (
+            setup.store.get(request.request_id).status
+            == user_request_module.PENDING
+        )
         assert setup.desk.triggers == []
 
-    def test_multiple_choice_accepts_several_answers(self, tmp_path: Path) -> None:
+    def test_multiple_choice_accepts_several_answers(
+        self, tmp_path: Path
+    ) -> None:
         """A multiple-choice question accepts several options."""
         setup = _Setup(tmp_path)
         request = setup.ask(multi_select=True)
@@ -290,7 +313,10 @@ class TestResponder:
             'web',
         )
 
-        assert setup.store.get(request.request_id).status == user_request_module.ANSWERED
+        assert (
+            setup.store.get(request.request_id).status
+            == user_request_module.ANSWERED
+        )
 
     def test_unknown_option_is_refused(self, tmp_path: Path) -> None:
         """An option the question does not have is refused."""
@@ -326,7 +352,9 @@ class TestResponder:
         setup.responder.answer_question(request.request_id, answer, 'web')
 
         with pytest.raises(user_request_store.UserRequestError):
-            setup.responder.answer_question(request.request_id, answer, 'telegram')
+            setup.responder.answer_question(
+                request.request_id, answer, 'telegram'
+            )
 
     def test_plan_approval_and_revision(self, tmp_path: Path) -> None:
         """Approving says to carry the plan out; revising needs feedback and passes it on."""
@@ -337,12 +365,16 @@ class TestResponder:
         setup.responder.decide_plan(first.request_id, 'approve', '', 'web')
         with pytest.raises(ValueError):
             setup.responder.decide_plan(second.request_id, 'revise', '', 'web')
-        setup.responder.decide_plan(second.request_id, 'revise', 'Smaller size first', 'web')
+        setup.responder.decide_plan(
+            second.request_id, 'revise', 'Smaller size first', 'web'
+        )
 
         assert 'approved your plan' in setup.desk.triggers[0].text
         assert 'Smaller size first' in setup.desk.triggers[1].text
 
-    def test_dismissal_tells_the_desk_to_use_its_judgment(self, tmp_path: Path) -> None:
+    def test_dismissal_tells_the_desk_to_use_its_judgment(
+        self, tmp_path: Path
+    ) -> None:
         """Dismissing closes the request and tells the desk."""
         setup = _Setup(tmp_path)
         request = setup.ask()
@@ -358,11 +390,17 @@ class TestResponder:
         request = setup.ask()
         lapsed = dataclasses.replace(
             request,
-            expires_at=(datetime.datetime.now(datetime.UTC) - datetime.timedelta(minutes=1)).isoformat(),
+            expires_at=(
+                datetime.datetime.now(datetime.UTC)
+                - datetime.timedelta(minutes=1)
+            ).isoformat(),
         )
         setup.store.save(lapsed)
 
-        assert setup.store.get(request.request_id).status == user_request_module.EXPIRED
+        assert (
+            setup.store.get(request.request_id).status
+            == user_request_module.EXPIRED
+        )
         assert setup.store.pending() == []
 
 
@@ -393,7 +431,9 @@ class TestRequestRoutes:
             },
         )
 
-    def test_pending_requests_are_listed_and_answered(self, tmp_path: Path) -> None:
+    def test_pending_requests_are_listed_and_answered(
+        self, tmp_path: Path
+    ) -> None:
         """A pending request is listed, answered, and then no longer pending."""
         setup = _Setup(tmp_path)
         request = setup.ask()
@@ -418,7 +458,9 @@ class TestRequestRoutes:
         ]
         assert answered.status_code == 200
         assert client.get('/api/requests').json()['requests'] == []
-        assert len(client.get('/api/requests?status=all').json()['requests']) == 1
+        assert (
+            len(client.get('/api/requests?status=all').json()['requests']) == 1
+        )
 
     def test_the_terminal_names_itself_as_the_channel(
         self, tmp_path: Path

@@ -206,11 +206,16 @@ class TestModelChoiceRoute:
         router = _router()
         client = _client(router)
 
-        chosen = client.post('/api/desks/main/model', json={'backend': 'claude', 'model': 'claude-haiku-5-5'})
+        chosen = client.post(
+            '/api/desks/main/model',
+            json={'backend': 'claude', 'model': 'claude-haiku-5-5'},
+        )
         auto = client.post('/api/desks/main/model', json={'backend': None})
 
         assert chosen.status_code == 200
-        assert chosen.json()['backends'][0]['active_model'] == 'claude-haiku-5-5'
+        assert (
+            chosen.json()['backends'][0]['active_model'] == 'claude-haiku-5-5'
+        )
         assert chosen.json()['preferred_model'] == 'claude'
         assert auto.json()['backends'][0]['active_model'] == 'opus'
 
@@ -218,6 +223,9 @@ class TestModelChoiceRoute:
         """A model missing from the backend's other_models answers 400."""
         client = _client(_router())
 
-        answer = client.post('/api/desks/main/model', json={'backend': 'claude', 'model': 'claude-unknown'})
+        answer = client.post(
+            '/api/desks/main/model',
+            json={'backend': 'claude', 'model': 'claude-unknown'},
+        )
 
         assert answer.status_code == 400

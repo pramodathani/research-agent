@@ -69,7 +69,9 @@ class PermissionGate:
             return False
         return not self._grants.allows(desk_name, tool_name)
 
-    def hold(self, desk_name: str, call: messages.ToolCall) -> tool_module.ToolResult:
+    def hold(
+        self, desk_name: str, call: messages.ToolCall
+    ) -> tool_module.ToolResult:
         """Saves and publishes a permission request for a call, instead of running it.
 
         Args:
@@ -102,5 +104,5 @@ class PermissionGate:
         )
         lapse = expires_at.astimezone(_INDIA).strftime('%H:%M')
         return tool_module.ToolResult.success(
-            f'{call.name} needs the user\'s permission, so it was not run. Request {request.request_id} was sent to them and lapses at {lapse} India time. End this turn now; do not retry {call.name} or reach the same result another way. If they allow it, the harness runs exactly this call and tells you the result in a new message.'
+            f"{call.name} needs the user's permission, so it was not run. Request {request.request_id} was sent to them and lapses at {lapse} India time. End this turn now; do not retry {call.name} or reach the same result another way. If they allow it, the harness runs exactly this call and tells you the result in a new message."
         )

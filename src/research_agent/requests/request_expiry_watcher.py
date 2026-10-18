@@ -59,5 +59,7 @@ class RequestExpiryWatcher:
             try:
                 self.check()
             except OSError as error:
-                _LOGGER.warning('Could not check for lapsed requests: %s', error)
+                _LOGGER.warning(
+                    'Could not check for lapsed requests: %s', error
+                )
             await asyncio.sleep(self._check_seconds)

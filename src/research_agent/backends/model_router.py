@@ -111,7 +111,10 @@ class ModelRouter(turn_runner.TurnRunner):
         ] = DEFAULT_WAITING_PERIODS_SECONDS,
         clock: Callable[[], float] = time.monotonic,
         session_store: session_store_module.SessionStore | None = None,
-        completed_calls: Callable[[str], Sequence[tool_call_executor_module.CompletedCall]] | None = None,
+        completed_calls: Callable[
+            [str], Sequence[tool_call_executor_module.CompletedCall]
+        ]
+        | None = None,
     ):
         """Creates the router.
 
@@ -320,7 +323,9 @@ class ModelRouter(turn_runner.TurnRunner):
         """The backend tried first because of /model, or None for the configured order."""
         return self._preferred_backend_name
 
-    def choose(self, backend_name: str | None, model: str | None = None) -> None:
+    def choose(
+        self, backend_name: str | None, model: str | None = None
+    ) -> None:
         """Tries one backend first, optionally with another of its provider's models, or returns to the configured order and models.
 
         The chosen model applies only to the chosen backend; every other backend goes back to its configured model.
@@ -490,7 +495,9 @@ class ModelRouter(turn_runner.TurnRunner):
             result = call.result_text
             if len(result) > _COMPLETED_RESULT_CHARACTERS:
                 result = f'{result[:_COMPLETED_RESULT_CHARACTERS]}…'
-            lines.append(f'- {call.name} {json.dumps(call.arguments, ensure_ascii=False)} {outcome}: {result}')
+            lines.append(
+                f'- {call.name} {json.dumps(call.arguments, ensure_ascii=False)} {outcome}: {result}'
+            )
         lines.append('[End of harness note.]')
         return dataclasses.replace(trigger, text='\n'.join(lines))
 

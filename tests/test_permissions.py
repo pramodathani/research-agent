@@ -91,7 +91,9 @@ class _Permissions:
             },
             self.grants,
         )
-        self.watcher = request_expiry_watcher.RequestExpiryWatcher(self.store, self.responder)
+        self.watcher = request_expiry_watcher.RequestExpiryWatcher(
+            self.store, self.responder
+        )
 
     def call(self, word: str = 'hello') -> str:
         """Has the desk call the echo tool.
@@ -102,11 +104,19 @@ class _Permissions:
         Returns:
             str: What the model is told.
         """
-        trigger = trigger_module.Trigger.now(trigger_module.TriggerSource.USER_MESSAGE, 'main', 'go')
-        result = asyncio.run(self.executor.execute(trigger, messages.ToolCall.new('echo', {'word': word})))
+        trigger = trigger_module.Trigger.now(
+            trigger_module.TriggerSource.USER_MESSAGE, 'main', 'go'
+        )
+        result = asyncio.run(
+            self.executor.execute(
+                trigger, messages.ToolCall.new('echo', {'word': word})
+            )
+        )
         return result.text
 
-    def decide(self, decision: str, reason: str = '') -> user_request_module.UserRequest:
+    def decide(
+        self, decision: str, reason: str = ''
+    ) -> user_request_module.UserRequest:
         """Decides the newest pending request.
 
         Args:
@@ -117,7 +127,11 @@ class _Permissions:
             user_request_module.UserRequest: The decided request.
         """
         request = self.store.pending()[-1]
-        return asyncio.run(self.responder.decide_permission(request.request_id, decision, reason, 'web'))
+        return asyncio.run(
+            self.responder.decide_permission(
+                request.request_id, decision, reason, 'web'
+            )
+        )
 
 
 class TestPermissionGate:
@@ -138,7 +152,9 @@ class TestPermissionGate:
         }
         assert request.expires_at is not None
 
-    def test_allow_once_runs_exactly_the_held_call(self, tmp_path: Path) -> None:
+    def test_allow_once_runs_exactly_the_held_call(
+        self, tmp_path: Path
+    ) -> None:
         """Allowing runs the held call and gives the desk its result, without a standing permission."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
@@ -150,7 +166,9 @@ class TestPermissionGate:
         assert permissions.grants.all() == []
         assert 'needs the user' in permissions.call('again')
 
-    def test_always_allow_lets_later_calls_through(self, tmp_path: Path) -> None:
+    def test_always_allow_lets_later_calls_through(
+        self, tmp_path: Path
+    ) -> None:
         """Always allow saves a grant, so the next call runs at once, until it is revoked."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
@@ -163,7 +181,9 @@ class TestPermissionGate:
         assert later == 'LATER'
         assert 'needs the user' in after_revoking
 
-    def test_deny_does_not_run_and_passes_the_reason(self, tmp_path: Path) -> None:
+    def test_deny_does_not_run_and_passes_the_reason(
+        self, tmp_path: Path
+    ) -> None:
         """Denying does not run the call and tells the desk the reason."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
@@ -174,7 +194,9 @@ class TestPermissionGate:
         assert 'Not during the opening' in permissions.desk.triggers[-1].text
         assert 'HELLO' not in permissions.desk.triggers[-1].text
 
-    def test_lapsed_request_cannot_be_allowed_and_is_reported_once(self, tmp_path: Path) -> None:
+    def test_lapsed_request_cannot_be_allowed_and_is_reported_once(
+        self, tmp_path: Path
+    ) -> None:
         """A lapsed request is refused, and the watcher tells the desk exactly once."""
         permissions = _Permissions(tmp_path)
         permissions.call('hello')
@@ -182,19 +204,29 @@ class TestPermissionGate:
         permissions.store.save(
             dataclasses.replace(
                 request,
-                expires_at=(datetime.datetime.now(datetime.UTC) - datetime.timedelta(seconds=1)).isoformat(),
+                expires_at=(
+                    datetime.datetime.now(datetime.UTC)
+                    - datetime.timedelta(seconds=1)
+                ).isoformat(),
             )
         )
 
         with pytest.raises(user_request_store.UserRequestError):
-            asyncio.run(permissions.responder.decide_permission(request.request_id, 'allow_once', '', 'web'))
+            asyncio.run(
+                permissions.responder.decide_permission(
+                    request.request_id, 'allow_once', '', 'web'
+                )
+            )
         first = permissions.watcher.check()
         second = permissions.watcher.check()
 
         assert first == 1
         assert second == 0
         assert 'lapsed' in permissions.desk.triggers[-1].text
-        assert permissions.store.get(request.request_id).status == user_request_module.EXPIRED
+        assert (
+            permissions.store.get(request.request_id).status
+            == user_request_module.EXPIRED
+        )
 
     def test_uncovered_tools_run_at_once(self, tmp_path: Path) -> None:
         """A gate that covers other tools lets the call run."""
@@ -217,7 +249,9 @@ class TestPermissionGate:
 class TestPermissionRoutes:
     """Tests for the permission routes."""
 
-    def _client(self, permissions: _Permissions) -> fastapi.testclient.TestClient:
+    def _client(
+        self, permissions: _Permissions
+    ) -> fastapi.testclient.TestClient:
         """Mounts the request routes.
 
         Args:
@@ -249,10 +283,19 @@ class TestPermissionRoutes:
         request = permissions.store.pending()[0]
         client = self._client(permissions)
 
-        decided = client.post(f'/api/requests/{request.request_id}/permission', json={'decision': 'always_allow'})
+        decided = client.post(
+            f'/api/requests/{request.request_id}/permission',
+            json={'decision': 'always_allow'},
+        )
         listed = client.get('/api/permissions').json()['grants']
-        revoked = client.post('/api/permissions/revoke', json={'desk': 'main', 'tool_name': 'echo'})
-        again = client.post('/api/permissions/revoke', json={'desk': 'main', 'tool_name': 'echo'})
+        revoked = client.post(
+            '/api/permissions/revoke',
+            json={'desk': 'main', 'tool_name': 'echo'},
+        )
+        again = client.post(
+            '/api/permissions/revoke',
+            json={'desk': 'main', 'tool_name': 'echo'},
+        )
 
         assert decided.status_code == 200
         assert decided.json()['response']['result'] == 'HELLO'
@@ -271,7 +314,10 @@ class TestPermissionRoutes:
         permissions.call('hello')
         request = permissions.store.pending()[0]
 
-        answer = self._client(permissions).post(f'/api/requests/{request.request_id}/permission', json={'decision': 'maybe'})
+        answer = self._client(permissions).post(
+            f'/api/requests/{request.request_id}/permission',
+            json={'decision': 'maybe'},
+        )
 
         assert answer.status_code == 422
 
@@ -282,10 +328,14 @@ class TestTelegramPermissions:
     def test_allow_button_runs_the_call(self, tmp_path: Path) -> None:
         """A permission request shows three buttons, and Allow once runs the held call."""
         permissions = _Permissions(tmp_path)
-        pairing = pairing_store_module.PairingStore(tmp_path / 'telegram_pairing.json')
+        pairing = pairing_store_module.PairingStore(
+            tmp_path / 'telegram_pairing.json'
+        )
         pairing.approve(pairing.request(_OWNER, 'Owner'), 'main')
         api = test_telegram_requests._StandInApi()
-        handler = telegram_requests.TelegramRequests(api, pairing, permissions.store, permissions.responder)
+        handler = telegram_requests.TelegramRequests(
+            api, pairing, permissions.store, permissions.responder
+        )
         permissions.call('hello')
         request = permissions.store.pending()[0]
 
@@ -310,4 +360,7 @@ class TestTelegramPermissions:
             'Always allow echo',
             '⛔ Deny',
         ]
-        assert permissions.store.get(request.request_id).response['result'] == 'HELLO'
+        assert (
+            permissions.store.get(request.request_id).response['result']
+            == 'HELLO'
+        )

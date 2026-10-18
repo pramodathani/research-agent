@@ -199,7 +199,8 @@ class TelegramChannel:
 
     async def _handle(
         self,
-        message: telegram_api_module.IncomingMessage | telegram_api_module.IncomingButton,
+        message: telegram_api_module.IncomingMessage
+        | telegram_api_module.IncomingButton,
     ) -> None:
         """Handles one message or button press: pairing for strangers; commands, replies to requests and desk messages for paired chats.
 
@@ -333,7 +334,9 @@ class TelegramChannel:
         if kind == event_module.EventKind.USER_REQUEST:
             if self._requests is not None:
                 await self._requests.show(
-                    user_request_module.UserRequest.from_json_dictionary(payload)
+                    user_request_module.UserRequest.from_json_dictionary(
+                        payload
+                    )
                 )
             return
         if kind == event_module.EventKind.USER_RESPONSE:

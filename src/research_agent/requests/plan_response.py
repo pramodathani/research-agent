@@ -42,7 +42,9 @@ class PlanResponse:
             ValueError: The decision is neither "approve" nor "revise", or a revision has no feedback.
         """
         if self._decision not in (APPROVE, REVISE):
-            raise ValueError(f'A plan is approved or revised, not {self._decision!r}')
+            raise ValueError(
+                f'A plan is approved or revised, not {self._decision!r}'
+            )
         if self._decision == REVISE and not self._feedback:
             raise ValueError('Say what should change in the plan')
 

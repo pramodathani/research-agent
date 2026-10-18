@@ -84,9 +84,7 @@ def _snapshot(backend_name: str) -> context_usage.ContextUsage:
         model='model',
         total_tokens=10,
         context_window=100,
-        categories=(
-            context_usage.ContextCategory('Messages', 10),
-        ),
+        categories=(context_usage.ContextCategory('Messages', 10),),
         measured=True,
         recorded_at='2026-10-18T00:00:00+00:00',
     )
@@ -274,14 +272,18 @@ class TestContextUsage:
             [],
         )
 
-        tokens = {category.name: category.tokens for category in usage.categories}
+        tokens = {
+            category.name: category.tokens for category in usage.categories
+        }
         assert not usage.measured
         assert tokens[context_usage.SYSTEM_PROMPT] == 100
         assert tokens[context_usage.MESSAGES] == 20
         assert usage.total_tokens == 100 + tokens[context_usage.TOOLS] + 20
         assert tokens[context_usage.FREE_SPACE] == 1000 - usage.total_tokens
 
-    def test_estimate_after_a_call_is_scaled_to_the_measured_total(self) -> None:
+    def test_estimate_after_a_call_is_scaled_to_the_measured_total(
+        self,
+    ) -> None:
         """Once the model reports a count, the rough parts are scaled to add up to it, keeping their proportions."""
         conversation = conversation_module.Conversation('p' * 300)
         conversation.append(messages.ConversationMessage.user('m' * 300))
@@ -300,10 +302,23 @@ class TestContextUsage:
             definitions,
         )
 
-        tokens = {category.name: category.tokens for category in usage.categories}
+        tokens = {
+            category.name: category.tokens for category in usage.categories
+        }
         assert usage.total_tokens == 500
-        assert tokens[context_usage.SYSTEM_PROMPT] + tokens[context_usage.TOOLS] + tokens[context_usage.MESSAGES] == 500
-        assert abs(tokens[context_usage.SYSTEM_PROMPT] - tokens[context_usage.MESSAGES]) <= 1
+        assert (
+            tokens[context_usage.SYSTEM_PROMPT]
+            + tokens[context_usage.TOOLS]
+            + tokens[context_usage.MESSAGES]
+            == 500
+        )
+        assert (
+            abs(
+                tokens[context_usage.SYSTEM_PROMPT]
+                - tokens[context_usage.MESSAGES]
+            )
+            <= 1
+        )
         assert tokens[context_usage.TOOLS] > tokens[context_usage.SYSTEM_PROMPT]
         assert tokens[context_usage.FREE_SPACE] == 500
 
@@ -338,7 +353,9 @@ class TestRunnerSnapshots:
         assert usage is not None
         assert usage.backend == 'scripted'
         assert usage.context_window == 32768
-        tokens = {category.name: category.tokens for category in usage.categories}
+        tokens = {
+            category.name: category.tokens for category in usage.categories
+        }
         assert tokens[context_usage.TOOLS] > 0
 
     def test_claude_runner_records_the_report(self) -> None:
@@ -354,12 +371,16 @@ class TestRunnerSnapshots:
         asyncio.run(runner.reset())
         assert runner.context_usage() is None
 
-    def test_claude_runner_keeps_the_old_report_when_the_call_fails(self) -> None:
+    def test_claude_runner_keeps_the_old_report_when_the_call_fails(
+        self,
+    ) -> None:
         """A failed call leaves the previous snapshot in place."""
         runner = test_claude_code_backend._runner(event_bus_module.EventBus())
         asyncio.run(runner._record_context_usage(_ReportingClient()))
 
-        asyncio.run(runner._record_context_usage(_ReportingClient(failing=True)))
+        asyncio.run(
+            runner._record_context_usage(_ReportingClient(failing=True))
+        )
 
         assert runner.context_usage() is not None
 
@@ -368,8 +389,12 @@ class TestRunnerSnapshots:
         router = model_router.ModelRouter(
             'main',
             [
-                model_router.BackendRoute('claude', _SnapshotRunner('claude', available=False)),
-                model_router.BackendRoute('qwen', _SnapshotRunner('qwen', available=True)),
+                model_router.BackendRoute(
+                    'claude', _SnapshotRunner('claude', available=False)
+                ),
+                model_router.BackendRoute(
+                    'qwen', _SnapshotRunner('qwen', available=True)
+                ),
             ],
             event_bus_module.EventBus(),
         )
@@ -387,7 +412,9 @@ class TestRunnerSnapshots:
 class TestContextRoute:
     """Tests for GET /api/desks/{desk}/context."""
 
-    def _client(self, runner: turn_runner.TurnRunner) -> fastapi.testclient.TestClient:
+    def _client(
+        self, runner: turn_runner.TurnRunner
+    ) -> fastapi.testclient.TestClient:
         """Builds a client for the desk routes with one desk.
 
         Args:

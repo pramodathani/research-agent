@@ -522,7 +522,9 @@ class DeskBuilder:
             )
         api_key = self._secrets.openai_api_key
         if backend_configuration.api_key_variable is not None:
-            api_key = self._secrets.named(backend_configuration.api_key_variable)
+            api_key = self._secrets.named(
+                backend_configuration.api_key_variable
+            )
         if backend_configuration.kind == 'deepseek':
             model_backend = deepseek_backend.DeepSeekBackend(
                 backend_name,

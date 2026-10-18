@@ -129,12 +129,16 @@ class RequestRoutes(route_group.RouteGroup):
         Args:
             router (fastapi.APIRouter): The router.
         """
-        router.add_api_route('/api/requests', self.list_requests, methods=['GET'])
+        router.add_api_route(
+            '/api/requests', self.list_requests, methods=['GET']
+        )
         router.add_api_route(
             '/api/requests/{request_id}/answer', self.answer, methods=['POST']
         )
         router.add_api_route(
-            '/api/requests/{request_id}/plan', self.decide_plan, methods=['POST']
+            '/api/requests/{request_id}/plan',
+            self.decide_plan,
+            methods=['POST'],
         )
         router.add_api_route(
             '/api/requests/{request_id}/permission',
@@ -251,7 +255,9 @@ class RequestRoutes(route_group.RouteGroup):
         try:
             self._store.get(request_id)
         except user_request_store_module.UserRequestError as error:
-            raise fastapi.HTTPException(status_code=404, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=404, detail=str(error)
+            ) from error
         try:
             request = await self._responder.decide_permission(
                 request_id,
@@ -260,9 +266,13 @@ class RequestRoutes(route_group.RouteGroup):
                 self._via(client),
             )
         except user_request_store_module.UserRequestError as error:
-            raise fastapi.HTTPException(status_code=409, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=409, detail=str(error)
+            ) from error
         except ValueError as error:
-            raise fastapi.HTTPException(status_code=422, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=422, detail=str(error)
+            ) from error
         return request.to_json_dictionary()
 
     def list_permissions(self) -> dict[str, Any]:
@@ -297,7 +307,9 @@ class RequestRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: There is no such grant (404).
         """
-        if self._grants is None or not self._grants.revoke(body.desk, body.tool_name):
+        if self._grants is None or not self._grants.revoke(
+            body.desk, body.tool_name
+        ):
             raise fastapi.HTTPException(
                 status_code=404,
                 detail=f'No standing permission for {body.tool_name!r} on desk {body.desk!r}',
@@ -361,11 +373,17 @@ class RequestRoutes(route_group.RouteGroup):
         try:
             self._store.get(request_id)
         except user_request_store_module.UserRequestError as error:
-            raise fastapi.HTTPException(status_code=404, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=404, detail=str(error)
+            ) from error
         try:
             request = action()
         except user_request_store_module.UserRequestError as error:
-            raise fastapi.HTTPException(status_code=409, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=409, detail=str(error)
+            ) from error
         except ValueError as error:
-            raise fastapi.HTTPException(status_code=422, detail=str(error)) from error
+            raise fastapi.HTTPException(
+                status_code=422, detail=str(error)
+            ) from error
         return request.to_json_dictionary()

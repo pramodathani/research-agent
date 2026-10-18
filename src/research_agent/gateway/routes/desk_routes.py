@@ -101,7 +101,10 @@ class DeskRoutes(route_group.RouteGroup):
         layout: workspace_layout.WorkspaceLayout | None = None,
         mode: str = 'dry_run',
         attachment_store: attachment_store_module.AttachmentStore | None = None,
-        backend_configurations: Mapping[str, agent_configuration.BackendConfiguration] | None = None,
+        backend_configurations: Mapping[
+            str, agent_configuration.BackendConfiguration
+        ]
+        | None = None,
     ):
         """Creates the routes.
 

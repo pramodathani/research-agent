@@ -67,9 +67,13 @@ class Question(pydantic.BaseModel):
         for option in self.options:
             key = option.label.strip().lower()
             if key == _RESERVED_LABEL:
-                raise ValueError('Do not add an "Other" choice; it is added automatically')
+                raise ValueError(
+                    'Do not add an "Other" choice; it is added automatically'
+                )
             if key in seen:
-                raise ValueError(f'Two choices are both labelled {option.label!r}')
+                raise ValueError(
+                    f'Two choices are both labelled {option.label!r}'
+                )
             seen.add(key)
         return self
 

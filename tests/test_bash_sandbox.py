@@ -113,7 +113,9 @@ class TestBashSandbox:
             tmp_path (Path): A temporary folder from pytest.
             monkeypatch (pytest.MonkeyPatch): Sets the variable for this test only.
         """
-        monkeypatch.setenv('RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN', 'secret-token')
+        monkeypatch.setenv(
+            'RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN', 'secret-token'
+        )
         folders = _Folders(tmp_path)
 
         outcome = _run_all(folders.session(), ['env'])[0]

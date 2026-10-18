@@ -43,7 +43,8 @@ class UserRequestResponder:
         store: user_request_store_module.UserRequestStore,
         event_bus: event_bus_module.EventBus,
         desks: Mapping[str, desk_runtime.DeskRuntime],
-        tool_registries: Mapping[str, tool_registry_module.ToolRegistry] | None = None,
+        tool_registries: Mapping[str, tool_registry_module.ToolRegistry]
+        | None = None,
         grants: permission_grants_module.PermissionGrants | None = None,
     ):
         """Creates the responder.
@@ -83,7 +84,9 @@ class UserRequestResponder:
         """
         request = self._store.pending_request(request_id)
         if request.kind != user_request_module.QUESTION:
-            raise ValueError(f'Request {request_id} is a {request.kind}, not a question')
+            raise ValueError(
+                f'Request {request_id} is a {request.kind}, not a question'
+            )
         response = question_response_module.QuestionResponse(request, answers)
         response.check()
         return self._finish(
@@ -118,8 +121,12 @@ class UserRequestResponder:
         """
         request = self._store.pending_request(request_id)
         if request.kind != user_request_module.PLAN:
-            raise ValueError(f'Request {request_id} is a {request.kind}, not a plan')
-        response = plan_response_module.PlanResponse(request, decision, feedback)
+            raise ValueError(
+                f'Request {request_id} is a {request.kind}, not a plan'
+            )
+        response = plan_response_module.PlanResponse(
+            request, decision, feedback
+        )
         response.check()
         return self._finish(
             request,
@@ -153,15 +160,24 @@ class UserRequestResponder:
         """
         request = self._store.pending_request(request_id)
         if request.kind != user_request_module.PERMISSION:
-            raise ValueError(f'Request {request_id} is a {request.kind}, not a permission request')
-        response = permission_response_module.PermissionResponse(request, decision, reason)
+            raise ValueError(
+                f'Request {request_id} is a {request.kind}, not a permission request'
+            )
+        response = permission_response_module.PermissionResponse(
+            request, decision, reason
+        )
         response.check()
         result = None
         if response.allows:
             registry = self._tool_registries.get(request.desk)
             if registry is None:
-                raise ValueError(f'The tools of desk {request.desk!r} are not known here')
-            if decision == permission_response_module.ALWAYS_ALLOW and self._grants is not None:
+                raise ValueError(
+                    f'The tools of desk {request.desk!r} are not known here'
+                )
+            if (
+                decision == permission_response_module.ALWAYS_ALLOW
+                and self._grants is not None
+            ):
                 self._grants.grant(request.desk, request.content['tool_name'])
             call = messages.ToolCall(
                 call_id=str(request.content.get('call_id', request.request_id)),
@@ -190,7 +206,9 @@ class UserRequestResponder:
         self._publish_response(request, user_request_module.EXPIRED, {}, '')
         self._send(request, message)
 
-    def dismiss(self, request_id: str, via: str) -> user_request_module.UserRequest:
+    def dismiss(
+        self, request_id: str, via: str
+    ) -> user_request_module.UserRequest:
         """Closes a request without answering it, and tells the desk to use its own judgment.
 
         Args:
@@ -275,7 +293,9 @@ class UserRequestResponder:
             )
         )
 
-    def _send(self, request: user_request_module.UserRequest, message: str) -> None:
+    def _send(
+        self, request: user_request_module.UserRequest, message: str
+    ) -> None:
         """Hands the desk a message about its request, as a user message naming the request.
 
         Args:

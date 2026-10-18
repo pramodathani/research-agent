@@ -55,7 +55,10 @@ class UserRequestStore:
         now = datetime.datetime.now(datetime.UTC)
         requests = []
         for request in self._saved():
-            if request.status == user_request_module.PENDING and request.is_expired(now):
+            if (
+                request.status == user_request_module.PENDING
+                and request.is_expired(now)
+            ):
                 request = dataclasses.replace(
                     request,
                     status=user_request_module.EXPIRED,
@@ -72,7 +75,10 @@ class UserRequestStore:
         now = datetime.datetime.now(datetime.UTC)
         expired = []
         for request in self._saved():
-            if request.status == user_request_module.PENDING and request.is_expired(now):
+            if (
+                request.status == user_request_module.PENDING
+                and request.is_expired(now)
+            ):
                 lapsed = dataclasses.replace(
                     request,
                     status=user_request_module.EXPIRED,
@@ -110,7 +116,9 @@ class UserRequestStore:
                 return request
         raise UserRequestError(f'No request with id {request_id!r}')
 
-    def pending_request(self, request_id: str) -> user_request_module.UserRequest:
+    def pending_request(
+        self, request_id: str
+    ) -> user_request_module.UserRequest:
         """Finds a request that is still waiting for a response.
 
         Args:

@@ -104,7 +104,9 @@ class ToolCallExecutor:
             result = tool_module.ToolResult.error(
                 self._loop_guard.refusal_text(call)
             )
-        elif gate is not None and gate.needs_permission(self._desk_name, call.name):
+        elif gate is not None and gate.needs_permission(
+            self._desk_name, call.name
+        ):
             result = gate.hold(self._desk_name, call)
         else:
             result = await self.tool_registry.run(call)
@@ -147,7 +149,10 @@ class ToolCallExecutor:
             call (messages.ToolCall): The call.
             result (tool_module.ToolResult): What it returned.
         """
-        if trigger_id not in self._completed and len(self._completed) >= _REMEMBERED_TRIGGERS:
+        if (
+            trigger_id not in self._completed
+            and len(self._completed) >= _REMEMBERED_TRIGGERS
+        ):
             oldest = next(iter(self._completed))
             del self._completed[oldest]
         self._completed.setdefault(trigger_id, []).append(

@@ -256,9 +256,15 @@ class BackendConfiguration(pydantic.BaseModel):
     api_key_variable: str | None = None
     vision: bool = True
     other_models: list[str] = []
-    usd_per_million_cache_hit_tokens: float | None = pydantic.Field(default=None, ge=0)
-    usd_per_million_cache_miss_tokens: float | None = pydantic.Field(default=None, ge=0)
-    usd_per_million_completion_tokens: float | None = pydantic.Field(default=None, ge=0)
+    usd_per_million_cache_hit_tokens: float | None = pydantic.Field(
+        default=None, ge=0
+    )
+    usd_per_million_cache_miss_tokens: float | None = pydantic.Field(
+        default=None, ge=0
+    )
+    usd_per_million_completion_tokens: float | None = pydantic.Field(
+        default=None, ge=0
+    )
     peak_hours_utc: list[str] = []
     off_peak_price_factor: float = pydantic.Field(default=1.0, gt=0, le=1)
     rupees_per_million_prompt_tokens: float | None = pydantic.Field(
