@@ -3,7 +3,7 @@ import { PushNotifications } from '@capacitor/push-notifications';
 import { apiClient } from '../api/apiClient';
 import { platform } from './platform';
 
-const ANDROID_CHANNEL = 'trading';
+const ANDROID_CHANNEL = 'research';
 
 type OpenListener = (analystName: string) => void;
 

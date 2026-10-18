@@ -25,7 +25,7 @@ _SEND_ADDRESS = 'https://fcm.googleapis.com/v1/projects/{project}/messages:send'
 _TIMEOUT_SECONDS = 15.0
 _LONGEST_TITLE = 120
 _LONGEST_BODY = 1000
-ANDROID_CHANNEL = 'trading'
+ANDROID_CHANNEL = 'research'
 
 
 class FirebaseSender:

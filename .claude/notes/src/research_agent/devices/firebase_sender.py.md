@@ -4,4 +4,4 @@ Uses Firebase Cloud Messaging's HTTP v1 API directly with `httpx`, rather than t
 
 The key file (`RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`) lives at `~/.config/research-agent/firebase-service-account.json`, mode 600, outside the repository. It is a real secret: anyone holding it can send notifications to the app. The project id is read from the key, so `[push]` needs no project setting. The Firebase project is `research-agent-d3ad6`.
 
-Notifications go to Android channel `trading`, which the app creates with high importance (`pushRegistration.ts`), so they pop up and make a sound. Their title and text pass through Google's servers.
+Notifications go to Android channel `research`, which the app creates with high importance (`pushRegistration.ts`), so they pop up and make a sound. The id was `trading` in trading-agent and was renamed on 2026-10-18 together with the app's, as the two must match. Their title and text pass through Google's servers.
