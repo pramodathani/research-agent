@@ -17,6 +17,7 @@ import { useAnalysts } from '../layout/analystsContext';
 import { useSelectedAnalyst } from '../layout/selectedAnalystStore';
 import { SidePanel } from '../sidePanel/SidePanel';
 import { sidePanelStore, useSidePanelOpen } from '../sidePanel/sidePanelStore';
+import { analystStateWords } from '../utilities/analystStateWords';
 import { AndroidVoiceInput } from '../utilities/androidVoiceInput';
 import { chatTurnBuilder, type ChatItem, type ChatTurn, type SteeringStep, type ToolStep, type TurnStep } from '../utilities/chatTurnBuilder';
 import { eventDescriber } from '../utilities/eventDescriber';
@@ -218,7 +219,7 @@ export function ChatPage() {
     stuckToBottom.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < BOTTOM_SLACK_PIXELS;
   }
 
-  const busy = analyst !== null && analyst.state !== 'idle';
+  const busy = analyst !== null && analystStateWords.isWorking(analyst.state);
   const readyFiles = pending.filter((item) => item.status === 'ready');
   const uploading = pending.some((item) => item.status === 'uploading');
   const canSend = !sending && !uploading && (draft.trim().length > 0 || readyFiles.length > 0);
@@ -370,8 +371,7 @@ export function ChatPage() {
             <h1>Chat with {analystName}</h1>
             {analyst !== null && (
               <span className="muted small">
-                {analyst.state}
-                {analyst.paused ? ', paused' : ''}
+                {analystStateWords.describe(analyst)}
                 {analyst.queued > 0 ? `, ${analyst.queued} waiting` : ''}
               </span>
             )}

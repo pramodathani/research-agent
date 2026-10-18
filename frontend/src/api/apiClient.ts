@@ -9,6 +9,8 @@ import type {
   CronJob,
   CronRun,
   DailySummary,
+  AnalystRecord,
+  AnalystRecordsDocument,
   AnalystSummary,
   AnalystsDocument,
   DevicesDocument,
@@ -17,6 +19,7 @@ import type {
   HiddenSkillEntry,
   JournalDocument,
   McpServerEntry,
+  NewAnalyst,
   NewJob,
   NotesFile,
   PackageEntry,
@@ -71,6 +74,44 @@ export class ApiClient {
    */
   analysts(): Promise<AnalystsDocument> {
     return this.request<AnalystsDocument>('GET', '/api/analysts');
+  }
+
+  /**
+   * Every analyst's record, retired ones included.
+   * @returns The records, oldest first, each with whether the analyst is running now.
+   */
+  analystRecords(): Promise<AnalystRecordsDocument> {
+    return this.request<AnalystRecordsDocument>('GET', '/api/analyst-records');
+  }
+
+  /**
+   * Creates an analyst and starts it.
+   * @param analyst The new analyst's name, project, source and instructions.
+   * @returns Its record.
+   * @throws ApiError with the gateway's reason when the name is invalid or taken or the project is empty.
+   */
+  createAnalyst(analyst: NewAnalyst): Promise<AnalystRecord> {
+    return this.request<AnalystRecord>('POST', '/api/analysts', analyst);
+  }
+
+  /**
+   * Stops an analyst and marks it retired; its files, memory and study stay.
+   * @param analystName The analyst.
+   * @returns Its record, now retired.
+   * @throws ApiError when it is not running or is the last running analyst.
+   */
+  retireAnalyst(analystName: string): Promise<AnalystRecord> {
+    return this.request<AnalystRecord>('POST', `/api/analysts/${analystName}/retire`);
+  }
+
+  /**
+   * Brings a retired analyst back with its memory and sessions.
+   * @param analystName The analyst.
+   * @returns Its record.
+   * @throws ApiError when there is no such retired analyst.
+   */
+  restoreAnalyst(analystName: string): Promise<AnalystRecord> {
+    return this.request<AnalystRecord>('POST', `/api/analysts/${analystName}/restore`);
   }
 
   /**

@@ -12,3 +12,7 @@ The styles of the individual pages.
 ## Trading removed, 2026-10-18
 
 The rules for the kill switch panel and the analyst card's profit line were removed. `.alert-line` was renamed `.pairing-line`, because after the price alerts went its only users are the Telegram pairing rows on the Channels page.
+
+## Analyst roster, 2026-10-18
+
+`.analysts-header` puts the New analyst button at the right of the page title on a wide screen; on a phone the header wraps and the button sits under the description. `.analyst-project` cuts a long project to three lines with `line-clamp`, because a project can be several paragraphs and would otherwise make one card much taller than the rest. `.retired-list` draws the retired analysts as rows separated by thin lines, inside a `.panel`.

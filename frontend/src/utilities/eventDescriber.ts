@@ -25,6 +25,7 @@ const QUIET_KINDS = new Set([
   'model_usage',
   'rate_limit',
   'analyst_started',
+  'analyst_sleeping',
 ]);
 
 /** Turns gateway events into short sentences for the Activity feed and the chat. */
@@ -130,6 +131,12 @@ export class EventDescriber {
         return this.make('Analyst started', '', 'quiet');
       case 'analyst_stopped':
         return this.make('Analyst stopped', '', 'warning');
+      case 'analyst_created':
+        return this.make('Analyst created or restored', this.projectWords(payload), 'good');
+      case 'analyst_retired':
+        return this.make('Analyst retired; its files, memory and study are kept, and it can be restored', this.projectWords(payload), 'warning');
+      case 'analyst_sleeping':
+        return this.make('Fell asleep; wakes on the next message', '', 'quiet');
       default:
         return this.make(event.kind.replaceAll('_', ' '), this.json(payload), QUIET_KINDS.has(event.kind) ? 'quiet' : 'normal');
     }
@@ -143,6 +150,24 @@ export class EventDescriber {
   sourceWords(source: unknown): string {
     const key = this.text(source);
     return SOURCE_WORDS[key] ?? `Woken by ${key.replaceAll('_', ' ')}`;
+  }
+
+  /**
+   * Describes an analyst's project and source from a creation or retirement payload.
+   * @param payload The event's payload.
+   * @returns Such as "Project: ...\nSource: ...", or an empty string when neither is set.
+   */
+  private projectWords(payload: Record<string, unknown>): string {
+    const lines = [];
+    const project = this.text(payload.project).trim();
+    const source = this.text(payload.source).trim();
+    if (project) {
+      lines.push(`Project: ${project}`);
+    }
+    if (source) {
+      lines.push(`Source: ${source}`);
+    }
+    return lines.join('\n');
   }
 
   /**

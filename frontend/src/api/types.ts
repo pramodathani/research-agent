@@ -76,6 +76,31 @@ export interface AnalystsDocument {
   analysts: AnalystSummary[];
 }
 
+/** One analyst's record, as GET /api/analyst-records describes it: what it works on, and whether it is retired or running. */
+export interface AnalystRecord {
+  name: string;
+  project: string;
+  source: string;
+  created_at: string;
+  retired: boolean;
+  backend_order: string[];
+  running?: boolean;
+}
+
+/** The answer of GET /api/analyst-records. */
+export interface AnalystRecordsDocument {
+  records: AnalystRecord[];
+}
+
+/** The body of POST /api/analysts, which creates an analyst and starts it. */
+export interface NewAnalyst {
+  name: string;
+  project: string;
+  source: string;
+  instructions: string;
+  introduce: boolean;
+}
+
 /** The answer of a journal route. */
 export interface JournalDocument {
   day: string;

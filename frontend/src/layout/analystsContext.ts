@@ -6,13 +6,13 @@ import type { AnalystsDocument } from '../api/types';
 export interface AnalystsContextValue {
   document: AnalystsDocument | null;
   error: string | null;
-  refresh: () => void;
+  refresh: () => Promise<void>;
 }
 
 export const AnalystsContext = createContext<AnalystsContextValue>({
   document: null,
   error: null,
-  refresh: () => undefined,
+  refresh: () => Promise.resolve(),
 });
 
 /**

@@ -25,3 +25,7 @@ In the history, the user's bubble shows its attachments through `AttachmentList`
 A tool card's picture is drawn below the folded card, not inside it, because a screenshot hidden behind a click is easy to miss. A `message` event, whether inside a turn or loose, is drawn by `AnalystMessageView` as an analyst bubble with its text and pictures; before part 2 a message inside a turn showed only the word "Message", hiding its text.
 
 The footer under the message box shows the voice input hint only while listening. Until 2026-10-18 it otherwise showed "Dry run" or "Live orders" for the analyst's trading mode, which went with the trading features.
+
+## Sleeping and waiting, since 2026-10-18
+
+The header under the chat's title describes the state through `analystStateWords`, such as "sleeping — wakes on your next message". The analyst counts as busy, which shows the Stop button and the steering hint, only while it is busy or waiting for a turn slot. A sleeping analyst is not busy: the next message simply wakes it.

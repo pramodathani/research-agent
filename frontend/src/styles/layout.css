@@ -177,6 +177,10 @@
   background: var(--color-accent);
 }
 
+.analyst-menu-dot.sleeping {
+  background: var(--color-blue);
+}
+
 .analyst-menu-name {
   flex: 1;
 }

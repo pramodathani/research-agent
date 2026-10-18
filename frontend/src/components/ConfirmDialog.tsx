@@ -5,12 +5,13 @@ export interface ConfirmDialogProperties {
   title: string;
   explanation: string;
   confirmLabel: string;
+  askReason?: boolean;
   onConfirm: (reason: string) => Promise<void>;
   onClose: () => void;
 }
 
 /**
- * A dialog that asks for a reason before a risky action.
+ * A dialog that asks for confirmation, and by default a reason, before a risky action.
  * @param properties What to show and what to do on confirmation.
  * @returns The dialog.
  */
@@ -18,7 +19,8 @@ export function ConfirmDialog(properties: ConfirmDialogProperties) {
   const [reason, setReason] = useState('');
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const ready = reason.trim().length > 0 && !working;
+  const askReason = properties.askReason ?? true;
+  const ready = (!askReason || reason.trim().length > 0) && !working;
 
   /**
    * Runs the action.
@@ -52,10 +54,12 @@ export function ConfirmDialog(properties: ConfirmDialogProperties) {
       >
         <h2>{properties.title}</h2>
         <p>{properties.explanation}</p>
-        <label className="field">
-          <span>Reason, for the journal</span>
-          <input autoFocus value={reason} onChange={(change) => setReason(change.target.value)} />
-        </label>
+        {askReason && (
+          <label className="field">
+            <span>Reason, for the journal</span>
+            <input autoFocus value={reason} onChange={(change) => setReason(change.target.value)} />
+          </label>
+        )}
         {error !== null && <p className="error-text">{error}</p>}
         <div className="dialog-buttons">
           <button type="button" onClick={properties.onClose}>

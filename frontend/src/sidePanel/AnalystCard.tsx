@@ -1,4 +1,5 @@
 import type { AnalystSummary } from '../api/types';
+import { analystStateWords } from '../utilities/analystStateWords';
 import { SideCard, SideRow } from './SideCard';
 
 /** What the analyst card shows. */
@@ -20,14 +21,10 @@ export function AnalystCard(properties: AnalystCardProperties) {
       </SideCard>
     );
   }
-  let state = analyst.state;
-  if (analyst.paused) {
-    state = `${state}, paused`;
-  }
   return (
     <SideCard cardId="analyst" title="Analyst">
       <SideRow label="Name" value={analyst.name} />
-      <SideRow label="State" value={state} valueClassName={analyst.state === 'idle' ? undefined : 'working'} />
+      <SideRow label="State" value={analystStateWords.describe(analyst)} valueClassName={analystStateWords.isWorking(analyst.state) ? 'working' : undefined} />
       <SideRow label="Waiting triggers" value={analyst.queued} />
       <SideRow label="Exchanges this session" value={analyst.exchanges} />
       <SideRow label="Session" value={<span className="mono" title={analyst.session_id ?? undefined}>{analyst.session_id ?? '—'}</span>} />

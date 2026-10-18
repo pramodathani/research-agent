@@ -15,3 +15,7 @@ A trigger_received event with `steering_into` belongs inside the running turn, s
 A turn's `attachments` come from the `trigger_received` event's payload, where the gateway writes them with the trigger, so pictures reappear after a reload or a restart without another request.
 
 `ToolStep.picturePath` comes from the `picture_path` key of a `tool_result` event, set when the tool showed the model a picture saved in the analyst folder.
+
+## New analysts, since 2026-10-18
+
+`analyst_created` is shown as a line of its own in the chat, so a new analyst's chat starts with its project and source just above the introduction message the gateway sends it.

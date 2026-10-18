@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
 
 import type { AnalystSummary } from '../api/types';
+import { analystStateWords } from '../utilities/analystStateWords';
 import { selectedAnalystStore } from './selectedAnalystStore';
 
 /** What the analyst menu shows. */
@@ -109,6 +110,12 @@ export function AnalystMenu(properties: AnalystMenuProperties) {
           {analysts.map((analyst, index) => {
             const chosen = analyst.name === properties.selectedAnalyst;
             let className = 'analyst-menu-item';
+            let dotClassName = 'analyst-menu-dot';
+            if (analystStateWords.isWorking(analyst.state)) {
+              dotClassName = `${dotClassName} busy`;
+            } else if (analyst.state === 'sleeping') {
+              dotClassName = `${dotClassName} sleeping`;
+            }
             if (index === highlighted) {
               className = `${className} highlighted`;
             }
@@ -121,9 +128,11 @@ export function AnalystMenu(properties: AnalystMenuProperties) {
                 onMouseEnter={() => setHighlighted(index)}
                 onClick={() => choose(analyst.name)}
               >
-                <span className={analyst.state === 'idle' ? 'analyst-menu-dot' : 'analyst-menu-dot busy'} />
+                <span className={dotClassName} />
                 <span className="analyst-menu-name">{analyst.name}</span>
-                <span className="analyst-menu-state">{analyst.paused ? 'paused' : analyst.state}</span>
+                <span className="analyst-menu-state" title={analystStateWords.describe(analyst)}>
+                  {analyst.paused ? 'paused' : analystStateWords.short(analyst.state)}
+                </span>
                 <svg className={chosen ? 'analyst-menu-check' : 'analyst-menu-check hidden'} viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>

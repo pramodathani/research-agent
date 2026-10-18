@@ -21,6 +21,9 @@ const STATE_CHANGING_KINDS = new Set([
   'turn_finished',
   'session_started',
   'backend_switch',
+  'analyst_created',
+  'analyst_retired',
+  'analyst_sleeping',
 ]);
 const CONNECTION_WORDS = {
   open: 'Live',
@@ -69,7 +72,7 @@ export function AppLayout() {
 
   useEffect(() => {
     if (lastEvent !== null && STATE_CHANGING_KINDS.has(lastEvent.kind)) {
-      refreshAnalysts();
+      void refreshAnalysts();
     }
   }, [
     lastEvent,
@@ -87,12 +90,11 @@ export function AppLayout() {
   ]);
 
   useEffect(() => {
-    if (analystNames.length > 0 && !analystNames.includes(selectedAnalyst)) {
+    if (analystNames.length > 0 && !analystNames.includes(selectedAnalystStore.current())) {
       selectedAnalystStore.choose(analystNames[0]);
     }
   }, [
     analystNames,
-    selectedAnalyst,
   ]);
 
   const contextValue = useMemo(

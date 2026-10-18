@@ -65,6 +65,7 @@ export type ChatItem = ChatTurn | LooseEvent;
 
 const TURN_LESS_KINDS_SHOWN = new Set([
   'message',
+  'analyst_created',
   'session_started',
   'cron_fired',
   'cron_result',
