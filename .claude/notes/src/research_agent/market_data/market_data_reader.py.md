@@ -1,0 +1,5 @@
+# market_data/market_data_reader.py
+
+The gateway's own read access to UBI, added on 2026-10-18 for Phase 3 so analysts can save market data to files. It is trading-agent's `BrokerReader`, cut down to reading: it builds tradingmachine's UBI client from tradingmachine's own `.env`, named by `tradingmachine_environment_file`, rather than letting tradingmachine search the working folder and find research-agent's `.env`. The settings go into the client only, never into the gateway's environment, so the analysts' sandboxes and Claude Code processes cannot see the passwords.
+
+The analysts' bash sandbox hides tradingmachine's `.env`, so a study's own Python cannot call tradingmachine for prices. The export tools, which run here in the gateway, are therefore how a study gets UBI's data. One lock lets one request run at a time, as in the tradingmachine MCP server, because UBI holds one access token and the brokers' rate limits are shared. `post` exists because UBI's batch prices route takes its list of instruments in a POST body, though it only reads.

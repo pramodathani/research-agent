@@ -17,3 +17,5 @@ The build uses hatchling, as `tradingmachine` and `tradingmachine_mcp` do, with 
 ## The description, since 2026-10-18
 
 The `description` was rewritten from trading-agent's to say what research-agent is: an always-on harness of AI research analysts that study published quantitative-finance research and recreate it for Indian markets with tested code. The same sentence is the documentation site's `site_description` in mkdocs.yml.
+
+`pandas` and `pyarrow` were added on 2026-10-18 (Phase 3) for the export tools, which write Parquet. pandas was already installed through tradingmachine, but research-agent now imports it itself, so it is named here.

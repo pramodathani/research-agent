@@ -36,6 +36,7 @@ from research_agent.jobs import job_store
 from research_agent.journal import journal_reader
 from research_agent.journal import usage_tracker as usage_tracker_module
 from research_agent.knowledge import knowledge_base
+from research_agent.market_data import market_data_reader
 from research_agent.memory import checkpoints as checkpoints_module
 from research_agent.memory import session_keeper
 from research_agent.memory import session_search
@@ -85,6 +86,8 @@ from research_agent.tools import cron_delete_tool
 from research_agent.tools import cron_list_tool
 from research_agent.tools import delegate_task_tool
 from research_agent.tools import edit_file_tool
+from research_agent.tools import export_instruments_tool
+from research_agent.tools import export_prices_tool
 from research_agent.tools import find_files_tool
 from research_agent.tools import get_time_tool
 from research_agent.tools import job_list_tool
@@ -173,6 +176,9 @@ class AnalystBuilder:
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
         self._roster: Callable[[], Sequence[str]] | None = None
         self._job_runners: dict[str, job_runner_module.JobRunner] = {}
+        self._market_data_reader = market_data_reader.MarketDataReader(
+            configuration.tradingmachine_environment_file
+        )
         self._turn_slots = turn_slots.TurnSlots(
             configuration.analysts.maximum_running
         )
@@ -630,6 +636,12 @@ class AnalystBuilder:
             ),
             find_files_tool.FindFilesTool(policy),
             read_paper_tool.ReadPaperTool(policy),
+            export_instruments_tool.ExportInstrumentsTool(
+                self._market_data_reader, policy
+            ),
+            export_prices_tool.ExportPricesTool(
+                self._market_data_reader, policy
+            ),
             view_paper_page_tool.ViewPaperPageTool(
                 policy,
                 self._layout.scratch_directory(analyst_configuration.name)
