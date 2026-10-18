@@ -19,6 +19,7 @@ class EventKind(enum.StrEnum):
     ANALYST_CREATED = 'analyst_created'
     ANALYST_RETIRED = 'analyst_retired'
     ANALYST_SLEEPING = 'analyst_sleeping'
+    PROJECT_STAGE = 'project_stage'
     TRIGGER_RECEIVED = 'trigger_received'
     TURN_STARTED = 'turn_started'
     TEXT_DELTA = 'text_delta'

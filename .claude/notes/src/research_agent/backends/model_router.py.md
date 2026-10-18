@@ -14,3 +14,7 @@ Two changes on 2026-10-18 for the Claude → DeepSeek → Qwen → Gemma order:
 `side_question` asks the backend that answered last first, because only its conversation holds the whole session; a fallback backend may lack the exchanges it missed, which the router normally fills in with a hand-over that a side question does not get. A failure is not recorded with `record_failure`, so a failed side question never makes a backend wait for real turns. Nothing is passed to `_finish`, so the session's exchanges are unchanged.
 
 `release()` was added on 2026-10-18 for Phase 1; it passes the analyst's falling asleep on to every backend's runner.
+
+## Stage models (Phase 5)
+
+`set_stage_models` lets the project's stage choose a model per backend, such as Sonnet on the claude backend during coding stages. `choose()` (the /model command) records whether the user picked a backend; while they have, stage changes do not touch the models. Choosing Auto clears that and reapplies the stage's models, so the user's mental model is "Auto means the stage decides".

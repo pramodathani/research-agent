@@ -140,6 +140,8 @@ class ModelRouter(turn_runner.TurnRunner):
         self._exchanges = []
         self._last_backend_name = None
         self._preferred_backend_name = None
+        self._user_chose_model = False
+        self._stage_models: dict[str, str] = {}
         self._session_store = session_store
         self._completed_calls = completed_calls
         self.session_id: str | None = None
@@ -333,7 +335,7 @@ class ModelRouter(turn_runner.TurnRunner):
     ) -> None:
         """Tries one backend first, optionally with another of its provider's models, or returns to the configured order and models.
 
-        The chosen model applies only to the chosen backend; every other backend goes back to its configured model.
+        The chosen model applies only to the chosen backend; every other backend goes back to its configured model. A choice made here outranks the project stage's model until the user returns to the configured order, which brings the stage's model back.
 
         Args:
             backend_name (str | None): The backend to try first, or None for the configured order.
@@ -345,11 +347,38 @@ class ModelRouter(turn_runner.TurnRunner):
         if backend_name is None and model is not None:
             raise ValueError('Choose a backend to use another model')
         self.prefer(backend_name)
+        self._user_chose_model = backend_name is not None
+        if not self._user_chose_model:
+            self._apply_stage_models()
+            return
         for route in self._routes:
             if route.name == backend_name:
                 route.turn_runner.use_model(model)
             else:
                 route.turn_runner.use_model(None)
+
+    def set_stage_models(self, models: dict[str, str]) -> None:
+        """Sets the models the project's current stage asks for, used unless the user has chosen a model with /model.
+
+        Args:
+            models (dict[str, str]): The model for each backend that should change, keyed by backend name; backends left out use their configured model.
+        """
+        self._stage_models = dict(models)
+        if not self._user_chose_model:
+            self._apply_stage_models()
+
+    def stage_models(self) -> dict[str, str]:
+        """The models the project's current stage asks for.
+
+        Returns:
+            dict[str, str]: The model for each backend that changes, keyed by backend name.
+        """
+        return dict(self._stage_models)
+
+    def _apply_stage_models(self) -> None:
+        """Gives every backend the stage's model, or its configured one when the stage names none."""
+        for route in self._routes:
+            route.turn_runner.use_model(self._stage_models.get(route.name))
 
     def active_models(self) -> dict[str, str | None]:
         """The model each backend uses now.

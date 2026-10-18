@@ -23,6 +23,7 @@ import zoneinfo
 
 import pydantic
 
+from research_agent.analysts import project_stages
 from research_agent.configuration import agent_configuration
 from research_agent.workspace import workspace_layout
 
@@ -131,6 +132,8 @@ class AnalystStore:
     ) -> agent_configuration.AnalystConfiguration:
         """Creates an analyst's folder, record and Persona.md.
 
+        A project analyst starts in the first project stage; the first analyst, general, has no project and no stage.
+
         Args:
             request (NewAnalyst): The new analyst.
 
@@ -158,16 +161,20 @@ class AnalystStore:
         for backend_name in backend_order:
             if self._backend_names and backend_name not in self._backend_names:
                 raise AnalystStoreError(f'Unknown backend {backend_name!r}')
+        created_at = datetime.datetime.now(_INDIA).isoformat(timespec='seconds')
+        stage = None
+        if request.name != self._defaults.first_analyst:
+            stage = project_stages.ProjectStages().first().name
         record = agent_configuration.AnalystConfiguration(
             name=request.name,
             project=request.project.strip(),
             source=request.source.strip(),
-            created_at=datetime.datetime.now(_INDIA).isoformat(
-                timespec='seconds'
-            ),
+            created_at=created_at,
             backend_order=backend_order,
             heartbeat_minutes=self._defaults.heartbeat_minutes,
             rollover_time=self._defaults.rollover_time,
+            stage=stage,
+            stage_started_at=created_at if stage is not None else '',
         )
         self._layout.analyst_directory(request.name).mkdir(parents=True)
         self.save(record)

@@ -49,6 +49,8 @@ class AnalystConfiguration(pydantic.BaseModel):
         heartbeat_minutes: Minutes between heartbeats, or None for no heartbeat; each heartbeat is a model turn.
         rollover_time: The India time each day, as HH:MM, when the analyst's session rolls over with a summary.
         scheduled_checks: India times each day, as HH:MM, when the analyst is woken to do what its Persona.md says for that time of day.
+        stage: The project's stage, by its short name in project_stages, or None for an analyst without a project of its own, such as general.
+        stage_started_at: When the project entered its stage, as an ISO 8601 string, or an empty string.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -70,6 +72,8 @@ class AnalystConfiguration(pydantic.BaseModel):
             pydantic.StringConstraints(pattern=_CLOCK_PATTERN),
         ]
     ] = []
+    stage: str | None = None
+    stage_started_at: str = ''
 
 
 class AnalystsConfiguration(pydantic.BaseModel):
@@ -82,6 +86,8 @@ class AnalystsConfiguration(pydantic.BaseModel):
         first_analyst: The analyst created when the workspace has none.
         sleep_after_minutes: How long an analyst may sit idle before it stops its model processes, or 0 to keep them running; it wakes on its next trigger.
         maximum_running: The most analysts that may run a model turn at the same time, or None for no limit.
+        planning_model: The model for planning stages, such as reading and adapting to India, or None for each backend's configured model.
+        coding_model: The model for coding stages, such as data and building, or None for each backend's configured model.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -98,6 +104,8 @@ class AnalystsConfiguration(pydantic.BaseModel):
     )
     sleep_after_minutes: int = pydantic.Field(default=30, ge=0)
     maximum_running: int | None = pydantic.Field(default=None, ge=1)
+    planning_model: str | None = None
+    coding_model: str | None = None
 
 
 class AgentLoopConfiguration(pydantic.BaseModel):
