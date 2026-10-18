@@ -70,7 +70,7 @@ peak_hours_utc = [
 off_peak_price_factor = 0.5
 
 [push]
-enabled = false
+enabled = true
 
 [telegram]
 enabled = true
