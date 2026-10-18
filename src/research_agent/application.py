@@ -62,6 +62,7 @@ from research_agent.gateway.routes import request_routes
 from research_agent.gateway.routes import roster_routes
 from research_agent.gateway.routes import route_group
 from research_agent.gateway.routes import schedule_routes
+from research_agent.gateway.routes import site_preview_routes
 from research_agent.gateway.routes import system_routes
 from research_agent.jobs import job_watcher
 from research_agent.journal import secret_redactor
@@ -464,7 +465,11 @@ class Application:
                 registry,
                 builder.stage_keeper,
                 builder.user_request_store,
+                builder.site_previews,
             )
+        )
+        route_groups.append(
+            site_preview_routes.SitePreviewRoutes(builder.site_previews)
         )
         gateway = gateway_application.GatewayApplication(
             event_bus,

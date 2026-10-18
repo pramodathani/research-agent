@@ -36,6 +36,7 @@ from research_agent.gateway import gateway_parts
 from research_agent.jobs import job_runner as job_runner_module
 from research_agent.jobs import job_store
 from research_agent.journal import journal_reader
+from research_agent.journal import secret_redactor
 from research_agent.journal import usage_tracker as usage_tracker_module
 from research_agent.knowledge import knowledge_base
 from research_agent.market_data import market_data_reader
@@ -43,6 +44,14 @@ from research_agent.memory import checkpoints as checkpoints_module
 from research_agent.memory import session_keeper
 from research_agent.memory import session_search
 from research_agent.memory import session_store
+from research_agent.orders import test_order
+from research_agent.orders import test_order_ledger
+from research_agent.publishing import github_client
+from research_agent.publishing import handoff_package_checker
+from research_agent.publishing import push_preview
+from research_agent.publishing import secret_scanner
+from research_agent.publishing import site_previews
+from research_agent.publishing import stage_requirement
 from research_agent.requests import permission_gate
 from research_agent.requests import permission_grants
 from research_agent.requests import user_request_store
@@ -83,6 +92,7 @@ from research_agent.tools import browser_snapshot_tool
 from research_agent.tools import browser_tabs_tool
 from research_agent.tools import browser_type_tool
 from research_agent.tools import call_mcp_tool_tool
+from research_agent.tools import check_handoff_package_tool
 from research_agent.tools import complete_stage_tool
 from research_agent.tools import cron_create_tool
 from research_agent.tools import cron_delete_tool
@@ -93,13 +103,21 @@ from research_agent.tools import export_instruments_tool
 from research_agent.tools import export_prices_tool
 from research_agent.tools import find_files_tool
 from research_agent.tools import get_time_tool
+from research_agent.tools import github_create_repository_tool
+from research_agent.tools import github_enable_pages_tool
+from research_agent.tools import github_make_public_tool
+from research_agent.tools import github_push_tool
+from research_agent.tools import install_into_trading_agent_tool
 from research_agent.tools import job_list_tool
 from research_agent.tools import job_log_tool
 from research_agent.tools import job_start_tool
 from research_agent.tools import job_stop_tool
 from research_agent.tools import load_skill_tool
 from research_agent.tools import path_policy
+from research_agent.tools import place_test_order_tool
 from research_agent.tools import present_plan_tool
+from research_agent.tools import preview_site_tool
+from research_agent.tools import preview_test_order_tool
 from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import read_paper_tool
@@ -116,6 +134,7 @@ from research_agent.tools import send_message_tool
 from research_agent.tools import skill_archive_tool
 from research_agent.tools import skill_create_tool
 from research_agent.tools import skill_patch_tool
+from research_agent.tools import tool as tool_module
 from research_agent.tools import tool_call_executor
 from research_agent.tools import tool_registry
 from research_agent.tools import tool_search_tool
@@ -210,6 +229,32 @@ class AnalystBuilder:
             event_bus,
             configuration.analysts,
             configuration.backends,
+        )
+        publishing = configuration.publishing
+        self._github_client = github_client.GitHubClient(
+            publishing.github_owner, publishing.github_command
+        )
+        self._secret_scanner = secret_scanner.SecretScanner(
+            secret_redactor.SecretRedactor.from_files(
+                secrets, configuration.tradingmachine_environment_file
+            )
+        )
+        self._push_preview = push_preview.PushPreview(
+            self._github_client, self._secret_scanner
+        )
+        self._stage_requirement = stage_requirement.StageRequirement(
+            self.stage_keeper
+        )
+        self._handoff_checker = handoff_package_checker.HandoffPackageChecker(
+            self._secret_scanner
+        )
+        self._test_order_desk = test_order.TestOrder(
+            self._market_data_reader,
+            test_order_ledger.TestOrderLedger(self._layout),
+            configuration.test_orders,
+        )
+        self.site_previews = site_previews.SitePreviews(
+            self._layout, secrets.gateway_access_token
         )
 
     def build(
@@ -673,6 +718,7 @@ class AnalystBuilder:
                 self._event_bus,
                 analyst_configuration.name,
             ),
+            *self._output_tools(analyst_configuration.name, sandbox, policy),
             view_paper_page_tool.ViewPaperPageTool(
                 policy,
                 self._layout.scratch_directory(analyst_configuration.name)
@@ -882,6 +928,66 @@ class AnalystBuilder:
             prompt,
             backend_configuration.context_window,
         )
+
+    def _output_tools(
+        self,
+        analyst_name: str,
+        sandbox: bash_sandbox.BashSandbox,
+        policy: path_policy.PathPolicy,
+    ) -> list[tool_module.Tool]:
+        """Builds the tools that take a study off the machine: site previews, GitHub, the trading-agent hand-off and test orders.
+
+        Args:
+            analyst_name (str): The analyst.
+            sandbox (bash_sandbox.BashSandbox): The analyst's sandbox, for its project folder.
+            policy (path_policy.PathPolicy): The analyst's file rules.
+
+        Returns:
+            list[tool_module.Tool]: The tools.
+        """
+        project_directory = sandbox.project_directory
+        gateway = self._configuration.gateway
+        return [
+            preview_site_tool.PreviewSiteTool(
+                self.site_previews,
+                project_directory,
+                analyst_name,
+                f'http://{gateway.host}:{gateway.port}',
+            ),
+            github_create_repository_tool.GitHubCreateRepositoryTool(
+                self._github_client, project_directory
+            ),
+            github_push_tool.GitHubPushTool(
+                self._github_client, self._push_preview, project_directory
+            ),
+            github_make_public_tool.GitHubMakePublicTool(
+                self._github_client,
+                self._secret_scanner,
+                self._stage_requirement,
+                project_directory,
+                analyst_name,
+            ),
+            github_enable_pages_tool.GitHubEnablePagesTool(
+                self._github_client,
+                self._stage_requirement,
+                project_directory,
+                analyst_name,
+            ),
+            check_handoff_package_tool.CheckHandoffPackageTool(
+                self._handoff_checker, policy
+            ),
+            install_into_trading_agent_tool.InstallIntoTradingAgentTool(
+                self._handoff_checker,
+                self._stage_requirement,
+                policy,
+                self._configuration.publishing.trading_agent_command,
+                analyst_name,
+            ),
+            preview_test_order_tool.PreviewTestOrderTool(self._test_order_desk),
+            place_test_order_tool.PlaceTestOrderTool(
+                self._test_order_desk, analyst_name
+            ),
+        ]
 
     def _prompt_builder(
         self,
