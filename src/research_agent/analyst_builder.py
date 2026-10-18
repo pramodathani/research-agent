@@ -195,6 +195,7 @@ class AnalystBuilder:
             self.user_request_store,
             self.permission_grants,
             event_bus,
+            configuration.approvals.publishing_expiry_minutes,
         )
         self._attachment_store = attachment_store.AttachmentStore(self._layout)
         self._schedule_parts: dict[str, tuple] = {}

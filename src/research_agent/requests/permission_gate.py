@@ -37,6 +37,9 @@ ALWAYS_ASKED_TOOLS = frozenset(
         'place_test_order',
     }
 )
+PUBLISHING_TOOLS = ALWAYS_ASKED_TOOLS - {
+    'place_test_order',
+}
 
 
 class PermissionGate:
@@ -49,6 +52,7 @@ class PermissionGate:
         store: user_request_store_module.UserRequestStore,
         grants: permission_grants_module.PermissionGrants,
         event_bus: event_bus_module.EventBus,
+        publishing_expiry_minutes: int | None = None,
     ):
         """Creates the gate.
 
@@ -58,9 +62,11 @@ class PermissionGate:
             store (user_request_store_module.UserRequestStore): Where requests are saved.
             grants (permission_grants_module.PermissionGrants): The standing permissions.
             event_bus (event_bus_module.EventBus): Where requests are published for the web page and Telegram.
+            publishing_expiry_minutes (int | None): How long a request for one of PUBLISHING_TOOLS stays open, or None for expiry_minutes.
         """
         self._tool_names = set(tool_names)
         self._expiry_minutes = expiry_minutes
+        self._publishing_expiry_minutes = publishing_expiry_minutes
         self._store = store
         self._grants = grants
         self._event_bus = event_bus
@@ -99,8 +105,14 @@ class PermissionGate:
         Returns:
             tool_module.ToolResult: What the model is told: the request, when it lapses, and to end the turn.
         """
+        minutes = self._expiry_minutes
+        if (
+            call.name in PUBLISHING_TOOLS
+            and self._publishing_expiry_minutes is not None
+        ):
+            minutes = self._publishing_expiry_minutes
         expires_at = datetime.datetime.now(datetime.UTC) + datetime.timedelta(
-            minutes=self._expiry_minutes
+            minutes=minutes
         )
         request = user_request_module.UserRequest.new(
             analyst_name,

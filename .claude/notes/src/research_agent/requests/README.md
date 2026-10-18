@@ -23,3 +23,7 @@ When this folder was built, the only tool that needed permission was `flatten_an
 `ALWAYS_ASKED_TOOLS` in permission_gate.py lists the actions the plan says need an approval card every time: the four GitHub tools, install_into_trading_agent and place_test_order. They are held even when [approvals] tools does not list them and even if an "Always allow" grant exists, their cards offer no "Always allow" (web, terminal and Telegram all hide it), and PermissionResponse refuses that decision for them. A fixed list in code rather than a setting, so a configuration mistake cannot remove the safeguard.
 
 A tool can also work out details for the card with `approval_details` (the commits a push sends, an order's value and UBI's dry run), and refuse a call before the user is asked by raising ApprovalRefusedError (a secret in the push, a gate not passed, an order over the limit). The tools check again when the approved call runs, because state may have changed while the card waited.
+
+## Longer expiry for publishing cards
+
+In the Phase 6 live test the first github_create_repository card had only the five minutes of `expiry_minutes`, which suits trading-agent's orders but is short for a decision about publishing. GitHub and install cards now use `publishing_expiry_minutes` (60 by default); place_test_order keeps the short expiry, because its card shows a price and UBI's dry run that go stale.

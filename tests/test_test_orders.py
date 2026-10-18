@@ -1,6 +1,7 @@
 """Tests for test orders and for actions that are asked about every time."""
 
 import asyncio
+import datetime
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -218,7 +219,47 @@ class TestAlwaysAskedTools:
         request = store.pending()[0]
         assert request.content['always_allow_offered'] is False
         assert request.content['details'] == 'Worth Rs 1,500'
+        assert request.expires_at is not None
         with pytest.raises(ValueError, match='every time'):
             permission_response.PermissionResponse(
                 request, 'always_allow', ''
             ).check()
+
+    def test_publishing_cards_stay_open_longer_than_orders(
+        self, tmp_path: Path
+    ) -> None:
+        """A github_push card lapses after the publishing expiry, an order card after the short one.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        layout = workspace_layout.WorkspaceLayout(tmp_path / 'workspace')
+        store = user_request_store.UserRequestStore(layout)
+        gate = permission_gate.PermissionGate(
+            [],
+            5,
+            store,
+            permission_grants.PermissionGrants(layout),
+            event_bus_module.EventBus(),
+            60,
+        )
+        for name in [
+            'github_push',
+            'place_test_order',
+        ]:
+            gate.hold(
+                'momentum',
+                messages.ToolCall(call_id=name, name=name, arguments={}),
+            )
+        lifetimes = {}
+        for request in store.pending():
+            created = datetime.datetime.fromisoformat(request.created_at)
+            expires = datetime.datetime.fromisoformat(request.expires_at)
+            lifetimes[request.content['tool_name']] = round(
+                (expires - created).total_seconds() / 60
+            )
+
+        assert lifetimes == {
+            'github_push': 60,
+            'place_test_order': 5,
+        }

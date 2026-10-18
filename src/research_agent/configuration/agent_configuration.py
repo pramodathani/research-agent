@@ -339,12 +339,14 @@ class ApprovalConfiguration(pydantic.BaseModel):
     Attributes:
         tools: The tools whose every call by an analyst or subagent waits for the user's permission; empty for none.
         expiry_minutes: How long a permission request stays open before it lapses and the action is not run.
+        publishing_expiry_minutes: How long a request to publish to GitHub or install into trading-agent stays open, longer than expiry_minutes because nothing in it goes stale in minutes, as an order's price does.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     tools: list[str] = []
     expiry_minutes: int = pydantic.Field(default=5, ge=1, le=1440)
+    publishing_expiry_minutes: int = pydantic.Field(default=60, ge=1, le=1440)
 
 
 class PublishingConfiguration(pydantic.BaseModel):
