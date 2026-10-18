@@ -1,0 +1,57 @@
+---
+name: nse-market-data
+description: Where to get Indian market data for a study and what each source's catches are, UBI through tradingmachine first and NSE's public archives when a study needs more history, delisted shares or corporate actions. Use it at the Adapt to India and Data stages.
+---
+
+# NSE market data
+
+The user's rule is to use UBI's historical prices through tradingmachine first. A study downloads and stores its own data only when UBI cannot give what it needs. Before either, read `workspace/shared/tradingmachine_gaps.md`, because an earlier study may already have met your problem.
+
+## 1. UBI through tradingmachine
+
+| Tool | Use it for |
+|---|---|
+| `export_instruments` | A segment's instrument master, such as `nse` / `equities`, saved as Parquet or CSV |
+| `export_prices` | Daily or intraday candles for a list of symbols or a whole segment, saved as Parquet or CSV |
+| The tradingmachine MCP tools, through `tool_search` and `call_mcp_tool` | Looking around a little at a time: a quote, a few candles, documentation |
+| `brahmagupta.exported_prices.ExportedPrices` | Turning an `export_prices` file into monthly returns in Python |
+
+What UBI gives and lacks for NSE shares, measured on 18 October 2026:
+
+- Daily history starts on **3 December 2019**, about 83 months.
+- The master lists today's symbols only, so shares delisted before late 2019 are missing, which makes UBI's data survivorship-biased.
+- 849 of the 3,454 symbols have no candles at all, including rights entitlements, partly-paid shares and many ETFs.
+- Renamed shares split their history: the new symbol starts at the rename.
+- Some still-listed shares' candles stop early.
+- Closes are adjusted for splits and bonuses (`price_factor`) but not for dividends, so returns from them are price returns.
+- A whole-segment export leaves out the 22 `NSETEST` exchange test symbols.
+
+UBI is enough for a recent-period study of liquid shares. A study that needs the paper's long history, delisted shares or total returns needs the second source.
+
+## 2. NSE's public archives
+
+The Jegadeesh and Titman study built 1995–2026 daily total returns from NSE's own files. Its code, which you may copy and adapt, is in `/home/pramod/Projects/research/jstor/jegadeesh_and_titman/src/jegadeesh_titman_india/bhavcopy/`.
+
+| Data | Address | Format and catches |
+|---|---|---|
+| Daily share bhavcopy up to 5 July 2024 | `https://nsearchives.nseindia.com/content/historical/EQUITIES/{year}/{MON}/cm{DD}{MON}{year}bhav.csv.zip` | `SYMBOL, SERIES, OPEN, HIGH, LOW, CLOSE, LAST, PREVCLOSE, TOTTRDQTY, TOTTRDVAL, TIMESTAMP`, with `ISIN` added later |
+| Daily share bhavcopy from 8 July 2024 | `https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_{YYYYMMDD}_F_0000.csv.zip` | UDiFF format: `TckrSymb, SctySrs, ClsPric, PrvsClsgPric, TtlTrfVal, ISIN`; keep rows whose `FinInstrmTp` is `STK` |
+| Corporate actions | `https://www.nseindia.com/api/corporates-corporateActions` | JSON per year, from the API behind NSE's corporate actions page; descriptions such as `Bonus 1:1` or `Dividend - Rs 2 Per Share`; complete only from 2005 |
+| Daily index closes and dividend yields from July 2012 | `https://nsearchives.nseindia.com/content/indices/ind_close_all_{DDMMYYYY}.csv` | Every NSE index; the NIFTY 500 appears under several historical names |
+
+The study handled these files as follows:
+
+- **Requests.** Send a browser `User-Agent`, `Accept` and `Referer: https://www.nseindia.com/`. The corporate actions API needs a session cookie from first loading the page. Request politely, one file at a time, and record dates that return nothing in a `not_available.txt` so a rerun skips them.
+- **Downloads.** About 8,000 bhavcopies take an hour and fill 423 MB. Run downloads as resumable jobs with `job_start`, and make them skip files already on disk.
+- **Prices.** Bhavcopy prices are not adjusted, and NSE does not adjust `PREVCLOSE` either. Apply splits, bonuses and dividends from the corporate action list. On the first trading day on or after an ex-date, the return is (close × price factor + dividend) / previous close − 1.
+- **Series.** Keep the `EQ`, `BE` and `BZ` series, preferring `EQ` when a share appears in more than one, because shares move between them.
+- **Implausible moves.** Treat one-day returns below −50% or above +100% as data errors, which are usually missed corporate actions. Set them to zero and record each one.
+- **Main sample.** Start the main sample in 2005, when the corporate action list becomes complete.
+- **Benchmark.** Approximate the NIFTY 500 total return as the price return plus a twelfth of the month's average dividend yield, because no scriptable total return series was found.
+
+## Rules for every source
+
+- Keep raw files in the study's git-ignored `data/` folder, and say in `data/README.md` where each came from and when it was fetched.
+- Count coverage with real numbers before building on the data: how many instruments, from which date, and how many are missing.
+- Record anything tradingmachine or UBI could not give with `record_gap`.
+- Never publish raw exchange data. Publish only derived results.

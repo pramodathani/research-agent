@@ -20,6 +20,7 @@ Typical usage example:
 """
 
 import importlib.resources
+import importlib.resources.abc
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -317,7 +318,7 @@ class WorkspaceLayout:
     def create_missing(self, analyst_names: Sequence[str]) -> list[Path]:
         """Creates the folders, and writes each missing file from its template.
 
-        Existing files are never overwritten. An analyst with its own persona template under templates/personas gets that as its starter Persona.md; other analysts get the general template. The starter subagents are written only when the agents folder does not exist yet, so one the user deleted stays deleted.
+        Existing files are never overwritten. An analyst with its own persona template under templates/personas gets that as its starter Persona.md; other analysts get the general template. The starter subagents are written only when the agents folder does not exist yet, and the starter skills only when the installed skills folder does not, so one the user deleted stays deleted.
 
         Args:
             analyst_names (Sequence[str]): The analysts to prepare.
@@ -334,6 +335,8 @@ class WorkspaceLayout:
                 created.append(target)
         if not self.agents_directory.exists():
             created.extend(self._write_starter_agents())
+        if not self.installed_skills_directory.exists():
+            created.extend(self._write_starter_skills())
         for analyst_name in analyst_names:
             self.proposals_directory(analyst_name).mkdir(
                 parents=True, exist_ok=True
@@ -390,6 +393,58 @@ class WorkspaceLayout:
                 template.read_text(encoding='utf-8'), encoding='utf-8'
             )
             written.append(target)
+        return written
+
+    def _write_starter_skills(self) -> list[Path]:
+        """Copies the starter skills, each a folder with its SKILL.md and any other files, into the new installed skills folder.
+
+        Returns:
+            list[Path]: The files written.
+        """
+        templates = (
+            importlib.resources.files('research_agent.workspace')
+            / 'templates'
+            / 'skills'
+        )
+        self.installed_skills_directory.mkdir(parents=True)
+        written = []
+        for skill_folder in sorted(
+            templates.iterdir(), key=lambda item: item.name
+        ):
+            if skill_folder.is_dir():
+                written.extend(
+                    self._copy_template_folder(
+                        skill_folder,
+                        self.installed_skills_directory / skill_folder.name,
+                    )
+                )
+        return written
+
+    def _copy_template_folder(
+        self,
+        source: importlib.resources.abc.Traversable,
+        target: Path,
+    ) -> list[Path]:
+        """Copies one template folder and everything in it.
+
+        Args:
+            source (importlib.resources.abc.Traversable): The folder among the templates.
+            target (Path): Where it goes.
+
+        Returns:
+            list[Path]: The files written.
+        """
+        target.mkdir(parents=True, exist_ok=True)
+        written = []
+        for item in sorted(source.iterdir(), key=lambda entry: entry.name):
+            if item.name == '__pycache__':
+                continue
+            destination = target / item.name
+            if item.is_dir():
+                written.extend(self._copy_template_folder(item, destination))
+            else:
+                destination.write_bytes(item.read_bytes())
+                written.append(destination)
         return written
 
     def template_text(self, template_name: str) -> str:

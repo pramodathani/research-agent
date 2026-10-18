@@ -49,3 +49,7 @@ On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules
 `projects_directory` and `project_directory` were added on 2026-10-18 for Phase 2. Each analyst's study lives in `workspace/projects/<name>`, its own git repository, which the harness's .gitignore leaves out, as the plan decided on 2026-10-18.
 
 `gaps_file`, the shared register `workspace/shared/tradingmachine_gaps.md`, was added on 2026-10-18 for Phase 3.
+
+## Starter skills (Phase 5)
+
+`create_missing` writes the starter skills from templates/skills/ only when workspace/shared/skills/installed/ does not exist, the same rule as for the starter subagents. Each skill is a folder, so the copy walks it recursively through importlib.resources rather than copying single files.
