@@ -23,6 +23,7 @@ from research_agent.channels import telegram_api
 from research_agent.channels import telegram_channel
 from research_agent.channels import telegram_commands
 from research_agent.channels import telegram_requests
+from research_agent.client import analyst_commands
 from research_agent.client import app_commands
 from research_agent.client import checkpoint_commands
 from research_agent.client import mcp_commands
@@ -57,6 +58,7 @@ from research_agent.gateway.routes import extension_routes
 from research_agent.gateway.routes import file_routes
 from research_agent.gateway.routes import memory_routes
 from research_agent.gateway.routes import request_routes
+from research_agent.gateway.routes import roster_routes
 from research_agent.gateway.routes import route_group
 from research_agent.gateway.routes import schedule_routes
 from research_agent.gateway.routes import system_routes
@@ -140,6 +142,27 @@ class Application:
             sys.exit(
                 asyncio.run(client.send(arguments.analyst, arguments.text))
             )
+        if arguments.command == 'analysts':
+            commands = analyst_commands.AnalystCommands(
+                f'http://{configuration.gateway.host}:{configuration.gateway.port}',
+                secrets.gateway_access_token,
+            )
+            if arguments.analyst_action == 'new':
+                sys.exit(
+                    asyncio.run(
+                        commands.create(
+                            arguments.name,
+                            arguments.project,
+                            arguments.source,
+                            arguments.instructions,
+                        )
+                    )
+                )
+            if arguments.analyst_action == 'retire':
+                sys.exit(asyncio.run(commands.retire(arguments.name)))
+            if arguments.analyst_action == 'restore':
+                sys.exit(asyncio.run(commands.restore(arguments.name)))
+            sys.exit(asyncio.run(commands.list()))
         if arguments.command == 'print':
             client = message_client.MessageClient(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
@@ -419,6 +442,7 @@ class Application:
         route_groups.append(
             device_routes.DeviceRoutes(guard, phones, push, push_problem)
         )
+        route_groups.append(roster_routes.RosterRoutes(guard, registry))
         gateway = gateway_application.GatewayApplication(
             event_bus,
             analysts,

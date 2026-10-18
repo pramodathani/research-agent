@@ -80,6 +80,57 @@ class CommandLine:
             default='general',
             help='The analyst to send it to (default: general).',
         )
+        analysts_parser = subparsers.add_parser(
+            'analysts',
+            help='List, create, retire and restore analysts of the running gateway.',
+        )
+        analyst_actions = analysts_parser.add_subparsers(
+            dest='analyst_action',
+            required=True,
+        )
+        analyst_actions.add_parser(
+            'list',
+            help='List every analyst with its state and project.',
+        )
+        new_parser = analyst_actions.add_parser(
+            'new',
+            help='Create an analyst for a project and start it.',
+        )
+        new_parser.add_argument(
+            'name',
+            help="The analyst's name: lower-case letters, digits, hyphens and underscores.",
+        )
+        new_parser.add_argument(
+            '--project',
+            required=True,
+            help='What the analyst will work on.',
+        )
+        new_parser.add_argument(
+            '--source',
+            default='',
+            help='The paper, link or title the project starts from.',
+        )
+        new_parser.add_argument(
+            '--instructions',
+            default='',
+            help='Anything else the analyst should know or do.',
+        )
+        retire_parser = analyst_actions.add_parser(
+            'retire',
+            help='Stop an analyst and mark it retired; its files stay.',
+        )
+        retire_parser.add_argument(
+            'name',
+            help='The analyst.',
+        )
+        restore_parser = analyst_actions.add_parser(
+            'restore',
+            help='Bring a retired analyst back.',
+        )
+        restore_parser.add_argument(
+            'name',
+            help='The analyst.',
+        )
         proposals_parser = subparsers.add_parser(
             'proposals',
             help='Review the changes analysts propose to your files.',

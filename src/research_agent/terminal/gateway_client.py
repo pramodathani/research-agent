@@ -288,6 +288,51 @@ class GatewayClient:
             'POST', f'/api/analysts/{self._part(analyst_name)}/pause'
         )
 
+    async def analyst_records(self) -> dict[str, Any]:
+        """Every analyst's record, retired ones included.
+
+        Returns:
+            dict[str, Any]: The records, oldest first, each saying whether the analyst is running.
+        """
+        return await self._json('GET', '/api/analyst-records')
+
+    async def create_analyst(self, analyst: dict[str, Any]) -> dict[str, Any]:
+        """Creates an analyst and starts it.
+
+        Args:
+            analyst (dict[str, Any]): The new analyst: name, project, and optionally source, instructions, backend_order and introduce.
+
+        Returns:
+            dict[str, Any]: Its record.
+        """
+        return await self._json('POST', '/api/analysts', body=analyst)
+
+    async def retire_analyst(self, analyst_name: str) -> dict[str, Any]:
+        """Stops an analyst and marks it retired; its files stay.
+
+        Args:
+            analyst_name (str): The analyst.
+
+        Returns:
+            dict[str, Any]: Its record, now retired.
+        """
+        return await self._json(
+            'POST', f'/api/analysts/{self._part(analyst_name)}/retire'
+        )
+
+    async def restore_analyst(self, analyst_name: str) -> dict[str, Any]:
+        """Brings a retired analyst back.
+
+        Args:
+            analyst_name (str): The analyst.
+
+        Returns:
+            dict[str, Any]: Its record.
+        """
+        return await self._json(
+            'POST', f'/api/analysts/{self._part(analyst_name)}/restore'
+        )
+
     async def resume(self, analyst_name: str) -> dict[str, Any]:
         """Makes a paused analyst answer again.
 

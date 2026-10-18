@@ -4,6 +4,8 @@ import asyncio
 import tomllib
 from pathlib import Path
 
+import fastapi
+import fastapi.testclient
 import pytest
 
 from research_agent import analyst_builder
@@ -11,6 +13,8 @@ from research_agent.analysts import analyst_registry
 from research_agent.analysts import analyst_store
 from research_agent.configuration import agent_configuration
 from research_agent.configuration import secrets as secrets_module
+from research_agent.gateway import access_guard
+from research_agent.gateway.routes import roster_routes
 from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
@@ -237,3 +241,87 @@ class TestAnalystRegistry:
             await workspace.registry.stop()
 
         asyncio.run(scenario())
+
+
+class TestRosterRoutes:
+    """The API creates, lists, retires and restores analysts through the registry."""
+
+    def _client(self, workspace: _Workspace) -> fastapi.testclient.TestClient:
+        """Builds a client for the roster routes.
+
+        Args:
+            workspace (_Workspace): The workspace.
+
+        Returns:
+            fastapi.testclient.TestClient: The client.
+        """
+        application = fastapi.FastAPI()
+        application.include_router(
+            roster_routes.RosterRoutes(
+                access_guard.AccessGuard('test-token'), workspace.registry
+            ).router()
+        )
+        return fastapi.testclient.TestClient(application)
+
+    def test_create_list_retire_and_restore(self, tmp_path: Path) -> None:
+        """An analyst made through the API is listed as running, then as retired, then running again; bad requests get 400.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        workspace.store.ensure_first()
+        workspace.registry.load()
+        client = self._client(workspace)
+        headers = {
+            'Authorization': 'Bearer test-token',
+        }
+
+        created = client.post(
+            '/api/analysts',
+            headers=headers,
+            json={
+                'name': 'momentum',
+                'project': 'Momentum on NSE shares.',
+                'source': 'Jegadeesh and Titman (1993)',
+                'introduce': False,
+            },
+        )
+        duplicate = client.post(
+            '/api/analysts',
+            headers=headers,
+            json={
+                'name': 'momentum',
+                'project': 'Again.',
+            },
+        )
+        listing = client.get('/api/analyst-records', headers=headers)
+        retired = client.post('/api/analysts/momentum/retire', headers=headers)
+        after_retiring = client.get('/api/analyst-records', headers=headers)
+        restored = client.post(
+            '/api/analysts/momentum/restore', headers=headers
+        )
+        unauthorised = client.get('/api/analyst-records')
+
+        assert created.status_code == 201
+        assert created.json()['source'] == 'Jegadeesh and Titman (1993)'
+        assert duplicate.status_code == 400
+        assert 'already exists' in duplicate.json()['detail']
+        assert [
+            (record['name'], record['running'])
+            for record in listing.json()['records']
+        ] == [
+            (
+                'general',
+                True,
+            ),
+            (
+                'momentum',
+                True,
+            ),
+        ]
+        assert retired.json()['retired'] is True
+        assert after_retiring.json()['records'][1]['running'] is False
+        assert restored.status_code == 200
+        assert 'momentum' in workspace.registry.analysts
+        assert unauthorised.status_code == 401
