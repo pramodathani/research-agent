@@ -1,6 +1,6 @@
 """Holds an analyst's call to a tool that needs the user's permission, and asks for it.
 
-The tools listed in [approvals] tools are never run straight away when an analyst or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once.
+The tools listed in [approvals] tools, and the tools in ALWAYS_ASKED_TOOLS that act outside the machine, are never run straight away when an analyst or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once, except for ALWAYS_ASKED_TOOLS, which never offer it: publishing to GitHub, installing into trading-agent and real test orders are asked about every time, as the plan's safety rules require.
 
 The user's own actions, such as the Flatten button on the Analysts page, do not pass through this gate.
 
@@ -27,6 +27,16 @@ from research_agent.runtime import event_bus as event_bus_module
 from research_agent.tools import tool as tool_module
 
 _INDIA = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
+ALWAYS_ASKED_TOOLS = frozenset(
+    {
+        'github_create_repository',
+        'github_push',
+        'github_make_public',
+        'github_enable_pages',
+        'install_into_trading_agent',
+        'place_test_order',
+    }
+)
 
 
 class PermissionGate:
@@ -63,20 +73,28 @@ class PermissionGate:
             tool_name (str): The tool called.
 
         Returns:
-            bool: True when the tool is covered and the analyst has no standing permission for it.
+            bool: True for a tool in ALWAYS_ASKED_TOOLS, and for a covered tool the analyst has no standing permission for.
         """
+        if tool_name in ALWAYS_ASKED_TOOLS:
+            return True
         if tool_name not in self._tool_names:
             return False
         return not self._grants.allows(analyst_name, tool_name)
 
     def hold(
-        self, analyst_name: str, call: messages.ToolCall
+        self,
+        analyst_name: str,
+        call: messages.ToolCall,
+        details: str = '',
     ) -> tool_module.ToolResult:
         """Saves and publishes a permission request for a call, instead of running it.
+
+        A tool in ALWAYS_ASKED_TOOLS gets a request that does not offer "Always allow".
 
         Args:
             analyst_name (str): The analyst calling.
             call (messages.ToolCall): The call held.
+            details (str): What the gateway worked out for the user to see, such as the commits a push would send, or an empty string.
 
         Returns:
             tool_module.ToolResult: What the model is told: the request, when it lapses, and to end the turn.
@@ -91,6 +109,8 @@ class PermissionGate:
                 'tool_name': call.name,
                 'arguments': call.arguments,
                 'call_id': call.call_id,
+                'details': details,
+                'always_allow_offered': call.name not in ALWAYS_ASKED_TOOLS,
             },
             expires_at,
         )

@@ -17,3 +17,9 @@ The answer texts call the person "the user" rather than a name, because User.md 
 ## History
 
 When this folder was built, the only tool that needed permission was `flatten_analyst`. The user's own Flatten button called the analyst's tool registry directly and was not held, and an allowed flatten still went through the risk engine. An analyst's never waiting was described as keeping it reacting to the market. On 2026-10-18, when trading-agent was turned into research-agent, `flatten_analyst`, the Flatten button and the risk engine were removed and `[approvals] tools` became empty.
+
+## Always-asked tools and approval details (Phase 6)
+
+`ALWAYS_ASKED_TOOLS` in permission_gate.py lists the actions the plan says need an approval card every time: the four GitHub tools, install_into_trading_agent and place_test_order. They are held even when [approvals] tools does not list them and even if an "Always allow" grant exists, their cards offer no "Always allow" (web, terminal and Telegram all hide it), and PermissionResponse refuses that decision for them. A fixed list in code rather than a setting, so a configuration mistake cannot remove the safeguard.
+
+A tool can also work out details for the card with `approval_details` (the commits a push sends, an order's value and UBI's dry run), and refuse a call before the user is asked by raising ApprovalRefusedError (a secret in the push, a gate not passed, an order over the limit). The tools check again when the approved call runs, because state may have changed while the card waited.

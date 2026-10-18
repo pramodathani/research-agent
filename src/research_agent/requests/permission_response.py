@@ -51,11 +51,16 @@ class PermissionResponse:
         """Checks the decision.
 
         Raises:
-            ValueError: The decision is not one of DECISIONS.
+            ValueError: The decision is not one of DECISIONS, or it is "always_allow" for a request that does not offer it.
         """
         if self.decision not in DECISIONS:
             raise ValueError(
                 f'Permission is allow_once, always_allow or deny, not {self.decision!r}'
+            )
+        offered = self._request.content.get('always_allow_offered', True)
+        if self.decision == ALWAYS_ALLOW and not offered:
+            raise ValueError(
+                f'{self._request.title()} is asked about every time; it cannot be always allowed'
             )
 
     def stored(self, result: tool_module.ToolResult | None) -> dict[str, Any]:

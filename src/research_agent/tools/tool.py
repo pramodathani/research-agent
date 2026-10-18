@@ -62,6 +62,10 @@ class ToolResult:
         return cls(text=text, is_error=True)
 
 
+class ApprovalRefusedError(ValueError):
+    """A call that needs the user's approval is refused before the user is asked, because it could not be allowed anyway."""
+
+
 class NoArguments(pydantic.BaseModel):
     """The arguments of a tool that takes none."""
 
@@ -108,6 +112,23 @@ class Tool:
             NotImplementedError: Always, because subclasses must override this method.
         """
         raise NotImplementedError
+
+    async def approval_details(self, arguments: pydantic.BaseModel) -> str:
+        """Works out what the user should see before approving a call, beyond its arguments, such as the commits a push would send.
+
+        Only tools that need approval use it; the others keep this empty default.
+
+        Args:
+            arguments (pydantic.BaseModel): The checked arguments.
+
+        Returns:
+            str: The details in Markdown, or an empty string for none.
+
+        Raises:
+            ApprovalRefusedError: The call cannot be allowed, so the user should not be asked.
+        """
+        del arguments
+        return ''
 
     async def close(self) -> None:
         """Releases anything the tool started, such as a bash process.

@@ -546,6 +546,21 @@ class TelegramRequests:
             '',
             arguments,
         ]
+        details = str(request.content.get('details') or '').strip()
+        if details:
+            lines.extend(
+                [
+                    '',
+                    details,
+                ]
+            )
+        if not request.content.get('always_allow_offered', True):
+            lines.extend(
+                [
+                    '',
+                    'This is asked about every time; it cannot be always allowed.',
+                ]
+            )
         if request.expires_at is not None:
             lapse = datetime.datetime.fromisoformat(
                 request.expires_at
@@ -560,7 +575,7 @@ class TelegramRequests:
         self,
         request: user_request_module.UserRequest,
     ) -> list[list[tuple[str, str]]]:
-        """The buttons of a permission request: Allow once, Always allow, and Deny.
+        """The buttons of a permission request: Allow once, Always allow when it is offered, and Deny.
 
         Args:
             request (user_request_module.UserRequest): The permission request.
@@ -569,23 +584,29 @@ class TelegramRequests:
             list[list[tuple[str, str]]]: The rows of (label, data) pairs.
         """
         tool_name = request.content['tool_name']
-        return [
+        rows = [
             [
                 (
                     '✅ Allow once',
                     self._data(_ALLOW_ONCE, request.request_id, -1, 0),
                 ),
             ],
-            [
-                (
-                    f'Always allow {tool_name}',
-                    self._data(_ALWAYS_ALLOW, request.request_id, -1, 0),
-                ),
-            ],
+        ]
+        if request.content.get('always_allow_offered', True):
+            rows.append(
+                [
+                    (
+                        f'Always allow {tool_name}',
+                        self._data(_ALWAYS_ALLOW, request.request_id, -1, 0),
+                    ),
+                ]
+            )
+        rows.append(
             [
                 ('⛔ Deny', self._data(_DENY, request.request_id, -1, 0)),
-            ],
-        ]
+            ]
+        )
+        return rows
 
     def _plan_buttons(
         self,

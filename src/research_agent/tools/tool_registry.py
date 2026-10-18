@@ -72,6 +72,31 @@ class ToolRegistry:
             )
         return definitions
 
+    async def approval_details(self, call: messages.ToolCall) -> str:
+        """Asks a tool what the user should see before approving a call.
+
+        Args:
+            call (messages.ToolCall): The call to be held.
+
+        Returns:
+            str: The details in Markdown, or an empty string.
+
+        Raises:
+            tool_module.ApprovalRefusedError: The tool does not exist, the arguments are invalid, or the tool refuses the call before the user is asked.
+        """
+        tool = self._tools.get(call.name)
+        if tool is None:
+            raise tool_module.ApprovalRefusedError(
+                f'There is no tool named {call.name!r}.'
+            )
+        try:
+            arguments = tool.arguments_model.model_validate(call.arguments)
+        except pydantic.ValidationError as error:
+            raise tool_module.ApprovalRefusedError(
+                f'The arguments for {call.name} are invalid: {error}. You sent: {json.dumps(call.arguments)}'
+            ) from error
+        return await tool.approval_details(arguments)
+
     async def run(self, call: messages.ToolCall) -> tool_module.ToolResult:
         """Runs one tool call and always returns a result, never raises.
 

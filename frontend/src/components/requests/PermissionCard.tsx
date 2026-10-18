@@ -20,6 +20,8 @@ interface PermissionCardProperties {
 export function PermissionCard(properties: PermissionCardProperties) {
   const request = properties.request;
   const toolName = request.content.tool_name ?? 'a tool';
+  const alwaysOffered = request.content.always_allow_offered !== false;
+  const denyIndex = alwaysOffered ? 2 : 1;
   const [highlighted, setHighlighted] = useState(0);
   const [reason, setReason] = useState('');
   const [sending, setSending] = useState(false);
@@ -65,22 +67,28 @@ export function PermissionCard(properties: PermissionCardProperties) {
     if (event.target instanceof HTMLInputElement || sending || lapsed) {
       return;
     }
-    const choices: ('allow_once' | 'always_allow' | 'deny')[] = [
-      'allow_once',
-      'always_allow',
-      'deny',
-    ];
+    const choices: ('allow_once' | 'always_allow' | 'deny')[] = alwaysOffered
+      ? [
+          'allow_once',
+          'always_allow',
+          'deny',
+        ]
+      : [
+          'allow_once',
+          'deny',
+        ];
+    const count = choices.length;
     const number = Number.parseInt(event.key, 10);
     if (event.key === 'ArrowDown') {
       event.preventDefault();
-      setHighlighted((index) => (index + 1) % 3);
+      setHighlighted((index) => (index + 1) % count);
     } else if (event.key === 'ArrowUp') {
       event.preventDefault();
-      setHighlighted((index) => (index + 2) % 3);
+      setHighlighted((index) => (index + count - 1) % count);
     } else if (event.key === 'Enter') {
       event.preventDefault();
       void decide(choices[highlighted]);
-    } else if (number >= 1 && number <= 3) {
+    } else if (number >= 1 && number <= count) {
       event.preventDefault();
       void decide(choices[number - 1]);
     }
@@ -107,6 +115,12 @@ export function PermissionCard(properties: PermissionCardProperties) {
         Run <span className="mono permission-tool">{toolName}</span>?
       </div>
       <MarkdownText text={'```json\n' + JSON.stringify(request.content.arguments ?? {}, null, 2) + '\n```'} />
+      {request.content.details && (
+        <div className="permission-details">
+          <MarkdownText text={request.content.details} />
+        </div>
+      )}
+      {!alwaysOffered && <div className="small muted">This action is asked about every time, so it cannot be always allowed.</div>}
       <div className="question-text permission-question">Do you want to proceed?</div>
       <ul className="question-options">
         <li className={rowClass(0)} onMouseEnter={() => setHighlighted(0)} onClick={() => !sending && !lapsed && void decide('allow_once')}>
@@ -116,17 +130,19 @@ export function PermissionCard(properties: PermissionCardProperties) {
             <span className="option-description">Run this call once.</span>
           </span>
         </li>
-        <li className={rowClass(1)} onMouseEnter={() => setHighlighted(1)} onClick={() => !sending && !lapsed && void decide('always_allow')}>
-          <span className="option-key">2</span>
-          <span className="option-text">
-            <span className="option-label">
-              Yes, and don&apos;t ask again for <span className="mono">{toolName}</span> on {request.analyst}
+        {alwaysOffered && (
+          <li className={rowClass(1)} onMouseEnter={() => setHighlighted(1)} onClick={() => !sending && !lapsed && void decide('always_allow')}>
+            <span className="option-key">2</span>
+            <span className="option-text">
+              <span className="option-label">
+                Yes, and don&apos;t ask again for <span className="mono">{toolName}</span> on {request.analyst}
+              </span>
+              <span className="option-description">Saved until you revoke it on the Settings page.</span>
             </span>
-            <span className="option-description">Saved until you revoke it on the Settings page.</span>
-          </span>
-        </li>
-        <li className={`${rowClass(2)} other`} onMouseEnter={() => setHighlighted(2)}>
-          <span className="option-key">3</span>
+          </li>
+        )}
+        <li className={`${rowClass(denyIndex)} other`} onMouseEnter={() => setHighlighted(denyIndex)}>
+          <span className="option-key">{denyIndex + 1}</span>
           <span className="option-text">
             <span className="option-label">No, and tell the analyst why</span>
             <input

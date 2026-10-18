@@ -120,6 +120,7 @@ export interface ProjectSummary {
   stage_started_at: string;
   waiting_gate_request: string | null;
   history: StageChange[];
+  preview_path: string | null;
 }
 
 /** The answer of GET /api/projects. */
@@ -414,6 +415,9 @@ export interface UserRequest {
     plan?: string;
     tool_name?: string;
     arguments?: Record<string, unknown>;
+    details?: string;
+    always_allow_offered?: boolean;
+    gate?: string;
     reason?: string;
   };
   created_at: string;

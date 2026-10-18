@@ -62,6 +62,13 @@ class PermissionCard(containers.Vertical):
         self._gateway = gateway
         self._sending = False
         self._formatter = formatter.Formatter()
+        content = request.get('content') or {}
+        self._decisions = _DECISIONS
+        if not content.get('always_allow_offered', True):
+            self._decisions = (
+                'allow_once',
+                'deny',
+            )
 
     def compose(self):
         """Builds the card.
@@ -84,26 +91,37 @@ class PermissionCard(containers.Vertical):
             markup=False,
             classes='permission-arguments',
         )
-        yield widgets.OptionList(
+        details = str(content.get('details') or '').strip()
+        if details:
+            yield widgets.Static(
+                details, markup=False, classes='permission-arguments'
+            )
+        options = [
             option_list.Option(
                 Content.from_markup(
                     '1  [b]Yes[/b]  [dim]run this call once[/dim]'
                 )
             ),
+        ]
+        if 'always_allow' in self._decisions:
+            options.append(
+                option_list.Option(
+                    Content.from_markup(
+                        "2  [b]Yes, and don't ask again for $tool on $analyst[/b]  [dim]until you revoke it on Settings[/dim]",
+                        tool=tool_name,
+                        analyst=analyst,
+                    )
+                )
+            )
+        options.append(
             option_list.Option(
                 Content.from_markup(
-                    "2  [b]Yes, and don't ask again for $tool on $analyst[/b]  [dim]until you revoke it on Settings[/dim]",
-                    tool=tool_name,
-                    analyst=analyst,
+                    '$number  [b]No[/b]  [dim]tell the analyst why in the box below (optional)[/dim]',
+                    number=str(len(self._decisions)),
                 )
-            ),
-            option_list.Option(
-                Content.from_markup(
-                    '3  [b]No[/b]  [dim]tell the analyst why in the box below (optional)[/dim]'
-                )
-            ),
-            classes='question-options',
+            )
         )
+        yield widgets.OptionList(*options, classes='question-options')
         yield widgets.Input(
             placeholder='Reason for No, sent to the analyst (optional)',
             classes='permission-reason',
@@ -142,9 +160,11 @@ class PermissionCard(containers.Vertical):
             box.focus()
             box.insert_text_at_cursor(event.character)
             return
-        if event.character in ('1', '2', '3'):
-            event.stop()
-            self._decide(_DECISIONS[int(event.character) - 1])
+        if event.character and event.character.isdigit():
+            choice = int(event.character)
+            if 1 <= choice <= len(self._decisions):
+                event.stop()
+                self._decide(self._decisions[choice - 1])
 
     def action_focus_box(self) -> None:
         """Moves to the reason box, or back to the choices from it."""
@@ -163,7 +183,7 @@ class PermissionCard(containers.Vertical):
             event (widgets.OptionList.OptionSelected): The selection.
         """
         event.stop()
-        self._decide(_DECISIONS[event.option_index])
+        self._decide(self._decisions[event.option_index])
 
     def on_input_submitted(self, event: widgets.Input.Submitted) -> None:
         """Denies with the typed reason when Enter is pressed in the box.

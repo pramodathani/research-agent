@@ -107,7 +107,12 @@ class ToolCallExecutor:
         elif gate is not None and gate.needs_permission(
             self._analyst_name, call.name
         ):
-            result = gate.hold(self._analyst_name, call)
+            try:
+                details = await self.tool_registry.approval_details(call)
+            except tool_module.ApprovalRefusedError as error:
+                result = tool_module.ToolResult.error(str(error))
+            else:
+                result = gate.hold(self._analyst_name, call, details)
         else:
             result = await self.tool_registry.run(call)
         self._remember(trigger.trigger_id, call, result)
