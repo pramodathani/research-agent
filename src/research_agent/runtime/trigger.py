@@ -24,6 +24,7 @@ class TriggerSource(enum.StrEnum):
     ROLLOVER = 'rollover'
     COMPRESSION = 'compression'
     SUBAGENT = 'subagent'
+    JOB = 'job'
 
 
 @dataclasses.dataclass(frozen=True)

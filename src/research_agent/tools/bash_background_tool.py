@@ -14,7 +14,7 @@ class BashBackgroundTool(bash_tool.BashTool):
     """Starts a command that keeps running after the call returns."""
 
     name = 'bash_background'
-    description = 'Starts a long-running bash command in the background and returns a job id at once. Check on it later with bash_check. Background jobs stop if the terminal restarts.'
+    description = 'Starts a bash command in the background of your terminal and returns an id at once; check on it with bash_check. It stops if the terminal or the gateway restarts, so use job_start instead for anything that runs longer than a few minutes, such as a download or a backtest grid.'
     arguments_model = bash_command_arguments.CommandArguments
 
     async def run(

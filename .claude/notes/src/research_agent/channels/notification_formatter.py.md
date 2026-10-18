@@ -21,3 +21,5 @@ A message with `attachments` begins "Picture from <analyst>:" instead of "Messag
 The original plan listed fills, rejections, model switches, cron results and end-of-day summaries, and price alerts, halts, messages and failed turns were added later because each was something a trader wanted on the phone. Milestone 19 added the symbol, side and quantity to the market watcher's fill event, so a fill read like "intraday: COMPLETE buy 10 INFY, 10 filled at 1501.2".
 
 On 2026-10-18, when trading-agent was turned into research-agent, the fill, rejection, price alert, analyst halt and kill switch notifications were removed, together with the market watcher as a source of analyst reports. An event with no analyst is now labelled "gateway" instead of "account".
+
+Since 2026-10-18 (Phase 2) an analyst's answer to a `job` trigger, the message saying one of its jobs ended, is pushed as an analyst report, like answers to scheduled jobs.

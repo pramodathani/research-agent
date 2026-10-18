@@ -11,3 +11,5 @@ On 2026-10-18, when trading-agent was turned into research-agent, the `market_wa
 `to_json_dictionary` writes `attachments` only when there are some, so the events and journals of ordinary turns look exactly as before. The chat page reads the list from the `trigger_received` event to redraw the pictures after a reload.
 
 `images` is a property rather than a stored field because it is a cheap filter of `attachments` and would otherwise have to be kept in step with it.
+
+The `job` source was added on 2026-10-18 (Phase 2), for the message saying one of the analyst's long jobs ended.

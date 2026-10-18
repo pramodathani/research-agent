@@ -17,6 +17,7 @@ _REPORT_SOURCES = (
     trigger_module.TriggerSource.CRON,
     trigger_module.TriggerSource.HEARTBEAT,
     trigger_module.TriggerSource.WEBHOOK,
+    trigger_module.TriggerSource.JOB,
 )
 
 

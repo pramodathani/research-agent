@@ -31,6 +31,8 @@ from research_agent.configuration import secrets as secrets_module
 from research_agent.extensions import installed_packages
 from research_agent.extensions import mcp_client_manager
 from research_agent.gateway import gateway_parts
+from research_agent.jobs import job_runner as job_runner_module
+from research_agent.jobs import job_store
 from research_agent.journal import journal_reader
 from research_agent.journal import usage_tracker as usage_tracker_module
 from research_agent.knowledge import knowledge_base
@@ -84,6 +86,10 @@ from research_agent.tools import cron_list_tool
 from research_agent.tools import delegate_task_tool
 from research_agent.tools import edit_file_tool
 from research_agent.tools import get_time_tool
+from research_agent.tools import job_list_tool
+from research_agent.tools import job_log_tool
+from research_agent.tools import job_start_tool
+from research_agent.tools import job_stop_tool
 from research_agent.tools import load_skill_tool
 from research_agent.tools import path_policy
 from research_agent.tools import present_plan_tool
@@ -160,6 +166,7 @@ class AnalystBuilder:
         self._schedule_parts: dict[str, tuple] = {}
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
         self._roster: Callable[[], Sequence[str]] | None = None
+        self._job_runners: dict[str, job_runner_module.JobRunner] = {}
         self._turn_slots = turn_slots.TurnSlots(
             configuration.analysts.maximum_running
         )
@@ -321,6 +328,14 @@ class AnalystBuilder:
         """
         return self._analyst_parts
 
+    def job_runners(self) -> dict[str, job_runner_module.JobRunner]:
+        """Each analyst's job runner, for the job watcher; the builder's own dictionary, so analysts built later appear in it.
+
+        Returns:
+            dict[str, job_runner_module.JobRunner]: The runners, keyed by analyst name.
+        """
+        return self._job_runners
+
     def set_roster(self, names: Callable[[], Sequence[str]]) -> None:
         """Tells the builder where to find the running analysts' names, which each prompt lists.
 
@@ -339,6 +354,7 @@ class AnalystBuilder:
         self._steering_inboxes.pop(analyst_name, None)
         self._skill_libraries.pop(analyst_name, None)
         self._schedule_parts.pop(analyst_name, None)
+        self._job_runners.pop(analyst_name, None)
 
     def shared_parts(self) -> gateway_parts.SharedParts:
         """The parts every analyst shares, for the gateway's API.
@@ -529,6 +545,13 @@ class AnalystBuilder:
             sandbox.hidden_paths(),
             sandbox.project_directory,
         )
+        job_runner = job_runner_module.JobRunner(
+            analyst_configuration.name,
+            sandbox,
+            job_store.JobStore(analyst_directory / 'jobs'),
+            self._layout.scratch_directory(analyst_configuration.name),
+        )
+        self._job_runners[analyst_configuration.name] = job_runner
         browser = browser_session.BrowserSession(
             analyst_directory / 'browser_profile',
             self._layout.scratch_directory(analyst_configuration.name)
@@ -546,6 +569,10 @@ class AnalystBuilder:
             bash_restart_tool.BashRestartTool(session),
             bash_background_tool.BashBackgroundTool(session),
             bash_check_tool.BashCheckTool(session),
+            job_start_tool.JobStartTool(job_runner),
+            job_list_tool.JobListTool(job_runner),
+            job_log_tool.JobLogTool(job_runner),
+            job_stop_tool.JobStopTool(job_runner),
             read_file_tool.ReadFileTool(policy),
             write_file_tool.WriteFileTool(policy, checkpoints),
             edit_file_tool.EditFileTool(policy, checkpoints),

@@ -101,3 +101,5 @@ On 2026-10-18 every "desk" in the code, the API, the configuration, the folders,
 Each analyst is given the sleep time from `[analysts] sleep_after_minutes` and the one `TurnSlots` the builder makes from `maximum_running`, shared by every analyst (2026-10-18, Phase 1).
 
 Since 2026-10-18 (Phase 2) `build()` creates the analyst's project folder and gives it to the sandbox, the file policy and the prompt; `_git_environment()` turns `[workbench]` into git's author and committer variables for the sandbox.
+
+Each analyst gets a `JobRunner` over its sandbox, its `jobs/` records and its scratch folder, and the four job tools, since 2026-10-18 (Phase 2). `job_runners()` returns the builder's own dictionary, for the job watcher, as `analyst_parts()` does for the routes.

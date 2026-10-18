@@ -62,6 +62,7 @@ from research_agent.gateway.routes import roster_routes
 from research_agent.gateway.routes import route_group
 from research_agent.gateway.routes import schedule_routes
 from research_agent.gateway.routes import system_routes
+from research_agent.jobs import job_watcher
 from research_agent.journal import secret_redactor
 from research_agent.journal import trade_journal
 from research_agent.journal import usage_tracker as usage_tracker_module
@@ -417,6 +418,7 @@ class Application:
                 builder.user_request_store,
                 responder,
             ),
+            job_watcher.JobWatcher(analysts, builder.job_runners()),
         ]
         if telegram is not None:
             workers.append(telegram)
