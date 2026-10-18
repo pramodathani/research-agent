@@ -101,6 +101,7 @@ from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import read_paper_tool
 from research_agent.tools import record_gap_tool
+from research_agent.tools import run_backtest_tool
 from research_agent.tools import schedule_wakeup_tool
 from research_agent.tools import screenshot_page_tool
 from research_agent.tools import search_knowledge_tool
@@ -648,6 +649,7 @@ class AnalystBuilder:
             export_prices_tool.ExportPricesTool(
                 self._market_data_reader, policy
             ),
+            run_backtest_tool.RunBacktestTool(sandbox, policy),
             view_paper_page_tool.ViewPaperPageTool(
                 policy,
                 self._layout.scratch_directory(analyst_configuration.name)
