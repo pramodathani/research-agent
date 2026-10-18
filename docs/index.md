@@ -18,12 +18,14 @@ hide:
 
 ## Where it stands
 
-research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It is now at **Phase 1: analysts on demand**. You create an analyst for each research project while the gateway runs, from the web page, the terminal, Telegram or the API, and the analyst introduces itself and waits for your go-ahead. The general analyst stays for questions and planning. The table below summarises what that means today.
+research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It has finished **Phase 2: the workbench**, and the next phase, Phase 3, adds research tools. Phase 1 made analysts something you create for each research project while the gateway runs, from the web page, the terminal, Telegram or the API; the analyst introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst what writing a study needs: a writable project folder, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages, as [The workbench](agent/workbench.md) describes. The table below summarises what that means today.
 
 | Part | State today |
 |---|---|
 | The gateway | Runs as the systemd user service `research-agent.service` on <http://127.0.0.1:8140> |
 | Analysts | `general`, plus one per research project that you create; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes, as [The analysts](analysts/index.md#creating-an-analyst) describes |
+| Project folders | `workspace/projects/<name>/`, one per analyst, where its study's own git repository lives; the analysts' commits carry the author named in `[workbench]` |
+| Long jobs | Downloads, backtest grids and preview servers run as systemd user units that survive a gateway restart and wake the analyst when they end |
 | House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout` |
 | Web search | Its own SearXNG on port 5001, started with `docker compose up -d` |
@@ -96,7 +98,7 @@ The site is split into tabs along the top. The cards below say what each tab cov
 
     ---
 
-    Models and fallback, the 37 tools, memory and compression, skills, subagents, scheduling and extensions.
+    Models and fallback, the 44 tools, the workbench, memory and compression, skills, subagents, scheduling and extensions.
 
     [:octicons-arrow-right-24: How an analyst thinks](agent/index.md)
 
@@ -129,7 +131,7 @@ The table below lists the questions a newcomer usually asks first, with a short 
 | Does it trade? | No. ResearchRules.md says real orders are placed only for testing and only after you approve each one, and research-agent has no order tools. | [Your files](analysts/your-files.md) |
 | Which models does it use? | Claude through your Max subscription, never the API; then DeepSeek V4 Pro, then Qwen and Gemma on Ollama when Claude is unavailable. | [Models](agent/models.md) |
 | How do I talk to it? | The web page at <http://127.0.0.1:8140>, the terminal program `bin/research-agent`, or `bin/research-agent -p` from a script. | [Using it](using/index.md) |
-| What can it change? | Its own notes, memory, skills and scratch folder. It only proposes changes to your files. | [Your files](analysts/your-files.md) |
+| What can it change? | Its own project folder, notes, memory, skills and scratch folder. It only proposes changes to your files. | [Your files](analysts/your-files.md) |
 | Does it keep running? | Yes. It is a systemd user service that restarts after a crash and resumes every conversation. | [The service](get-started/service.md) |
 
 ## A first taste

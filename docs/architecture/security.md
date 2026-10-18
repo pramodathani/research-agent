@@ -5,8 +5,8 @@ research-agent runs a shell, browses the web and reads text written by strangers
 | What is protected | By what |
 |---|---|
 | Your instructions | Your files are read-only to the analysts; they can only propose changes, which you accept |
-| The machine | Each analyst's bash runs in a bwrap sandbox that may write only its scratch folder, with credential folders, every `.env` under `~/Projects` and UBI's folder hidden, and an empty environment |
-| The local network | The address guard: the browser and `web_fetch` reach only public internet addresses, checked again at each redirect |
+| The machine | Each analyst's bash, and each of its long jobs, runs in a bwrap sandbox that may write only its project folder, its scratch folder and `/tmp`, with credential folders, every `.env` under `~/Projects` and UBI's folder hidden, and an empty environment apart from git's author |
+| The local network | The address guard: the browser and `web_fetch` reach only public internet addresses, checked again at each redirect; `screenshot_page` is the one exception, and opens only the analyst's own local files and pages, as [below](#local-pages-for-screenshot_page) explains |
 | The gateway | Bound to 127.0.0.1; every API route except health needs the access token; the web page keeps the token in your browser only |
 | Secrets | Masked in logs, journals, the live stream and the configuration page, including the secrets in tradingmachine's `.env` and the Telegram bot token inside request addresses |
 | The Claude subscription | `ANTHROPIC_API_KEY` is removed from Claude Code's environment, so the API is never billed by mistake; Claude Code's own tools are switched off and a hook allows only research-agent's |
@@ -18,8 +18,21 @@ research-agent runs a shell, browses the web and reads text written by strangers
 | Packages | Nothing a package brings runs inside the gateway; app controls are limited to the systemd units installed packages name, as your user, never as root |
 | Actions you want to see first | The tools in `[approvals]` are held by research-agent itself, not by the model, and run only as called, only if you allow them, and only within `expiry_minutes` |
 | The web page against hostile text | An analyst's answer is drawn as Markdown, and any raw HTML in it is shown as text and never run |
+| Runaway jobs | Every long job is a systemd user unit that systemd stops after a day at most; its record lives outside the sandbox, so the job cannot rewrite it |
 | Mistakes on the web page | Memory.md edits and checkpoint restores are checkpointed first, so they can be undone |
+
+## Local pages for screenshot_page
+
+The browser tools and `web_fetch` refuse every address on this machine and on the home network. They need that rule because they open pages written by strangers, and a hostile page could otherwise send the analyst's browser to UBI, the gateway or a router and read what comes back.
+
+`screenshot_page` has the opposite rule: it opens only an HTML or SVG file the analyst may read, or an address on `127.0.0.1` or `localhost`, and it refuses every internet address. The exception is safe for the three reasons below.
+
+1. What it opens is the analyst's own work, such as a chart it drew or a preview server it started with `job_start`, not a page chosen by a stranger. Pages from the internet still go only through the guarded browser.
+2. It gives the analyst no reach it did not already have. The bash sandbox shares the machine's network, so the analyst could already fetch any local address with `curl`; the services worth protecting, such as UBI and the gateway, need credentials that the sandbox hides.
+3. It shares nothing with the analyst's browser. Each call starts a fresh headless Chrome with no profile and closes it afterwards. A local file is not opened as a `file://` address but served to Chrome from a small server on `127.0.0.1` that applies the same read rules as `read_file` to every file the page asks for, so a hidden secret file can neither be named as the target nor embedded in a page the analyst wrote; Chrome never lets such a page load `file://` addresses.
+
+The page it opens may still load scripts and fonts from the internet, because the companion sites do.
 
 ## What is deliberately not protected
 
-The analysts have network access from their shell, because they download papers and data. They can read the project's code and your files, because they need to understand their own tools and your instructions. They act without approval between the decisions that are yours, because that is the purpose of the harness; ResearchRules.md and Agents.md say which decisions those are, and `[approvals]` is where you choose actions to see first. The publishing and order rules are instructions the model follows, not limits enforced in code, so `[approvals]` is the place for any tool you want held whatever the model decides. Voice input in Chat uses the browser's speech recognition, so in Chrome your spoken words go to Google; the Android app uses the phone's speech recognizer, which on most phones is also Google's. Once notifications are on, the text of every app notification passes through Google's Firebase servers.
+The analysts have network access from their shell, because they download papers and data. They can read the project's code and your files, because they need to understand their own tools and your instructions. They write their studies in their project folders and start long jobs without asking, because building and testing the code is their work. They act without approval between the decisions that are yours, because that is the purpose of the harness; ResearchRules.md and Agents.md say which decisions those are, and `[approvals]` is where you choose actions to see first. The publishing and order rules are instructions the model follows, not limits enforced in code, so `[approvals]` is the place for any tool you want held whatever the model decides. Voice input in Chat uses the browser's speech recognition, so in Chrome your spoken words go to Google; the Android app uses the phone's speech recognizer, which on most phones is also Google's. Once notifications are on, the text of every app notification passes through Google's Firebase servers.

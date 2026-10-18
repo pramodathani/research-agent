@@ -13,7 +13,9 @@ The table below lists the main decisions, what was chosen, and why.
 | How is Claude used? | Claude Code through the Agent SDK, on the Max subscription | The subscription may not be used through the API directly; Claude Code with a setup token is the documented way for scripts |
 | One agent or several? | Independent analysts in one gateway, one per research project; created and retired while the gateway runs, with the general analyst always there for questions | Each project needs its own memory and conversation, but they share models, tools and your files |
 | Where do instructions live? | Markdown files you edit, read at every turn | Plain files are easy to read, diff, version and correct |
-| What may the agent change? | Only its own notes, memory, skills and scratch folder | Your instructions and house rules stay yours; changes to them are proposals |
+| What may the agent change? | Only its own project folder, notes, memory, skills and scratch folder | Your instructions and house rules stay yours; changes to them are proposals |
+| Where does a study live? | In `workspace/projects/<analyst>/`, as its own git repository, ignored by research-agent's git | A study is a separate piece of software with its own history, and it is your data rather than part of the harness |
+| How do long jobs run? | As transient systemd user units, started with `systemd-run --user`, stopped after a day | A job that is a child of the gateway dies with it; under systemd a twenty-year download or a backtest grid survives a restart, and the gateway finds it again from its record |
 | How is a mistake undone? | Checkpoints of the analyst's own files, before every write | Any change by the analyst, the curator or you can be rolled back |
 | How do messages reach a busy analyst? | Steering at the next tool round, and /stop that skips the queue | A long turn should not make you wait minutes to change course |
 | How are other apps added? | Packages with an app.toml, run as their own services | Nothing outside research-agent's own code runs in the gateway |

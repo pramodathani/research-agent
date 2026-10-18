@@ -9,3 +9,7 @@ The README was rewritten when research-agent was made from trading-agent. It now
 ## Phase 1, 2026-10-18
 
 "Where it stands" moved from Phase 0 to Phase 1, analysts on demand, with the four ways to create an analyst in the Analysts row and a commands row for `research-agent analysts new|list|retire|restore`. The layout's workspace line says git tracks only general's analyst folder, because `.gitignore` ignores the others as the user's own data.
+
+## Phase 2, 2026-10-18
+
+"Where it stands" now says Phase 2, the workbench, is finished and Phase 3 adds research tools. It gained rows for the project folders, with the `[workbench]` git author, and for long jobs, with the systemctl command that lists them. The layout shows `workspace/projects/`, which `.gitignore` ignores because each study is its own repository.

@@ -167,6 +167,7 @@ nav:
       - agent/index.md
       - Models: agent/models.md
       - Tools: agent/tools.md
+      - The workbench: agent/workbench.md
       - Memory: agent/memory.md
       - Skills: agent/skills.md
       - Subagents: agent/subagents.md

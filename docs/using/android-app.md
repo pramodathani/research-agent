@@ -97,7 +97,7 @@ Open **Research Agent** on the phone. The first page asks for the gateway's Tail
 |---|---|
 | `model_switches` | An analyst moved to another model |
 | `job_results` | A scheduled job finished |
-| `analyst_reports` | What an analyst said when it woke on its own, such as at a scheduled check |
+| `analyst_reports` | What an analyst said when it woke on its own, such as at a scheduled check or when one of its long jobs ended |
 | `messages` | An analyst's `send_message`, marked when urgent |
 | `errors` | A turn failed |
 | `requests` | An analyst asks a question or presents a plan, or an action waits for your permission |

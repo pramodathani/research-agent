@@ -15,3 +15,7 @@ The trading commands (`/positions`, `/pnl`, `/kill`) and the trading notificatio
 ## Phase 1 analyst commands, 2026-10-18
 
 Step 6's table gained `/analysts`, `/create <name> <project>`, `/retire <name>` and `/restore <name>`, which `channels/telegram_commands.py` answers by code through the analyst registry. The create command was first `/new`, which hid the analyst's own `/new` (start a fresh conversation) from Telegram; when the docs pass found this on 2026-10-18 the command was renamed `/create`, and the guide now says the analyst's `/new` is passed on like its other commands.
+
+## Long jobs, 2026-10-18
+
+The `analyst_reports` row now includes the end of a long job, because `channels/notification_formatter.py` counts the `job` trigger source among the report sources.

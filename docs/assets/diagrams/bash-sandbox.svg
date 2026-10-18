@@ -25,7 +25,7 @@
   <text class="small" x="470" y="214" text-anchor="middle">stuck command → fresh terminal</text>
   <rect class="box" x="340" y="250" width="260" height="56" rx="8"/>
   <text class="title" x="470" y="274" text-anchor="middle">Writable</text>
-  <text class="small" x="470" y="292" text-anchor="middle">the analyst's scratch folder and /tmp</text>
+  <text class="small" x="470" y="292" text-anchor="middle">its project folder, scratch and /tmp</text>
   <rect class="box" x="340" y="320" width="260" height="56" rx="8"/>
   <text class="title" x="470" y="344" text-anchor="middle">Read-only</text>
   <text class="small" x="470" y="362" text-anchor="middle">code, ResearchRules.md, everything else</text>

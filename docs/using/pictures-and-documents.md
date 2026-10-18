@@ -50,12 +50,13 @@ Telegram compresses photos. To send the original, send the picture as a **File**
 <figcaption>The orange dots are the analyst looking at a picture: the model sees it, and you see it under the tool's card. The blue dots are the analyst showing you a picture: it is copied into uploads and appears in the web chat and on Telegram.</figcaption>
 </figure>
 
-Three tools handle pictures:
+The table below lists the four tools that handle pictures.
 
 | Tool | What it does |
 |---|---|
 | `browser_screenshot` | Shows the model the visible part of the page in the analyst's browser |
-| `view_image` | Shows the model a picture file: a chart it drew in `scratch/`, an earlier screenshot, or a picture you sent in a past message |
+| `view_image` | Shows the model a picture file: a chart it drew in `scratch/` or its project folder, an earlier screenshot, or a picture you sent in a past message. An SVG file is first drawn as a PNG with `rsvg-convert` |
+| `screenshot_page` | Shows the model one of its own HTML or SVG files, or a page on `127.0.0.1` or `localhost`, as a fresh headless Chrome draws it, at a width it chooses, as [The workbench](../agent/workbench.md#pictures-of-its-own-pages) describes |
 | `send_image` | Shows you a picture file with a caption. The analyst makes the picture first, for example with Python or headless Chrome in `scratch/` |
 
 Whenever a tool shows the model a picture saved in the analyst's folder, Chat shows that picture under the tool's card, so you see what the analyst saw.

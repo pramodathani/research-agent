@@ -1,6 +1,6 @@
 # Scheduling and webhooks
 
-An agent that only answers messages is not always on. Two parts of the gateway wake the analysts without a message from you: the **cron scheduler**, which runs on the clock, and **webhooks**, which let your own scripts wake an analyst.
+An agent that only answers messages is not always on. Two parts of the gateway wake the analysts without a message from you: the **cron scheduler**, which runs on the clock, and **webhooks**, which let your own scripts wake an analyst. A third, the job watcher, wakes an analyst when one of its long jobs ends, as [The workbench](workbench.md#long-jobs) explains.
 
 ## The cron scheduler
 
@@ -13,7 +13,7 @@ Every analyst has built-in jobs from its record, `workspace/analysts/<name>/anal
 | Rollover | `rollover_time`, 23:30 by default | Summarises the day and starts a fresh session |
 | The analyst's own jobs | `cron_create`, `schedule_wakeup`, or the Schedule page | An instruction to the analyst, a shell command run in the sandbox without a model, or a task for a subagent |
 
-A research analyst would use its own jobs for work such as checking every morning whether a long download has finished, or re-running a study's tests each night.
+A research analyst would use its own jobs for work such as re-running a study's tests each night. A long download needs no scheduled check, because a download started with `job_start` wakes the analyst when it ends.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/scheduler.svg"

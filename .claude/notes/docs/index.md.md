@@ -11,3 +11,7 @@ The "Going live" card and the "Who approves the orders?" and "How do I stop it?"
 ## Phase 1, 2026-10-18
 
 "Where it stands" now says Phase 1, analysts on demand: analysts are created, retired and restored while the gateway runs, kept in `workspace/analysts/<name>/analyst.toml`, and sleep after 30 idle minutes (`[analysts] sleep_after_minutes`). The Telegram and notifications row names what the user still has to do: make research-agent's own bot with BotFather, and add research-agent as a second Android app in the Firebase project trading-agent already uses.
+
+## Phase 2, 2026-10-18
+
+"Where it stands" now says Phase 2, the workbench, is finished and Phase 3 adds research tools, with rows for project folders and long jobs. The tool count in the Agent card went from 37 to 44, and "What can it change?" includes the project folder.

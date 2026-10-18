@@ -128,7 +128,7 @@ Without being asked, the bot sends every paired chat the events listed in `notif
 |---|---|
 | `model_switches` | An analyst switched model because one failed or hit a limit |
 | `job_results` | A command job or a subagent job finished |
-| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a scheduled job or a webhook |
+| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a scheduled job, a webhook or the end of a long job |
 | `messages` | An analyst used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
 | `errors` | A turn failed |
 | `daily_summaries` | Each analyst's summary of the day, at the daily rollover |

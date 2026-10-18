@@ -44,4 +44,4 @@ bin/research-agent proposals accept <id>
 
 ## The analysts' own files
 
-Each analyst may write only inside its own `memory/`, `notes/` and `scratch/` folders, and its own `Memory.md` and skills. It writes one to three notes after a turn in which it learned something, and at each day's rollover it folds the day's notes into Memory.md. You can read and correct Memory.md on the Files page; a checkpoint is taken first.
+Each analyst may write only inside its own project folder, `workspace/projects/<analyst>/`, its own `memory/`, `notes/` and `scratch/` folders, and its own `Memory.md` and skills. It writes one to three notes after a turn in which it learned something, and at each day's rollover it folds the day's notes into Memory.md. You can read and correct Memory.md on the Files page; a checkpoint is taken first.

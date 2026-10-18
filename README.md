@@ -6,12 +6,14 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent is at Phase 1 of the plan, analysts on demand. You create an analyst for each research project while the gateway runs, and it introduces itself and waits for your go-ahead; the general analyst stays for questions and planning. The table below lists what is in place today.
+research-agent has finished Phase 2 of the plan, the workbench. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. The next phase, Phase 3, adds research tools. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|
 | The gateway | The systemd user service `research-agent.service`, serving <http://127.0.0.1:8140> |
 | Analysts | `general`, plus one per project that you create from the web page's Analysts page, `bin/research-agent analysts new`, Telegram's `/create` or `POST /api/analysts`; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes |
+| Project folders | `workspace/projects/<name>/`, one per analyst, where its study's own git repository lives; git ignores the folder, and the analysts' commits are authored by `[workbench]` in `research_agent.toml` |
+| Long jobs | `job_start` runs a download, backtest grid or preview server as a systemd user unit that survives a gateway restart, is stopped after a day, and wakes the analyst when it ends; `systemctl --user list-units 'research-agent-job-*'` lists the running ones |
 | House rules | `workspace/shared/ResearchRules.md` |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout`, in `workspace/shared/agents/` |
 | Web search | research-agent's own SearXNG on port 5001, from this repository's `docker-compose.yml` |
@@ -59,6 +61,7 @@ research-agent/
 ├── src/research_agent/       the gateway, analysts, backends, tools, scheduling, channels
 ├── frontend/                 the web page (React and Vite), served from frontend/dist, and the Android app
 ├── workspace/                your files and the analysts' memory, journals and sessions; of the analysts' folders, git tracks only general's
+│   └── projects/             one project folder per analyst, holding its study's own repository; ignored by git
 ├── deploy/                   the systemd unit and SearXNG's settings
 ├── docker-compose.yml        research-agent's own SearXNG, on port 5001
 ├── docs/                     the documentation site

@@ -8,13 +8,13 @@ The plan is for each analyst to own one research project: one paper, studied and
 2. Survey the work around it: replications, extensions, critiques and studies of the same effect in India.
 3. Find where the Indian data can be had, such as UBI's history through tradingmachine or NSE bhavcopy archives, and what each source lacks.
 4. Write down what has to change for India and why, and present it to you as a plan for approval.
-5. Write the study as its own git repository and Python package, with tests, and report the results before and after Indian trading costs.
+5. Write the study as its own git repository and Python package, with tests, in its project folder, and report the results before and after Indian trading costs.
 
-`ResearchRules.md` holds the house rules for every step, and the three starter subagents do the first three steps for the analyst, as [Subagents](../agent/subagents.md) explains.
+`ResearchRules.md` holds the house rules for every step, and the three starter subagents do the first three steps for the analyst, as [Subagents](../agent/subagents.md) explains. The fifth step happens on the analyst's [workbench](../agent/workbench.md): its project folder, long jobs, code search and pictures of its own pages.
 
 ## The analysts on this machine
 
-research-agent is at Phase 1 of its [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc), which makes analysts something you create when you need one. A fresh workspace starts with one analyst, general, and the analysts you create afterwards join it. The table below describes general.
+Phase 1 of research-agent's [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc) made analysts something you create when you need one, and Phase 2 gave each one a workbench. A fresh workspace starts with one analyst, general, and the analysts you create afterwards join it. The table below describes general.
 
 | Analyst | What it is for | Models, in order | Wakes up |
 |---|---|---|---|
@@ -87,10 +87,13 @@ workspace/analysts/<analyst>/
 ├── sessions/         one conversation log per day
 ├── journal/          every event, one file per day
 ├── cron/             the analyst's scheduled jobs and their runs
+├── jobs/             the records of its long jobs, in jobs.json
 ├── proposals/        changes it suggests to your files
 ├── requests/         its questions, plans and permission requests to you
 ├── uploads/          pictures and documents sent to it or by it
-└── scratch/          the one folder its bash sandbox may write
+└── scratch/          its working folder, HOME inside the sandbox, with each long job's command, output and exit status in jobs/<id>/
 ```
+
+The study itself is not in this folder. It lives in the analyst's project folder, `workspace/projects/<analyst>/`, which the sandbox may also write, as [The workbench](../agent/workbench.md#the-project-folder) describes.
 
 Each analyst's own files are snapshotted before every change, in `workspace/.checkpoints/<analyst>.git`, so any change can be undone on the Checkpoints page.

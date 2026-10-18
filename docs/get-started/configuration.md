@@ -125,6 +125,17 @@ These settings shape the analysts' bash sandbox.
 | `hidden_paths` | the credential folders, every `.env` under `~/Projects`, UBI's folder and Docker's socket | Replaced by empty ones inside the sandbox |
 | `passed_environment` | `[]` | Environment variables passed into the sandbox, which otherwise starts empty |
 
+### [workbench]
+
+These settings name the author of the commits analysts make in their project folders. Inside the sandbox `HOME` is the analyst's scratch folder, so git cannot read your own `~/.gitconfig`; the gateway passes these values into every sandbox and every long job as `GIT_AUTHOR_NAME`, `GIT_COMMITTER_NAME`, `GIT_AUTHOR_EMAIL` and `GIT_COMMITTER_EMAIL`. When both are set, the analysts' instructions also say that a plain `git commit` already uses them. [The workbench](../agent/workbench.md#the-git-author) explains more.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `git_author_name` | `""` | The name on the analysts' commits; `"Pramod Athani"` on this machine. Empty sets nothing, and leaves the author to each repository |
+| `git_author_email` | `""` | The email on those commits; `"pramod.athani@gmail.com"` on this machine |
+
+A variable of the same name listed in `[sandbox] passed_environment` takes precedence over these values.
+
 ### [web], [browser], [skills]
 
 These settings tune web search, the browser and the skill curator.
