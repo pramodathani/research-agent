@@ -78,6 +78,20 @@ class SecretRedactor:
                     values.append(value)
         return cls(values)
 
+    def contains_known_secret(self, text: str) -> bool:
+        """Says whether a text holds one of the exact secret values, ignoring the token shapes, which also match ordinary code.
+
+        Args:
+            text (str): The text.
+
+        Returns:
+            bool: True when a known secret value appears in it.
+        """
+        for secret in self._secret_values:
+            if secret in text:
+                return True
+        return False
+
     def redact(self, value: Any) -> Any:
         """Masks secrets in a value and everything inside it.
 

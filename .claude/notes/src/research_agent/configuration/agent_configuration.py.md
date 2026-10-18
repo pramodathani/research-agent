@@ -53,3 +53,7 @@ Telegram's `default_analyst` became a plain name with the default `general`. It 
 `sleep_after_minutes = 0` means analysts never sleep. It was first optional with None meaning "never", but TOML cannot write None and leaving the key out gives the default of 30, so there was no way to switch sleeping off from the file; the docs pass found this on 2026-10-18 and 0 replaced None the same day.
 
 `[workbench]` was added on 2026-10-18 for Phase 2, with `git_author_name` and `git_author_email`. The user's research_agent.toml sets them to the author identity the user publishes under, so the commits an analyst makes in a study carry the user's name, as the studies are published under it.
+
+## ~/.cache/git is hidden (Phase 6)
+
+git's credential cache helper (`credential.helper cache`, set on this machine) keeps recently used GitHub credentials in a daemon reached through ~/.cache/git/credential/socket. The sandbox's HOME is elsewhere, so git inside it would not find the socket by itself, but an analyst could name the socket explicitly and borrow the user's login. Hiding the folder keeps every push on the gateway's approved github_push path. gh's own token is in the desktop keyring, reached over the session bus under /run/user, which was already hidden.

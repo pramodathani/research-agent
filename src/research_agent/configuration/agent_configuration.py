@@ -88,6 +88,7 @@ class AnalystsConfiguration(pydantic.BaseModel):
         maximum_running: The most analysts that may run a model turn at the same time, or None for no limit.
         planning_model: The model for planning stages, such as reading and adapting to India, or None for each backend's configured model.
         coding_model: The model for coding stages, such as data and building, or None for each backend's configured model.
+        upkeep_schedule: The cron expression, in India time, of the monthly refresh a project gets when it reaches the Upkeep stage.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -106,6 +107,7 @@ class AnalystsConfiguration(pydantic.BaseModel):
     maximum_running: int | None = pydantic.Field(default=None, ge=1)
     planning_model: str | None = None
     coding_model: str | None = None
+    upkeep_schedule: str = '0 9 2 * *'
 
 
 class AgentLoopConfiguration(pydantic.BaseModel):
@@ -152,6 +154,7 @@ _DEFAULT_HIDDEN_PATHS = [
     '~/.config/anthropic',
     '~/.config/gh',
     '~/.git-credentials',
+    '~/.cache/git',
     '~/.ssh',
     '~/.gnupg',
     '~/.docker',
@@ -344,6 +347,39 @@ class ApprovalConfiguration(pydantic.BaseModel):
     expiry_minutes: int = pydantic.Field(default=5, ge=1, le=1440)
 
 
+class PublishingConfiguration(pydantic.BaseModel):
+    """How finished studies leave the machine: GitHub repositories and the hand-off to trading-agent.
+
+    Attributes:
+        github_owner: The GitHub account study repositories are created under.
+        github_command: The gh program, which the gateway runs with the user's own login; the token never enters a sandbox.
+        trading_agent_command: The trading-agent program whose `packages install` installs a hand-off package, or None when there is no trading-agent on this machine.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    github_owner: str = pydantic.Field(
+        default='pramodathani',
+        pattern=r'^[A-Za-z0-9-]{1,39}$',
+    )
+    github_command: str = 'gh'
+    trading_agent_command: Path | None = None
+
+
+class TestOrderConfiguration(pydantic.BaseModel):
+    """The limits on the real test orders an analyst may place, each only after the user approves it.
+
+    Attributes:
+        maximum_order_value: The most one order may be worth, in rupees, valued at its limit price or else the last price.
+        maximum_daily_value: The most all real test orders on one India day may be worth together, in rupees.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    maximum_order_value: float = pydantic.Field(default=2000.0, gt=0)
+    maximum_daily_value: float = pydantic.Field(default=5000.0, gt=0)
+
+
 class TelegramConfiguration(pydantic.BaseModel):
     """The Telegram channel.
 
@@ -444,6 +480,8 @@ class AgentConfiguration(pydantic.BaseModel):
         telegram: The Telegram channel.
         push: Push notifications to the Android app.
         approvals: Which actions wait for the user's permission.
+        publishing: GitHub and the hand-off to trading-agent.
+        test_orders: The limits on real test orders.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -463,6 +501,8 @@ class AgentConfiguration(pydantic.BaseModel):
     telegram: TelegramConfiguration = TelegramConfiguration()
     push: PushConfiguration = PushConfiguration()
     approvals: ApprovalConfiguration = ApprovalConfiguration()
+    publishing: PublishingConfiguration = PublishingConfiguration()
+    test_orders: TestOrderConfiguration = TestOrderConfiguration()
 
     @pydantic.model_validator(mode='after')
     def _require_known_backends(self) -> AgentConfiguration:

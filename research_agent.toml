@@ -84,6 +84,14 @@ enabled = true
 enabled = true
 default_analyst = "general"
 
+[publishing]
+github_owner = "pramodathani"
+trading_agent_command = "/home/pramod/Projects/trading-agent/bin/trading-agent"
+
+[test_orders]
+maximum_order_value = 2000
+maximum_daily_value = 5000
+
 [approvals]
 tools = []
 expiry_minutes = 5
