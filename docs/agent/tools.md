@@ -15,6 +15,7 @@ An analyst acts through tools. Each tool is a class with a JSON schema, and the 
 | Market data | `export_instruments`, `export_prices` |
 | The gaps register | `record_gap` |
 | Backtesting | `run_backtest` |
+| Project stages | `complete_stage` |
 | Pictures | `view_image`, `send_image`, `screenshot_page` |
 | Skills | `load_skill`, `skill_create`, `skill_patch`, `skill_archive` |
 | Scheduling and messages | `cron_create`, `cron_list`, `cron_delete`, `schedule_wakeup`, `send_message` |

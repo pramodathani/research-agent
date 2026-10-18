@@ -163,6 +163,7 @@ nav:
   - The analysts:
       - analysts/index.md
       - Your files: analysts/your-files.md
+      - Projects and stages: analysts/projects.md
   - The agent:
       - agent/index.md
       - Models: agent/models.md

@@ -29,10 +29,10 @@ The table below lists the packages under `src/research_agent/` and what each hol
 | Package | What it holds |
 |---|---|
 | `runtime` | The analyst runtime, the base turn runner, the event bus, triggers, slash commands, the steering inbox and the turn slots that enforce `[analysts] maximum_running` |
-| `analysts` | The analyst store, which reads and writes each analyst's `analyst.toml` and creates a new analyst's folder and `Persona.md`, and the analyst registry, which builds, runs, creates, retires and restores analysts while the gateway runs |
+| `analysts` | The analyst store, which reads and writes each analyst's `analyst.toml` and creates a new analyst's folder and `Persona.md`; the analyst registry, which builds, runs, creates, retires and restores analysts while the gateway runs; and the ten project stages with the stage keeper, which moves projects, keeps their history and sets each stage's model |
 | `agent` | The agent loop and its turn runner, the conversation, the prompt builder, context compression, the context-usage breakdown and the loop guard |
 | `backends` | The Ollama, OpenAI-compatible, DeepSeek and Claude Code backends, and the model router |
-| `tools` | The 51 tools, the tool-call executor, the bash sandbox, the file rules, the file walker shared by the search tools, the browser session and the address guard |
+| `tools` | The 52 tools, the tool-call executor, the bash sandbox, the file rules, the file walker shared by the search tools, the browser session and the address guard |
 | `market_data` | The market data reader, the one place research-agent's own code reads UBI, through tradingmachine's client built from `tradingmachine_environment_file`, one request at a time; and the table file, which writes a pandas table as Parquet or CSV by the file's ending. The export tools use both |
 | `jobs` | The analysts' long jobs: the job runner, which starts and stops them as systemd user units, the job store, which keeps each analyst's `jobs/jobs.json`, and the job watcher, which wakes an analyst when a job ends |
 | `requests` | The analysts' questions, plans and permission requests, the permission gate, the standing permissions and the expiry watcher |
@@ -51,6 +51,6 @@ The table below lists the packages under `src/research_agent/` and what each hol
 | `doctor` | The doctor and its checks |
 | `client` | The subcommands that are not `serve`, and the client behind `send` and `-p` |
 | `terminal` | The terminal program: the gateway client, the event stream, the chat transcript, the chat screen with its side panel and request dock, and one screen per page |
-| `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview, the four starter subagents and the starting copy of the gaps register), proposals, and the gap register, which writes the live register from its template and appends `record_gap`'s numbered rows under a lock |
+| `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview, the four starter subagents, the four starter skills and the starting copy of the gaps register), proposals, and the gap register, which writes the live register from its template and appends `record_gap`'s numbered rows under a lock |
 
 `application.py` holds the `Application` class that `__main__.py` runs, and `analyst_builder.py` builds each analyst from its record. The [API reference](../reference/research_agent/index.md) has one page per module.

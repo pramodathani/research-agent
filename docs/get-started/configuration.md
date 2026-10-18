@@ -52,6 +52,8 @@ This table holds the defaults for analysts and the settings that decide how they
 | `first_analyst` | `"general"` | The analyst created when the workspace has none |
 | `sleep_after_minutes` | `30` | How long an analyst may sit idle before it stops its model processes and shows as sleeping; its next message or scheduled job wakes it and resumes the same conversation. `0` keeps every analyst awake. |
 | `maximum_running` | none | The most analysts that may run a model turn at the same time; a turn beyond the limit waits, and its analyst shows as waiting. Unset means no limit |
+| `planning_model` | none | The model for a project's planning stages, given to each backend that offers it; unset keeps each backend's configured model, as [Projects and stages](../analysts/projects.md#models-per-stage) explains |
+| `coding_model` | none | The model for a project's coding stages; this machine sets `claude-sonnet-5-5` |
 
 ### The analyst record, analyst.toml
 

@@ -1,0 +1,74 @@
+<svg class="ta-svg" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="project-stages-title project-stages-description">
+  <title id="project-stages-title">The ten stages of a research project</title>
+  <desc id="project-stages-description">A project moves from Intake through Reading, Adapt to India, Data and Build and test, then Results, Companion site, Publish, Hand-off and Upkeep. It stops at three gates, Adapt to India, Publish and Hand-off, until the user approves. Upkeep refreshes the data every month.</desc>
+
+  <path class="wire" d="M180,115 L225,115"/>
+  <path class="wire" d="M375,115 L420,115"/>
+  <path class="wire" d="M570,115 L615,115"/>
+  <path class="wire" d="M765,115 L810,115"/>
+  <path class="wire" d="M885,150 L885,250"/>
+  <path class="wire" d="M810,285 L765,285"/>
+  <path class="wire" d="M615,285 L570,285"/>
+  <path class="wire" d="M420,285 L375,285"/>
+  <path class="wire" d="M225,285 L180,285"/>
+  <path class="wire" d="M105,250 L105,205 L690,205 L690,150"/>
+  <text class="small" x="400" y="198" text-anchor="middle">monthly refresh</text>
+
+  <rect class="box" x="30" y="80" width="150" height="70" rx="8"/>
+  <text class="title" x="105" y="108" text-anchor="middle">1. Intake</text>
+  <text class="small" x="105" y="128" text-anchor="middle">file the paper,</text>
+  <text class="small" x="105" y="142" text-anchor="middle">start the repository</text>
+
+  <rect class="box" x="225" y="80" width="150" height="70" rx="8"/>
+  <text class="title" x="300" y="108" text-anchor="middle">2. Reading</text>
+  <text class="small" x="300" y="128" text-anchor="middle">structured summary,</text>
+  <text class="small" x="300" y="142" text-anchor="middle">related work</text>
+
+  <rect class="accent-box" x="420" y="80" width="150" height="70" rx="8"/>
+  <text class="title" x="495" y="108" text-anchor="middle">3. Adapt to India</text>
+  <text class="small" x="495" y="128" text-anchor="middle">the India plan</text>
+  <text class="small" x="495" y="142" text-anchor="middle">gate: you approve</text>
+
+  <rect class="box" x="615" y="80" width="150" height="70" rx="8"/>
+  <text class="title" x="690" y="108" text-anchor="middle">4. Data</text>
+  <text class="small" x="690" y="128" text-anchor="middle">UBI first, then</text>
+  <text class="small" x="690" y="142" text-anchor="middle">resumable downloads</text>
+
+  <rect class="box" x="810" y="80" width="150" height="70" rx="8"/>
+  <text class="title" x="885" y="108" text-anchor="middle">5. Build and test</text>
+  <text class="small" x="885" y="128" text-anchor="middle">package, tests,</text>
+  <text class="small" x="885" y="142" text-anchor="middle">phase commits</text>
+
+  <rect class="box" x="810" y="250" width="150" height="70" rx="8"/>
+  <text class="title" x="885" y="278" text-anchor="middle">6. Results</text>
+  <text class="small" x="885" y="298" text-anchor="middle">tables, costs,</text>
+  <text class="small" x="885" y="312" text-anchor="middle">backtest review</text>
+
+  <rect class="box" x="615" y="250" width="150" height="70" rx="8"/>
+  <text class="title" x="690" y="278" text-anchor="middle">7. Companion site</text>
+  <text class="small" x="690" y="298" text-anchor="middle">interactive</text>
+  <text class="small" x="690" y="312" text-anchor="middle">paper page</text>
+
+  <rect class="accent-box" x="420" y="250" width="150" height="70" rx="8"/>
+  <text class="title" x="495" y="278" text-anchor="middle">8. Publish</text>
+  <text class="small" x="495" y="298" text-anchor="middle">GitHub and Pages</text>
+  <text class="small" x="495" y="312" text-anchor="middle">gate: you approve</text>
+
+  <rect class="accent-box" x="225" y="250" width="150" height="70" rx="8"/>
+  <text class="title" x="300" y="278" text-anchor="middle">9. Hand-off</text>
+  <text class="small" x="300" y="298" text-anchor="middle">trading-agent package</text>
+  <text class="small" x="300" y="312" text-anchor="middle">gate: you approve</text>
+
+  <rect class="box" x="30" y="250" width="150" height="70" rx="8"/>
+  <text class="title" x="105" y="278" text-anchor="middle">10. Upkeep</text>
+  <text class="small" x="105" y="298" text-anchor="middle">scheduled</text>
+  <text class="small" x="105" y="312" text-anchor="middle">refresh</text>
+
+  <path id="project-stages-path" class="hidden-path" d="M105,165 L885,165 L885,235 L105,235"/>
+  <circle class="dot" r="7"><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.14;0.3;0.62;0.7;0.76;0.84;0.92;1" keyPoints="0;0.2393;0.2393;0.7607;0.7607;0.8804;0.8804;1;1"><mpath href="#project-stages-path"/></animateMotion></circle>
+
+  <circle cx="200" cy="395" r="7" class="dot"/>
+  <text x="216" y="395" dominant-baseline="middle">the project, which stops at each gate until you approve</text>
+  <rect class="accent-box" x="640" y="385" width="26" height="20" rx="4"/>
+  <text x="676" y="395" dominant-baseline="middle">a gate</text>
+</svg>
