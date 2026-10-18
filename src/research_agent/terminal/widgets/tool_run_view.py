@@ -94,7 +94,7 @@ class ToolRunView(containers.Vertical):
             run (chat_items.ToolRun): The tool calls.
 
         Returns:
-            Content: Such as "Fetched 2 quotes, ran a command (1 failed)", with "…" while one is still running.
+            Content: Such as "Made 2 searches, ran a command (1 failed)", with "…" while one is still running.
         """
         calls = []
         running = False

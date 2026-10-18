@@ -1,11 +1,11 @@
-"""Formats money, numbers, durations and times the way the web page does.
+"""Formats numbers, durations and times the way the web page does.
 
-Money uses Indian digit grouping and the rupee sign, and times are India clock times.
+Numbers use Indian digit grouping, and times are India clock times.
 
 Typical usage example:
 
   formatter = Formatter()
-  formatter.money(123456.7)  # '₹1,23,456.70'
+  formatter.grouped(123456.7)  # '1,23,456.70'
   formatter.elapsed_text(137)  # '2m 17s'
 """
 
@@ -14,7 +14,6 @@ import zoneinfo
 
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 _MISSING = '—'
-_MINUS = '−'
 
 
 class Formatter:
@@ -51,51 +50,6 @@ class Formatter:
                 groups.insert(0, head)
             whole = ','.join(groups) + ',' + tail
         return f'{sign}{whole}{fraction}'
-
-    def money(self, amount: float | None) -> str:
-        """Formats an amount of money.
-
-        Args:
-            amount (float | None): The amount in rupees, or None.
-
-        Returns:
-            str: Such as "₹1,23,456.70", or "—" when missing.
-        """
-        if amount is None:
-            return _MISSING
-        if amount < 0:
-            return f'-₹{self.grouped(-amount)}'
-        return f'₹{self.grouped(amount)}'
-
-    def signed_money(self, amount: float | None) -> str:
-        """Formats a profit or loss with its sign.
-
-        Args:
-            amount (float | None): The amount in rupees, or None.
-
-        Returns:
-            str: Such as "+₹1,250.00" or "−₹300.00", or "—" when missing.
-        """
-        if amount is None:
-            return _MISSING
-        if amount > 0:
-            return f'+₹{self.grouped(amount)}'
-        if amount < 0:
-            return f'{_MINUS}₹{self.grouped(-amount)}'
-        return f'₹{self.grouped(0)}'
-
-    def price_text(self, value: float | None) -> str:
-        """Formats a price.
-
-        Args:
-            value (float | None): The price, or None.
-
-        Returns:
-            str: Such as "2,945.50", or "—" when missing.
-        """
-        if value is None:
-            return _MISSING
-        return self.grouped(value)
 
     def number(self, value: object) -> str:
         """Formats a whole number from an event payload.

@@ -2,7 +2,7 @@
 
 The screen reads today's journal of the desk when it opens, then takes live events from the application. Events that arrive while the journal is still loading are held and added afterwards; ChatTranscript drops the ones the journal already had.
 
-The terminal program's own commands (/attach, /desk, /model with no name, /theme, /keys, /exit, and one per page such as /trading) are handled here. Files are attached with @path in a message, /attach, by dragging them onto the terminal, or with Ctrl+V for a picture on the clipboard; they upload at once and go with the next message. Every other message, including every other /command, goes to the desk, which answers commands such as /status itself.
+The terminal program's own commands (/attach, /desk, /model with no name, /theme, /keys, /exit, and one per page such as /schedule) are handled here. Files are attached with @path in a message, /attach, by dragging them onto the terminal, or with Ctrl+V for a picture on the clipboard; they upload at once and go with the next message. Every other message, including every other /command, goes to the desk, which answers commands such as /status itself.
 
 Typical usage example:
 
@@ -177,7 +177,7 @@ class ChatScreen(screen.Screen[None]):
         self._desks_document = document
         self._show_status()
         for panel in self.query(side_panel.SidePanel):
-            panel.take_desk(self.desk(), document.get('mode', ''))
+            panel.take_desk(self.desk())
 
     def take_connection(self, state: str) -> None:
         """Shows the event stream's state, and reloads the chat after a reconnect.
@@ -222,7 +222,7 @@ class ChatScreen(screen.Screen[None]):
         self.refresh_requests()
         panel = self.query_one(side_panel.SidePanel)
         panel.set_desk(desk_name)
-        panel.take_desk(self.desk(), self._desks_document.get('mode', ''))
+        panel.take_desk(self.desk())
         try:
             journal = await self._gateway.desk_journal(desk_name)
         except gateway_client.GatewayError as error:
@@ -830,12 +830,6 @@ class ChatScreen(screen.Screen[None]):
         if not status_lines or not composers:
             return
         desk = self.desk()
-        mode = self._desks_document.get('mode', '')
-        mode_markup = ''
-        if mode == 'live':
-            mode_markup = '[b $error]LIVE ORDERS[/]'
-        elif mode:
-            mode_markup = '[b $success]DRY RUN[/]'
         state = ''
         model = ''
         if desk is not None:
@@ -851,7 +845,7 @@ class ChatScreen(screen.Screen[None]):
             dot = '[$warning]●[/]'
         status_lines.first(widgets.Static).update(
             Content.from_markup(
-                f'{dot} $connection   [b]$desk[/b] [dim]$state[/dim]   {mode_markup}   [dim]$model[/dim]',
+                f'{dot} $connection   [b]$desk[/b] [dim]$state[/dim]   [dim]$model[/dim]',
                 connection=connection,
                 desk=self.desk_name,
                 state=state,

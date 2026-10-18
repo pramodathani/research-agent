@@ -14,11 +14,11 @@ from research_agent.terminal import terminal_application
 from research_agent.terminal import terminal_settings
 from research_agent.terminal.widgets import command_menu
 from research_agent.terminal.widgets import composer
-from research_agent.terminal.widgets import funds_card
+from research_agent.terminal.widgets import desk_card
 from research_agent.terminal.widgets import keys_screen
-from research_agent.terminal.widgets import orders_card
 from research_agent.terminal.widgets import permission_card
 from research_agent.terminal.widgets import progress_line
+from research_agent.terminal.widgets import side_card
 from research_agent.terminal.widgets import side_panel
 from research_agent.terminal.widgets import turn_view
 
@@ -96,7 +96,6 @@ class _StandInGateway(gateway_client.GatewayClient):
                 }
             )
         return {
-            'mode': 'dry_run',
             'desks': desks,
         }
 
@@ -209,40 +208,6 @@ class _StandInGateway(gateway_client.GatewayClient):
             'problem': None,
         }
 
-    async def account(self) -> dict[str, Any]:
-        """An account with a balance and some margin in use.
-
-        Returns:
-            dict[str, Any]: The account.
-        """
-        return {
-            'total_balance': 123456.7,
-            'margin_utilized': 23456.7,
-            'day_pnl': 1250.0,
-            'week_pnl': -300.0,
-            'desk_pnl': {
-                'general': 1250.0,
-            },
-            'positions': [],
-            'holdings': {},
-            'owners': [],
-            'halts': [],
-        }
-
-    async def desk_orders(self) -> dict[str, Any]:
-        """One open order on the general desk.
-
-        Returns:
-            dict[str, Any]: The open orders by desk.
-        """
-        return {
-            'general': [
-                {
-                    'order_id': 'o1',
-                },
-            ],
-        }
-
     async def desk_context(self, desk_name: str) -> dict[str, Any]:
         """A small context window snapshot.
 
@@ -270,7 +235,7 @@ class _StandInGateway(gateway_client.GatewayClient):
                 'recorded_at': '2026-10-19T04:30:00+00:00',
             },
             'tools': [
-                'get_quote',
+                'web_search',
             ],
         }
 
@@ -857,8 +822,8 @@ class TestRequestDock:
 class TestSidePanel:
     """Tests for the side panel."""
 
-    def test_cards_show_the_account(self, tmp_path: Path) -> None:
-        """The Funds card shows the balance in Indian grouping, and the Orders card counts the open order."""
+    def test_cards_show_the_desk(self, tmp_path: Path) -> None:
+        """The panel has five cards, and the Desk card shows the desk's name and state."""
 
         async def scenario(program, pilot, gateway) -> None:
             """Reads the cards.
@@ -870,12 +835,12 @@ class TestSidePanel:
             """
             del gateway
             await pilot.pause(0.5)
-            funds = program.screen.query_one(funds_card.FundsCard)
-            assert '₹1,23,456.70' in str(funds.query_one('.side-body').render())
-            orders = program.screen.query_one(orders_card.OrdersCard)
-            body = str(orders.query_one('.side-body').render())
-            assert 'Open orders' in body
-            assert body.splitlines()[3].endswith('1')
+            panel = program.screen.query_one(side_panel.SidePanel)
+            assert len(panel.query(side_card.SideCard)) == 5
+            desk = program.screen.query_one(desk_card.DeskCard)
+            body = str(desk.query_one('.side-body').render())
+            assert 'general' in body
+            assert 'idle' in body
 
         _run(scenario, tmp_path)
 
@@ -906,7 +871,7 @@ class TestSidePanel:
         """Folding a card saves its name among the folded cards."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Folds the Funds card.
+            """Folds the Desk card.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
@@ -914,41 +879,16 @@ class TestSidePanel:
                 gateway (_StandInGateway): The stand-in gateway.
             """
             del gateway
-            program.screen.query_one(funds_card.FundsCard).collapsed = True
+            program.screen.query_one(desk_card.DeskCard).collapsed = True
             await pilot.pause(0.2)
             saved = terminal_settings.TerminalSettings.load(
                 tmp_path / 'terminal.json'
             )
             assert saved.collapsed_cards == [
-                'funds',
+                'desk',
             ]
 
         _run(scenario, tmp_path)
-
-
-class TestOrdersCard:
-    """Tests for the counts of the Orders card."""
-
-    def test_counts_come_from_the_events(self) -> None:
-        """Placed and cancelled orders and fills with a quantity are counted; a zero fill is not a trade."""
-        card = orders_card.OrdersCard()
-        events = [
-            _event('order', action='placed'),
-            _event('order', action='placed'),
-            _event('order', action='cancelled'),
-            _event('fill', filled_quantity=10),
-            _event('fill', filled_quantity=0),
-        ]
-        captured = []
-        card.show_body = captured.append
-
-        card.show('general', events, [], None)
-
-        lines = captured[0].plain.splitlines()
-        assert lines[0].endswith('2')
-        assert lines[1].endswith('1')
-        assert lines[2].endswith('1')
-        assert lines[4].endswith('—')
 
 
 class TestAttachments:

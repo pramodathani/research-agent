@@ -44,28 +44,30 @@ class TestChatTranscript:
                 'trigger_received',
                 trigger_id='t1',
                 source='user_message',
-                text='Quote RELIANCE',
+                text='Search for the paper',
             ),
             events.make('turn_started', trigger_id='t1'),
             events.make(
                 'tool_call',
                 trigger_id='t1',
                 call_id='c1',
-                name='get_quote',
+                name='web_search',
                 arguments={
-                    'symbol': 'RELIANCE',
+                    'query': 'attention is all you need',
                 },
             ),
             events.make(
                 'tool_result',
                 trigger_id='t1',
                 call_id='c1',
-                name='get_quote',
+                name='web_search',
                 is_error=False,
-                text='2945.5',
+                text='arxiv.org/abs/1706.03762',
             ),
             events.make('model_usage', trigger_id='t1', backend='claude'),
-            events.make('text', trigger_id='t1', text='It is 2945.5.'),
+            events.make(
+                'text', trigger_id='t1', text='It is arXiv 1706.03762.'
+            ),
             events.make('turn_finished', trigger_id='t1'),
         ]:
             transcript.add(event)
@@ -73,13 +75,13 @@ class TestChatTranscript:
         assert len(transcript.items) == 1
         turn = transcript.items[0]
         assert isinstance(turn, chat_items.ChatTurn)
-        assert turn.text == 'Quote RELIANCE'
-        assert turn.answer == 'It is 2945.5.'
+        assert turn.text == 'Search for the paper'
+        assert turn.answer == 'It is arXiv 1706.03762.'
         assert turn.finished
         assert turn.status_text() == 'answered by claude'
         tool = turn.steps[0]
         assert isinstance(tool, chat_items.ToolStep)
-        assert tool.result_text == '2945.5'
+        assert tool.result_text == 'arxiv.org/abs/1706.03762'
         assert transcript.running_turn() is None
 
     def test_streamed_text_is_dropped_when_the_answer_arrives(self) -> None:
@@ -235,7 +237,7 @@ class TestChatTranscript:
                 kind='permission',
                 status='pending',
                 content={
-                    'tool_name': 'flatten_desk',
+                    'tool_name': 'bash_run',
                 },
             )
         )
@@ -259,15 +261,11 @@ class TestChatTranscript:
         assert step.request['responded_via'] == 'web'
 
     def test_loose_events_and_quiet_events(self) -> None:
-        """A fill outside any turn is shown on its own, and a quiet event outside a turn is not."""
+        """A scheduled job outside any turn is shown on its own, and a quiet event outside a turn is not."""
         events = _Events()
         transcript = chat_transcript.ChatTranscript()
-        transcript.add(
-            events.make(
-                'fill', status='COMPLETE', filled_quantity=10, average_price=5.0
-            )
-        )
-        transcript.add(events.make('account_status', total_balance=100.0))
+        transcript.add(events.make('cron_fired', name='Morning reading'))
+        transcript.add(events.make('model_usage', backend='claude'))
 
         assert len(transcript.items) == 1
         assert isinstance(transcript.items[0], chat_items.LooseEvent)

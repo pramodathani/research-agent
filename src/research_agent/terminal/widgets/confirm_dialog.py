@@ -1,10 +1,10 @@
-"""A dialog that asks for a reason, and sometimes a typed word, before a serious action such as flattening a desk or firing the kill switch.
+"""A dialog that asks for a reason before a serious action such as restoring a checkpoint.
 
-It copies the web page's ConfirmDialog.tsx: the action cannot be confirmed until a reason is written, and, when a word is required, until that exact word is typed. It returns the reason, or None when cancelled.
+It copies the web page's ConfirmDialog.tsx: the action cannot be confirmed until a reason is written. It returns the reason, or None when cancelled.
 
 Typical usage example:
 
-  app.push_screen(ConfirmDialog('Fire the kill switch', explanation, 'Fire', word='FLATTEN'), on_reason)
+  app.push_screen(ConfirmDialog('Restore checkpoint', explanation, 'Restore'), on_reason)
 """
 
 from typing import ClassVar
@@ -28,27 +28,24 @@ class ConfirmDialog(screen.ModalScreen[str | None]):
         title: str,
         explanation: str,
         action_label: str,
-        word: str | None = None,
     ):
         """Creates the dialog.
 
         Args:
             title (str): What is about to happen.
             explanation (str): What it does, in a sentence or two.
-            action_label (str): The word for confirming, such as "Flatten".
-            word (str | None): A word the user must type to confirm, or None.
+            action_label (str): The word for confirming, such as "Restore".
         """
         super().__init__(classes='picker-screen')
         self._title_text = title
         self._explanation = explanation
         self._action_label = action_label
-        self._word = word
 
     def compose(self):
         """Builds the dialog.
 
         Yields:
-            Widget: The title, the explanation, the reason box, the word box when needed, the error line and the hint.
+            Widget: The title, the explanation, the reason box, the error line and the hint.
         """
         with containers.Vertical(classes='picker confirm'):
             yield widgets.Static(
@@ -62,11 +59,6 @@ class ConfirmDialog(screen.ModalScreen[str | None]):
                 placeholder='Reason (required, kept in the journal)',
                 id='confirm-reason',
             )
-            if self._word is not None:
-                yield widgets.Input(
-                    placeholder=f'Type {self._word} to confirm',
-                    id='confirm-word',
-                )
             yield widgets.Static('', id='confirm-error')
             yield widgets.Static(
                 Content.from_markup(
@@ -81,7 +73,7 @@ class ConfirmDialog(screen.ModalScreen[str | None]):
         self.query_one('#confirm-reason', widgets.Input).focus()
 
     def on_input_submitted(self, event: widgets.Input.Submitted) -> None:
-        """Confirms when the reason, and the word if needed, are given.
+        """Confirms when the reason is given.
 
         Args:
             event (widgets.Input.Submitted): The submission.
@@ -92,12 +84,6 @@ class ConfirmDialog(screen.ModalScreen[str | None]):
             self._error('Write a reason first.')
             self.query_one('#confirm-reason', widgets.Input).focus()
             return
-        if self._word is not None:
-            box = self.query_one('#confirm-word', widgets.Input)
-            if box.value.strip() != self._word:
-                self._error(f'Type {self._word} exactly to confirm.')
-                box.focus()
-                return
         self.dismiss(reason)
 
     def action_cancel(self) -> None:

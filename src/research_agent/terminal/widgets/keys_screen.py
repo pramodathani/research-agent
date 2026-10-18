@@ -72,7 +72,7 @@ _KEYS = (
     ),
     (
         'f2',
-        'go to a page: Desks, Activity, Trading, Sessions, Files and the rest',
+        'go to a page: Desks, Activity, Sessions, Files and the rest',
     ),
     (
         'ctrl+p',
@@ -105,7 +105,7 @@ _COMMANDS = (
         'this list',
     ),
     (
-        '/trading, /desks, …',
+        '/desks, /schedule, …',
         'open a page; type / to see them all, or press f2',
     ),
     (

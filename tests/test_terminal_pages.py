@@ -13,7 +13,7 @@ from research_agent.terminal import terminal_settings
 from research_agent.terminal.screens import checkpoints_screen
 from research_agent.terminal.screens import files_screen
 from research_agent.terminal.screens import page_catalogue
-from research_agent.terminal.screens import trading_screen
+from research_agent.terminal.screens import schedule_screen
 from research_agent.terminal.widgets import confirm_dialog
 from tests import test_terminal_chat_screen as chat_tests
 
@@ -203,20 +203,6 @@ class _PagesGateway(chat_tests._StandInGateway):
             'recent_runs': [],
         }
 
-    async def alerts(self, desk_name: str) -> dict[str, Any]:
-        """No alerts.
-
-        Args:
-            desk_name (str): The desk.
-
-        Returns:
-            dict[str, Any]: The alerts document.
-        """
-        del desk_name
-        return {
-            'alerts': [],
-        }
-
     async def skills(self, desk_name: str) -> dict[str, Any]:
         """No skills.
 
@@ -293,7 +279,9 @@ class _PagesGateway(chat_tests._StandInGateway):
             dict[str, Any]: The configuration.
         """
         return {
-            'mode': 'dry_run',
+            'gateway': {
+                'port': 8140,
+            },
         }
 
     async def apps(self) -> list[dict[str, Any]]:
@@ -304,47 +292,24 @@ class _PagesGateway(chat_tests._StandInGateway):
         """
         return []
 
-    async def flatten(self, desk_name: str, reason: str) -> dict[str, Any]:
-        """Records a flatten.
+    async def pause(self, desk_name: str) -> dict[str, Any]:
+        """Records a pause.
 
         Args:
             desk_name (str): The desk.
-            reason (str): The reason.
 
         Returns:
-            dict[str, Any]: The flatten report.
+            dict[str, Any]: The desk's new state.
         """
         self.actions.append(
             (
-                'flatten',
-                (
-                    desk_name,
-                    reason,
-                ),
+                'pause',
+                desk_name,
             )
         )
         return {
-            'text': 'Flat.',
-            'is_error': False,
-        }
-
-    async def kill(self, reason: str) -> dict[str, Any]:
-        """Records the kill switch.
-
-        Args:
-            reason (str): The reason.
-
-        Returns:
-            dict[str, Any]: The kill switch report.
-        """
-        self.actions.append(
-            (
-                'kill',
-                reason,
-            )
-        )
-        return {
-            'text': 'Killed.',
+            'desk': desk_name,
+            'paused': True,
         }
 
     async def restore_checkpoint(
@@ -433,65 +398,29 @@ class TestPages:
         _run(scenario, tmp_path)
 
     def test_slash_command_opens_a_page(self, tmp_path: Path) -> None:
-        """Typing /trading in the chat opens the Trading page without sending anything."""
+        """Typing /schedule in the chat opens the Schedule page without sending anything."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Types /trading.
+            """Types /schedule.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
                 pilot (Any): The test pilot.
                 gateway (_PagesGateway): The stand-in gateway.
             """
-            await pilot.press(*'/trading')
+            await pilot.press(*'/schedule')
             await pilot.press('escape', 'enter')
             await pilot.pause(0.3)
-            assert isinstance(program.screen, trading_screen.TradingScreen)
+            assert isinstance(program.screen, schedule_screen.ScheduleScreen)
             assert gateway.sent == []
 
         _run(scenario, tmp_path)
 
-    def test_kill_switch_needs_reason_and_word(self, tmp_path: Path) -> None:
-        """The kill switch fires only with a reason and the typed word FLATTEN."""
+    def test_p_pauses_the_highlighted_desk(self, tmp_path: Path) -> None:
+        """p on the Desks page pauses the highlighted desk."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Fires the kill switch.
-
-            Args:
-                program (terminal_application.TerminalApplication): The program.
-                pilot (Any): The test pilot.
-                gateway (_PagesGateway): The stand-in gateway.
-            """
-            program.open_page('/trading')
-            await pilot.pause(0.4)
-            await pilot.press('K')
-            await pilot.pause(0.2)
-            assert isinstance(program.screen, confirm_dialog.ConfirmDialog)
-            await pilot.press(*'test')
-            await pilot.press('enter')
-            await pilot.pause(0.1)
-            assert gateway.actions == []
-            await pilot.press(*'flatten', 'enter')
-            await pilot.pause(0.1)
-            assert gateway.actions == []
-            for _ in range(7):
-                await pilot.press('backspace')
-            await pilot.press(*'FLATTEN', 'enter')
-            await pilot.pause(0.3)
-            assert gateway.actions == [
-                (
-                    'kill',
-                    'test',
-                ),
-            ]
-
-        _run(scenario, tmp_path)
-
-    def test_flatten_asks_for_a_reason(self, tmp_path: Path) -> None:
-        """f on the Desks page flattens the highlighted desk with the given reason."""
-
-        async def scenario(program, pilot, gateway) -> None:
-            """Flattens the first desk.
+            """Pauses the first desk.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
@@ -500,17 +429,12 @@ class TestPages:
             """
             program.open_page('/desks')
             await pilot.pause(0.4)
-            await pilot.press('f')
-            await pilot.pause(0.2)
-            await pilot.press(*'done for today', 'enter')
+            await pilot.press('p')
             await pilot.pause(0.3)
             assert gateway.actions == [
                 (
-                    'flatten',
-                    (
-                        'general',
-                        'done for today',
-                    ),
+                    'pause',
+                    'general',
                 ),
             ]
 

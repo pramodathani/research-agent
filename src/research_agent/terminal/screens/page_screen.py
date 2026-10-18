@@ -1,4 +1,4 @@
-"""The shared frame of the terminal program's pages, such as Trading or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
+"""The shared frame of the terminal program's pages, such as Desks or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
 
 Each page is its own subclass, in its own file, with its own content. This base holds only what every page does the same way.
 

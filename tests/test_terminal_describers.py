@@ -6,23 +6,16 @@ from research_agent.terminal import tool_describer
 
 
 class TestFormatter:
-    """Tests for Indian money, token counts and durations."""
+    """Tests for Indian digit grouping, token counts and durations."""
 
-    def test_money_uses_indian_grouping(self) -> None:
+    def test_numbers_use_indian_grouping(self) -> None:
         """Lakhs and crores are grouped in twos after the first three digits."""
-        money = formatter.Formatter()
+        numbers = formatter.Formatter()
 
-        assert money.money(123456.7) == '₹1,23,456.70'
-        assert money.money(12345678.0) == '₹1,23,45,678.00'
-        assert money.money(999.0) == '₹999.00'
-        assert money.money(None) == '—'
-
-    def test_signed_money(self) -> None:
-        """A profit gets a plus sign and a loss a minus sign."""
-        money = formatter.Formatter()
-
-        assert money.signed_money(1250.0) == '+₹1,250.00'
-        assert money.signed_money(-300.0) == '−₹300.00'
+        assert numbers.grouped(123456.7) == '1,23,456.70'
+        assert numbers.grouped(12345678.0) == '1,23,45,678.00'
+        assert numbers.grouped(999.0) == '999.00'
+        assert numbers.grouped(-1500.0, 0) == '-1,500'
 
     def test_token_counts_and_durations(self) -> None:
         """Token counts shorten to k and M, and durations read like Claude Code's."""
@@ -50,16 +43,16 @@ class TestToolDescriber:
         describer = tool_describer.ToolDescriber()
 
         assert (
-            describer.activity('mcp__research_agent__get_quote')
-            == 'Fetching a quote'
+            describer.activity('mcp__research_agent__web_search')
+            == 'Searching the web'
         )
         assert describer.activity('mystery') == 'Using mystery'
 
     def test_detail_takes_the_most_telling_argument(self) -> None:
-        """The symbol of a quote is its detail."""
+        """The query of a search is its detail."""
         describer = tool_describer.ToolDescriber()
 
-        assert describer.detail('{"symbol": "RELIANCE"}') == 'RELIANCE'
+        assert describer.detail('{"query": "transformers"}') == 'transformers'
         assert describer.detail('not json') == ''
 
     def test_summary_counts_kinds_and_failures(self) -> None:
@@ -69,11 +62,11 @@ class TestToolDescriber:
         summary = describer.summary(
             [
                 (
-                    'get_quote',
+                    'web_search',
                     False,
                 ),
                 (
-                    'get_quote',
+                    'web_search',
                     False,
                 ),
                 (
@@ -83,46 +76,38 @@ class TestToolDescriber:
             ]
         )
 
-        assert summary == 'Fetched 2 quotes, ran a command (1 failed)'
+        assert summary == 'Made 2 searches, ran a command (1 failed)'
 
 
 class TestEventDescriber:
     """Tests for the words used for events."""
 
-    def test_risk_refusal_is_a_warning(self) -> None:
-        """A refused order is described with the risk engine's reasons."""
+    def test_scheduled_job_names_the_job(self) -> None:
+        """A scheduled job that fired is named, and a missed run says it is catching up."""
         description = event_describer.EventDescriber().describe(
             {
-                'kind': 'risk_decision',
+                'kind': 'cron_fired',
                 'payload': {
-                    'approved': False,
-                    'order': 'BUY 10 RELIANCE',
-                    'reasons': [
-                        'Over the limit.',
-                    ],
+                    'name': 'Morning reading',
+                    'catching_up': True,
                 },
             }
         )
 
-        assert description.title == 'Risk engine refused: BUY 10 RELIANCE'
-        assert description.detail == 'Over the limit.'
-        assert description.tone == 'warning'
+        assert description.title == 'Scheduled job: Morning reading'
+        assert description.detail == 'catching up a missed run'
+        assert description.tone == 'normal'
 
-    def test_fill_with_money(self) -> None:
-        """A fill names the quantity and the average price."""
+    def test_trading_kinds_are_no_longer_described(self) -> None:
+        """A kind from the trading harness falls back to its name in words."""
         description = event_describer.EventDescriber().describe(
             {
-                'kind': 'fill',
-                'payload': {
-                    'status': 'COMPLETE',
-                    'filled_quantity': 10,
-                    'average_price': 2945.5,
-                },
+                'kind': 'kill_switch',
+                'payload': {},
             }
         )
 
-        assert description.title == 'Order complete: 10 at 2,945.50'
-        assert description.tone == 'good'
+        assert description.title == 'kill switch'
 
     def test_unknown_kind(self) -> None:
         """An unknown kind is named in words, with its payload as detail."""

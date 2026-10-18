@@ -120,10 +120,10 @@ class TerminalApplication(app.App[int]):
         self._settings.save()
 
     def open_page(self, command: str) -> bool:
-        """Opens a page, such as Trading, over the chat.
+        """Opens a page, such as Schedule, over the chat.
 
         Args:
-            command (str): The page's slash command, such as "/trading".
+            command (str): The page's slash command, such as "/schedule".
 
         Returns:
             bool: True when the command names a page.

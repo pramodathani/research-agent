@@ -46,7 +46,7 @@ class ToolStep:
 
 @dataclasses.dataclass
 class EventStep:
-    """Any other event shown inside a turn, such as a risk decision or a model switch.
+    """Any other event shown inside a turn, such as a model switch or a subagent starting.
 
     Attributes:
         event: The event, with kind, desk, payload and created_at.
@@ -193,7 +193,7 @@ class ChatTurn:
 
 @dataclasses.dataclass
 class LooseEvent:
-    """An event that belongs to no turn, such as a fill reported while the desk was idle.
+    """An event that belongs to no turn, such as a scheduled job reported while the desk was idle.
 
     Attributes:
         event: The event.

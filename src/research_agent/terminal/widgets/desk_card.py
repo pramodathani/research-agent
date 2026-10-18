@@ -24,17 +24,15 @@ class DeskCard(side_card.SideCard):
         """
         super().__init__('desk', 'Desk', collapsed=collapsed)
 
-    def show(self, desk: dict[str, Any] | None, mode: str) -> None:
+    def show(self, desk: dict[str, Any] | None) -> None:
         """Shows the desk's state.
 
         Args:
             desk (dict[str, Any] | None): The desk summary, or None while loading.
-            mode (str): "dry_run" or "live".
         """
         if desk is None:
             self.show_body(self.note('Loading…'))
             return
-        self.show_aside('LIVE' if mode == 'live' else 'DRY RUN')
         state = str(desk.get('state', ''))
         if desk.get('paused'):
             state += ', paused'

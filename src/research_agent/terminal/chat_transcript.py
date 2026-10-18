@@ -16,13 +16,7 @@ from research_agent.terminal import chat_items
 from research_agent.terminal import event_describer
 
 _TURN_LESS_KINDS_SHOWN = (
-    'order',
-    'risk_decision',
-    'fill',
-    'price_alert',
     'message',
-    'desk_halt',
-    'kill_switch',
     'session_started',
     'cron_fired',
     'cron_result',
@@ -30,8 +24,6 @@ _TURN_LESS_KINDS_SHOWN = (
 _STEP_KINDS_SHOWN = (
     'backend_switch',
     'backend_unavailable',
-    'risk_decision',
-    'order',
     'subagent_started',
     'subagent_finished',
     'context_compressed',

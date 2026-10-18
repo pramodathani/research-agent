@@ -1,4 +1,4 @@
-"""An event shown inside a turn or on its own, such as a risk decision, an order or a fill.
+"""An event shown inside a turn or on its own, such as a model switch or a scheduled job.
 
 Typical usage example:
 

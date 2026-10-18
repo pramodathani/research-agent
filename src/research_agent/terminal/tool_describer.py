@@ -5,8 +5,8 @@ It is a port of the web page's toolDescriber.ts, so the terminal and the browser
 Typical usage example:
 
   describer = ToolDescriber()
-  describer.activity('get_quote')  # 'Fetching a quote'
-  describer.summary([('get_quote', False), ('bash_run', True)])
+  describer.activity('web_search')  # 'Searching the web'
+  describer.summary([('web_search', False), ('bash_run', True)])
 """
 
 import json
@@ -41,21 +41,9 @@ _KINDS = {
         'took a browser step',
         'took {count} browser steps',
     ),
-    'quote': (
-        'fetched a quote',
-        'fetched {count} quotes',
-    ),
-    'market': (
-        'read market data',
-        'read market data {count} times',
-    ),
-    'account': (
-        'checked the account',
-        'checked the account {count} times',
-    ),
-    'order': (
-        'sent an order action',
-        'sent {count} order actions',
+    'time': (
+        'checked the time',
+        'checked the time {count} times',
     ),
     'message': (
         'sent a message',
@@ -66,8 +54,8 @@ _KINDS = {
         'used {count} skills',
     ),
     'schedule': (
-        'changed a schedule or alert',
-        'changed {count} schedules or alerts',
+        'changed a schedule',
+        'changed {count} schedules',
     ),
     'subagent': (
         'delegated a task',
@@ -131,10 +119,6 @@ _TOOLS = {
         'Searching past sessions',
         'search',
     ),
-    'search_instruments': (
-        'Looking up instruments',
-        'search',
-    ),
     'tool_search': (
         'Looking for a tool',
         'search',
@@ -171,45 +155,9 @@ _TOOLS = {
         'Checking browser tabs',
         'browser',
     ),
-    'get_quote': (
-        'Fetching a quote',
-        'quote',
-    ),
-    'get_candles': (
-        'Reading price candles',
-        'market',
-    ),
     'get_time': (
         'Checking the time',
-        'market',
-    ),
-    'get_portfolio': (
-        'Checking the portfolio',
-        'account',
-    ),
-    'get_orders': (
-        'Checking orders',
-        'account',
-    ),
-    'place_order': (
-        'Placing an order',
-        'order',
-    ),
-    'place_bracket_order': (
-        'Placing a bracket order',
-        'order',
-    ),
-    'modify_order': (
-        'Modifying an order',
-        'order',
-    ),
-    'cancel_order': (
-        'Cancelling an order',
-        'order',
-    ),
-    'flatten_desk': (
-        "Closing the desk's positions",
-        'order',
+        'time',
     ),
     'send_message': (
         'Sending a message',
@@ -251,14 +199,6 @@ _TOOLS = {
         'Setting a wake-up',
         'schedule',
     ),
-    'set_price_alert': (
-        'Setting a price alert',
-        'schedule',
-    ),
-    'cancel_price_alert': (
-        'Cancelling a price alert',
-        'schedule',
-    ),
     'delegate_task': (
         'Handing work to a subagent',
         'subagent',
@@ -270,7 +210,6 @@ _TOOLS = {
 }
 _DETAIL_KEYS = (
     'command',
-    'symbol',
     'query',
     'keywords',
     'path',
@@ -293,7 +232,7 @@ class ToolDescriber:
             tool_name (str): The tool's name, with or without Claude Code's MCP prefix.
 
         Returns:
-            str: Such as "Fetching a quote", or "Using <name>" for a tool without its own words.
+            str: Such as "Searching the web", or "Using <name>" for a tool without its own words.
         """
         known = _TOOLS.get(self.base_name(tool_name))
         if known is None:
@@ -307,7 +246,7 @@ class ToolDescriber:
             arguments_text (str): The call's arguments as JSON text.
 
         Returns:
-            str: Such as "RELIANCE" or "ls -la", or an empty string when there is none.
+            str: Such as "notes.md" or "ls -la", or an empty string when there is none.
         """
         try:
             values = json.loads(arguments_text)
@@ -331,9 +270,9 @@ class ToolDescriber:
             calls (Sequence[tuple[str, bool]]): Each call's tool name and whether it failed, in order.
 
         Returns:
-            str: Such as "Fetched 2 quotes, ran a command (1 failed)".
+            str: Such as "Made 2 searches, ran a command (1 failed)".
         """
-        order = []
+        kinds_seen = []
         counts = {}
         failures = {}
         for tool_name, failed in calls:
@@ -342,14 +281,14 @@ class ToolDescriber:
             if known is not None:
                 kind = known[1]
             if kind not in counts:
-                order.append(kind)
+                kinds_seen.append(kind)
                 counts[kind] = 0
                 failures[kind] = 0
             counts[kind] += 1
             if failed:
                 failures[kind] += 1
         parts = []
-        for kind in order:
+        for kind in kinds_seen:
             one, many = _KINDS[kind]
             part = one
             if counts[kind] > 1:
@@ -367,6 +306,6 @@ class ToolDescriber:
             tool_name (str): The name as the event gives it.
 
         Returns:
-            str: Such as "get_quote" for "mcp__research_agent__get_quote".
+            str: Such as "web_search" for "mcp__research_agent__web_search".
         """
         return tool_name.split('__')[-1]

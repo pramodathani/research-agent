@@ -87,7 +87,7 @@ class PermissionCard(containers.Vertical):
         yield widgets.OptionList(
             option_list.Option(
                 Content.from_markup(
-                    '1  [b]Yes[/b]  [dim]run this call once, through the risk engine as usual[/dim]'
+                    '1  [b]Yes[/b]  [dim]run this call once[/dim]'
                 )
             ),
             option_list.Option(

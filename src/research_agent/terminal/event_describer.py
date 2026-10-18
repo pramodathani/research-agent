@@ -5,7 +5,7 @@ It is a port of the web page's eventDescriber.ts, so the terminal and the browse
 Typical usage example:
 
   description = EventDescriber().describe(event)
-  description.title  # 'Risk engine refused: BUY 10 RELIANCE'
+  description.title  # 'Scheduled job: Morning check'
 """
 
 import dataclasses
@@ -18,7 +18,6 @@ _SOURCE_WORDS = {
     'user_message': 'Message from you',
     'cron': 'Woken by a scheduled job',
     'heartbeat': 'Heartbeat',
-    'market_watcher': 'Woken by the market watcher',
     'webhook': 'Woken by a webhook',
     'rollover': 'Daily rollover',
     'compression': 'Context compression',
@@ -30,7 +29,6 @@ _QUIET_KINDS = (
     'model_usage',
     'rate_limit',
     'desk_started',
-    'account_status',
 )
 
 
@@ -132,38 +130,6 @@ class EventDescriber:
                 f'Model switched: {self._text(payload.get("from"))} → {self._text(payload.get("to"))}',
                 '',
                 'warning',
-            )
-        if kind == 'risk_decision':
-            return self._risk_decision(payload)
-        if kind == 'kill_switch':
-            if payload.get('stage') == 'fired':
-                return self._make(
-                    'Kill switch fired',
-                    self._text(payload.get('reason')),
-                    'bad',
-                )
-            return self._make(
-                'Kill switch: flatten finished',
-                self._json(payload.get('outcome')),
-                'bad',
-            )
-        if kind == 'order':
-            return self._order(payload)
-        if kind == 'fill':
-            return self._fill(payload)
-        if kind == 'price_alert':
-            return self._price_alert(payload)
-        if kind == 'desk_halt':
-            return self._make(
-                'Desk halted at its loss limit',
-                self._text(payload.get('reason')),
-                'bad',
-            )
-        if kind == 'account_status':
-            return self._make(
-                f'Account {self._formatter.money(payload.get("total_balance"))}, today {self._formatter.signed_money(payload.get("day_pnl"))}',
-                '',
-                'quiet',
             )
         if kind == 'session_started':
             session = self._text(payload.get('session_id'))
@@ -269,85 +235,6 @@ class EventDescriber:
         if key in _SOURCE_WORDS:
             return _SOURCE_WORDS[key]
         return f'Woken by {key.replace("_", " ")}'
-
-    def _risk_decision(self, payload: dict[str, Any]) -> EventDescription:
-        """Describes a risk engine decision.
-
-        Args:
-            payload (dict[str, Any]): The event's payload.
-
-        Returns:
-            EventDescription: The description.
-        """
-        order = self._text(payload.get('order'))
-        if payload.get('approved') is True:
-            return self._make(f'Risk engine approved: {order}', '', 'good')
-        reasons = payload.get('reasons')
-        detail = ''
-        if isinstance(reasons, list):
-            detail = ' '.join(str(reason) for reason in reasons)
-        return self._make(f'Risk engine refused: {order}', detail, 'warning')
-
-    def _order(self, payload: dict[str, Any]) -> EventDescription:
-        """Describes an order action.
-
-        Args:
-            payload (dict[str, Any]): The event's payload.
-
-        Returns:
-            EventDescription: The description.
-        """
-        mode = ''
-        if payload.get('dry_run') is True:
-            mode = ' (dry run)'
-        title = f'Order {self._text(payload.get("action"))}: {self._text(payload.get("kind"))}{mode}'
-        lines = []
-        if isinstance(payload.get('order'), str):
-            lines.append(payload['order'])
-        if isinstance(payload.get('steps'), list):
-            for step in payload['steps']:
-                lines.append(str(step))
-        if isinstance(payload.get('reason'), str):
-            lines.append(f'Reason: {payload["reason"]}')
-        return self._make(title, '\n'.join(lines), 'good')
-
-    def _fill(self, payload: dict[str, Any]) -> EventDescription:
-        """Describes a fill report.
-
-        Args:
-            payload (dict[str, Any]): The event's payload.
-
-        Returns:
-            EventDescription: The description.
-        """
-        status = self._text(payload.get('status'))
-        quantity = self._formatter.number(payload.get('filled_quantity'))
-        price = self._formatter.price_text(payload.get('average_price'))
-        tone = 'good'
-        if status == 'REJECTED':
-            tone = 'warning'
-        return self._make(
-            f'Order {status.lower()}: {quantity} at {price}',
-            self._text(payload.get('message')),
-            tone,
-        )
-
-    def _price_alert(self, payload: dict[str, Any]) -> EventDescription:
-        """Describes a price alert that went off.
-
-        Args:
-            payload (dict[str, Any]): The event's payload.
-
-        Returns:
-            EventDescription: The description.
-        """
-        last_price = self._formatter.price_text(payload.get('last_price'))
-        price = self._formatter.price_text(payload.get('price'))
-        return self._make(
-            f'{self._text(payload.get("symbol"))} at {last_price}, {self._text(payload.get("condition"))} {price}',
-            self._text(payload.get('note')),
-            'warning',
-        )
 
     def _channel(self, payload: dict[str, Any]) -> EventDescription:
         """Describes a Telegram channel event.

@@ -125,7 +125,7 @@ class GatewayClient:
         """Every desk's state, models and session.
 
         Returns:
-            dict[str, Any]: The mode and the desks.
+            dict[str, Any]: The desks.
         """
         return await self._json('GET', '/api/desks')
 
@@ -297,24 +297,6 @@ class GatewayClient:
             'POST', f'/api/desks/{self._part(desk_name)}/resume'
         )
 
-    async def flatten(self, desk_name: str, reason: str) -> dict[str, Any]:
-        """Cancels a desk's orders and closes its positions.
-
-        Args:
-            desk_name (str): The desk.
-            reason (str): Why, for the journal.
-
-        Returns:
-            dict[str, Any]: The flatten tool's report text and whether it failed.
-        """
-        return await self._json(
-            'POST',
-            f'/api/desks/{self._part(desk_name)}/flatten',
-            body={
-                'reason': reason,
-            },
-        )
-
     async def requests(self, status: str = 'pending') -> list[dict[str, Any]]:
         """The desks' questions, plans and permission requests.
 
@@ -445,57 +427,6 @@ class GatewayClient:
             body={
                 'desk': desk_name,
                 'tool_name': tool_name,
-            },
-        )
-
-    async def account(self) -> dict[str, Any]:
-        """The account's balance, profit and loss, positions, owners and halts.
-
-        Returns:
-            dict[str, Any]: The account.
-        """
-        return await self._json('GET', '/api/account')
-
-    async def desk_orders(self) -> dict[str, Any]:
-        """Each desk's open orders.
-
-        Returns:
-            dict[str, Any]: The orders, keyed by desk.
-        """
-        return await self._json('GET', '/api/desk-orders')
-
-    async def broker_orders(self, kind: str = 'orders') -> dict[str, Any]:
-        """UBI's own order book.
-
-        Args:
-            kind (str): "orders", "trades" or "open_parents".
-
-        Returns:
-            dict[str, Any]: The rows, keyed by kind.
-        """
-        return await self._json(
-            'GET',
-            '/api/orders',
-            parameters={
-                'kind': kind,
-            },
-        )
-
-    async def kill(self, reason: str) -> dict[str, Any]:
-        """Fires the kill switch: every desk is halted and the account is flattened.
-
-        Args:
-            reason (str): Why, for the journal.
-
-        Returns:
-            dict[str, Any]: The kill switch's report.
-        """
-        return await self._json(
-            'POST',
-            '/api/account/kill',
-            body={
-                'confirm': 'FLATTEN',
-                'reason': reason,
             },
         )
 
@@ -630,7 +561,7 @@ class GatewayClient:
         """Reads an editable file.
 
         Args:
-            name (str): The file's name, such as "TradingRules.md".
+            name (str): The file's name, such as "ResearchNotes.md".
             desk_name (str | None): Its desk, or None for a shared file.
 
         Returns:
@@ -718,7 +649,7 @@ class GatewayClient:
 
         Args:
             desk_name (str): The desk.
-            job (dict[str, Any]): The job: name, schedule, run_at, instructions or command, trading_days_only and market_hours_only.
+            job (dict[str, Any]): The job: name, schedule, run_at, and instructions or command.
 
         Returns:
             dict[str, Any]: The job as stored.
@@ -755,36 +686,6 @@ class GatewayClient:
         return await self._json(
             'POST',
             f'/api/desks/{self._part(desk_name)}/jobs/{self._part(job_id)}/run',
-        )
-
-    async def alerts(self, desk_name: str) -> dict[str, Any]:
-        """A desk's price alerts.
-
-        Args:
-            desk_name (str): The desk.
-
-        Returns:
-            dict[str, Any]: The alerts.
-        """
-        return await self._json(
-            'GET', f'/api/desks/{self._part(desk_name)}/alerts'
-        )
-
-    async def delete_alert(
-        self, desk_name: str, alert_id: str
-    ) -> dict[str, Any]:
-        """Removes a price alert.
-
-        Args:
-            desk_name (str): The desk.
-            alert_id (str): The alert.
-
-        Returns:
-            dict[str, Any]: The deleted alert's id.
-        """
-        return await self._json(
-            'DELETE',
-            f'/api/desks/{self._part(desk_name)}/alerts/{self._part(alert_id)}',
         )
 
     async def skills(self, desk_name: str) -> dict[str, Any]:

@@ -4,9 +4,9 @@ Each card of the panel is its own subclass, which fills the body with `show_body
 
 Typical usage example:
 
-  class FundsCard(SideCard):
+  class DeskCard(SideCard):
       ...
-      self.show_body(self.rows([('Balance', '₹60,602.56')]))
+      self.show_body(self.rows([('State', 'idle')]))
 """
 
 from collections.abc import Sequence
@@ -24,7 +24,7 @@ class SideCard(widgets.Collapsible):
     """A side panel card.
 
     Attributes:
-        card_id: The card's short name, such as "funds", used to remember whether it is folded.
+        card_id: The card's short name, such as "desk", used to remember whether it is folded.
     """
 
     def __init__(
@@ -63,7 +63,7 @@ class SideCard(widgets.Collapsible):
         self._body.update(content)
 
     def show_aside(self, aside: str) -> None:
-        """Puts a short note after the title, such as a count or "DRY RUN".
+        """Puts a short note after the title, such as a count.
 
         Args:
             aside (str): The note, or an empty string for none.

@@ -1,4 +1,4 @@
-"""The Schedule page: a desk's scheduled jobs with their next runs, the latest runs, its price alerts, and a form for a new job.
+"""The Schedule page: a desk's scheduled jobs with their next runs, the latest runs, and a form for a new job.
 
 It copies the web page's CronPage.tsx.
 
@@ -32,7 +32,7 @@ class ScheduleScreen(page_screen.PageScreen):
         binding.Binding('d', 'next_desk', 'Next desk'),
         binding.Binding('n', 'new_job', 'New job'),
         binding.Binding('g', 'run_job', 'Run job now'),
-        binding.Binding('delete', 'delete_selected', 'Delete job or alert'),
+        binding.Binding('delete', 'delete_job', 'Delete job'),
     ]
 
     def __init__(self, desk_name: str):
@@ -45,7 +45,7 @@ class ScheduleScreen(page_screen.PageScreen):
         self._formatter = formatter.Formatter()
 
     def compose_page(self):
-        """Builds the jobs, runs and alerts tables.
+        """Builds the jobs and runs tables.
 
         Yields:
             Widget: The sections, in a scroll area.
@@ -58,11 +58,6 @@ class ScheduleScreen(page_screen.PageScreen):
             yield widgets.DataTable(id='schedule-jobs', cursor_type='row')
             yield widgets.Static('[b]Latest runs[/b]', classes='page-heading')
             yield widgets.DataTable(id='schedule-runs', cursor_type='row')
-            yield widgets.Static(
-                '[b]Price alerts[/b] [dim]delete removes[/dim]',
-                classes='page-heading',
-            )
-            yield widgets.DataTable(id='schedule-alerts', cursor_type='row')
 
     def on_mount(self) -> None:
         """Sets up the tables, then reads the schedule."""
@@ -72,18 +67,13 @@ class ScheduleScreen(page_screen.PageScreen):
         self.table('schedule-runs').add_columns(
             'At', 'Job', 'Outcome', 'Detail'
         )
-        self.table('schedule-alerts').add_columns(
-            'Symbol', 'Condition', 'Price', 'Note', 'Set'
-        )
         super().on_mount()
 
     @work(exclusive=True, group='page')
     async def refresh_page(self) -> None:
-        """Reads the desk's jobs, runs and alerts."""
-        gateway = self.app.gateway
+        """Reads the desk's jobs and runs."""
         try:
-            jobs = await gateway.jobs(self.desk_name)
-            alerts = await gateway.alerts(self.desk_name)
+            jobs = await self.app.gateway.jobs(self.desk_name)
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -117,17 +107,6 @@ class ScheduleScreen(page_screen.PageScreen):
                 str(run.get('outcome', '')),
                 str(run.get('detail', ''))[:80],
             )
-        alert_table = self.table('schedule-alerts')
-        alert_table.clear()
-        for alert in alerts.get('alerts') or []:
-            alert_table.add_row(
-                str(alert.get('symbol', '')),
-                str(alert.get('condition', '')),
-                self._formatter.price_text(alert.get('price')),
-                str(alert.get('note', '')),
-                self._formatter.day_time(str(alert.get('created_at', ''))),
-                key=str(alert.get('alert_id', '')),
-            )
 
     def action_new_job(self) -> None:
         """Opens the form for a new job."""
@@ -149,14 +128,8 @@ class ScheduleScreen(page_screen.PageScreen):
         if job_id is not None:
             self._run(job_id)
 
-    def action_delete_selected(self) -> None:
-        """Deletes the highlighted job or alert, whichever table has the focus."""
-        focused = self.focused
-        if focused is self.table('schedule-alerts'):
-            alert_id = self.selected_key('schedule-alerts')
-            if alert_id is not None:
-                self._delete_alert(alert_id)
-            return
+    def action_delete_job(self) -> None:
+        """Deletes the highlighted job."""
         job_id = self.selected_key('schedule-jobs')
         if job_id is not None:
             self._delete_job(job_id)
@@ -206,21 +179,6 @@ class ScheduleScreen(page_screen.PageScreen):
         self.notify('Job removed.', timeout=3)
         self.refresh_page()
 
-    @work(group='action')
-    async def _delete_alert(self, alert_id: str) -> None:
-        """Deletes a price alert.
-
-        Args:
-            alert_id (str): The alert.
-        """
-        try:
-            await self.app.gateway.delete_alert(self.desk_name, alert_id)
-        except gateway_client.GatewayError as error:
-            self.problem(error.message)
-            return
-        self.notify('Alert removed.', timeout=3)
-        self.refresh_page()
-
 
 class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
     """The form for a new scheduled job, with the web page's fields."""
@@ -243,7 +201,7 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
         """Builds the form.
 
         Yields:
-            Widget: The fields, switches, error line and hint.
+            Widget: The fields, error line and hint.
         """
         with containers.VerticalScroll(classes='picker'):
             yield widgets.Static(
@@ -275,12 +233,6 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
                 id='job-text',
                 compact=True,
                 placeholder='Instructions for the desk, or the shell command to run',
-            )
-            yield widgets.Checkbox(
-                'Trading days only', value=True, id='job-trading-days'
-            )
-            yield widgets.Checkbox(
-                'Only while NSE equities trade', id='job-market-hours'
             )
             yield widgets.Static('', id='job-error')
             yield widgets.Static(
@@ -319,12 +271,6 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
                 'run_at': None,
                 'instructions': instructions,
                 'command': command,
-                'trading_days_only': self.query_one(
-                    '#job-trading-days', widgets.Checkbox
-                ).value,
-                'market_hours_only': self.query_one(
-                    '#job-market-hours', widgets.Checkbox
-                ).value,
             }
         )
 

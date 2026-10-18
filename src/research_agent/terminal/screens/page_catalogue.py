@@ -21,7 +21,6 @@ from research_agent.terminal.screens import schedule_screen
 from research_agent.terminal.screens import sessions_screen
 from research_agent.terminal.screens import settings_screen
 from research_agent.terminal.screens import skills_screen
-from research_agent.terminal.screens import trading_screen
 
 
 @dataclasses.dataclass(frozen=True)
@@ -29,7 +28,7 @@ class Page:
     """One page.
 
     Attributes:
-        command: The slash command that opens it, such as "/trading".
+        command: The slash command that opens it, such as "/schedule".
         title: Its title.
         description: What it shows.
         screen_class: The screen class that draws it.
@@ -54,7 +53,7 @@ class PageCatalogue:
             Page(
                 '/desks',
                 'Desks',
-                'every desk, with pause, resume, flatten and chat',
+                'every desk, with pause, resume and chat',
                 desks_screen.DesksScreen,
             ),
             Page(
@@ -62,12 +61,6 @@ class PageCatalogue:
                 'Activity',
                 "today's events from every desk, live",
                 activity_screen.ActivityScreen,
-            ),
-            Page(
-                '/trading',
-                'Trading',
-                "positions, open orders, UBI's order book and the kill switch",
-                trading_screen.TradingScreen,
             ),
             Page(
                 '/sessions',
@@ -90,7 +83,7 @@ class PageCatalogue:
             Page(
                 '/schedule',
                 'Schedule',
-                "a desk's scheduled jobs and price alerts",
+                "a desk's scheduled jobs",
                 schedule_screen.ScheduleScreen,
             ),
             Page(
@@ -135,7 +128,7 @@ class PageCatalogue:
         """The page a slash command opens.
 
         Args:
-            command (str): Such as "/trading".
+            command (str): Such as "/schedule".
 
         Returns:
             Page | None: The page, or None when the command opens none.
