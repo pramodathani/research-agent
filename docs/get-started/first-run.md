@@ -20,7 +20,7 @@ Start the gateway in a terminal:
 bin/research-agent serve
 ```
 
-On its first start it creates the workspace: your files in `workspace/shared/`, including `ResearchRules.md` and the three starter subagents in `workspace/shared/agents/`, one folder per analyst in `workspace/analysts/`, and one project folder per analyst in `workspace/projects/`. Each analyst then starts, resumes its saved session if there is one, and waits for a message.
+On its first start it creates the workspace: your files in `workspace/shared/`, including `ResearchRules.md` and the four starter subagents in `workspace/shared/agents/`, one folder per analyst in `workspace/analysts/`, and one project folder per analyst in `workspace/projects/`. Each analyst then starts, resumes its saved session if there is one, and waits for a message.
 
 ## 3. The web page
 

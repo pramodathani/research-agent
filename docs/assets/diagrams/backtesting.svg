@@ -1,0 +1,67 @@
+<svg class="ta-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backtesting-title backtesting-description">
+  <title id="backtesting-title">How run_backtest works</title>
+  <desc id="backtesting-description">The analyst calls run_backtest, which checks the paths in the gateway and starts brahmagupta inside the analyst's sandbox. brahmagupta reads the returns and weights from the study's data folder, runs the backtest, applies the cost model, scores the result, writes result.json, periods.csv and report.md to the study's results folder, and the report comes back to the analyst.</desc>
+  <rect class="container" x="450" y="60" width="520" height="340" rx="10"/>
+  <text class="small" x="470" y="82">The analyst's sandbox (bwrap): python -m brahmagupta run</text>
+
+  <path class="wire" d="M200,225 L255,225"/>
+  <path class="wire" d="M425,225 L440,225 L440,135 L475,135"/>
+  <path class="wire" d="M730,135 L695,135"/>
+  <path class="wire" d="M585,175 L585,200"/>
+  <path class="wire" d="M585,280 L585,305"/>
+  <path class="wire" d="M695,345 L730,345"/>
+  <path class="wire" d="M475,345 L340,345 L340,265"/>
+  <text class="small" x="350" y="337">report.md</text>
+
+  <path id="backtesting-request-path" class="hidden-path" d="M115,225 L440,225 L440,135 L585,135"/>
+  <path id="backtesting-inputs-path" class="hidden-path" d="M840,135 L585,135"/>
+  <path id="backtesting-engine-path" class="hidden-path" d="M585,135 L585,345"/>
+  <path id="backtesting-results-path" class="hidden-path" d="M585,345 L840,345"/>
+  <path id="backtesting-answer-path" class="hidden-path" d="M585,345 L340,345 L340,225 L115,225"/>
+
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.16;1" keyPoints="0;1;1"><mpath href="#backtesting-request-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.17;0.27;1" keyPoints="0;0;1;1"><mpath href="#backtesting-inputs-path"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.28;0.52;1" keyPoints="0;0;1;1"><mpath href="#backtesting-engine-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.53;0.65;1" keyPoints="0;0;1;1"><mpath href="#backtesting-results-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.66;0.92;1" keyPoints="0;0;1;1"><mpath href="#backtesting-answer-path"/></animateMotion></circle>
+
+  <rect class="box" x="30" y="95" width="170" height="275" rx="8"/>
+  <text class="title" x="115" y="215" text-anchor="middle">An analyst turn</text>
+  <text class="small" x="115" y="237" text-anchor="middle">or the backtest_reviewer</text>
+  <text class="small" x="115" y="252" text-anchor="middle">subagent</text>
+
+  <rect class="box" x="255" y="185" width="170" height="80" rx="6"/>
+  <text class="title" x="340" y="209" text-anchor="middle">run_backtest</text>
+  <text class="small" x="340" y="229" text-anchor="middle">in the gateway: checks</text>
+  <text class="small" x="340" y="244" text-anchor="middle">the read and write rules</text>
+
+  <rect class="accent-box" x="475" y="95" width="220" height="80" rx="8"/>
+  <text class="title" x="585" y="119" text-anchor="middle">Backtest</text>
+  <text class="small" x="585" y="139" text-anchor="middle">weighted returns; weights drift,</text>
+  <text class="small" x="585" y="154" text-anchor="middle">trading = target − drifted</text>
+
+  <rect class="box" x="475" y="200" width="220" height="80" rx="6"/>
+  <text class="title" x="585" y="224" text-anchor="middle">Cost model</text>
+  <text class="small" x="585" y="244" text-anchor="middle">delivery, intraday, futures,</text>
+  <text class="small" x="585" y="259" text-anchor="middle">options or none</text>
+
+  <rect class="box" x="475" y="305" width="220" height="80" rx="6"/>
+  <text class="title" x="585" y="329" text-anchor="middle">PerformanceReport</text>
+  <text class="small" x="585" y="349" text-anchor="middle">t, Newey-West, drawdowns,</text>
+  <text class="small" x="585" y="364" text-anchor="middle">alpha and beta, monthly grid</text>
+
+  <rect class="store" x="730" y="95" width="220" height="80" rx="6"/>
+  <text class="title" x="840" y="121" text-anchor="middle">The study's data/</text>
+  <text class="small" x="840" y="141" text-anchor="middle">returns, weights and benchmark,</text>
+  <text class="small" x="840" y="156" text-anchor="middle">Parquet or CSV</text>
+
+  <rect class="store" x="730" y="305" width="220" height="80" rx="6"/>
+  <text class="title" x="840" y="329" text-anchor="middle">results/backtests/&lt;name&gt;/</text>
+  <text class="mono" x="840" y="350" text-anchor="middle">result.json, periods.csv</text>
+  <text class="mono" x="840" y="366" text-anchor="middle">report.md</text>
+
+  <circle cx="150" cy="470" r="6" class="dot"/>
+  <text x="164" y="470" dominant-baseline="middle">the request, then the backtest moving through the engine</text>
+  <circle cx="580" cy="470" r="6" class="dot alt"/>
+  <text x="594" y="470" dominant-baseline="middle">inputs read, results written, report.md back</text>
+</svg>

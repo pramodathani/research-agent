@@ -169,6 +169,7 @@ nav:
       - Tools: agent/tools.md
       - The workbench: agent/workbench.md
       - Research tools: agent/research-tools.md
+      - Backtesting: agent/backtesting.md
       - Memory: agent/memory.md
       - Skills: agent/skills.md
       - Subagents: agent/subagents.md

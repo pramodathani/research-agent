@@ -13,12 +13,12 @@ hide:
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/analysts.svg"
-<figcaption>The orange dots are your request reaching the general analyst, the tasks it hands to its three starter subagents, and the code it runs in its sandbox. The blue dots are the subagents' reports, the code's results and the analyst's answer coming back to you.</figcaption>
+<figcaption>The orange dots are your request reaching the general analyst, the tasks it hands to its starter subagents, and the code it runs in its sandbox. The blue dots are the subagents' reports, the code's results and the analyst's answer coming back to you.</figcaption>
 </figure>
 
 ## Where it stands
 
-research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It has finished **Phase 3: research tools**, and the next phase, Phase 4, adds a backtesting engine, brahmagupta. Phase 1 made analysts something you create for each research project while the gateway runs, from the web page, the terminal, Telegram or the API; the analyst introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst what writing a study needs: a writable project folder, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages, as [The workbench](agent/workbench.md) describes. Phase 3 gave each analyst tools for the first steps of a study: reading and searching papers, Indian market data from UBI through the tradingmachine MCP server and through exports to Parquet or CSV files, and a shared register of what tradingmachine lacks, as [Research tools](agent/research-tools.md) describes. The table below summarises what that means today.
+research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It has finished **Phase 4: backtesting**, and the next phase, Phase 5, adds the stages and approval gates of a research project. Phase 1 made analysts something you create for each research project while the gateway runs, from the web page, the terminal, Telegram or the API; the analyst introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst what writing a study needs: a writable project folder, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages, as [The workbench](agent/workbench.md) describes. Phase 3 gave each analyst tools for the first steps of a study: reading and searching papers, Indian market data from UBI through the tradingmachine MCP server and through exports to Parquet or CSV files, and a shared register of what tradingmachine lacks, as [Research tools](agent/research-tools.md) describes. Phase 4 added brahmagupta, a shared backtesting engine with Indian trading costs that reproduces the Jegadeesh and Titman India study's results, the `run_backtest` tool and the `backtest_reviewer` subagent, as [Backtesting](agent/backtesting.md) describes. The table below summarises what that means today.
 
 | Part | State today |
 |---|---|
@@ -30,7 +30,8 @@ research-agent started on 18 October 2026 as a copy of the trading-agent harness
 | Market data | The tradingmachine MCP server, with its two account tools hidden, for looking around; `export_instruments` and `export_prices` for saving a whole segment to a file, such as every NSE share's 2026 daily candles in 24 seconds |
 | Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, started from the Jegadeesh and Titman study's 22 gaps, which the analysts add to with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
-| Starter subagents | `paper_reader`, `literature_scout` and `data_scout` |
+| Backtesting | The brahmagupta engine at `~/Projects/brahmagupta`, a separate package without a remote; `run_backtest` runs it in the analyst's sandbox and writes `result.json`, `periods.csv` and `report.md` |
+| Starter subagents | `paper_reader`, `literature_scout`, `data_scout` and `backtest_reviewer` |
 | Web search | Its own SearXNG on port 5001, started with `docker compose up -d` |
 | Telegram and phone notifications | Switched on: Telegram uses research-agent's own bot, @pramod_research_agent_bot, set up as [Setting up Telegram](telegram_setup.md) explains, and notifications reach the Android app through research-agent's own entry in the existing Firebase project, as [The Android app](using/android-app.md#2-firebase-for-notifications) explains |
 
@@ -44,7 +45,7 @@ The steps below take you from a running machine to a first conversation with the
 4. Open <http://127.0.0.1:8140> and paste the access token, which is the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`.
 5. Talk to the analyst in **Chat**, or from a terminal with `bin/research-agent send --analyst general "..."`.
 
-These are the doctor's real results on 18 October 2026, after Phase 3:
+These are the doctor's real results on 18 October 2026, after Phase 4:
 
 ```console
 $ bin/research-agent doctor
@@ -56,6 +57,7 @@ $ bin/research-agent doctor
 [ ok ] Backend claude_sonnet (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
 [ ok ] Backend deepseek (DeepSeek): The key in DEEPSEEK_API_KEY works and deepseek-v4-pro is available.
 [ ok ] Web search (SearXNG): SearXNG at http://127.0.0.1:5001 returned 20 results.
+[ ok ] Backtesting engine (brahmagupta): brahmagupta 0.1.0 is installed.
 [ ok ] Telegram: Telegram knows the bot as @pramod_research_agent_bot; chats must be paired before it obeys them.
 [ ok ] Prompt-injection scan of instructions and skills: Nothing suspicious in 5 files.
 [ ok ] MCP servers (mcp_servers.json): 1 configured: tradingmachine (stdio). Run `research-agent mcp list` to connect to them.

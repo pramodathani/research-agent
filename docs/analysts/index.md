@@ -10,7 +10,7 @@ The plan is for each analyst to own one research project: one paper, studied and
 4. Write down what has to change for India and why, and present it to you as a plan for approval.
 5. Write the study as its own git repository and Python package, with tests, in its project folder, and report the results before and after Indian trading costs.
 
-`ResearchRules.md` holds the house rules for every step, and the three starter subagents do the first three steps for the analyst, as [Subagents](../agent/subagents.md) explains. The fifth step happens on the analyst's [workbench](../agent/workbench.md): its project folder, long jobs, code search and pictures of its own pages.
+`ResearchRules.md` holds the house rules for every step, the first three starter subagents do the first three steps for the analyst, and `backtest_reviewer` checks the backtest before its results are reported, as [Subagents](../agent/subagents.md) explains. The fifth step happens on the analyst's [workbench](../agent/workbench.md): its project folder, long jobs, code search and pictures of its own pages.
 
 ## The analysts on this machine
 
