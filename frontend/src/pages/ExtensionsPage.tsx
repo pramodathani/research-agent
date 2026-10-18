@@ -20,7 +20,7 @@ export function ExtensionsPage() {
       </div>
       <section className="panel">
         <h2>Subagents</h2>
-        <p className="muted small">Helpers a desk hands one task to with delegate_task. They cannot place orders unless their definition lists an order tool, and cannot start subagents of their own.</p>
+        <p className="muted small">Helpers a desk hands one task to with delegate_task. They cannot start subagents of their own.</p>
         <Loadable data={subagents.data} error={subagents.error}>
           {(document) => (
             <>

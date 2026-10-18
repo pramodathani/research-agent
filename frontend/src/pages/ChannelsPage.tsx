@@ -105,7 +105,7 @@ export function ChannelsPage() {
               <p className="muted small">When someone messages the bot, it replies with a code. Approve it only if that someone is you: the chat can then command every desk.</p>
               {status.pending.length === 0 && <p className="muted">No codes waiting.</p>}
               {status.pending.map((pending) => (
-                <div key={pending.code} className="alert-line">
+                <div key={pending.code} className="pairing-line">
                   <span className="mono">{pending.code}</span>
                   <span>
                     {pending.name || '(no name)'} <span className="muted small">chat {pending.chat_id}</span>
@@ -128,7 +128,7 @@ export function ChannelsPage() {
               <h2>Paired chats</h2>
               {status.paired.length === 0 && <p className="muted">No chat is paired yet.</p>}
               {status.paired.map((chat) => (
-                <div key={chat.chat_id} className="alert-line">
+                <div key={chat.chat_id} className="pairing-line">
                   <strong>{chat.name || '(no name)'}</strong>
                   <span className="muted small">chat {chat.chat_id}</span>
                   <span>talks to {chat.desk}</span>

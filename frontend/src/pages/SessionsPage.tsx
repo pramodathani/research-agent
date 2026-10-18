@@ -81,7 +81,7 @@ export function SessionsPage() {
     <div className="page">
       <div className="page-header">
         <h1>Sessions of {deskName}</h1>
-        <p className="muted">What the desk said and remembered: one session per trading day, the summary written at each rollover, and its notes.</p>
+        <p className="muted">What the desk said and remembered: one session per day, the summary written at each rollover, and its notes.</p>
       </div>
       <section className="panel">
         <h2>Search the desk&apos;s memory</h2>

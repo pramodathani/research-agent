@@ -112,7 +112,7 @@
 
 .tone-good .event-title,
 .step-line.tone-good {
-  color: var(--color-profit);
+  color: var(--color-good);
 }
 
 .tone-warning .event-title,
@@ -122,7 +122,7 @@
 
 .tone-bad .event-title,
 .step-line.tone-bad {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .state-badge {
@@ -141,37 +141,6 @@
 .state-badge.paused {
   background: var(--color-warning-tint);
   color: var(--color-warning);
-}
-
-.halt-line {
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: var(--radius-small);
-  background: var(--color-danger-tint);
-  color: var(--color-loss);
-  font-size: var(--font-size-small);
-}
-
-.summary-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-}
-
-.summary-strip > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: 12px 14px;
-}
-
-.summary-strip strong {
-  font-size: 18px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
 }
 
 .filters {
@@ -256,11 +225,11 @@
 }
 
 .diff-line.added {
-  color: var(--color-profit);
+  color: var(--color-good);
 }
 
 .diff-line.removed {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .diff-line.hunk {
@@ -287,14 +256,14 @@
 
 .state-badge.server-ready,
 .state-badge.proposal-accepted {
-  background: var(--color-profit-tint);
-  color: var(--color-profit);
+  background: var(--color-good-tint);
+  color: var(--color-good);
 }
 
 .state-badge.server-failed,
 .state-badge.proposal-rejected {
   background: var(--color-danger-tint);
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .state-badge.proposal-pending {

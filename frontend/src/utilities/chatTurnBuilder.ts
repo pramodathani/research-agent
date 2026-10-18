@@ -12,7 +12,7 @@ export interface ToolStep {
   picturePath: string | null;
 }
 
-/** Any other event inside a turn, such as a risk decision or a model switch. */
+/** Any other event inside a turn, such as a model switch or a subagent starting. */
 export interface EventStep {
   type: 'event';
   event: AgentEvent;
@@ -55,7 +55,7 @@ export interface ChatTurn {
   requestId: string | null;
 }
 
-/** An event that belongs to no turn, such as a fill reported while the desk was idle. */
+/** An event that belongs to no turn, such as a scheduled job firing while the desk was idle. */
 export interface LooseEvent {
   type: 'loose';
   event: AgentEvent;
@@ -64,13 +64,7 @@ export interface LooseEvent {
 export type ChatItem = ChatTurn | LooseEvent;
 
 const TURN_LESS_KINDS_SHOWN = new Set([
-  'order',
-  'risk_decision',
-  'fill',
-  'price_alert',
   'message',
-  'desk_halt',
-  'kill_switch',
   'session_started',
   'cron_fired',
   'cron_result',
@@ -79,8 +73,6 @@ const TURN_LESS_KINDS_SHOWN = new Set([
 const STEP_KINDS_SHOWN = new Set([
   'backend_switch',
   'backend_unavailable',
-  'risk_decision',
-  'order',
   'subagent_started',
   'subagent_finished',
   'context_compressed',

@@ -60,7 +60,7 @@ function PlanSummary(properties: { request: UserRequest }) {
   let tone = 'muted';
   if (request.status === 'answered' && request.response?.decision === 'approve') {
     status = 'you approved it';
-    tone = 'profit';
+    tone = 'good-text';
   } else if (request.status === 'answered') {
     status = 'you asked for changes';
     tone = 'warning-text';
@@ -96,13 +96,13 @@ function PermissionSummary(properties: { request: UserRequest }) {
   let tone = 'muted';
   if (decision === 'allow_once') {
     status = 'you allowed it once';
-    tone = 'profit';
+    tone = 'good-text';
   } else if (decision === 'always_allow') {
     status = 'you allowed it from now on';
-    tone = 'profit';
+    tone = 'good-text';
   } else if (decision === 'deny') {
     status = request.response?.reason ? `you denied it: ${request.response.reason}` : 'you denied it';
-    tone = 'loss';
+    tone = 'bad-text';
   }
   return (
     <div className="request-summary">

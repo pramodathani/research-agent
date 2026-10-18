@@ -1,5 +1,4 @@
 .menu-button,
-.mode-words-short,
 .sheet-handle,
 .drawer-backdrop,
 .sheet-backdrop {
@@ -146,13 +145,8 @@
 
   .header .spacer,
   .connection-words,
-  .mode-words,
   .gateway-error {
     display: none;
-  }
-
-  .mode-words-short {
-    display: inline;
   }
 
   .connection {

@@ -228,5 +228,5 @@
 }
 
 .hljs-deletion {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }

@@ -22,7 +22,7 @@ export function EventRow(properties: EventRowProperties) {
   return (
     <div className={`event-row tone-${description.tone}${properties.showDesk ? ' with-desk' : ''}`}>
       <span className="event-time mono">{formatter.time(properties.event.created_at)}</span>
-      {properties.showDesk && <span className="desk-chip">{properties.event.desk ?? 'account'}</span>}
+      {properties.showDesk && <span className="desk-chip">{properties.event.desk ?? 'gateway'}</span>}
       <div className="event-body">
         <div className="event-title">{description.title}</div>
         {detail && !isLong && <div className="event-detail">{detail}</div>}

@@ -18,3 +18,5 @@ Claude Code's own font, Anthropic Sans, is not available, so the stack is the fa
 The swatch colours for the context card are the ones Claude Code draws: blue for messages, orange for system tools, green for memory files, grey for the rest, and a dark grey for the autocompact buffer and for deferred items.
 
 `--interface-zoom` is 1.1 because, on 2026-10-18, Chrome showed claude.ai at 110% zoom and the research-agent page at 100%. Both use 14 px body text, Claude Code's "Medium" transcript size, so the whole page is scaled by the same 10% in CSS to look the same size side by side. CSS `zoom` on the root element keeps `height: 100%` filling the window in Chrome; this was checked in the browser before it was adopted. Set it to 1 if the browser's own zoom is raised for this site instead.
+
+`--color-good`, `--color-bad` and `--color-good-tint` were called `--color-profit`, `--color-loss` and `--color-profit-tint` until 2026-10-18. They were renamed when trading was removed, because they now colour only success and failure, such as an approved plan or a failed upload.

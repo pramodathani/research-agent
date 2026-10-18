@@ -326,7 +326,7 @@
 }
 
 .permission-timer.urgent {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .permission-tool {

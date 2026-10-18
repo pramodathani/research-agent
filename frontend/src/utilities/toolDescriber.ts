@@ -41,21 +41,9 @@ const KINDS: Record<string, ToolKind> = {
     one: 'took a browser step',
     many: 'took {count} browser steps',
   },
-  quote: {
-    one: 'fetched a quote',
-    many: 'fetched {count} quotes',
-  },
-  market: {
-    one: 'read market data',
-    many: 'read market data {count} times',
-  },
-  account: {
-    one: 'checked the account',
-    many: 'checked the account {count} times',
-  },
-  order: {
-    one: 'sent an order action',
-    many: 'sent {count} order actions',
+  time: {
+    one: 'checked the time',
+    many: 'checked the time {count} times',
   },
   message: {
     one: 'sent a message',
@@ -66,8 +54,8 @@ const KINDS: Record<string, ToolKind> = {
     many: 'used {count} skills',
   },
   schedule: {
-    one: 'changed a schedule or alert',
-    many: 'changed {count} schedules or alerts',
+    one: 'changed a schedule',
+    many: 'changed {count} schedules',
   },
   subagent: {
     one: 'delegated a task',
@@ -132,10 +120,6 @@ const TOOLS: Record<string, ToolDescription> = {
     activity: 'Searching past sessions',
     kind: 'search',
   },
-  search_instruments: {
-    activity: 'Looking up instruments',
-    kind: 'search',
-  },
   tool_search: {
     activity: 'Looking for a tool',
     kind: 'search',
@@ -172,45 +156,9 @@ const TOOLS: Record<string, ToolDescription> = {
     activity: 'Checking browser tabs',
     kind: 'browser',
   },
-  get_quote: {
-    activity: 'Fetching a quote',
-    kind: 'quote',
-  },
-  get_candles: {
-    activity: 'Reading price candles',
-    kind: 'market',
-  },
   get_time: {
     activity: 'Checking the time',
-    kind: 'market',
-  },
-  get_portfolio: {
-    activity: 'Checking the portfolio',
-    kind: 'account',
-  },
-  get_orders: {
-    activity: 'Checking orders',
-    kind: 'account',
-  },
-  place_order: {
-    activity: 'Placing an order',
-    kind: 'order',
-  },
-  place_bracket_order: {
-    activity: 'Placing a bracket order',
-    kind: 'order',
-  },
-  modify_order: {
-    activity: 'Modifying an order',
-    kind: 'order',
-  },
-  cancel_order: {
-    activity: 'Cancelling an order',
-    kind: 'order',
-  },
-  flatten_desk: {
-    activity: "Closing the desk's positions",
-    kind: 'order',
+    kind: 'time',
   },
   send_message: {
     activity: 'Sending a message',
@@ -252,14 +200,6 @@ const TOOLS: Record<string, ToolDescription> = {
     activity: 'Setting a wake-up',
     kind: 'schedule',
   },
-  set_price_alert: {
-    activity: 'Setting a price alert',
-    kind: 'schedule',
-  },
-  cancel_price_alert: {
-    activity: 'Cancelling a price alert',
-    kind: 'schedule',
-  },
   delegate_task: {
     activity: 'Handing work to a subagent',
     kind: 'subagent',
@@ -272,7 +212,6 @@ const TOOLS: Record<string, ToolDescription> = {
 
 const DETAIL_KEYS = [
   'command',
-  'symbol',
   'query',
   'keywords',
   'path',
@@ -289,7 +228,7 @@ export class ToolDescriber {
   /**
    * What a running tool is doing.
    * @param step The tool call.
-   * @returns Such as "Fetching a quote".
+   * @returns Such as "Reading a web page".
    */
   activity(step: ToolStep): string {
     return TOOLS[this.baseName(step.name)]?.activity ?? `Using ${step.name}`;
@@ -298,7 +237,7 @@ export class ToolDescriber {
   /**
    * The most telling argument of a tool call, shortened.
    * @param step The tool call.
-   * @returns Such as "RELIANCE" or "ls -la", or an empty string when there is none.
+   * @returns Such as "notes.md" or "ls -la", or an empty string when there is none.
    */
   detail(step: ToolStep): string {
     let parsed: unknown;
@@ -324,7 +263,7 @@ export class ToolDescriber {
   /**
    * One line summing up several tool calls, as Claude Code does.
    * @param steps The tool calls, in order.
-   * @returns Such as "Fetched 2 quotes, ran a command (1 failed), used a tool".
+   * @returns Such as "Read 2 web pages, ran a command (1 failed), used a tool".
    */
   summary(steps: ToolStep[]): string {
     const order: string[] = [];
@@ -358,7 +297,7 @@ export class ToolDescriber {
   /**
    * A tool's own name without the prefix Claude Code adds to tools served over MCP.
    * @param name The name as the event gives it.
-   * @returns Such as "get_quote" for "mcp__research_agent__get_quote".
+   * @returns Such as "web_fetch" for "mcp__research_agent__web_fetch".
    */
   private baseName(name: string): string {
     const parts = name.split('__');

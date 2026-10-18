@@ -113,7 +113,7 @@ export function PermissionCard(properties: PermissionCardProperties) {
           <span className="option-key">1</span>
           <span className="option-text">
             <span className="option-label">Yes</span>
-            <span className="option-description">Run this call once, through the risk engine as usual.</span>
+            <span className="option-description">Run this call once.</span>
           </span>
         </li>
         <li className={rowClass(1)} onMouseEnter={() => setHighlighted(1)} onClick={() => !sending && !lapsed && void decide('always_allow')}>

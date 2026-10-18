@@ -1,7 +1,6 @@
 import { tokenStore } from '../auth/tokenStore';
 import { gatewayAddress } from './gatewayAddress';
 import type {
-  AccountDocument,
   AppEntry,
   Attachment,
   CheckpointEntry,
@@ -10,7 +9,6 @@ import type {
   CronJob,
   CronRun,
   DailySummary,
-  DeskOrder,
   DeskSummary,
   DesksDocument,
   DevicesDocument,
@@ -24,7 +22,6 @@ import type {
   PackageEntry,
   PermissionGrant,
   PhoneDevice,
-  PriceAlert,
   Proposal,
   QuestionAnswer,
   SearchHit,
@@ -32,7 +29,6 @@ import type {
   SkillEntry,
   SubagentEntry,
   TelegramStatus,
-  ToolActionResult,
   UsageDocument,
   UserRequest,
 } from './types';
@@ -71,7 +67,7 @@ export class ApiClient {
 
   /**
    * Every desk's state.
-   * @returns The desks and the trading mode.
+   * @returns The desks.
    */
   desks(): Promise<DesksDocument> {
     return this.request<DesksDocument>('GET', '/api/desks');
@@ -272,54 +268,6 @@ export class ApiClient {
   }
 
   /**
-   * Cancels a desk's orders and closes its positions.
-   * @param deskName The desk.
-   * @param reason Why, for the journal.
-   * @returns The flatten tool's report.
-   */
-  flatten(deskName: string, reason: string): Promise<ToolActionResult> {
-    return this.request('POST', `/api/desks/${deskName}/flatten`, {
-      reason,
-    });
-  }
-
-  /**
-   * The account's balances, positions, ownership and halts.
-   * @returns The account.
-   */
-  account(): Promise<AccountDocument> {
-    return this.request('GET', '/api/account');
-  }
-
-  /**
-   * Each desk's open orders in the desk order book.
-   * @returns The orders, keyed by desk.
-   */
-  deskOrders(): Promise<Record<string, DeskOrder[]>> {
-    return this.request('GET', '/api/desk-orders');
-  }
-
-  /**
-   * UBI's own order book.
-   * @returns UBI's document, as UBI serves it.
-   */
-  brokerOrders(): Promise<{ orders?: Record<string, unknown>[] }> {
-    return this.request('GET', '/api/orders?kind=orders');
-  }
-
-  /**
-   * Halts every desk until tomorrow and flattens the account.
-   * @param reason Why.
-   * @returns The kill switch's report.
-   */
-  kill(reason: string): Promise<Record<string, unknown>> {
-    return this.request('POST', '/api/account/kill', {
-      confirm: 'FLATTEN',
-      reason,
-    });
-  }
-
-  /**
    * One desk's journal for a day.
    * @param deskName The desk.
    * @param limit The most events.
@@ -489,25 +437,6 @@ export class ApiClient {
    */
   runJob(deskName: string, jobId: string): Promise<{ started: string }> {
     return this.request('POST', `/api/desks/${deskName}/jobs/${jobId}/run`);
-  }
-
-  /**
-   * One desk's price alerts.
-   * @param deskName The desk.
-   * @returns The alerts.
-   */
-  alerts(deskName: string): Promise<{ alerts: PriceAlert[] }> {
-    return this.request('GET', `/api/desks/${deskName}/alerts`);
-  }
-
-  /**
-   * Removes a price alert.
-   * @param deskName The desk.
-   * @param alertId The alert.
-   * @returns The removed alert's description.
-   */
-  deleteAlert(deskName: string, alertId: string): Promise<{ deleted: string }> {
-    return this.request('DELETE', `/api/desks/${deskName}/alerts/${alertId}`);
   }
 
   /**

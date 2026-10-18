@@ -1,6 +1,6 @@
 # FilesPage.tsx
 
-The user's files can only be changed by the user, so this page is where that happens without opening an editor on the machine. Saving TradingRules.md is checked by the risk engine's own reader first; in the browser check on 2026-10-17, text with no limits block was refused with the reader's reason and the file's checksum was unchanged.
+The user's files can only be changed by the user, so this page is where that happens without opening an editor on the machine. Since 2026-10-18 the page no longer shows a hint for TradingRules.md, because the risk engine that checked that file before saving was removed with the trading features.
 
 Switching files with unsaved changes asks inline instead of with a browser pop-up, because pop-ups block the page and automated checks.
 

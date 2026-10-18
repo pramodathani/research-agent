@@ -7,7 +7,7 @@ interface DeskCardProperties {
 }
 
 /**
- * The desk's state, its trading mode and its session.
+ * The desk's state and its session.
  * @param properties The desk, or null while it loads.
  * @returns The card.
  */
@@ -24,9 +24,8 @@ export function DeskCard(properties: DeskCardProperties) {
   if (desk.paused) {
     state = `${state}, paused`;
   }
-  const live = desk.mode === 'live';
   return (
-    <SideCard cardId="desk" title="Desk" aside={<span className={live ? 'mode-badge live' : 'mode-badge'}>{live ? 'LIVE' : 'DRY RUN'}</span>}>
+    <SideCard cardId="desk" title="Desk">
       <SideRow label="Name" value={desk.name} />
       <SideRow label="State" value={state} valueClassName={desk.state === 'idle' ? undefined : 'working'} />
       <SideRow label="Waiting triggers" value={desk.queued} />

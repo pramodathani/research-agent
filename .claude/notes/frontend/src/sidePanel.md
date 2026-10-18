@@ -6,4 +6,6 @@ The chat transcript scrolls in one box that runs the full width of the content a
 
 The panel opens by default on screens at least 1100 px wide; after that the header button's choice, and each card's folded state, are remembered in localStorage by `sidePanelStore`.
 
-Each card is its own component in its own file. The panel polls the context route every 20 s and the account every 15 s, and asks again at once when the desk's events show a finished turn, a compaction, an order or a fill. Orders placed, cancelled and trades are counted from today's journal events for the desk (`order` events with action `placed` or `cancelled`, `fill` events with a filled quantity); open orders come from the desk order book and stocks held from the risk ledger's owners.
+Each card is its own component in its own file: the desk, its model, its context window, its tools and the files it sent. The panel polls the context route every 20 s, and asks again at once when the desk's events show a finished turn, a compaction, a new session or a model switch.
+
+The funds, profit and orders cards were removed on 2026-10-18 when the harness stopped trading, together with the account and order book polling they needed.

@@ -10,13 +10,13 @@ React 19, TypeScript and Vite 8, laid out like sridhara's frontend, with the sam
 
 ## How it is organised
 
-Logic lives in classes, one instance each: `ApiClient` (every API call), `TokenStore` (the access token), `EventSocket` (the one live connection), `EventDescriber` (an event in words), `ChatTurnBuilder` (events grouped into chat turns), `EventMerger` (journal and live events without duplicates), `Formatter` (money and India times), `ThemeController` and `SelectedDeskStore`. React components are function components that read these through small hooks.
+Logic lives in classes, one instance each: `ApiClient` (every API call), `TokenStore` (the access token), `EventSocket` (the one live connection), `EventDescriber` (an event in words), `ChatTurnBuilder` (events grouped into chat turns), `EventMerger` (journal and live events without duplicates), `Formatter` (sizes, token counts and India times), `ThemeController` and `SelectedDeskStore`. React components are function components that read these through small hooks.
 
 ## Pages
 
 | Section | Pages |
 |---|---|
-| Trade | Desks (the home page), Chat, Activity, Trading |
+| Work | Desks (the home page), Chat, Activity |
 | Memory | Sessions, Files, Checkpoints |
 | Automation | Schedule, Skills, Extensions |
 | System | Models, Settings |
@@ -25,6 +25,6 @@ Desk-specific pages follow the desk chosen in the header. The plan's Terminal an
 
 ## Things that are easy to get wrong
 
-- Times are always shown in India time, whatever the browser's time zone, because the market's hours are India hours.
+- Times are always shown in India time, whatever the browser's time zone, because the user works on India time.
 - The desk switcher in the header chooses the desk for desk-specific pages. It is remembered in the browser.
 - Browser checks during development use a throwaway token passed in `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` when starting the gateway (environment variables take precedence over .env), so the real token is never typed into a page by an automated check.

@@ -162,8 +162,7 @@
   line-height: 19px;
 }
 
-.context-bar,
-.meter {
+.context-bar {
   display: flex;
   gap: 1px;
   height: 4px;
@@ -176,12 +175,6 @@
   display: block;
   height: 100%;
   min-width: 2px;
-}
-
-.meter span {
-  display: block;
-  height: 100%;
-  background: var(--color-swatch-blue);
 }
 
 .context-rows {

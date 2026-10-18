@@ -197,21 +197,6 @@
   visibility: hidden;
 }
 
-.mode-badge {
-  font-size: var(--font-size-tiny);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--color-blue-tint);
-  color: var(--color-blue);
-}
-
-.mode-badge.live {
-  background: var(--color-danger-tint);
-  color: var(--color-loss);
-}
-
 .connection {
   display: flex;
   align-items: center;
@@ -224,11 +209,11 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-loss);
+  background: var(--color-bad);
 }
 
 .connection-dot.open {
-  background: var(--color-profit);
+  background: var(--color-good);
 }
 
 .connection-dot.connecting {

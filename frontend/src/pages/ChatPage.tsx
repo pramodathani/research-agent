@@ -219,7 +219,6 @@ export function ChatPage() {
   }
 
   const busy = desk !== null && desk.state !== 'idle';
-  const modeWords = desk !== null && desk.mode === 'live' ? 'Live orders' : 'Dry run';
   const readyFiles = pending.filter((item) => item.status === 'ready');
   const uploading = pending.some((item) => item.status === 'uploading');
   const canSend = !sending && !uploading && (draft.trim().length > 0 || readyFiles.length > 0);
@@ -471,7 +470,7 @@ export function ChatPage() {
           </div>
         </form>
         <div className={phone && !listening ? 'composer-footer hidden' : 'composer-footer'}>
-          <span className={listening ? 'composer-hint listening' : 'composer-hint'}>{listening ? 'Listening… press the microphone again to stop' : modeWords}</span>
+          {listening && <span className="composer-hint listening">Listening… press the microphone again to stop</span>}
           <span className="spacer" />
           {!phone && desk !== null && <ModelMenu desk={desk} onChanged={desks.refresh} />}
         </div>

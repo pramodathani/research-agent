@@ -23,3 +23,5 @@ In the history, the user's bubble shows its attachments through `AttachmentList`
 ## Pictures from the desk
 
 A tool card's picture is drawn below the folded card, not inside it, because a screenshot hidden behind a click is easy to miss. A `message` event, whether inside a turn or loose, is drawn by `DeskMessageView` as a desk bubble with its text and pictures; before part 2 a message inside a turn showed only the word "Message", hiding its text.
+
+The footer under the message box shows the voice input hint only while listening. Until 2026-10-18 it otherwise showed "Dry run" or "Live orders" for the desk's trading mode, which went with the trading features.

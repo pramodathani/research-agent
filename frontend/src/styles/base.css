@@ -98,12 +98,12 @@ button.primary:hover:not(:disabled) {
 }
 
 button.danger {
-  border-color: var(--color-loss);
-  color: var(--color-loss);
+  border-color: var(--color-bad);
+  color: var(--color-bad);
 }
 
 button.danger.solid {
-  background: var(--color-loss);
+  background: var(--color-bad);
   color: var(--color-text-on-accent);
 }
 
@@ -164,20 +164,16 @@ th.number {
   font-size: var(--font-size-small);
 }
 
-.profit {
-  color: var(--color-profit);
+.good-text {
+  color: var(--color-good);
 }
 
-.loss {
-  color: var(--color-loss);
-}
-
-.flat {
-  color: var(--color-text-muted);
+.bad-text {
+  color: var(--color-bad);
 }
 
 .error-text {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .centered-message {

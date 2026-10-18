@@ -36,8 +36,8 @@ export class PushRegistration {
       }
       await PushNotifications.createChannel({
         id: ANDROID_CHANNEL,
-        name: 'Trading',
-        description: 'Fills, halts, alerts and requests from the desks',
+        name: 'Desks',
+        description: 'Messages and requests from the desks',
         importance: 4,
         visibility: 1,
         vibration: true,

@@ -183,7 +183,6 @@ export function FilesPage() {
                   </span>
                 </div>
               )}
-              {open.name === 'TradingRules.md' && <p className="muted small">Before saving, the risk engine reads the limits from the new text. If it cannot, nothing is saved and you are told why.</p>}
               {loading ? <p className="muted">Loading…</p> : <textarea className="file-editor" spellCheck={false} value={draft} onChange={(change) => setDraft(change.target.value)} />}
               {message !== null && <p className="small">{message}</p>}
             </>

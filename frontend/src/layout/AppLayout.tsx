@@ -108,8 +108,6 @@ export function AppLayout() {
     ],
   );
 
-  const mode = desks.data?.mode ?? '';
-
   return (
     <DesksContext.Provider value={contextValue}>
       <div className={drawerOpen ? 'app drawer-open' : 'app'}>
@@ -119,7 +117,7 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" />
             research-agent
           </div>
-          <div className="nav-section">Trade</div>
+          <div className="nav-section">Work</div>
           <NavLink className="nav-link" to="/desks">
             Desks
           </NavLink>
@@ -128,9 +126,6 @@ export function AppLayout() {
           </NavLink>
           <NavLink className="nav-link" to="/activity">
             Activity
-          </NavLink>
-          <NavLink className="nav-link" to="/trading">
-            Trading
           </NavLink>
           <div className="nav-section">Memory</div>
           <NavLink className="nav-link" to="/sessions">
@@ -191,12 +186,6 @@ export function AppLayout() {
             <span className="muted small">Desk</span>
             <DeskMenu desks={desks.data?.desks ?? []} selectedDesk={selectedDesk} />
           </div>
-          {mode && (
-            <span className={mode === 'live' ? 'mode-badge live' : 'mode-badge'}>
-              <span className="mode-words">{mode === 'live' ? 'LIVE ORDERS' : 'DRY RUN'}</span>
-              <span className="mode-words-short">{mode === 'live' ? 'LIVE' : 'DRY'}</span>
-            </span>
-          )}
           <span className="spacer" />
           {desks.error !== null && <span className="error-text small gateway-error">Gateway: {desks.error}</span>}
           <span className="connection">

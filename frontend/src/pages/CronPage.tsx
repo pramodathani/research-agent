@@ -12,13 +12,12 @@ const REFRESH_MILLISECONDS = 15000;
 type JobKind = 'agent' | 'command';
 
 /**
- * The chosen desk's schedule: its jobs with their next runs, a form for new jobs, the latest runs, and its price alerts.
+ * The chosen desk's schedule: its jobs with their next runs, a form for new jobs, and the latest runs.
  * @returns The page.
  */
 export function CronPage() {
   const deskName = useSelectedDesk();
   const jobs = usePolled(() => apiClient.jobs(deskName), REFRESH_MILLISECONDS, deskName);
-  const alerts = usePolled(() => apiClient.alerts(deskName), REFRESH_MILLISECONDS, deskName);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,7 +32,6 @@ export function CronPage() {
       await action();
       setNotice(success);
       jobs.refresh();
-      alerts.refresh();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
     }
@@ -43,7 +41,7 @@ export function CronPage() {
     <div className="page">
       <div className="page-header">
         <h1>Schedule of {deskName}</h1>
-        <p className="muted">Jobs wake the desk with instructions or run a command without a model. Times are India time; trading-day jobs skip weekends and exchange holidays.</p>
+        <p className="muted">Jobs wake the desk with instructions or run a command without a model. Times are India time.</p>
       </div>
       {notice !== null && (
         <div className="notice" role="status">
@@ -108,26 +106,6 @@ export function CronPage() {
           )}
         </Loadable>
       </section>
-      <section className="panel">
-        <h2>Price alerts</h2>
-        <p className="muted small">The desk sets these with set_price_alert. Each fires once, wakes the desk, and is removed.</p>
-        <Loadable data={alerts.data} error={alerts.error}>
-          {(document) => (
-            <>
-              {document.alerts.length === 0 && <p className="muted">No alerts.</p>}
-              {document.alerts.map((alert) => (
-                <div key={alert.alert_id} className="alert-line">
-                  <span>{alert.description}</span>
-                  <span className="muted small">{formatter.dayTime(alert.created_at)}</span>
-                  <button type="button" onClick={() => act(() => apiClient.deleteAlert(deskName, alert.alert_id), `Removed the alert on ${alert.symbol}.`)}>
-                    Remove
-                  </button>
-                </div>
-              ))}
-            </>
-          )}
-        </Loadable>
-      </section>
     </div>
   );
 }
@@ -160,10 +138,6 @@ function JobRow(properties: JobRowProperties) {
       </td>
       <td className="small">
         <span className="mono">{job.schedule ?? job.run_at ?? ''}</span>
-        <div className="muted">
-          {job.trading_days_only ? 'trading days' : 'every day'}
-          {job.market_hours_only ? ', market hours' : ''}
-        </div>
       </td>
       <td className="small mono">
         {job.next_runs.length === 0 && <span className="muted">none</span>}
@@ -204,8 +178,6 @@ function NewJobForm(properties: NewJobFormProperties) {
   const [schedule, setSchedule] = useState('');
   const [kind, setKind] = useState<JobKind>('agent');
   const [text, setText] = useState('');
-  const [tradingDaysOnly, setTradingDaysOnly] = useState(true);
-  const [marketHoursOnly, setMarketHoursOnly] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ready = name.trim() && schedule.trim() && text.trim();
 
@@ -226,8 +198,6 @@ function NewJobForm(properties: NewJobFormProperties) {
         run_at: null,
         instructions: kind === 'agent' ? text.trim() : null,
         command: kind === 'command' ? text.trim() : null,
-        trading_days_only: tradingDaysOnly,
-        market_hours_only: marketHoursOnly,
       });
       properties.onCreated(name.trim());
       setName('');
@@ -244,7 +214,7 @@ function NewJobForm(properties: NewJobFormProperties) {
       <div className="form-grid">
         <label className="field">
           <span>Name</span>
-          <input value={name} onChange={(change) => setName(change.target.value)} placeholder="Morning gap scan" />
+          <input value={name} onChange={(change) => setName(change.target.value)} placeholder="Morning reading" />
         </label>
         <label className="field">
           <span>Schedule: minute, hour, day of month, month, weekday</span>
@@ -263,14 +233,6 @@ function NewJobForm(properties: NewJobFormProperties) {
         <textarea rows={3} className={kind === 'command' ? 'mono' : ''} value={text} onChange={(change) => setText(change.target.value)} />
       </label>
       <div className="filters">
-        <label className="checkbox">
-          <input type="checkbox" checked={tradingDaysOnly} onChange={(change) => setTradingDaysOnly(change.target.checked)} />
-          Trading days only
-        </label>
-        <label className="checkbox">
-          <input type="checkbox" checked={marketHoursOnly} onChange={(change) => setMarketHoursOnly(change.target.checked)} />
-          Only while NSE equities trade
-        </label>
         <span className="spacer" />
         <button className="primary" type="submit" disabled={!ready}>
           Create

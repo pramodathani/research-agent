@@ -48,17 +48,6 @@
   flex-wrap: wrap;
 }
 
-.desk-pnl {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.desk-pnl strong {
-  font-size: 18px;
-  font-weight: 500;
-}
-
 .desk-models {
   display: flex;
   flex-direction: column;
@@ -171,7 +160,7 @@
 }
 
 .mic-button.listening {
-  color: var(--color-loss);
+  color: var(--color-bad);
   background: var(--color-danger-tint);
   animation: mic-pulse 1.4s ease-in-out infinite;
 }
@@ -202,7 +191,7 @@
 }
 
 .composer-hint.listening {
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .model-menu {
@@ -392,7 +381,7 @@
 .bubble.failed {
   align-self: flex-start;
   background: var(--color-danger-tint);
-  color: var(--color-loss);
+  color: var(--color-bad);
 }
 
 .steps {
@@ -484,19 +473,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 16px;
-}
-
-.kill-panel {
-  border-color: var(--color-loss);
-  background: var(--color-danger-tint);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.kill-panel p {
-  margin: 0;
 }
 
 .bubble.streaming .bubble-meta {
@@ -602,13 +578,13 @@
 }
 
 .run-line,
-.alert-line,
+.pairing-line,
 .server-line {
   padding: 6px 0;
   border-bottom: 1px solid var(--color-border);
 }
 
-.alert-line {
+.pairing-line {
   display: flex;
   gap: 12px;
   align-items: center;
@@ -650,12 +626,12 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--color-loss);
+  background: var(--color-bad);
   flex: none;
 }
 
 .health-dot.up {
-  background: var(--color-profit);
+  background: var(--color-good);
 }
 
 .app-page {
@@ -699,7 +675,7 @@
 }
 
 .pending-file.failed {
-  border-color: var(--color-loss);
+  border-color: var(--color-bad);
 }
 
 .pending-file img {

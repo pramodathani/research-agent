@@ -1,5 +1,4 @@
 import type { AgentEvent } from '../api/types';
-import { formatter } from './formatter';
 
 export type EventTone = 'normal' | 'quiet' | 'good' | 'warning' | 'bad';
 
@@ -14,7 +13,6 @@ const SOURCE_WORDS: Record<string, string> = {
   user_message: 'Message from you',
   cron: 'Woken by a scheduled job',
   heartbeat: 'Heartbeat',
-  market_watcher: 'Woken by the market watcher',
   webhook: 'Woken by a webhook',
   rollover: 'Daily rollover',
   compression: 'Context compression',
@@ -27,7 +25,6 @@ const QUIET_KINDS = new Set([
   'model_usage',
   'rate_limit',
   'desk_started',
-  'account_status',
 ]);
 
 /** Turns gateway events into short sentences for the Activity feed and the chat. */
@@ -77,35 +74,6 @@ export class EventDescriber {
           return this.make(`Model chosen: ${this.text(payload.to)}`, '', 'quiet');
         }
         return this.make(`Model switched: ${this.text(payload.from)} → ${this.text(payload.to)}`, '', 'warning');
-      case 'risk_decision':
-        return this.describeRiskDecision(payload);
-      case 'kill_switch':
-        if (payload.stage === 'fired') {
-          return this.make('Kill switch fired', this.text(payload.reason), 'bad');
-        }
-        return this.make('Kill switch: flatten finished', this.json(payload.outcome), 'bad');
-      case 'order':
-        return this.describeOrder(payload);
-      case 'fill':
-        return this.make(
-          `Order ${this.text(payload.status).toLowerCase()}: ${this.number(payload.filled_quantity)} at ${formatter.priceText(payload.average_price as number | null)}`,
-          this.text(payload.message),
-          payload.status === 'REJECTED' ? 'warning' : 'good',
-        );
-      case 'price_alert':
-        return this.make(
-          `${this.text(payload.symbol)} at ${formatter.priceText(payload.last_price as number)}, ${this.text(payload.condition)} ${formatter.priceText(payload.price as number)}`,
-          this.text(payload.note),
-          'warning',
-        );
-      case 'desk_halt':
-        return this.make('Desk halted at its loss limit', this.text(payload.reason), 'bad');
-      case 'account_status':
-        return this.make(
-          `Account ${formatter.money(payload.total_balance as number)}, today ${formatter.signedMoney(payload.day_pnl as number)}`,
-          '',
-          'quiet',
-        );
       case 'session_started':
         if (payload.reason === 'resumed') {
           return this.make(`Session ${this.text(payload.session_id)} resumed after a restart`, '', 'quiet');
@@ -175,41 +143,6 @@ export class EventDescriber {
   sourceWords(source: unknown): string {
     const key = this.text(source);
     return SOURCE_WORDS[key] ?? `Woken by ${key.replaceAll('_', ' ')}`;
-  }
-
-  /**
-   * Describes a risk engine decision.
-   * @param payload The event's payload.
-   * @returns The description.
-   */
-  private describeRiskDecision(payload: Record<string, unknown>): EventDescription {
-    const order = this.text(payload.order);
-    if (payload.approved === true) {
-      return this.make(`Risk engine approved: ${order}`, '', 'good');
-    }
-    const reasons = Array.isArray(payload.reasons) ? payload.reasons.join(' ') : '';
-    return this.make(`Risk engine refused: ${order}`, reasons, 'warning');
-  }
-
-  /**
-   * Describes an order action.
-   * @param payload The event's payload.
-   * @returns The description.
-   */
-  private describeOrder(payload: Record<string, unknown>): EventDescription {
-    const mode = payload.dry_run === true ? ' (dry run)' : '';
-    const title = `Order ${this.text(payload.action)}: ${this.text(payload.kind)}${mode}`;
-    const lines = [];
-    if (typeof payload.order === 'string') {
-      lines.push(payload.order);
-    }
-    if (Array.isArray(payload.steps)) {
-      lines.push(...payload.steps.map(String));
-    }
-    if (typeof payload.reason === 'string') {
-      lines.push(`Reason: ${payload.reason}`);
-    }
-    return this.make(title, lines.join('\n'), 'good');
   }
 
   /**

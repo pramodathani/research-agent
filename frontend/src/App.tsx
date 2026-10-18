@@ -18,7 +18,6 @@ import { ModelsPage } from './pages/ModelsPage';
 import { SessionsPage } from './pages/SessionsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SkillsPage } from './pages/SkillsPage';
-import { TradingPage } from './pages/TradingPage';
 import { platform } from './utilities/platform';
 
 /**
@@ -52,7 +51,6 @@ export function App() {
           <Route path="desks" element={<DesksPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="activity" element={<ActivityPage />} />
-          <Route path="trading" element={<TradingPage />} />
           <Route path="sessions" element={<SessionsPage />} />
           <Route path="files" element={<FilesPage />} />
           <Route path="checkpoints" element={<CheckpointsPage />} />
