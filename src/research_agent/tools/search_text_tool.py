@@ -54,7 +54,7 @@ class SearchTextTool(tool.Tool):
             policy (path_policy_module.PathPolicy): The analyst's file rules, which also name its project folder.
         """
         self._policy = policy
-        self._walker = file_walker.FileWalker()
+        self._walker = file_walker.FileWalker(policy)
 
     async def run(self, arguments: SearchTextArguments) -> tool.ToolResult:
         """Searches the files.

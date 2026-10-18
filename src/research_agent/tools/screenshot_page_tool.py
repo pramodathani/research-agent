@@ -2,7 +2,7 @@
 
 An analyst builds charts and a companion site for each study and must check how they look, as Claude Code did for the Jegadeesh and Titman site with headless Chrome screenshots. The browser tools cannot do this, because their address guard refuses local addresses so that web pages cannot reach the machine's services. This tool opens only local things: an HTML or SVG file the analyst may read, or a page on 127.0.0.1 or localhost, such as a preview server started with job_start. The page may still load scripts and fonts from the internet, as the companion sites do.
 
-Each call starts a fresh headless Chrome and closes it afterwards, so no state is shared with the analyst's own browser.
+Each call starts a fresh headless Chrome and closes it afterwards, so no state is shared with the analyst's own browser. A local file is not opened as a file:// address but served by local_file_server, which applies the analyst's read rules to every file the page asks for, because Chrome runs outside the sandbox and a page the analyst wrote could otherwise embed a hidden file.
 
 Typical usage example:
 
@@ -19,6 +19,7 @@ import playwright.async_api
 import pydantic
 
 from research_agent.attachments import image_preparer as image_preparer_module
+from research_agent.tools import local_file_server
 from research_agent.tools import path_policy as path_policy_module
 from research_agent.tools import tool
 
@@ -87,14 +88,20 @@ class ScreenshotPageTool(tool.Tool):
             tool.ToolResult: A line naming the picture, with the picture attached, or why it could not be taken.
         """
         try:
-            address = self._address(arguments.target)
+            local_file = self._local_file(arguments.target)
         except (ValueError, path_policy_module.PathRefusedError) as error:
             return tool.ToolResult.error(str(error))
         self._screenshots_directory.mkdir(parents=True, exist_ok=True)
         moment = datetime.datetime.now(_INDIA).strftime('%Y%m%d-%H%M%S-%f')
         picture = self._screenshots_directory / f'page-{moment}.png'
         try:
-            await self._capture(address, picture, arguments)
+            if local_file is None:
+                await self._capture(arguments.target, picture, arguments)
+            else:
+                with local_file_server.LocalFileServer(self._policy) as server:
+                    await self._capture(
+                        server.address_of(local_file), picture, arguments
+                    )
         except playwright.async_api.Error as error:
             return tool.ToolResult.error(
                 f'Chrome could not show {arguments.target}: {error.message}'
@@ -113,14 +120,14 @@ class ScreenshotPageTool(tool.Tool):
             picture_analyst_path=relative,
         )
 
-    def _address(self, target: str) -> str:
-        """Turns the target into an address Chrome may open.
+    def _local_file(self, target: str) -> Path | None:
+        """Checks the target: a local address, or a file the analyst may read.
 
         Args:
             target (str): A local file or a local address.
 
         Returns:
-            str: A file:// or local http(s):// address.
+            Path | None: The resolved file, or None when the target is a local address.
 
         Raises:
             ValueError: The address is not local, or the file does not exist.
@@ -132,11 +139,11 @@ class ScreenshotPageTool(tool.Tool):
                 raise ValueError(
                     f'{target} is not on this machine; screenshot_page opens only local files and 127.0.0.1 or localhost addresses.'
                 )
-            return target
+            return None
         path = self._policy.readable(target)
         if not path.is_file():
             raise ValueError(f'{target} is not a file.')
-        return path.as_uri()
+        return path
 
     async def _capture(
         self,

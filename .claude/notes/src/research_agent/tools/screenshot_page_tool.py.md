@@ -5,3 +5,5 @@ Added on 2026-10-18 for Phase 2. In the Jegadeesh and Titman study, Claude Code 
 This tool is the narrow exception. It opens only a file the analyst may read, or an address on 127.0.0.1 or localhost, so an analyst can photograph its own site served by a preview job. The page may still load scripts and fonts from the internet, because the companion sites load ECharts and fonts from CDNs. Each call starts a fresh headless Chrome and closes it, so nothing is shared with the analyst's own browser profile, and the picture is saved in `scratch/screenshots/` so the web page can show it in the tool's card. A width of about 400 shows the phone layout, which the user checks too.
 
 Verified by a test on 2026-10-18 that photographs a local page at a phone's width in real Chrome and refuses an internet address.
+
+Since 2026-10-18 a local file is served to Chrome by local_file_server.py rather than opened as a `file://` address, so a page the analyst wrote cannot embed a hidden file; see that file's note.

@@ -15,3 +15,5 @@ The command is written to `scratch/jobs/<id>/command.sh` and run as `bash comman
 A job is `running` while its unit is active; `finished` with its status once the unit is gone and `exit_status` exists; `lost` when the unit is gone without one (killed, or the machine restarted); `stopped` when the analyst or user stopped it, which counts as already reported. `RuntimeMaxSec` stops any job after a day, so a forgotten server or loop cannot run for ever.
 
 Verified on 2026-10-18 by tests against the real systemd: a job's exit status 3 and its output were recorded, and a job started by one runner was found running by a second runner, as after a gateway restart, and stopped by it.
+
+A job can write its own `exit_status` file, since it lives in scratch, which the job may write. That only lets a job misreport its own outcome to its own analyst; the record in `jobs.json` stays outside the sandbox. This was judged acceptable on 2026-10-18.

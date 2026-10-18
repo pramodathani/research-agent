@@ -2,11 +2,14 @@
 
 import asyncio
 import shutil
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 import pytest
 
 from research_agent.tools import find_files_tool
+from research_agent.tools import local_file_server
 from research_agent.tools import path_policy
 from research_agent.tools import screenshot_page_tool
 from research_agent.tools import search_text_tool
@@ -164,3 +167,71 @@ class TestPictures:
         assert shown.picture_analyst_path.startswith('scratch/screenshots/')
         assert refused.is_error
         assert 'not on this machine' in refused.text
+
+
+class TestSecretsStayHidden:
+    """The search tools and the page server keep to the read rules for every file, not only the folder asked for."""
+
+    def _project_with_secret(self, tmp_path: Path) -> tuple[_Project, Path]:
+        """Builds a project whose folder holds a hidden .env and a link to it.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+
+        Returns:
+            tuple[_Project, Path]: The project, with a policy that hides the .env, and the .env.
+        """
+        project = _Project(tmp_path)
+        secret = project.project / '.env'
+        secret.write_text('SECRET=hunter2\n', encoding='utf-8')
+        (project.project / 'link.txt').symlink_to(secret)
+        project.policy = path_policy.PathPolicy(
+            project.analyst,
+            [
+                secret,
+            ],
+            project.project,
+        )
+        return project, secret
+
+    def test_search_tools_skip_hidden_files_and_links_to_them(
+        self, tmp_path: Path
+    ) -> None:
+        """Neither the hidden .env nor a link to it is listed or searched.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        project, _ = self._project_with_secret(tmp_path)
+        search = search_text_tool.SearchTextTool(project.policy)
+        find = find_files_tool.FindFilesTool(project.policy)
+
+        searched = asyncio.run(
+            search.run(search_text_tool.SearchTextArguments(pattern='SECRET'))
+        )
+        listed = asyncio.run(
+            find.run(find_files_tool.FindFilesArguments(pattern='**/*'))
+        )
+
+        assert 'hunter2' not in searched.text
+        assert '.env' not in listed.text
+        assert 'link.txt' not in listed.text
+        assert 'src/study.py' in listed.text
+
+    def test_page_server_refuses_hidden_files(self, tmp_path: Path) -> None:
+        """The server that shows local pages to Chrome serves the page and refuses the hidden .env.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        project, secret = self._project_with_secret(tmp_path)
+
+        with local_file_server.LocalFileServer(project.policy) as server:
+            page = urllib.request.urlopen(
+                server.address_of(project.project / 'page.html')
+            )
+            with pytest.raises(urllib.error.HTTPError) as refused:
+                urllib.request.urlopen(server.address_of(secret))
+
+        assert b'Momentum' in page.read()
+        assert refused.value.code == 404
