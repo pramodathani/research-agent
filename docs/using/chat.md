@@ -4,7 +4,7 @@ A message to an analyst becomes a **turn**: the analyst reads it with its instru
 
 ## Slash commands
 
-A message that starts with a slash is a command. They work in Chat, on Telegram and with `bin/research-agent send`. Most are answered by code without asking a model; `/btw` and `/review` ask one, and say so. Several of them were borrowed from Claude Code, OpenClaw and Hermes Agent, which use the same names.
+A message that starts with a slash is a command. They work in Chat, on Telegram and with `bin/research-agent send`. Most are answered by code without asking a model; `/btw` asks one, and says so. Several of them were borrowed from Claude Code, OpenClaw and Hermes Agent, which use the same names.
 
 The last column says when a command is answered. **At once** means it is answered straight away, even while the analyst is in the middle of a turn. **Beside** means it runs next to the turn, without waiting for it or interrupting it, and only one such command runs on an analyst at a time. **Queued** means it waits until the running turn has finished, because it changes the analyst.
 
@@ -18,21 +18,20 @@ The last column says when a command is answered. **At once** means it is answere
 | `/subagents` | The analyst's subagents, and today's runs with their outcome | At once |
 | `/help` | The list | At once |
 | `/stop` | Stops the running turn | At once |
-| `/btw <question>` | A side question, such as `/btw why did you sell INFY?`, answered from the analyst's conversation; neither the question nor the answer is kept in it | Beside |
-| `/review [notes]` | The trade reviewer subagent judges today's orders and fills against your rules, with any notes you add | Beside |
+| `/btw <question>` | A side question, such as `/btw why did you skip the 1990s data?`, answered from the analyst's conversation; neither the question nor the answer is kept in it | Beside |
 | `/model` | Shows the model order; `/model deepseek` tries that model first from now on; `/model auto` goes back to the configured order. The model menu under the message box does the same | Queued |
 | `/think` | Shows how hard each model thinks; `/think off`, `low`, `medium`, `high`, `xhigh` or `max` sets it from the next turn; `/think default` goes back to the configuration | Queued |
 | `/new` | Forgets this conversation and starts a fresh one | Queued |
 | `/compact` | Saves what matters, then compresses the conversation into a summary | Queued |
 | `/rollover` | Summarises the day and starts a fresh session now | Queued |
-| `/pause`, `/resume` | Stops the analyst asking any model, and starts it again; commands still work while paused, except `/btw` and `/review`, which ask a model | Queued |
+| `/pause`, `/resume` | Stops the analyst asking any model, and starts it again; commands still work while paused, except `/btw`, which asks a model | Queued |
 | `/<skill-name> ...` | Asks the analyst to follow one of its skills | Queued |
 
 `/model` and `/think` last until the gateway restarts; lasting settings belong in `research_agent.toml`. For Claude, a new `/think` level restarts Claude Code at the next turn and resumes the same session, so the conversation is kept. Qwen and Gemma think or not, so every level except `off` turns thinking on. DeepSeek and OpenAI decide for themselves.
 
 `/btw` asks the model that answered last. For Claude it runs in a throwaway copy of the session, in which every tool call is refused, and the copy is deleted afterwards.
 
-On Telegram, a few commands are answered by the channel itself and cover every analyst: `/status`, `/positions`, `/pnl`, `/analyst`, `/pause all`, `/resume all`, `/approve`, `/deny` and `/kill CONFIRM <reason>`. The [Telegram guide](../telegram_setup.md#6-try-it) lists them. Typing `/` on the phone shows a menu of all the commands.
+On Telegram, a few commands are answered by the channel itself and cover every analyst: `/status`, `/analyst`, `/pause all`, `/resume all`, `/approve` and `/deny`. The [Telegram guide](../telegram_setup.md#6-try-it) lists them. Typing `/` on the phone shows a menu of all the commands.
 
 ## Steering a turn
 
@@ -47,6 +46,6 @@ For Qwen and Gemma, the agent loop adds the message to the conversation before i
 
 ## Stopping a turn
 
-`/stop`, or the Stop button in Chat, cancels the running turn at once. Tools that already ran are not undone: an order already placed stays placed. The turn answers "Stopped by the user", and the analyst is ready for the next message.
+`/stop`, or the Stop button in Chat, cancels the running turn at once. Tools that already ran are not undone: a file already written stays written, and a download already finished stays on disk. The turn answers "Stopped by the user", and the analyst is ready for the next message.
 
 On 17 October 2026, Qwen was asked to call `get_time` four times, and while it worked it was told to end its answer with the word BANANA; it did. A 700-word essay was then stopped mid-sentence, and the next message was answered normally.

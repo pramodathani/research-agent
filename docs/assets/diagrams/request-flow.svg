@@ -54,7 +54,7 @@
   <text class="mono" x="865" y="190" text-anchor="middle">research_agent.toml</text>
   <text class="small" x="865" y="206" text-anchor="middle">checked at start, typos rejected</text>
   <text class="mono" x="865" y="236" text-anchor="middle">research-agent doctor</text>
-  <text class="small" x="865" y="252" text-anchor="middle">8 checks of this machine</text>
+  <text class="small" x="865" y="252" text-anchor="middle">checks of this machine</text>
   <circle cx="268" cy="598" r="6" class="dot"/>
   <text x="282" y="602">your message going in</text>
   <circle cx="468" cy="598" r="6" class="dot alt"/>

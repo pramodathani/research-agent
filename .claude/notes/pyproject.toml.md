@@ -13,3 +13,7 @@ The build uses hatchling, as `tradingmachine` and `tradingmachine_mcp` do, with 
 - `pypdf==6.21.1`, `python-docx==1.2.0` and `openpyxl==3.1.5` read PDF, Word and Excel documents. All three are pure Python.
 - `pillow==12.3.0` checks and resizes pictures. It was already installed as a dependency of another package; it is pinned now that research-agent imports it itself.
 - `python-multipart==0.0.32` is what FastAPI needs to read uploaded files; it was also already installed.
+
+## The description, since 2026-10-18
+
+The `description` was rewritten from trading-agent's to say what research-agent is: an always-on harness of AI research analysts that study published quantitative-finance research and recreate it for Indian markets with tested code. The same sentence is the documentation site's `site_description` in mkdocs.yml.

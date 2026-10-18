@@ -21,15 +21,17 @@ Each secret can also be given as an environment variable of the same name, which
 
 ### The top level
 
+These settings stand at the top of the file, before any table.
+
 | Setting | Default | Meaning |
 |---|---|---|
-| `mode` | `"dry_run"` | `"dry_run"` sends every order to UBI as a dry run; `"live"` sends real orders |
 | `workspace_directory` | `"workspace"` | Your files and the analysts' memory, journals and sessions |
-| `tradingmachine_environment_file` | required | tradingmachine's `.env`, for UBI and MongoDB |
+| `tradingmachine_environment_file` | none | tradingmachine's `.env`; when it is given, the secrets in it are masked in the journal and the live stream like research-agent's own. This machine names `/home/pramod/Projects/tradingmachine/.env` |
 | `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every analyst can use |
-| `market_calendar_directory` | none | UBI's folder of yearly exchange calendars; without it only weekends are known |
 
 ### [gateway]
+
+These settings choose where the gateway listens and which pages may call it.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -40,16 +42,16 @@ Each secret can also be given as an environment variable of the same name, which
 
 ### [[analysts]]
 
-One table per analyst. The four analysts of this machine are in the [analysts section](../analysts/index.md).
+One table per analyst. This machine has one analyst, `general`, described in the [analysts section](../analysts/index.md).
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `name` | required | Used in folder names, order tags and the web page |
+| `name` | required | Used in folder names, the API and the web page; lower-case letters, digits and underscores |
 | `enabled` | `true` | Whether the analyst starts with the gateway |
 | `backend_order` | `[]` | The models the analyst may use, most preferred first; empty means commands only |
-| `heartbeat_minutes` | none | Minutes between heartbeats while NSE equities trade; each heartbeat is a model turn |
-| `rollover_time` | `"15:45"` | When, on trading days, the session is summarised and a new one starts |
-| `scheduled_checks` | `[]` | Times on trading days when the analyst is woken to do what its Persona.md says for that time |
+| `heartbeat_minutes` | none | Minutes between heartbeats, from 1 to 240; each heartbeat is a model turn, so it is off unless set |
+| `rollover_time` | `"23:30"` | The India time each day when the session is summarised and a new one starts |
+| `scheduled_checks` | `[]` | India times each day when the analyst is woken to do what its Persona.md says for that time |
 
 ### [backends.<name>]
 
@@ -73,6 +75,8 @@ One table per model an analyst can use. [Models](../agent/models.md) shows the f
 
 ### [agent]
 
+These settings limit each turn and choose when a conversation is compressed.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `maximum_rounds` | `20` | The most model calls in one turn |
@@ -83,14 +87,18 @@ One table per model an analyst can use. [Models](../agent/models.md) shows the f
 
 ### [sandbox]
 
+These settings shape the analysts' bash sandbox.
+
 | Setting | Default | Meaning |
 |---|---|---|
 | `command_timeout_seconds` | `120` | How long one bash command may run |
 | `maximum_output_characters` | `20000` | How much of a command's output the model sees |
-| `hidden_paths` | the credential folders, every `.env`, UBI's folder and Docker's socket | Replaced by empty ones inside the sandbox |
+| `hidden_paths` | the credential folders, every `.env` under `~/Projects`, UBI's folder and Docker's socket | Replaced by empty ones inside the sandbox |
 | `passed_environment` | `[]` | Environment variables passed into the sandbox, which otherwise starts empty |
 
-### [web], [browser], [risk], [skills]
+### [web], [browser], [skills]
+
+These settings tune web search, the browser and the skill curator.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -102,17 +110,17 @@ One table per model an analyst can use. [Models](../agent/models.md) shows the f
 | `browser.navigation_timeout_seconds` | `30` | How long opening a page may take |
 | `browser.maximum_elements` | `150` | The most clickable elements in one snapshot |
 | `browser.maximum_text_characters` | `8000` | How much visible text one snapshot returns |
-| `risk.ownership_grace_minutes` | `30` | How long an analyst keeps its claim on a stock it ordered but does not yet hold |
-| `risk.margin_rates.*` | 0.2 intraday, 0.15 index derivatives, 0.4 stock derivatives, 0.47 commodity, 0.1 currency | Used to estimate an order's margin |
 | `skills.archive_after_days` | `30` | Days an analyst's own skill may go unused before the curator archives it |
 
 ### [telegram]
 
+These settings control the Telegram channel, which is switched off on this machine.
+
 | Setting | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Whether the gateway talks to Telegram |
-| `default_analyst` | the first analyst | The analyst a paired chat talks to at first |
-| `notifications` | all ten kinds | What is pushed to your phone; see [Telegram](../telegram_setup.md#7-choose-what-is-pushed-to-you) |
+| `enabled` | `false` | Whether the gateway talks to Telegram; it also needs `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN`. `false` on this machine until research-agent has its own bot |
+| `default_analyst` | the first analyst | The analyst a paired chat talks to at first; `"general"` on this machine |
+| `notifications` | all six kinds | What is pushed to your phone; see [Telegram](../telegram_setup.md#7-choose-what-is-pushed-to-you) |
 | `poll_seconds` | `30` | How long one request to Telegram waits for a message |
 
 ### [push]
@@ -121,8 +129,8 @@ These settings are for notifications to the [Android app](../using/android-app.m
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `true` on this machine |
-| `notifications` | all ten kinds | What is pushed to every registered phone: Telegram's kinds without `daily_summaries`, plus `requests` |
+| `enabled` | `false` | Whether the gateway sends notifications through Firebase; it also needs `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE`. `false` on this machine until research-agent has its own Firebase app |
+| `notifications` | all six kinds | What is pushed to every registered phone: Telegram's kinds without `daily_summaries`, plus `requests` |
 
 ### [approvals]
 
@@ -130,7 +138,7 @@ These settings choose which of the analysts' actions wait for your permission, a
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `tools` | `[]` | The tools whose every call by an analyst or a subagent waits for your permission; `["flatten_analyst"]` on this machine |
+| `tools` | `[]` | The tools whose every call by an analyst or a subagent waits for your permission; empty on this machine |
 | `expiry_minutes` | `5` | How long a permission request stays open before it lapses and the action is not run, from 1 to 1440 |
 
-The trading limits are not here. They live in `workspace/shared/TradingRules.md`, described in [The risk engine](../analysts/risk-engine.md), so the analysts read them as part of their instructions.
+The house rules for research are not here. They live in `workspace/shared/ResearchRules.md`, described in [Your files](../analysts/your-files.md), so the analysts read them as part of their instructions.

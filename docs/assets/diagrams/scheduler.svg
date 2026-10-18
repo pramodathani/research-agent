@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="scheduler-title scheduler-description">
   <title id="scheduler-title">The cron scheduler</title>
-  <desc id="scheduler-description">Jobs and built-in jobs are timed against the market calendar and wake the analyst, run a command, or start a subagent.</desc>
+  <desc id="scheduler-description">Jobs and built-in jobs are timed on the India clock and wake the analyst, run a command, or start a subagent.</desc>
 
   <path class="wire" d="M230,105 L265,105 L265,200 L300,200"/>
   <path class="wire" d="M230,210 L300,210"/>
@@ -25,18 +25,18 @@
 
   <rect class="store" x="30" y="70" width="200" height="70" rx="8"/>
   <text class="title" x="130" y="97" text-anchor="middle">The analyst's jobs</text>
-  <text class="mono" x="130" y="119" text-anchor="middle">analysts/main/cron/jobs.json</text>
+  <text class="mono" x="130" y="119" text-anchor="middle">general/cron/jobs.json</text>
 
   <rect class="box" x="30" y="165" width="200" height="90" rx="8"/>
   <text class="title" x="130" y="191" text-anchor="middle">Built-in jobs</text>
-  <text class="small" x="130" y="212" text-anchor="middle">rollover at 15:45 on trading days;</text>
-  <text class="small" x="130" y="227" text-anchor="middle">heartbeat every N minutes in</text>
-  <text class="small" x="130" y="242" text-anchor="middle">market hours, when switched on</text>
+  <text class="small" x="130" y="212" text-anchor="middle">rollover at 23:30 every day;</text>
+  <text class="small" x="130" y="227" text-anchor="middle">heartbeat every N minutes and</text>
+  <text class="small" x="130" y="242" text-anchor="middle">checks at set times, when set</text>
 
   <rect class="store" x="30" y="280" width="200" height="80" rx="8"/>
-  <text class="title" x="130" y="306" text-anchor="middle">Market calendar</text>
-  <text class="small" x="130" y="326" text-anchor="middle">UBI's exchange files;</text>
-  <text class="small" x="130" y="341" text-anchor="middle">next holiday: 20 Oct, Dussehra</text>
+  <text class="title" x="130" y="306" text-anchor="middle">The India clock</text>
+  <text class="small" x="130" y="326" text-anchor="middle">five-field cron schedules</text>
+  <text class="small" x="130" y="341" text-anchor="middle">in Asia/Kolkata time</text>
 
   <rect class="accent-box" x="300" y="140" width="220" height="180" rx="8"/>
   <text class="title" x="410" y="166" text-anchor="middle">Cron scheduler</text>

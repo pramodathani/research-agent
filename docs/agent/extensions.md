@@ -11,7 +11,7 @@ The analysts can be given more than their own tools: tools from MCP servers, you
 <figcaption>An analyst turn finds a tool with tool_search, then calls it with call_mcp_tool; the client manager keeps one connection per server, here a stdio server and an HTTP one.</figcaption>
 </figure>
 
-`bin/research-agent mcp list` shows each server's state and tools.
+`bin/research-agent mcp list` shows each server's state and tools. `mcp_servers.json` is empty on this machine today.
 
 ## Untrusted text
 
@@ -22,15 +22,15 @@ Text from the web, the knowledge base, MCP servers and imported skills could con
 <figcaption>Text from the web, MCP servers and the knowledge base passes through the untrusted-text label before an analyst reads it. Hooks run as separate programs on events from the event bus, and a package brings skills, servers and hooks together.</figcaption>
 </figure>
 
-On 17 October 2026, Qwen ignored an order instruction planted in a web page and warned about it.
+On 17 October 2026, in trading-agent, from which research-agent was copied, Qwen ignored an instruction planted in a web page and warned about it.
 
 ## The knowledge base
 
-Documents you put in `workspace/shared/knowledge/`, such as strategy write-ups, broker rules or exchange circulars, are indexed with SQLite's full-text search, and the analysts search them with `search_knowledge`.
+Documents you put in `workspace/shared/knowledge/`, such as notes on earlier studies, data-vendor documentation or exchange circulars, are indexed with SQLite's full-text search, and the analysts search them with `search_knowledge`.
 
 ## Hooks
 
-An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `RESEARCH_AGENT_EVENT` and the analyst in `RESEARCH_AGENT_ANALYST`. The folder can be named after any event kind, such as `order`, `risk_decision`, `kill_switch`, `session_started`, `analyst_stopped` or `error`, or one of two narrower names: `order_placed` and `risk_rejected`. A failing hook is logged and cannot stop an analyst.
+An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `RESEARCH_AGENT_EVENT` and the analyst in `RESEARCH_AGENT_ANALYST`. The folder can be named after any event kind, such as `cron_result`, `session_started`, `subagent_finished`, `analyst_stopped` or `error`. A failing hook is logged and cannot stop an analyst.
 
 ## Packages
 
@@ -38,23 +38,23 @@ A **package** is one folder or git repository that holds any of `skills/`, `agen
 
 ## Apps
 
-An `app.toml` adds an existing web app to the web page's sidebar, without changing the app. It names the app's page and the systemd user unit that runs it.
+An `app.toml` adds an existing web app to the web page's sidebar, without changing the app. It names the app's page and the systemd user unit that runs it. No package with an app is installed on this machine today; the example below shows how a package could add JupyterLab for looking at a study's notebooks.
 
 ```toml
 [app]
-title = "Sridhara"
-description = "A Kite-style trading terminal on UBI: watchlists, charts, option chains and orders."
-url = "http://127.0.0.1:8095/"
-open_in = "frame"
+title = "JupyterLab"
+description = "Notebooks for exploring a study's data and results."
+url = "http://127.0.0.1:8888/"
+open_in = "tab"
 
 [service]
-unit = "sridhara.service"
-unit_file = "%h/Projects/sridhara/services/sridhara.service"
+unit = "jupyterlab.service"
+unit_file = "%h/Projects/research/services/jupyterlab.service"
 ```
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/apps.svg"
-<figcaption>The orange dots are the package being installed, the gateway checking that the app's page answers, and a restart sent to its systemd unit; the blue dots are the answers reaching the sidebar.</figcaption>
+<figcaption>The orange dots are the example package being installed, the gateway checking that the app's page answers, and a restart sent to its systemd unit; the blue dots are the answers reaching the sidebar.</figcaption>
 </figure>
 
-The gateway shows the app in a frame or a new tab, says whether its page answers, and can start, stop or restart its unit, but only units that installed packages name. `bin/research-agent apps enable <package>` links and starts a unit that is not set up yet. The `packages/sridhara` package in this repository is the working example.
+The gateway shows the app in a frame or a new tab, says whether its page answers, and can start, stop or restart its unit, but only units that installed packages name. `bin/research-agent apps enable <package>` links and starts a unit that is not set up yet.

@@ -8,7 +8,6 @@
 | `-p TEXT [--analyst NAME] [--output-format text\|json\|stream-json]` | Sends one message or slash command and prints the reply, like `claude -p`; text piped on standard input goes before it |
 | `serve` | Runs the gateway and its analysts; the service normally does this |
 | `doctor` | Checks everything the agent depends on |
-| `preflight` | The doctor plus the going-live checks, with a verdict |
 | `send [--analyst NAME] TEXT` | The same as `-p` with the text format; kept for scripts that use it |
 | `proposals list`, `accept ID`, `reject ID` | The analysts' proposed changes to your files |
 | `checkpoints list [--analyst NAME]`, `restore [--analyst NAME] ID` | Snapshots of an analyst's own files; the analyst is general unless named |
@@ -17,6 +16,6 @@
 | `packages install SOURCE`, `list`, `remove NAME` | Packages of skills, subagents, MCP servers, hooks and apps |
 | `apps list`, `enable NAME`, `disable NAME` | The packages' web apps and their systemd units |
 | `subagents list` | The subagent definitions |
-| `pairing list`, `approve CODE`, `revoke CHAT_ID` | Telegram chats allowed to command the analysts |
+| `pairing list`, `approve CODE`, `revoke CHAT_ID` | Telegram chats allowed to command the analysts, once Telegram is switched on |
 
 `bin/research-agent` changes to the project folder first, so it can be run from anywhere.

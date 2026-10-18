@@ -28,7 +28,7 @@
   <text class="small" x="470" y="292" text-anchor="middle">the analyst's scratch folder and /tmp</text>
   <rect class="box" x="340" y="320" width="260" height="56" rx="8"/>
   <text class="title" x="470" y="344" text-anchor="middle">Read-only</text>
-  <text class="small" x="470" y="362" text-anchor="middle">code, TradingRules.md, everything else</text>
+  <text class="small" x="470" y="362" text-anchor="middle">code, ResearchRules.md, everything else</text>
   <rect class="store" x="340" y="390" width="260" height="120" rx="8"/>
   <text class="title" x="470" y="414" text-anchor="middle">Hidden (appear empty)</text>
   <text class="small" x="470" y="436" text-anchor="middle">every .env and the UBI folder</text>
@@ -44,7 +44,7 @@
   <text class="title" x="840" y="245" text-anchor="middle">UBI, MongoDB, Redis</text>
   <text class="small" x="840" y="267" text-anchor="middle">reachable, but every one needs</text>
   <text class="small" x="840" y="283" text-anchor="middle">credentials the sandbox cannot see</text>
-  <text class="mono" x="840" y="303" text-anchor="middle">/api/orders/place → 401</text>
+  <text class="mono" x="840" y="303" text-anchor="middle">UBI without a login → 401</text>
   <rect class="box" x="720" y="405" width="240" height="100" rx="8"/>
   <text class="title" x="840" y="433" text-anchor="middle">web_search · web_fetch</text>
   <text class="small" x="840" y="455" text-anchor="middle">SearXNG in Docker on 127.0.0.1:5001</text>
@@ -57,5 +57,5 @@
   <text x="262" y="590" dominant-baseline="middle">a command and its internet traffic</text>
   <circle cx="548" cy="590" r="6" class="dot alt"/>
   <text x="562" y="590" dominant-baseline="middle">refusals and output coming back</text>
-  <text class="small" x="500" y="618" text-anchor="middle">The shell can do almost anything except read secrets, change your files or reach the broker, so it cannot get around the risk engine.</text>
+  <text class="small" x="500" y="618" text-anchor="middle">The shell can download papers and data and run any code, but it cannot read secrets, change your files or log in to UBI.</text>
 </svg>

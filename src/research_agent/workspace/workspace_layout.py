@@ -6,7 +6,7 @@ The workspace has a shared part that belongs to the user, and one folder per ana
     shared/   Agents.md  User.md  ResearchRules.md
     shared/skills/installed/   the user's imported skills
     shared/knowledge/   the user's documents, searched with search_knowledge
-    shared/agents/   the user's subagent definitions, starting with four starters
+    shared/agents/   the user's subagent definitions, starting with three starters
     shared/hooks/<event>/   the user's hook scripts
     shared/packages/<package>/   installed packages
     analysts/<analyst>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/

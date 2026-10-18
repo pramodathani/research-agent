@@ -36,9 +36,9 @@
   <text x="55" y="235">Request dock</text>
   <text class="small" x="55" y="252">questions, plans, permissions</text>
   <text x="55" y="320">Side panel</text>
-  <text class="small" x="55" y="337">analyst, model, context, funds</text>
+  <text class="small" x="55" y="337">analyst, model, context, tools</text>
   <text x="55" y="365">Pages</text>
-  <text class="small" x="120" y="365">/trading, /schedule …</text>
+  <text class="small" x="120" y="365">/analysts, /schedule …</text>
   <text class="small" x="155" y="435" text-anchor="middle">the token comes from .env</text>
 
   <rect class="box" x="400" y="105" width="180" height="200" rx="8"/>
@@ -55,7 +55,7 @@
 
   <rect class="box" x="700" y="100" width="270" height="130" rx="8"/>
   <text class="title" x="835" y="126" text-anchor="middle">The analysts</text>
-  <text class="small" x="835" y="148" text-anchor="middle">general, intraday, scalper, positional</text>
+  <text class="small" x="835" y="148" text-anchor="middle">general, and one per project later</text>
   <text class="small" x="835" y="166" text-anchor="middle">a busy analyst takes a message</text>
   <text class="small" x="835" y="181" text-anchor="middle">at its next tool call</text>
 

@@ -28,7 +28,7 @@
   <rect class="box" x="30" y="270" width="150" height="90" rx="8"/>
   <text class="title" x="105" y="305" text-anchor="middle">Next trigger</text>
   <text class="small" x="105" y="325" text-anchor="middle">a message, a job,</text>
-  <text class="small" x="105" y="340" text-anchor="middle">an alert or a fill</text>
+  <text class="small" x="105" y="340" text-anchor="middle">a webhook or a report</text>
 
   <rect class="accent-box" x="245" y="90" width="330" height="70" rx="6"/>
   <text class="title" x="262" y="114">1  Past 70% of the window?</text>
@@ -38,7 +38,7 @@
   <rect class="box" x="245" y="180" width="330" height="70" rx="6"/>
   <text class="title" x="262" y="204">2  Memory-flush turn</text>
   <text class="small" x="262" y="224">"save what you will need": add_note and</text>
-  <text class="small" x="262" y="239">Memory.md; no orders in this turn</text>
+  <text class="small" x="262" y="239">Memory.md; no new work in this turn</text>
 
   <rect class="box" x="245" y="270" width="330" height="70" rx="6"/>
   <text class="title" x="262" y="294">3  Summarise the conversation</text>
@@ -72,7 +72,7 @@
   <line class="marker" x1="676" y1="496" x2="676" y2="532" data-tone="accent"/>
   <line class="marker" x1="808" y1="496" x2="808" y2="532" data-tone="alt"/>
   <text class="small" x="62" y="546">instructions and tools: about 6,200</text>
-  <text class="small" x="230" y="562">+ one candles question: about 1,600</text>
+  <text class="small" x="230" y="562">+ one question: about 1,600</text>
   <text class="small" x="676" y="546" text-anchor="middle">70%: flush, then summarise</text>
   <text class="small" x="808" y="562" text-anchor="middle">85%: compress mid-turn</text>
 

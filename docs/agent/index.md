@@ -1,8 +1,8 @@
 # The agent
 
-This section explains how one analyst thinks. Everything here applies to each of the four analysts separately.
+This section explains how one analyst thinks. Everything here applies to each analyst separately; this machine has one, `general`.
 
-An analyst does nothing until something wakes it: your message, a scheduled check, a heartbeat, a price alert, a fill, a webhook, or the daily rollover. Each of these becomes a **trigger** in the analyst's queue, and the analyst takes them one at a time. One trigger is one **turn**.
+An analyst does nothing until something wakes it: your message, a scheduled job or check, a heartbeat, a webhook, a subagent's report, or the daily rollover. Each of these becomes a **trigger** in the analyst's queue, and the analyst takes them one at a time. One trigger is one **turn**.
 
 ## A turn
 
@@ -22,12 +22,14 @@ Claude works the same way, but the loop runs inside Claude Code, which research-
 
 ## The pages in this section
 
+The table below lists the pages of this section and what each covers.
+
 | Page | What it covers |
 |---|---|
 | [Models](models.md) | The backends, the model router and its fallback, and Claude through the Max subscription |
-| [Tools](tools.md) | All 49 tools, the bash sandbox, the browser and web search |
+| [Tools](tools.md) | All 37 tools, the bash sandbox, the browser, web search and the journal |
 | [Memory](memory.md) | Sessions, the daily rollover, notes, Memory.md, checkpoints and context compression |
 | [Skills](skills.md) | Procedures the analysts load when a task matches, and the ones they write themselves |
 | [Subagents](subagents.md) | Helpers an analyst hands tasks to, in parallel |
-| [Scheduling and watching](scheduling.md) | Cron jobs, heartbeats, scheduled checks, the market watcher, price alerts and webhooks |
+| [Scheduling and webhooks](scheduling.md) | Cron jobs, heartbeats, scheduled checks, the daily rollover and webhooks |
 | [Extensions](extensions.md) | MCP servers, untrusted text, the knowledge base, hooks, packages and apps |

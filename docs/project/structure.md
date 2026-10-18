@@ -1,5 +1,7 @@
 # Repository structure
 
+The tree below shows the top level of the repository and what each part holds.
+
 ```text
 research-agent/
 ├── bin/research-agent          the command; with no subcommand, the terminal program
@@ -7,8 +9,8 @@ research-agent/
 ├── frontend/                  the web page: React 19, TypeScript, Vite 8
 │   └── android/               the Android app around it (Capacitor 8)
 ├── workspace/                 your files and the analysts' memory, journals and sessions
-├── packages/                  package sources, such as packages/sridhara
 ├── deploy/                    the systemd unit, and SearXNG's settings
+├── docker-compose.yml         research-agent's own SearXNG, on port 5001
 ├── docs/                      this site's pages
 ├── scripts/                   the API reference generator for this site
 ├── tests/                     the pytest suite
@@ -20,30 +22,30 @@ research-agent/
 
 ## The source packages
 
+The table below lists the packages under `src/research_agent/` and what each holds.
+
 | Package | What it holds |
 |---|---|
 | `runtime` | The analyst runtime, the base turn runner, the event bus, triggers, slash commands and the steering inbox |
 | `agent` | The agent loop and its turn runner, the conversation, the prompt builder, context compression, the context-usage breakdown and the loop guard |
 | `backends` | The Ollama, OpenAI-compatible, DeepSeek and Claude Code backends, and the model router |
-| `tools` | The 49 tools, the tool-call executor, the bash sandbox, the browser session and the address guard |
+| `tools` | The 37 tools, the tool-call executor, the bash sandbox, the browser session and the address guard |
 | `requests` | The analysts' questions, plans and permission requests, the permission gate, the standing permissions and the expiry watcher |
 | `attachments` | The attachment store, the readers for PDF, Word, Excel and text, and the picture preparer |
-| `risk` | The trading limits, the risk engine, the risk ledger, the account snapshot and the kill switch |
-| `trading` | The broker reader and the analyst order book |
 | `memory` | Sessions, the session keeper, session search and checkpoints |
 | `skills` | The skill library, writer, usage tracker, curator and importer |
 | `subagents` | Subagent definitions, the runner and their toolbox |
 | `extensions` | MCP, packages, hooks, the injection scanner and apps |
 | `knowledge` | The full-text knowledge base |
-| `scheduling` | The market calendar, cron jobs and scheduler, built-in jobs, price alerts and the market watcher |
-| `journal` | The trade journal, the journal reader, the usage tracker and the secret redactor |
+| `scheduling` | Cron jobs and the scheduler, built-in jobs and command jobs |
+| `journal` | The journal (`trade_journal.py`, a name kept from trading-agent), the journal reader, the usage tracker and the secret redactor |
 | `channels` | Telegram: the API wrapper, pairing, commands, request buttons and notifications |
 | `devices` | The Android app's notifications: the registered phones, the Firebase sender and the push channel |
 | `gateway` | The FastAPI application, the access guard and the route groups |
 | `configuration` | `research_agent.toml` and `.env` |
-| `doctor` | The doctor's checks and the going-live checks |
+| `doctor` | The doctor and its checks |
 | `client` | The subcommands that are not `serve`, and the client behind `send` and `-p` |
 | `terminal` | The terminal program: the gateway client, the event stream, the chat transcript, the chat screen with its side panel and request dock, and one screen per page |
-| `workspace` | The workspace layout, its templates and proposals |
+| `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview and the three starter subagents) and proposals |
 
 `application.py` holds the `Application` class that `__main__.py` runs, and `analyst_builder.py` builds each analyst from its configuration. The [API reference](../reference/research_agent/index.md) has one page per module.

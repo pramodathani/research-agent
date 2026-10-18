@@ -9,11 +9,15 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8140/api/analysts
 
 ## Health
 
+This route answers without the token, so a monitor can check the gateway.
+
 | Method | Route | What it does | Token |
 |---|---|---|---|
 | <span class="method get">GET</span> | `/api/health` | Is the gateway running, and each analyst's state | no |
 
 ## Analysts
+
+These routes read and control one analyst, and send it messages and files.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -28,9 +32,10 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8140/api/analysts
 | <span class="method get">GET</span> | `/api/analysts/{analyst}/pictures/{path}` | A picture inside the analyst's folder, such as a screenshot in a tool card | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/pause` | Stop the analyst asking its models | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/resume` | Start it again | yes |
-| <span class="method post">POST</span> | `/api/analysts/{analyst}/flatten` | Cancel the analyst's orders and close its positions, with a reason | yes |
 
 ## Questions, plans and permissions
+
+These routes list the analysts' requests to you and answer them.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -44,16 +49,9 @@ curl -s -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8140/api/analysts
 
 Each answer is handed to the analyst as a new message; the analyst never waited for it. An answer is recorded as given "via web" unless the client sends the header `X-Research-Agent-Client: terminal`, which the terminal program does; any other value counts as web.
 
-## The account
-
-| Method | Route | What it does | Token |
-|---|---|---|---|
-| <span class="method get">GET</span> | `/api/account` | Balance, margin, day and week, each analyst's profit, positions, owners, halts | yes |
-| <span class="method get">GET</span> | `/api/orders` | UBI's order book: orders, trades or open parents | yes |
-| <span class="method get">GET</span> | `/api/analyst-orders` | Each analyst's open orders in the analyst order book | yes |
-| <span class="method post">POST</span> | `/api/account/kill` | Fire the kill switch; needs {"confirm": "FLATTEN", "reason": ...} | yes |
-
 ## Memory and the journal
+
+These routes read an analyst's sessions, summaries, notes and journal.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -67,16 +65,20 @@ Each answer is handed to the analyst as a new message; the analyst never waited 
 
 ## Your files and proposals
 
+These routes read and save your files, and decide the analysts' proposals.
+
 | Method | Route | What it does | Token |
 |---|---|---|---|
 | <span class="method get">GET</span> | `/api/files` | The files you may edit | yes |
 | <span class="method get">GET</span> | `/api/files/content` | One file's text | yes |
-| <span class="method put">PUT</span> | `/api/files/content` | Save one file; TradingRules.md is checked first | yes |
+| <span class="method put">PUT</span> | `/api/files/content` | Save one file; a Memory.md is checkpointed first | yes |
 | <span class="method get">GET</span> | `/api/proposals` | Every proposal, with its diff | yes |
 | <span class="method post">POST</span> | `/api/proposals/{proposal}/accept` | Apply a proposal | yes |
 | <span class="method post">POST</span> | `/api/proposals/{proposal}/reject` | Reject it | yes |
 
 ## Schedule
+
+These routes manage an analyst's scheduled jobs.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -84,10 +86,10 @@ Each answer is handed to the analyst as a new message; the analyst never waited 
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/jobs` | Create a job | yes |
 | <span class="method delete">DELETE</span> | `/api/analysts/{analyst}/jobs/{job}` | Delete one of your jobs | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/jobs/{job}/run` | Start a job now | yes |
-| <span class="method get">GET</span> | `/api/analysts/{analyst}/alerts` | The analyst's price alerts | yes |
-| <span class="method delete">DELETE</span> | `/api/analysts/{analyst}/alerts/{alert}` | Remove one | yes |
 
 ## Extensions and checkpoints
+
+These routes list skills, subagents, MCP servers and packages, and restore an analyst's checkpoints.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -100,12 +102,16 @@ Each answer is handed to the analyst as a new message; the analyst never waited 
 
 ## System
 
+These routes report usage and the configuration.
+
 | Method | Route | What it does | Token |
 |---|---|---|---|
 | <span class="method get">GET</span> | `/api/usage` | Today's tokens per analyst and model, and Claude's limits | yes |
 | <span class="method get">GET</span> | `/api/configuration` | The configuration, with secrets masked | yes |
 
 ## Channels and apps
+
+These routes manage Telegram pairings, the phones registered for notifications, and the packages' apps.
 
 | Method | Route | What it does | Token |
 |---|---|---|---|
@@ -121,16 +127,18 @@ Each answer is handed to the analyst as a new message; the analyst never waited 
 
 ## Webhooks
 
+This route takes the webhook token instead of the access token, as [Scheduling and webhooks](../agent/scheduling.md#webhooks) explains.
+
 | Method | Route | What it does | Token |
 |---|---|---|---|
-| <span class="method post">POST</span> | `/hooks/wake/{analyst}` | Wake an analyst from TradingView or a script | webhook token |
+| <span class="method post">POST</span> | `/hooks/wake/{analyst}` | Wake an analyst from a script or another service | webhook token |
 
 ## The event stream
 
-`/ws/events?token=<token>` is a WebSocket that sends every event as JSON as it happens: its `kind`, its `analyst`, its `payload` and its `created_at`. Add `&analyst=intraday` to receive one analyst's events and the events that belong to no analyst, such as the kill switch. A wrong token closes the connection with code 1008.
+`/ws/events?token=<token>` is a WebSocket that sends every event as JSON as it happens: its `kind`, its `analyst`, its `payload` and its `created_at`. Add `&analyst=general` to receive one analyst's events and the events that belong to no analyst. A wrong token closes the connection with code 1008.
 
 ```json
-{"kind": "tool_call", "analyst": "general", "payload": {"trigger_id": "c38a67fb...", "call_id": "f60067d3...", "name": "get_portfolio", "arguments": {"kind": "funds"}}, "created_at": "2026-10-16T19:35:41.662832+00:00"}
+{"kind": "tool_call", "analyst": "general", "payload": {"trigger_id": "c38a67fb...", "call_id": "f60067d3...", "name": "get_time", "arguments": {}}, "created_at": "2026-10-16T19:35:41.662832+00:00"}
 ```
 
 Every other address that is not under `/api`, `/ws` or `/hooks` is answered with the web page.

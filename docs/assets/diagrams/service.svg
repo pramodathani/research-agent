@@ -31,38 +31,37 @@
 
   <rect class="box" x="30" y="255" width="200" height="90" rx="8"/>
   <text class="title" x="130" y="282" text-anchor="middle">A crash</text>
-  <text class="small" x="130" y="326" text-anchor="middle">tested with kill -9 on 17 Oct</text>
+  <text class="small" x="130" y="326" text-anchor="middle">tested in trading-agent, 17 Oct</text>
 
   <rect class="accent-box" x="330" y="60" width="240" height="120" rx="8"/>
   <text class="title" x="450" y="86" text-anchor="middle">The gateway</text>
-  <text class="small" x="450" y="150" text-anchor="middle">four analysts, still in dry_run</text>
-  <text class="small" x="450" y="166" text-anchor="middle">PID 883818, then 891447</text>
+  <text class="small" x="450" y="150" text-anchor="middle">the general analyst</text>
+  <text class="small" x="450" y="166" text-anchor="middle">port 8140</text>
 
   <rect class="store" x="330" y="250" width="240" height="95" rx="8"/>
   <text class="title" x="450" y="276" text-anchor="middle">Each analyst's session</text>
-  <text class="small" x="450" y="316" text-anchor="middle">the scalper still knew "PAPAYA"</text>
-  <text class="small" x="450" y="332" text-anchor="middle">after the crash</text>
+  <text class="small" x="450" y="316" text-anchor="middle">a word given before the crash</text>
+  <text class="small" x="450" y="332" text-anchor="middle">was still remembered after it</text>
 
   <rect class="group" x="620" y="40" width="350" height="400" rx="10"/>
-  <text class="title" x="795" y="70" text-anchor="middle">bin/research-agent preflight</text>
-  <text class="small" x="795" y="88" text-anchor="middle">what stands between today and live orders</text>
+  <text class="title" x="795" y="70" text-anchor="middle">bin/research-agent doctor</text>
+  <text class="small" x="795" y="88" text-anchor="middle">what it checked on 18 October 2026</text>
 
-  <text class="done" x="645" y="128">DONE</text>
-  <text x="705" y="128">Every doctor check</text>
-  <text class="done" x="645" y="163">DONE</text>
-  <text x="705" y="163">Service enabled and running</text>
-  <text class="done" x="645" y="198">DONE</text>
-  <text x="705" y="198">Analyst limits: none, by your choice;</text>
-  <text class="small" x="705" y="213">the account stops at 15% a day, 35% a week</text>
-  <text class="todo" x="645" y="253">MONDAY</text>
-  <text x="705" y="253">A dry-run order through UBI</text>
-  <text class="todo" x="645" y="288">MONDAY</text>
-  <text x="705" y="288">Two analysts, one stock: refused</text>
-  <text class="later" x="645" y="323">LATER</text>
-  <text x="705" y="323">Telegram pairing (optional)</text>
-  <text class="todo" x="645" y="358">LAST</text>
-  <text x="705" y="358">mode = "live", then restart</text>
-  <text class="small" x="795" y="410" text-anchor="middle">the steps are in docs/going_live.md</text>
+  <text class="done" x="645" y="128">OK</text>
+  <text x="705" y="128">Python and the access token</text>
+  <text class="done" x="645" y="163">OK</text>
+  <text x="705" y="163">Claude, DeepSeek, Qwen and Gemma</text>
+  <text class="done" x="645" y="198">OK</text>
+  <text x="705" y="198">SearXNG on port 5001</text>
+  <text class="done" x="645" y="233">OK</text>
+  <text x="705" y="233">bwrap sandbox and Chrome</text>
+  <text class="done" x="645" y="268">OK</text>
+  <text x="705" y="268">Planted-instruction scan, MCP</text>
+  <text class="done" x="645" y="303">OK</text>
+  <text x="705" y="303">Service enabled and running</text>
+  <text class="later" x="645" y="338">OFF</text>
+  <text x="705" y="338">Telegram, until it has its own bot</text>
+  <text class="small" x="795" y="410" text-anchor="middle">0 failed, 1 warning: no phone paired</text>
 
   <circle cx="200" cy="475" r="6" class="dot"/>
   <text x="214" y="475" dominant-baseline="middle">start, crash, restart</text>

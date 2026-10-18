@@ -1,5 +1,5 @@
 site_name: research-agent
-site_description: An always-on, multi-analyst AI research agent on tradingmachine and UBI - four analysts with their own personas, models and memory, and one risk engine between them and the market.
+site_description: An always-on harness of AI research analysts that study published quantitative-finance research and recreate it for Indian markets with tested code.
 site_author: Pramod Athani
 copyright: Copyright &copy; Pramod Athani
 site_url: https://pramodathani.github.io/research-agent/
@@ -159,13 +159,10 @@ nav:
       - Pictures and documents: using/pictures-and-documents.md
       - Questions, plans and permissions: using/questions-and-permissions.md
       - Telegram: telegram_setup.md
-      - Going live: going_live.md
       - Commands: using/commands.md
-  - Analysts and risk:
+  - The analysts:
       - analysts/index.md
       - Your files: analysts/your-files.md
-      - The risk engine: analysts/risk-engine.md
-      - Orders: analysts/orders.md
   - The agent:
       - agent/index.md
       - Models: agent/models.md
@@ -173,7 +170,7 @@ nav:
       - Memory: agent/memory.md
       - Skills: agent/skills.md
       - Subagents: agent/subagents.md
-      - Scheduling and watching: agent/scheduling.md
+      - Scheduling and webhooks: agent/scheduling.md
       - Extensions: agent/extensions.md
   - Architecture:
       - architecture/index.md

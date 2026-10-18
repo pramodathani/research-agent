@@ -7,18 +7,64 @@ hide:
 
 <div class="hero" markdown>
 
-<p class="lead"><code>research-agent</code> is an always-on AI research agent that trades on its own, without asking anyone to approve its orders. It runs four <strong>analysts</strong> side by side: <em>general</em>, <em>intraday</em>, <em>scalper</em> and <em>positional</em>. Each analyst has its own persona, models, schedule and memory, and every order from every analyst passes through <strong>one risk engine</strong> that enforces the hard limits you write in <code>TradingRules.md</code>. It trades through <a href="https://pramodathani.github.io/tradingmachine/">tradingmachine</a> and the <a href="https://pramodathani.github.io/unified_broker_interface/">Unified Broker Interface</a> (UBI), and thinks with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on this machine.</p>
+<p class="lead"><code>research-agent</code> is an always-on harness of AI <strong>research analysts</strong>. Each analyst studies a piece of published quantitative-finance research, such as a paper from JSTOR, SSRN or arXiv, works out what has to change for Indian markets, and recreates the study with tested Python code. It is meant to replace running Claude Code by hand for this kind of work, as was done for the Jegadeesh and Titman (1993) momentum study in <code>~/Projects/research</code>. The analysts think with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on this machine, and they read Indian market data through <a href="https://pramodathani.github.io/tradingmachine/">tradingmachine</a> and the <a href="https://pramodathani.github.io/unified_broker_interface/">Unified Broker Interface</a> (UBI). research-agent does not trade.</p>
 
 </div>
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/analysts.svg"
-<figcaption>Orange dots are orders from the four analysts; every one reaches the same risk engine, and only approved ones reach UBI. The blue dot is a refusal: the scalper may not trade a stock the intraday analyst already holds.</figcaption>
+<figcaption>The orange dots are your request reaching the general analyst, the tasks it hands to its three starter subagents, and the code it runs in its sandbox. The blue dots are the subagents' reports, the code's results and the analyst's answer coming back to you.</figcaption>
 </figure>
+
+## Where it stands
+
+research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It is now at **Phase 0**: a working research gateway with one analyst, called *general*, for questions and planning. The table below summarises what that means today.
+
+| Part | State today |
+|---|---|
+| The gateway | Runs as the systemd user service `research-agent.service` on <http://127.0.0.1:8140> |
+| Analysts | One, `general`; an analyst per research project comes in later phases |
+| House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
+| Starter subagents | `paper_reader`, `literature_scout` and `data_scout` |
+| Web search | Its own SearXNG on port 5001, started with `docker compose up -d` |
+| Telegram and phone notifications | Switched off until research-agent has its own Telegram bot and its own Firebase app |
+
+## How to use it
+
+The steps below take you from a running machine to a first conversation with the analyst.
+
+1. Start the search server, if it is not running yet, with `docker compose up -d` in the project folder.
+2. Check the machine with `bin/research-agent doctor`.
+3. Make sure the service is running with `systemctl --user status research-agent`. To run the gateway by hand instead, use `bin/research-agent serve`.
+4. Open <http://127.0.0.1:8140> and paste the access token, which is the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`.
+5. Talk to the analyst in **Chat**, or from a terminal with `bin/research-agent send --analyst general "..."`.
+
+These are the doctor's real results on 18 October 2026:
+
+```console
+$ bin/research-agent doctor
+[ ok ] Python version: Python 3.14.4.
+[ ok ] Gateway access token: Set (43 characters).
+[ ok ] Backend gemma (Ollama): gemma4:31b is installed at http://127.0.0.1:11434.
+[ ok ] Backend qwen (Ollama): qwen3.8:27b is installed at http://127.0.0.1:11434.
+[ ok ] Backend claude (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
+[ ok ] Backend claude_sonnet (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
+[ ok ] Backend deepseek (DeepSeek): The key in DEEPSEEK_API_KEY works and deepseek-v4-pro is available.
+[ ok ] Web search (SearXNG): SearXNG at http://127.0.0.1:5001 returned 27 results.
+[ ok ] Telegram: Telegram is switched off. To set it up, follow docs/telegram_setup.md.
+[ ok ] Prompt-injection scan of instructions and skills: Nothing suspicious in 5 files.
+[ ok ] MCP servers (mcp_servers.json): No MCP servers configured (mcp_servers.json is absent or empty).
+[ ok ] bwrap sandbox: A test sandbox started and exited cleanly.
+[ ok ] Google Chrome: Google Chrome 153.0.8010.36
+[warn] Telegram pairing: No phone is paired, so the analysts' reports, questions and approval requests are seen only on the web page. See docs/telegram_setup.md.
+[ ok ] Service: research-agent.service is enabled and running; it restarts after a crash and starts at boot.
+
+0 failed, 1 warnings.
+```
 
 ## Start here
 
-The site is split into tabs along the top. If you are about to trade live, read the second card first.
+The site is split into tabs along the top. The cards below say what each tab covers.
 
 <div class="grid cards" markdown>
 
@@ -30,27 +76,19 @@ The site is split into tabs along the top. If you are about to trade live, read 
 
     [:octicons-arrow-right-24: Installation](get-started/index.md)
 
--   :material-flag-checkered:{ .lg .middle } **Going live**
-
-    ---
-
-    The plan for the first trading day: the last dry-run checks, the switch to live orders, and every way to stop.
-
-    [:octicons-arrow-right-24: Going live](going_live.md)
-
 -   :material-monitor-dashboard:{ .lg .middle } **Using it**
 
     ---
 
-    The web page, talking to an analyst, answering its questions, steering and stopping a turn, Telegram, and every command.
+    The web page, the terminal program, talking to an analyst, answering its questions, steering and stopping a turn, and every command.
 
     [:octicons-arrow-right-24: The web page](using/index.md)
 
--   :material-shield-check:{ .lg .middle } **Analysts and risk**
+-   :material-book-open-variant:{ .lg .middle } **The analysts**
 
     ---
 
-    The four analysts, the files that instruct them, the risk engine's limits, and how an order travels.
+    What an analyst is, the general analyst, and the files that instruct every analyst, including ResearchRules.md.
 
     [:octicons-arrow-right-24: The analysts](analysts/index.md)
 
@@ -58,7 +96,7 @@ The site is split into tabs along the top. If you are about to trade live, read 
 
     ---
 
-    Models and fallback, the 49 tools, memory and compression, skills, subagents, scheduling and extensions.
+    Models and fallback, the 37 tools, memory and compression, skills, subagents, scheduling and extensions.
 
     [:octicons-arrow-right-24: How an analyst thinks](agent/index.md)
 
@@ -70,30 +108,44 @@ The site is split into tabs along the top. If you are about to trade live, read 
 
     [:octicons-arrow-right-24: How it fits together](architecture/index.md)
 
+-   :material-folder-cog:{ .lg .middle } **Project**
+
+    ---
+
+    The repository's layout, the tests, and how this site is built.
+
+    [:octicons-arrow-right-24: Working on it](project/index.md)
+
 </div>
 
 ## What it does, in one table
 
-The table below lists the pieces a newcomer usually asks about first, and where each is explained.
+The table below lists the questions a newcomer usually asks first, with a short answer and the page that explains more.
 
 | You want to know | The short answer | Read |
 |---|---|---|
-| Who approves the orders? | Nobody. The risk engine's hard limits are the only gate. | [The risk engine](analysts/risk-engine.md) |
-| Does it ever ask me? | Only when it chooses to ask a question or show a plan, and before any tool you list in `[approvals]`, which is only `flatten_analyst` on this machine. It never waits for the answer. | [Questions, plans and permissions](using/questions-and-permissions.md) |
+| What does an analyst do? | It reads a paper, surveys the work around it, finds Indian data, plans the adaptation with you, and writes and tests the code. | [The analysts](analysts/index.md) |
+| Does it ever ask me? | Yes, when a decision is yours, such as approving the plan for adapting a study. It asks with a question or a plan, and never waits for the answer. | [Questions, plans and permissions](using/questions-and-permissions.md) |
+| Does it trade? | No. ResearchRules.md says real orders are placed only for testing and only after you approve each one, and research-agent has no order tools. | [Your files](analysts/your-files.md) |
 | Which models does it use? | Claude through your Max subscription, never the API; then DeepSeek V4 Pro, then Qwen and Gemma on Ollama when Claude is unavailable. | [Models](agent/models.md) |
-| How do I talk to it? | The web page at <http://127.0.0.1:8140>, the terminal program `bin/research-agent`, Telegram, or `bin/research-agent -p` from a script. | [Using it](using/index.md) |
-| How do I stop it? | Stop a turn, pause an analyst, flatten an analyst, or fire the kill switch. | [Going live](going_live.md#how-to-stop) |
-| What can it change? | Its own notes, memory and skills. It only proposes changes to your files. | [Your files](analysts/your-files.md) |
+| How do I talk to it? | The web page at <http://127.0.0.1:8140>, the terminal program `bin/research-agent`, or `bin/research-agent -p` from a script. | [Using it](using/index.md) |
+| What can it change? | Its own notes, memory, skills and scratch folder. It only proposes changes to your files. | [Your files](analysts/your-files.md) |
 | Does it keep running? | Yes. It is a systemd user service that restarts after a crash and resumes every conversation. | [The service](get-started/service.md) |
 
 ## A first taste
 
-The commands below check the setup, ask an analyst a question from the terminal, and show the state of the service. The output of the second command is real, from Saturday 17 October 2026, when the market was closed.
+The command below asks the general analyst for its state. `/status` is answered by code without a model, so it works even when every model is down. This is its real output on 18 October 2026:
 
 ```console
-$ bin/research-agent doctor
-$ bin/research-agent send --analyst scalper "What time is it in India? Use your get_time tool."
-  [tool] get_time({})
-It's 14:04 IST on Saturday 17 October 2026 in India.
-$ systemctl --user status research-agent
+$ bin/research-agent -p /status
+Analyst: general
+State: idle, paused: no, triggers waiting: 0
+Session: 2026-10-18-2, 1 exchange(s) so far
+Models, in the order they will be tried:
+1. claude: ready (answered last)
+2. deepseek: ready
+3. qwen: ready
+4. gemma: ready
 ```
+
+A research question goes the same way, for example `bin/research-agent send --analyst general "Which NSE bhavcopy archives would a momentum study from 2000 onwards need?"`.

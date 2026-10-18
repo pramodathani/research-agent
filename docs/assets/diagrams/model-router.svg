@@ -17,7 +17,7 @@
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.56;0.76;1" keyPoints="0;0;1;1"><mpath href="#model-router-answer-back"/></animateMotion></circle>
   <rect class="box" x="40" y="30" width="180" height="50" rx="25"/>
   <text class="title" x="130" y="52" text-anchor="middle">Trigger</text>
-  <text class="small" x="130" y="70" text-anchor="middle">a message, a check, a fill</text>
+  <text class="small" x="130" y="70" text-anchor="middle">a message, a check, a job</text>
   <rect class="accent-box" x="290" y="195" width="220" height="160" rx="8"/>
   <text class="title" x="400" y="222" text-anchor="middle">Model router</text>
   <text class="small" x="400" y="244" text-anchor="middle">tries the analyst's models in order</text>
@@ -58,5 +58,5 @@
   <text x="282" y="592" dominant-baseline="middle">the turn going out</text>
   <circle cx="468" cy="592" r="6" class="dot alt"/>
   <text x="482" y="592" dominant-baseline="middle">what comes back</text>
-  <text class="small" x="500" y="620" text-anchor="middle">The scalper's first choice is Claude Sonnet 5.5 at low effort instead of Opus; the rest of its order is the same.</text>
+  <text class="small" x="500" y="620" text-anchor="middle">This is the general analyst's order; each analyst sets its own with backend_order in research_agent.toml.</text>
 </svg>

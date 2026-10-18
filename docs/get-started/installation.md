@@ -5,7 +5,7 @@ research-agent is a Python 3.14 project with a React web page. The table below l
 | Needed | What for | Check |
 |---|---|---|
 | Python 3.14 | The gateway and the analysts | `python3.14 --version` |
-| UBI on 127.0.0.1:8080 and the `tradingmachine` project beside this one | Market data and orders | `bin/research-agent doctor` |
+| UBI on 127.0.0.1:8080 and the `tradingmachine` project beside this one | Indian market data for the studies | UBI's own documentation |
 | Ollama with `gemma4:31b` and `qwen3.8:27b` | The local models | `ollama list` |
 | Claude Code and a Max subscription | The Claude backend | `claude --version` |
 | `bwrap` (bubblewrap) | The analysts' bash sandbox | `bwrap --version` |
@@ -48,7 +48,7 @@ Without the key, the analysts skip DeepSeek and fall back from Claude straight t
 
 ## Web search
 
-The `web_search` tool asks a local SearXNG server, which `docker-compose.yml` starts on port 5001:
+The `web_search` tool asks a local SearXNG server. research-agent runs its own instance, beside trading-agent's, and the project's `docker-compose.yml` starts it on port 5001. The server needs `RESEARCH_AGENT_SEARXNG_SECRET` in `.env` first, and then it is started from the project folder:
 
 ```bash
 docker compose up -d

@@ -33,7 +33,7 @@
 
   <rect class="store" x="300" y="190" width="210" height="70" rx="8"/>
   <text class="title" x="405" y="218" text-anchor="middle">The analyst's own skills</text>
-  <text class="mono" x="405" y="240" text-anchor="middle">analysts/main/skills/agent/</text>
+  <text class="mono" x="405" y="240" text-anchor="middle">analysts/general/skills/agent/</text>
 
   <rect class="accent-box" x="560" y="120" width="200" height="110" rx="8"/>
   <text class="title" x="660" y="146" text-anchor="middle">Skill library</text>

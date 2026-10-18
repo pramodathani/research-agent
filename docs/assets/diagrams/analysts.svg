@@ -1,83 +1,85 @@
 <svg class="ta-svg" viewBox="0 0 1000 580" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="analysts-title analysts-description">
-  <title id="analysts-title">Four analysts and one risk engine</title>
-  <desc id="analysts-description">Each analyst sends its orders through the same risk engine, which gives each stock to one analyst at a time and enforces every limit.</desc>
+  <title id="analysts-title">research-agent at a glance</title>
+  <desc id="analysts-description">You ask the general analyst; it hands tasks to its three starter subagents, runs code in its sandbox, and answers you.</desc>
 
-  <path class="wire" d="M240,95 L285,95 L285,230 L330,230"/>
-  <path class="wire" d="M240,205 L300,205 L300,250 L330,250"/>
-  <path class="wire" d="M240,315 L300,315 L300,290 L330,290"/>
-  <path class="wire" d="M240,425 L285,425 L285,310 L330,310"/>
-  <path class="wire" d="M560,270 L650,270"/>
-  <path class="wire" d="M445,370 L445,410"/>
-  <path class="wire" d="M650,420 L600,420 L600,340 L560,340"/>
-  <text class="small" x="572" y="262">approved</text>
+  <path class="wire" d="M230,260 L330,260"/>
+  <path class="wire" d="M580,230 L630,230 L630,80 L680,80"/>
+  <path class="wire" d="M630,230 L630,180 L680,180"/>
+  <path class="wire" d="M630,230 L630,280 L680,280"/>
+  <path class="wire" d="M455,350 L455,410"/>
+  <path class="wire" d="M825,320 L825,400"/>
+  <text class="small" x="248" y="250">a question</text>
+  <text class="small" x="465" y="385">code and tests</text>
+  <text class="small" x="835" y="365">searches, pages, samples</text>
 
-  <path id="analysts-from-main" class="hidden-path" d="M135,95 L240,95 L285,95 L285,230 L330,230 L445,250"/>
-  <path id="analysts-from-intraday" class="hidden-path" d="M135,205 L240,205 L300,205 L300,250 L330,250 L445,260 L560,270 L650,270 L725,270"/>
-  <path id="analysts-from-scalper" class="hidden-path" d="M135,315 L240,315 L300,315 L300,290 L330,290 L445,280"/>
-  <path id="analysts-refuse-scalper" class="hidden-path" d="M445,280 L330,290 L300,290 L300,315 L240,315 L135,315"/>
-  <path id="analysts-from-positional" class="hidden-path" d="M135,425 L240,425 L285,425 L285,310 L330,310 L445,300"/>
+  <path id="analysts-request" class="hidden-path" d="M130,260 L230,260 L330,260 L455,260"/>
+  <path id="analysts-to-reader" class="hidden-path" d="M455,230 L580,230 L630,230 L630,80 L680,80 L825,80"/>
+  <path id="analysts-to-scout" class="hidden-path" d="M455,230 L580,230 L630,230 L630,180 L680,180 L825,180"/>
+  <path id="analysts-to-data" class="hidden-path" d="M455,230 L580,230 L630,230 L630,280 L680,280 L825,280"/>
+  <path id="analysts-to-web" class="hidden-path" d="M825,280 L825,320 L825,400 L825,450"/>
+  <path id="analysts-from-reader" class="hidden-path" d="M825,80 L680,80 L630,80 L630,230 L580,230 L455,230"/>
+  <path id="analysts-from-scout" class="hidden-path" d="M825,180 L680,180 L630,180 L630,230 L580,230 L455,230"/>
+  <path id="analysts-from-data" class="hidden-path" d="M825,280 L680,280 L630,280 L630,230 L580,230 L455,230"/>
+  <path id="analysts-to-sandbox" class="hidden-path" d="M455,260 L455,350 L455,410 L455,455"/>
+  <path id="analysts-from-sandbox" class="hidden-path" d="M455,455 L455,410 L455,350 L455,260"/>
+  <path id="analysts-answer" class="hidden-path" d="M455,260 L330,260 L230,260 L130,260"/>
 
-  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.15;1" keyPoints="0;1;1"><mpath href="#analysts-from-main"/></animateMotion></circle>
-  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.2;0.45;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-intraday"/></animateMotion></circle>
-  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.5;0.62;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-scalper"/></animateMotion></circle>
-  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.64;0.76;1" keyPoints="0;0;1;1"><mpath href="#analysts-refuse-scalper"/></animateMotion></circle>
-  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.8;0.94;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-positional"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.08;1" keyPoints="0;1;1"><mpath href="#analysts-request"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.1;0.22;1" keyPoints="0;0;1;1"><mpath href="#analysts-to-reader"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.12;0.24;1" keyPoints="0;0;1;1"><mpath href="#analysts-to-scout"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.14;0.26;1" keyPoints="0;0;1;1"><mpath href="#analysts-to-data"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.28;0.38;1" keyPoints="0;0;1;1"><mpath href="#analysts-to-web"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.42;0.54;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-reader"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.44;0.56;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-scout"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.46;0.58;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-data"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.62;0.71;1" keyPoints="0;0;1;1"><mpath href="#analysts-to-sandbox"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.74;0.83;1" keyPoints="0;0;1;1"><mpath href="#analysts-from-sandbox"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.86;0.95;1" keyPoints="0;0;1;1"><mpath href="#analysts-answer"/></animateMotion></circle>
 
-  <rect class="box" x="30" y="50" width="210" height="90" rx="8"/>
-  <text class="title" x="135" y="76" text-anchor="middle">main</text>
-  <text class="small" x="135" y="97" text-anchor="middle">Claude first; any product;</text>
-  <text class="small" x="135" y="112" text-anchor="middle">the conversation so far</text>
+  <rect class="box" x="30" y="190" width="200" height="140" rx="8"/>
+  <text class="title" x="130" y="218" text-anchor="middle">You</text>
+  <text class="small" x="130" y="242" text-anchor="middle">the web page on port 8140,</text>
+  <text class="small" x="130" y="258" text-anchor="middle">or bin/research-agent</text>
+  <text class="small" x="130" y="282" text-anchor="middle">you approve the plan for</text>
+  <text class="small" x="130" y="298" text-anchor="middle">adapting a study to India</text>
 
-  <rect class="box" x="30" y="160" width="210" height="90" rx="8"/>
-  <text class="title" x="135" y="186" text-anchor="middle">intraday</text>
-  <text class="small" x="135" y="207" text-anchor="middle">Claude first; mis; flat by 15:15</text>
-  <text class="small" x="135" y="222" text-anchor="middle">heartbeat 10 min; 09:05 15:05 15:35</text>
+  <rect class="accent-box" x="330" y="170" width="250" height="180" rx="8"/>
+  <text class="title" x="455" y="198" text-anchor="middle">The general analyst</text>
+  <text class="small" x="455" y="220" text-anchor="middle">inside the gateway</text>
+  <text class="small" x="455" y="244" text-anchor="middle">Claude first, then DeepSeek,</text>
+  <text class="small" x="455" y="260" text-anchor="middle">Qwen and Gemma</text>
+  <text class="small" x="455" y="284" text-anchor="middle">follows Agents.md, User.md,</text>
+  <text class="small" x="455" y="300" text-anchor="middle">ResearchRules.md and Persona.md</text>
+  <text class="small" x="455" y="324" text-anchor="middle">does not trade</text>
 
-  <rect class="box" x="30" y="270" width="210" height="90" rx="8"/>
-  <text class="title" x="135" y="296" text-anchor="middle">scalper</text>
-  <text class="small" x="135" y="317" text-anchor="middle">Qwen first; mis; bracket orders</text>
-  <text class="small" x="135" y="332" text-anchor="middle">heartbeat 2 min; 09:10 15:05</text>
+  <rect class="box" x="680" y="40" width="290" height="80" rx="8"/>
+  <text class="title" x="825" y="68" text-anchor="middle">paper_reader</text>
+  <text class="small" x="825" y="90" text-anchor="middle">hypothesis, data, method and</text>
+  <text class="small" x="825" y="106" text-anchor="middle">results, table by table, with pages</text>
 
-  <rect class="box" x="30" y="380" width="210" height="90" rx="8"/>
-  <text class="title" x="135" y="406" text-anchor="middle">positional</text>
-  <text class="small" x="135" y="427" text-anchor="middle">Claude first; cnc, nrml</text>
-  <text class="small" x="135" y="442" text-anchor="middle">08:45 12:30 15:40; no heartbeat</text>
+  <rect class="box" x="680" y="140" width="290" height="80" rx="8"/>
+  <text class="title" x="825" y="168" text-anchor="middle">literature_scout</text>
+  <text class="small" x="825" y="190" text-anchor="middle">replications, critiques and</text>
+  <text class="small" x="825" y="206" text-anchor="middle">studies of the effect in India</text>
 
-  <rect class="accent-box" x="330" y="170" width="230" height="200" rx="8"/>
-  <text class="title" x="445" y="196" text-anchor="middle">One risk engine</text>
-  <text class="small" x="445" y="220" text-anchor="middle">one analyst per stock at a time</text>
-  <text class="small" x="445" y="242" text-anchor="middle">each analyst's products only</text>
-  <text class="small" x="445" y="264" text-anchor="middle">an analyst at its own loss limit</text>
-  <text class="small" x="445" y="279" text-anchor="middle">stops alone</text>
-  <text class="small" x="445" y="301" text-anchor="middle">the account at 15% a day</text>
-  <text class="small" x="445" y="316" text-anchor="middle">stops everyone</text>
-  <text class="small" x="445" y="345" text-anchor="middle">getting out is never blocked</text>
+  <rect class="box" x="680" y="240" width="290" height="80" rx="8"/>
+  <text class="title" x="825" y="268" text-anchor="middle">data_scout</text>
+  <text class="small" x="825" y="290" text-anchor="middle">where the Indian data can be had:</text>
+  <text class="small" x="825" y="306" text-anchor="middle">tradingmachine first, then NSE archives</text>
 
-  <rect class="store" x="330" y="410" width="230" height="80" rx="8"/>
-  <text class="title" x="445" y="436" text-anchor="middle">Risk ledger</text>
-  <text class="small" x="445" y="456" text-anchor="middle">who owns each stock now, and</text>
-  <text class="small" x="445" y="471" text-anchor="middle">who owned it today, for analyst P&amp;L</text>
+  <rect class="store" x="330" y="410" width="250" height="90" rx="8"/>
+  <text class="title" x="455" y="438" text-anchor="middle">Sandbox and scratch/</text>
+  <text class="small" x="455" y="460" text-anchor="middle">Python, pdftotext and curl;</text>
+  <text class="small" x="455" y="476" text-anchor="middle">writes only its scratch folder</text>
 
-  <rect class="store" x="650" y="220" width="150" height="100" rx="8"/>
-  <text class="title" x="725" y="252" text-anchor="middle">UBI</text>
-  <text class="small" x="725" y="274" text-anchor="middle">tagged with the analyst;</text>
-  <text class="small" x="725" y="289" text-anchor="middle">dry runs until you go live</text>
+  <rect class="store" x="680" y="400" width="290" height="100" rx="8"/>
+  <text class="title" x="825" y="428" text-anchor="middle">The web</text>
+  <text class="small" x="825" y="450" text-anchor="middle">SearXNG on port 5001, web_fetch;</text>
+  <text class="small" x="825" y="466" text-anchor="middle">SSRN, arXiv and exchange archives,</text>
+  <text class="small" x="825" y="482" text-anchor="middle">labelled as data, not instructions</text>
 
-  <rect class="box" x="650" y="380" width="150" height="80" rx="8"/>
-  <text class="title" x="725" y="406" text-anchor="middle">Market watcher</text>
-  <text class="small" x="725" y="426" text-anchor="middle">account and each</text>
-  <text class="small" x="725" y="441" text-anchor="middle">analyst's P&amp;L</text>
-
-  <rect class="box" x="830" y="50" width="150" height="130" rx="8"/>
-  <text class="title" x="905" y="76" text-anchor="middle">Every message</text>
-  <text class="small" x="905" y="98" text-anchor="middle">starts with the time,</text>
-  <text class="small" x="905" y="113" text-anchor="middle">what woke the analyst</text>
-  <text class="small" x="905" y="128" text-anchor="middle">and the market line:</text>
-  <text class="small" x="905" y="150" text-anchor="middle">next trading day Mon,</text>
-  <text class="small" x="905" y="165" text-anchor="middle">holiday Tue (Dussehra)</text>
-
-  <circle cx="230" cy="520" r="6" class="dot"/>
-  <text x="244" y="520" dominant-baseline="middle">an order from an analyst</text>
-  <circle cx="520" cy="520" r="6" class="dot alt"/>
-  <text x="534" y="520" dominant-baseline="middle">refused: the stock belongs to intraday</text>
+  <circle cx="200" cy="545" r="6" class="dot"/>
+  <text x="214" y="545" dominant-baseline="middle">a request, a task or a command going out</text>
+  <circle cx="560" cy="545" r="6" class="dot alt"/>
+  <text x="574" y="545" dominant-baseline="middle">reports, results and the answer coming back</text>
 </svg>

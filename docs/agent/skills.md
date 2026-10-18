@@ -9,6 +9,8 @@ A **skill** is a written procedure in the open `SKILL.md` format, with optional 
 
 ## Two homes
 
+Skills live in two places, and the table below says who may change each.
+
 | Skills | Where | Who changes them |
 |---|---|---|
 | Yours | `workspace/shared/skills/installed/`, and the `skills/` folder of each package | Only you, with `bin/research-agent skills import <folder, zip or git URL>` |
@@ -18,6 +20,6 @@ A skill can say which programs and environment variables it needs. When one is m
 
 ## Skills the analyst writes
 
-After a multi-step task it will need again, an analyst is nudged to write the procedure down as a skill. Each use is recorded with whether a tool failed afterwards or the turn ended in an error. After the close, the curator looks at the analyst's own skills: it patches the ones that keep going wrong, merges duplicates, and archives skills not used for 30 days. A checkpoint is taken before each change, so any of them can be undone.
+After a multi-step task it will need again, an analyst is nudged to write the procedure down as a skill. Each use is recorded with whether a tool failed afterwards or the turn ended in an error. At the daily rollover, the curator looks at the analyst's own skills: it patches the ones that keep going wrong, merges duplicates, and archives skills not used for 30 days. A checkpoint is taken before each change, so any of them can be undone.
 
-On 17 October 2026, Claude wrote a `range-check` skill from a run on HDFCBANK, and Qwen then followed it on SBIN through `/range-check`.
+On 17 October 2026, in trading-agent, from which research-agent was copied, Claude wrote a `range-check` skill from one run, and Qwen then followed it on another stock through `/range-check`. A research analyst would write skills such as the steps for downloading and adjusting NSE bhavcopy files.

@@ -2,7 +2,7 @@
   <title id="memory-title">Sessions, memory and checkpoints</title>
   <desc id="memory-description">The session keeper resumes or rolls over each analyst session; memory tools write the analyst files, and every write is checkpointed first.</desc>
   <rect class="container" x="220" y="60" width="380" height="480" rx="10"/>
-  <text class="small" x="240" y="82">One analyst, such as main</text>
+  <text class="small" x="240" y="82">One analyst, such as general</text>
 
   <path class="wire" d="M180,280 L205,280 L205,150 L245,150"/>
   <path class="wire" d="M410,205 L410,245"/>
@@ -30,7 +30,7 @@
   <rect class="box" x="30" y="250" width="150" height="100" rx="8"/>
   <text class="title" x="105" y="285" text-anchor="middle">Trigger</text>
   <text class="small" x="105" y="305" text-anchor="middle">a message, a job,</text>
-  <text class="small" x="105" y="320" text-anchor="middle">an alert or a fill</text>
+  <text class="small" x="105" y="320" text-anchor="middle">a webhook or a report</text>
 
   <rect class="box" x="245" y="95" width="330" height="110" rx="6"/>
   <text class="title" x="262" y="120">1  Session keeper</text>
@@ -66,7 +66,7 @@
 
   <rect class="store" x="660" y="290" width="310" height="70" rx="8"/>
   <text class="title" x="815" y="317" text-anchor="middle">Checkpoints</text>
-  <text class="mono" x="815" y="339" text-anchor="middle">workspace/.checkpoints/main.git</text>
+  <text class="mono" x="815" y="339" text-anchor="middle">workspace/.checkpoints/general.git</text>
 
   <rect class="store" x="660" y="390" width="310" height="70" rx="8"/>
   <text class="title" x="815" y="417" text-anchor="middle">The analyst's own files</text>

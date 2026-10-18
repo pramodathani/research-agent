@@ -1,10 +1,20 @@
 # Setting up Telegram
 
-This guide connects research-agent to Telegram, so you can talk to the analysts from your phone and get notified when an order fills, an analyst is halted or an analyst reports something at a scheduled check. It assumes you have never used Telegram before. It takes about fifteen minutes.
+This guide connects research-agent to Telegram, so you can talk to the analysts from your phone and hear from them when they report something at a scheduled check, finish a job, or need a decision from you. It assumes you have never used Telegram before. It takes about fifteen minutes.
+
+!!! note "Telegram is switched off for now"
+    research-agent was copied from trading-agent, which already has a Telegram bot. The two programs cannot share that bot, because Telegram gives each bot's messages to only one program at a time, so research-agent needs a bot of its own. Until you create it with the steps below, `[telegram] enabled` stays `false` in `research_agent.toml`, and the doctor reports Telegram as switched off.
 
 ## How it works, in one paragraph
 
 Telegram lets anyone create a *bot*: an account that a program, rather than a person, sends messages from. You create a bot for research-agent with Telegram's own bot-making account, called BotFather, and BotFather gives you a *token*, which is the bot's password. research-agent uses the token to read the messages you send the bot and to answer them. It asks Telegram for new messages every few seconds, so your computer needs no open port and no public address. Because anyone in the world can find a bot and message it, the bot obeys only the chats you *pair* by approving a code on your computer.
+
+The diagram below shows the parts and how a message travels between them.
+
+<figure class="diagram">
+--8<-- "docs/assets/diagrams/telegram.svg"
+<figcaption>The orange dot is your message, which the gateway fetches from Telegram and gives to the chat's analyst once the chat is paired. The blue dot is the analyst's answer, or a notification, going back to your phone.</figcaption>
+</figure>
 
 ## 1. Install Telegram and create an account
 
@@ -12,13 +22,13 @@ Telegram lets anyone create a *bot*: an account that a program, rather than a pe
 2. Open it, tap **Start Messaging**, and enter your phone number. Telegram sends a code by SMS or as a Telegram message; type it in.
 3. Enter a first name. A last name and a photo are optional.
 
-You can also use Telegram on this computer at <https://web.telegram.org>, signing in with the same phone number, but the phone is enough.
+You can also use Telegram on this computer at <https://web.telegram.org>, signing in with the same phone number, but the phone is enough. If you already use Telegram for trading-agent, skip this step.
 
 ## 2. Create the bot with BotFather
 
 1. In Telegram, tap the search icon and type `BotFather`. Open the account named **BotFather** with the username **@BotFather** and a blue tick next to the name. Other accounts with similar names are imitations; ignore them.
 2. Tap **Start**.
-3. Send `/newbot`.
+3. Send `/newbot`. This creates a new bot, separate from trading-agent's.
 4. BotFather asks for a **name**. This is what you see at the top of the chat, and it can be anything, such as `Pramod's research agent`.
 5. BotFather asks for a **username**. It must be unique across Telegram and end in `bot`, such as `pramod_research_agent_bot`. If it is taken, try another.
 6. BotFather replies with a message that contains the **token**, a long line such as `123456789:AAH...`. Keep this message private.
@@ -27,11 +37,9 @@ The token is the bot's password. Anyone who has it can read what you send the bo
 
 ### Recommended BotFather settings
 
-Still in the BotFather chat:
+Still in the BotFather chat, send `/setjoingroups`, choose your bot, and choose **Disable**. The bot then cannot be added to group chats, where other people could see its messages.
 
-Send `/setjoingroups`, choose your bot, and choose **Disable**. The bot then cannot be added to group chats, where other people could see its messages.
-
-You do not need BotFather's `/setcommands`. Each time the gateway connects, it registers the bot's command menu itself, so the menu always matches the commands research-agent has. `/kill` is left out of the menu on purpose, so it cannot be tapped by mistake.
+You do not need BotFather's `/setcommands`. Each time the gateway connects, it registers the bot's command menu itself, so the menu always matches the commands research-agent has.
 
 ## 3. Give the token to research-agent
 
@@ -41,7 +49,7 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
    nano /home/pramod/Projects/research-agent/.env
    ```
 
-2. Add this line, with your token after the `=` and no spaces or quotes:
+2. Add this line, with your new bot's token after the `=` and no spaces or quotes:
 
    ```text
    RESEARCH_AGENT_TELEGRAM_BOT_TOKEN=123456789:AAH...
@@ -53,7 +61,7 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
 
 ## 4. Switch Telegram on
 
-1. Open `research_agent.toml` and find the `[telegram]` section near the end:
+1. Open `research_agent.toml` and find the `[telegram]` section:
 
    ```toml
    [telegram]
@@ -61,7 +69,7 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
    default_analyst = "general"
    ```
 
-   Set `enabled = true`. `default_analyst` is the analyst a new chat talks to.
+   Change `enabled = false` to `enabled = true`. `default_analyst` is the analyst a new chat talks to.
 
 2. Check the setup:
 
@@ -78,34 +86,31 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
 1. On your phone, search Telegram for your bot's username, or open `https://t.me/your_bot_username`, and tap **Start**.
 2. The bot replies with an eight-letter code, such as `K7MQ2XPA`, and the bot will obey nothing else from your chat until you approve it.
 3. On this computer, approve the code in either of two ways:
-   - In the web page (<http://127.0.0.1:8140>), open **Channels**. Your code is listed under "Waiting for approval" with your name; press **Approve**.
-   - Or in a terminal:
+    - In the web page (<http://127.0.0.1:8140>), open **Channels**. Your code is listed under "Waiting for approval" with your name; press **Approve**.
+    - Or in a terminal:
 
-     ```bash
-     bin/research-agent pairing approve K7MQ2XPA
-     ```
+        ```bash
+        bin/research-agent pairing approve K7MQ2XPA
+        ```
 
 4. If you approved in the web page, the bot answers "Paired" at once. After the terminal command, send the bot any message; it now obeys you. A code expires after an hour; if yours did, send the bot any message to get a new one.
 
 ## 6. Try it
 
-Send these to the bot:
+The table below lists messages to send the bot, and what each does.
 
 | Send | What happens |
 |---|---|
-| `/status` | Every analyst's state and the account's balance and day, answered by code without a model, so it works even when every model is down |
-| `/pnl` | Today's and this week's profit or loss, and each analyst's share |
-| `/positions` | Open positions and which analyst owns each |
-| `What is your plan for Monday?` | The message goes to your analyst (general at first), and its answer comes back |
-| `/analyst intraday` | Later messages go to the intraday analyst |
+| `/status` | Every analyst and what it is doing, answered by code without a model, so it works even when every model is down |
+| `What did Jegadeesh and Titman find?` | The message goes to your analyst (general at first), and its answer comes back |
+| `/analyst general` | Later messages go to the named analyst; without a name, the bot says which analyst the chat talks to |
 | `/pause all` | Every analyst stops asking its models; `/resume all` starts them again |
 | `/stop` | The analyst's running turn stops at once |
-| `/btw why did you sell INFY?` | A side answer from the analyst, which is not kept in its conversation |
+| `/btw why did you skip the 1990s data?` | A side answer from the analyst, which is not kept in its conversation |
 | `/context` | How full the analyst's context window is |
 | `/approve` or `/deny <reason>` | Allows or refuses an action an analyst is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
-| `/kill CONFIRM <reason>` | Every analyst is halted until tomorrow and the whole account is flattened. Without the word CONFIRM, nothing happens |
 
-Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think`, `/review` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all.
+Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all.
 
 A message you send while the analyst is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
 
@@ -113,36 +118,38 @@ When an analyst asks you a question, shows you a plan or wants permission for an
 
 ## 7. Choose what is pushed to you
 
-Without being asked, the bot sends every paired chat the events listed in `notifications` under `[telegram]`. By default that is all of them:
+Without being asked, the bot sends every paired chat the events listed in `notifications` under `[telegram]`. By default that is all six kinds, which the table below lists.
 
 | Name | What you get |
 |---|---|
-| `fills` | An order of an analyst was filled, rejected or cancelled at the broker |
-| `rejections` | The risk engine refused an order |
 | `model_switches` | An analyst switched model because one failed or hit a limit |
-| `job_results` | A command job finished |
-| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a price alert or a webhook |
+| `job_results` | A command job or a subagent job finished |
+| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a scheduled job or a webhook |
 | `messages` | An analyst used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
-| `alerts` | A price alert fired |
-| `halts` | An analyst reached its loss limit, or the kill switch fired |
 | `errors` | A turn failed |
-| `daily_summaries` | Each analyst's summary of the day, after the close |
+| `daily_summaries` | Each analyst's summary of the day, at the daily rollover |
 
 To get fewer, list only the ones you want, for example:
 
 ```toml
-notifications = ["fills", "halts", "messages", "daily_summaries"]
+notifications = [
+    "analyst_reports",
+    "messages",
+    "daily_summaries",
+]
 ```
 
 and restart the gateway.
 
 ## If something goes wrong
 
+The table below lists the problems you are most likely to meet, and what to do about each.
+
 | Problem | What to do |
 |---|---|
 | The bot does not answer at all | Run `bin/research-agent doctor`; check the gateway is running and the Channels page says Connected |
 | The Channels page says "Cannot reach Telegram" | Check the internet connection; the gateway keeps retrying by itself |
-| The log says `Conflict: terminated by other getUpdates request` | Two gateways are using the same token; stop one |
+| The log says `Conflict: terminated by other getUpdates request` | Two gateways are using the same token, for example research-agent and trading-agent sharing one bot; give each its own bot, or stop one |
 | You lost your phone | Unpair it on the Channels page, or run `bin/research-agent pairing list` and then `bin/research-agent pairing revoke <chat id>` |
 | The token may have leaked | In BotFather send `/revoke`, choose the bot, put the new token in `.env`, and restart. The old token stops working at once |
 | Someone else messaged the bot | They got a code and nothing else. Their message is logged on the Activity page; do not approve their code |

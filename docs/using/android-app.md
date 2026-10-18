@@ -2,6 +2,9 @@
 
 Research Agent for Android puts the web page on your phone, laid out like the Claude Android app, with the phone's own speech recognition for the microphone and notifications that arrive even when the app is closed. It is a [Capacitor](https://capacitorjs.com) app: a small Android shell around its own copy of the built web page, so every page, card and button is the same code as on the desktop.
 
+!!! note "Notifications are switched off for now"
+    The app was copied from trading-agent's along with the rest of the project, and its package name is already `com.pramodathani.researchagent`. Notifications need a Firebase app of research-agent's own, which does not exist yet, so `[push] enabled` stays `false` in `research_agent.toml` until you create one with [step 2](#2-firebase-for-notifications). Everything else in the app works without it.
+
 The app talks to the gateway on this computer over [Tailscale](https://tailscale.com), a private network between your own devices. The gateway keeps listening on 127.0.0.1 only; `tailscale serve` gives it an HTTPS address that only your devices can reach, wherever the phone is.
 
 <figure class="diagram">
@@ -15,11 +18,11 @@ At up to 760 pixels wide, the web page switches to a phone layout, so the same l
 
 | Part | On the phone |
 |---|---|
-| Header | ☰ on the left, the analyst's name in the centre (tap it to switch analysts), a short **DRY** or **LIVE** badge, the connection dot, and the details button |
+| Header | ☰ on the left, the analyst's name in the centre (tap it to switch analysts), the connection dot, and the details button |
 | ☰ menu | A drawer that slides in from the left with every page, the theme switch and **Forget token** |
 | Chat | Your messages on the right in bubbles, the analyst's answers full width, as in the Claude app |
 | Message box | A rounded card at the bottom: the text on top, then **+** to attach, the model chip, the microphone and a round send button. Enter adds a new line; the send button sends |
-| Details | The side panel's cards (analyst, model, context, funds, profit and loss, orders, tools, outputs) slide up as a sheet from the bottom |
+| Details | The side panel's cards (analyst, model, context, tools, outputs) slide up as a sheet from the bottom |
 | Back button | Closes the drawer or the sheet first, then goes back a page; from the chat it puts the app in the background |
 | Files and links | A document or picture from an analyst opens in the phone's viewer for its type; a link opens in an in-app browser sheet |
 
@@ -45,21 +48,21 @@ The app opens on the chat. The microphone uses Android's speech recognizer, whic
     tailscale serve status
     ```
 
-    The status shows the address, such as `https://desktop.tail1234.ts.net`. It is reachable only from devices signed in to your Tailscale account.
+    The status shows the address, such as `https://desktop.tail1234.ts.net`. It is reachable only from devices signed in to your Tailscale account. If trading-agent's gateway is already published on the same computer, give research-agent its own HTTPS port, for example `sudo tailscale serve --bg --https=8443 8140`, and sign in to that address.
 
 ### 2. Firebase, for notifications
 
-Notifications go through Google's Firebase Cloud Messaging, because only Google's servers can wake an Android app that is closed.
+Notifications go through Google's Firebase Cloud Messaging, because only Google's servers can wake an Android app that is closed. research-agent needs its own Firebase app, because trading-agent's is registered for trading-agent's package name.
 
-1. At [console.firebase.google.com](https://console.firebase.google.com), create a project (Analytics can stay off).
-2. Add an Android app with the package name `com.pramodathani.researchagent`, download `google-services.json`, and put it in `frontend/android/app/`. Git ignores it.
+1. At [console.firebase.google.com](https://console.firebase.google.com), create a project for research-agent, or use an existing one (Analytics can stay off).
+2. Add an Android app with the package name `com.pramodathani.researchagent`, download its `google-services.json`, and put it in `frontend/android/app/`. Git ignores it.
 3. Under **Project settings → Service accounts**, generate a private key. Keep that file outside the repository, readable only by you, and name it in `.env`:
 
     ```bash
     RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=/home/pramod/.config/research-agent/firebase-service-account.json
     ```
 
-4. Switch push on in `research_agent.toml` and restart the gateway:
+4. Switch push on in `research_agent.toml`, where it is `false` today, and restart the gateway:
 
     ```toml
     [push]
@@ -88,20 +91,18 @@ Open **Research Agent** on the phone. The first page asks for the gateway's Tail
 
 ## Notifications
 
-`[push] notifications` chooses what is pushed. The names are Telegram's, without daily summaries, plus `requests`:
+`[push] notifications` chooses what is pushed. The names are Telegram's, without daily summaries, plus `requests`, and the table below lists all six.
 
 | Name | What is pushed |
 |---|---|
-| `fills` | A broker order finished, with the quantity and price |
-| `rejections` | The risk engine refused an order, with its reasons |
 | `model_switches` | An analyst moved to another model |
 | `job_results` | A scheduled job finished |
 | `analyst_reports` | What an analyst said when it woke on its own, such as at a scheduled check |
 | `messages` | An analyst's `send_message`, marked when urgent |
-| `alerts` | A price alert fired |
-| `halts` | An analyst was halted, or the kill switch fired |
 | `errors` | A turn failed |
 | `requests` | An analyst asks a question or presents a plan, or an action waits for your permission |
+
+The app shows every notification in an Android notification channel whose id is still `trading`, a name inherited from trading-agent. The gateway's Firebase sender uses the same id, so the two must be renamed together; that will happen with the Android app's own work in Phase 1 of the plan.
 
 Each notification is titled with its analyst, and tapping it opens that analyst's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
 
@@ -111,12 +112,12 @@ The text of every notification passes through Google's servers on its way to the
 
 ## Testing over USB without Tailscale
 
-A test gateway on this computer can be reached from the phone through the USB cable. `adb reverse` makes the phone's `localhost:8121` lead to port 8121 here:
+A gateway on this computer can be reached from the phone through the USB cable. `adb reverse` makes the phone's `localhost:8140` lead to port 8140 here:
 
 ```bash
-~/Android/Sdk/platform-tools/adb reverse tcp:8121 tcp:8121
+~/Android/Sdk/platform-tools/adb reverse tcp:8140 tcp:8140
 ```
 
-Sign in to `http://localhost:8121`. Android normally refuses plain `http://`, so debug builds alone allow it for `localhost` (`frontend/android/app/src/debug/`); release builds keep the block. Reinstalling the app drops the `adb reverse` rule, so set it again after each install.
+Sign in to `http://localhost:8140`. A test gateway on another port works the same way with that port. Android normally refuses plain `http://`, so debug builds alone allow it for `localhost` (`frontend/android/app/src/debug/`); release builds keep the block. Reinstalling the app drops the `adb reverse` rule, so set it again after each install.
 
 The app's WebView can be inspected from Chrome on this computer at `chrome://inspect`, because debug builds allow it.

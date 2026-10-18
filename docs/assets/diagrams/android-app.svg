@@ -38,7 +38,7 @@
   <text class="small" x="510" y="430" text-anchor="middle">Google's servers</text>
   <text class="small" x="510" y="450" text-anchor="middle">wake the phone</text>
   <text class="small" x="306" y="108">Tailscale</text>
-  <text class="small" x="842" y="300">fills, halts, requests</text>
+  <text class="small" x="842" y="300">reports, messages, requests</text>
   <text class="small" x="182" y="300">a notification;</text>
   <text class="small" x="182" y="318">tapping it opens the analyst</text>
   <circle cx="290" cy="525" r="6" class="dot"/>

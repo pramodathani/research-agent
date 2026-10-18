@@ -9,7 +9,7 @@ Each analyst lists its models in `backend_order`, most preferred first. Four kin
 | `ollama` | A model served by Ollama | `qwen`: `qwen3.8:27b`, and `gemma`: `gemma4:31b`, each with a 32,768-token window |
 | `openai_compatible` | OpenAI itself, or any server with the same API, such as llama.cpp, vLLM or LM Studio | none configured |
 
-The general, intraday and positional analysts use Claude Opus, then DeepSeek, then Qwen, then Gemma. The scalper wakes every two minutes, so it starts with Claude Sonnet at low effort instead, which leaves Opus's share of the Max subscription's limits to the other analysts; after Sonnet its order is the same.
+The general analyst uses Claude Opus, then DeepSeek, then Qwen, then Gemma. The `claude_sonnet` backend, Claude Sonnet at low effort, is configured but no analyst lists it today; it is there for an analyst that wakes often and should leave Opus's share of the Max subscription's limits to the others.
 
 ## Falling back
 
@@ -28,7 +28,7 @@ A model that failed is not tried again until its waiting period ends. The table 
 | Claude reached a subscription limit | Until the limit resets, as Claude reports it |
 | DeepSeek answered "402 Insufficient Balance" | 15 minutes, because DeepSeek has no way to ask for the balance, so a top-up is noticed on the next try |
 
-Each model keeps its own conversation, so when one takes over it is first told what was asked and answered on the turns it missed. If a model fails partway through a turn, the next one is also told which tool calls were already made for that turn and asked not to repeat them, so a handover cannot place the same order twice.
+Each model keeps its own conversation, so when one takes over it is first told what was asked and answered on the turns it missed. If a model fails partway through a turn, the next one is also told which tool calls were already made for that turn and asked not to repeat them, so a handover cannot, for example, start the same long download twice.
 
 `/model deepseek`, or the model menu under the message box, makes an analyst try that model first from now on, and `/model auto` restores the configured order. Choosing another Claude model, such as Haiku, changes the model inside the running Claude session, so the conversation carries on. Both last until the gateway restarts.
 

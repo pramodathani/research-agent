@@ -1,49 +1,47 @@
 # The analysts
 
-A **analyst** is one independent agent inside the gateway. Each analyst has its own persona, its own models in its own order, its own schedule, its own conversation and memory, and its own queue of things to do. Analysts run side by side, so the scalper never waits for the positional analyst, but each analyst handles one thing at a time, so it never runs two turns at once.
+An **analyst** is one independent agent inside the gateway. Each analyst has its own persona, its own models in its own order, its own schedule, its own conversation and memory, and its own queue of things to do. Analysts run side by side, so one never waits for another, but each analyst handles one thing at a time, so it never runs two turns at once.
 
-All analysts share one account at UBI and one risk engine. The risk engine gives each stock to one analyst at a time, applies each analyst's own limits, and stops everyone at the account's loss limits.
+The plan is for each analyst to own one research project: one paper, studied and recreated for Indian markets. For a study like Jegadeesh and Titman (1993), the work runs roughly in the order below.
 
-## The four analysts
+1. Read the paper and write down its question, data, method and results, table by table, with page numbers.
+2. Survey the work around it: replications, extensions, critiques and studies of the same effect in India.
+3. Find where the Indian data can be had, such as UBI's history through tradingmachine or NSE bhavcopy archives, and what each source lacks.
+4. Write down what has to change for India and why, and present it to you as a plan for approval.
+5. Write the study as its own git repository and Python package, with tests, and report the results before and after Indian trading costs.
 
-| Analyst | Style | Products | Models, in order | Wakes up |
-|---|---|---|---|---|
-| general | General purpose, whatever its strategy needs | any | Claude Opus, DeepSeek, Qwen, Gemma | When you message it, and at its alerts and fills |
-| intraday | Minutes to hours, flat by 15:15 | `mis` | Claude Opus, DeepSeek, Qwen, Gemma | Heartbeat every 10 minutes in market hours; checks at 09:05, 15:05 and 15:35 |
-| scalper | Seconds to minutes, entering and leaving through UBI's bracket orders | `mis` | Claude Sonnet, DeepSeek, Qwen, Gemma | Heartbeat every 2 minutes in market hours; checks at 09:10 and 15:05 |
-| positional | Days to weeks | `cnc`, `nrml` | Claude Opus, DeepSeek, Qwen, Gemma | Checks at 08:45, 12:30 and 15:40; no heartbeat |
+`ResearchRules.md` holds the house rules for every step, and the three starter subagents do the first three steps for the analyst, as [Subagents](../agent/subagents.md) explains.
 
-The scalper starts with Claude Sonnet at low effort rather than Opus, because it wakes every two minutes and would otherwise use up Opus's share of the Max subscription's limits. It trades in two layers: it decides the instrument, the direction, the entry, the target and the stop, and UBI's bracket orders do the entry and exit in real time, because one decision of a model takes seconds.
+## The analysts on this machine
 
-## Strategies
+research-agent is at Phase 0 of its [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc), so this machine has one analyst. The table below describes it.
 
-The strategies belong in TradingRules.md, and today only the scalper has one. Every analyst without a written strategy for its style watches and reports, but opens nothing.
-
-The scalper's strategy, which the analyst proposed and you approved on 18 October 2026, buys NIFTY weekly options only, as `mis`, always entered with a bracket order. It has two setups, and the table below summarises them.
-
-| Setup | When | Signal | Bracket on the option |
+| Analyst | What it is for | Models, in order | Wakes up |
 |---|---|---|---|
-| A: opening-range breakout | 09:30 to 11:00 | A 5-minute NIFTY candle closes outside the 09:15 to 09:30 range | Stop 15% below the entry premium, target 25% above |
-| B: momentum candle | 09:30 to 11:00 and 13:30 to 14:45 | A strong 5-minute candle in the direction of the day's trend | Stop 10% below, target 15% above |
+| general | Trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own; it never starts a full study on its own | Claude Opus, DeepSeek, Qwen, Gemma | When you message it, at its own scheduled jobs, and at the daily rollover at 23:30 |
 
-Both setups risk 1% of the balance per trade, hold at most two positions at once, stop after three losses in a row or at the analyst's 3% daily loss limit, and are flat by 15:05. After ten dry-run trading days the analyst reviews the numbers and proposes changes. TradingRules.md holds the full rules, including the liquidity filter and the order types each analyst may use.
+More analysts are added as `[[analysts]]` tables in `research_agent.toml`, each with its own `Persona.md` describing its project.
 
 ## What every message starts with
 
-Each message an analyst receives starts with one line that tells it where it is in time: the India date and time, what woke it, and the market's state, such as "NSE closed today (weekend); next trading day Mon 19 Oct, holiday ahead: Tue 20 Oct Dussehra". Those facts change every turn, so they are in the message rather than in the instructions.
+Each message an analyst receives starts with one line that tells it where it is in time: the India date and time, and what woke it, such as `[India time: Sunday 2026-10-18 16:05:37 IST · woken by: user_message]`. Those facts change every turn, so they are in the message rather than in the instructions, which keeps the instructions identical between turns so the model's prompt cache keeps working.
 
 ## Where each analyst keeps its things
 
+The tree below shows one analyst's folder in the workspace.
+
 ```text
 workspace/analysts/<analyst>/
-├── Persona.md        yours: style, holding period, products, cadence
+├── Persona.md        yours: the analyst's project, its source, and what it must never do
 ├── Memory.md         the analyst's lasting lessons
 ├── memory/  notes/   the analyst's own files and daily notes
 ├── skills/agent/     the skills the analyst wrote itself
-├── sessions/         one conversation log per trading day
+├── sessions/         one conversation log per day
 ├── journal/          every event, one file per day
 ├── cron/             the analyst's scheduled jobs and their runs
 ├── proposals/        changes it suggests to your files
+├── requests/         its questions, plans and permission requests to you
+├── uploads/          pictures and documents sent to it or by it
 └── scratch/          the one folder its bash sandbox may write
 ```
 

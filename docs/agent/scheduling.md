@@ -1,46 +1,34 @@
-# Scheduling and watching
+# Scheduling and webhooks
 
-An agent that only answers messages is not always on. Two parts of the gateway wake the analysts by themselves: the **cron scheduler**, which runs on the clock, and the **market watcher**, which runs on what the market does.
+An agent that only answers messages is not always on. Two parts of the gateway wake the analysts without a message from you: the **cron scheduler**, which runs on the clock, and **webhooks**, which let your own scripts wake an analyst.
 
 ## The cron scheduler
 
-Every analyst has built-in jobs from `research_agent.toml` and its own jobs from `cron/jobs.toml`. Times are in India time, and a job marked "trading days only" skips weekends and exchange holidays, read from UBI's calendars.
+Every analyst has built-in jobs from `research_agent.toml` and its own jobs from `cron/jobs.json`. Schedules are five-field cron expressions in India time, such as `0 9 * * 1-5` for 09:00 on weekdays, and the table below lists the kinds of job.
 
 | Job | Set by | What it does |
 |---|---|---|
-| Heartbeat | `heartbeat_minutes` | While NSE equities trade, wakes the analyst to look at its positions, orders, alerts and plans; it answers `NOTHING_TO_DO` silently when nothing needs doing |
-| Scheduled checks | `scheduled_checks` | Wakes the analyst at set times to do what its Persona.md says for that time |
-| Rollover | `rollover_time` | Summarises the day and starts a fresh session |
+| Heartbeat | `heartbeat_minutes` | Wakes the analyst to look at its running background jobs and its plans; it answers `NOTHING_TO_DO` silently when nothing needs doing. It is off unless set, because every heartbeat is a model turn |
+| Scheduled checks | `scheduled_checks` | Wakes the analyst at set times each day to do what its Persona.md says for that time |
+| Rollover | `rollover_time`, 23:30 by default | Summarises the day and starts a fresh session |
 | The analyst's own jobs | `cron_create`, `schedule_wakeup`, or the Schedule page | An instruction to the analyst, a shell command run in the sandbox without a model, or a task for a subagent |
+
+A research analyst would use its own jobs for work such as checking every morning whether a long download has finished, or re-running a study's tests each night.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/scheduler.svg"
-<figcaption>The scheduler times every analyst's jobs against the market calendar. The orange dots wake the analyst, run a command job or start a subagent job; the blue dots are results.</figcaption>
+<figcaption>The scheduler times every analyst's jobs on the India clock. The orange dots wake the analyst, run a command job or start a subagent job; the blue dots are results.</figcaption>
 </figure>
 
-A run missed while the gateway was down is made up once after it starts again, and every run is recorded and shown on the Schedule page.
-
-## The market watcher
-
-The watcher is a loop with no model. Every fifteen seconds while NSE equities or MCX trade, it reads UBI's order book for finished orders, checks the analysts' price alerts against last prices, and once a minute reads the account's profit and loss, even when nobody trades.
-
-<figure class="diagram">
---8<-- "docs/assets/diagrams/market-watcher.svg"
-<figcaption>Orange dots are market data read from UBI, and the loss-limit check reaching the kill switch; blue dots are the analyst being woken with a fill, an alert or a webhook message.</figcaption>
-</figure>
-
-| It sees | It does |
-|---|---|
-| An analyst's order finished at the broker | Wakes that analyst once with the fill, rejection or cancellation |
-| A price alert crossed | Wakes the analyst once, then removes the alert |
-| The account at its daily or weekly loss limit | Fires the kill switch |
-| An analyst at its own loss limit | Halts that analyst for the day |
+A run missed while the gateway was down is made up once after it starts again, if it was due within the last 24 hours, and every run is recorded and shown on the Schedule page.
 
 ## Webhooks
 
-`POST /hooks/wake/<analyst>` lets TradingView alerts or your own scripts wake an analyst with a message. The body is the message, as plain text or as JSON with a `text` or `message` field. The webhook's own token goes in a `token` query parameter, because TradingView cannot set headers, or in an `X-Webhook-Token` header. It is a separate token from the gateway's, so pasting it into another service never exposes the token that controls the gateway. Without `RESEARCH_AGENT_WEBHOOK_TOKEN` in `.env`, the route answers 404 as if it did not exist.
+`POST /hooks/wake/<analyst>` lets your own scripts, or another service, wake an analyst with a message. The body is the message, as plain text or as JSON with a `text` or `message` field. The webhook's own token goes in a `token` query parameter, for services that cannot set headers, or in an `X-Webhook-Token` header. It is a separate token from the gateway's, so pasting it into another service never exposes the token that controls the gateway. Without `RESEARCH_AGENT_WEBHOOK_TOKEN` in `.env`, the route answers 404 as if it did not exist.
+
+For example, a download script could tell the analyst when it has finished:
 
 ```bash
-curl -X POST "http://127.0.0.1:8140/hooks/wake/intraday?token=$WEBHOOK_TOKEN" \
-     -d "NIFTY broke above its opening range"
+curl -X POST "http://127.0.0.1:8140/hooks/wake/general?token=$WEBHOOK_TOKEN" \
+     -d "The NSE bhavcopy download for 2000 to 2025 has finished."
 ```

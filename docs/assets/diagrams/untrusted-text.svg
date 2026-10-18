@@ -11,7 +11,7 @@
   <path class="wire" d="M300,415 L230,415"/>
   <path class="wire" d="M820,180 L770,180"/>
   <path class="wire" d="M900,410 L900,500 L410,500 L410,450"/>
-  <text class="small" x="692" y="320">an order is refused</text>
+  <text class="small" x="692" y="320">a tool call is made</text>
   <text class="small" x="530" y="196">labelled</text>
   <text class="small" x="905" y="470">hooks/</text>
   <text class="small" x="776" y="171">skills</text>
@@ -49,12 +49,12 @@
   <rect class="box" x="600" y="160" width="170" height="90" rx="8"/>
   <text class="title" x="685" y="188" text-anchor="middle">An analyst turn</text>
   <text class="small" x="685" y="210" text-anchor="middle">reads the label and the</text>
-  <text class="small" x="685" y="225" text-anchor="middle">warning; the risk engine</text>
-  <text class="small" x="685" y="240" text-anchor="middle">checks orders regardless</text>
+  <text class="small" x="685" y="225" text-anchor="middle">warning, and follows</text>
+  <text class="small" x="685" y="240" text-anchor="middle">its own instructions</text>
 
   <rect class="store" x="600" y="380" width="170" height="70" rx="8"/>
   <text class="title" x="685" y="408" text-anchor="middle">Event bus</text>
-  <text class="mono" x="685" y="430" text-anchor="middle">risk_decision</text>
+  <text class="mono" x="685" y="430" text-anchor="middle">tool_call</text>
 
   <rect class="box" x="300" y="380" width="220" height="70" rx="8"/>
   <text class="title" x="410" y="406" text-anchor="middle">Hook runner</text>
@@ -63,7 +63,7 @@
 
   <rect class="box" x="30" y="380" width="200" height="70" rx="8"/>
   <text class="title" x="130" y="406" text-anchor="middle">Your hook scripts</text>
-  <text class="mono" x="130" y="428" text-anchor="middle">hooks/risk_rejected/log.sh</text>
+  <text class="mono" x="130" y="428" text-anchor="middle">hooks/tool_call/log.sh</text>
 
   <rect class="store" x="820" y="60" width="160" height="350" rx="8"/>
   <text class="title" x="900" y="88" text-anchor="middle">A package</text>

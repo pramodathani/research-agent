@@ -5,7 +5,7 @@ An analyst remembers at four time scales. The table below lists them from the sh
 | Layer | Kept in | Lasts |
 |---|---|---|
 | The conversation | The model's context, and the session log | Until it is compressed, or the day ends |
-| The session | `sessions/<day>-<number>.jsonl`, one per trading day | Searchable for ever |
+| The session | `sessions/<day>-<number>.jsonl`, one per day | Searchable for ever |
 | Notes | `notes/<day>.md`, one to three lessons after a turn | Folded into Memory.md at the rollover |
 | Memory.md | The analyst's lasting lessons, read at every turn | Until the analyst or you change it |
 
@@ -16,11 +16,11 @@ An analyst remembers at four time scales. The table below lists them from the sh
 
 ## Restarts and the daily rollover
 
-When the gateway starts, each analyst resumes the session it saved. At 15:45 on trading days, and at the first turn of a new day if the gateway was down, the analyst summarises the day, folds its notes into Memory.md, and starts a fresh session whose first message carries the summary. The summaries are on the Sessions page.
+When the gateway starts, each analyst resumes the session it saved. At 23:30 every day, and at the first turn of a new day if the gateway was down, the analyst summarises the day, folds its notes into Memory.md, and starts a fresh session whose first message carries the summary. The summaries are on the Sessions page.
 
 ## Searching the past
 
-`search_sessions` lets an analyst ask its own past, such as "what did I do last time NIFTY gapped down?". It searches earlier exchanges, daily summaries, notes, and the journal of orders, refusals and fills. The Sessions page offers the same search.
+`search_sessions` lets an analyst ask its own past, such as "which source did I use for NSE delisted shares last time?". It searches earlier exchanges, daily summaries, notes, and the journal of tool calls and results. The Sessions page offers the same search.
 
 ## Checkpoints
 
@@ -35,4 +35,4 @@ A model's context window is finite. Past 70% of it, before the next turn, the an
 <figcaption>Compression for Qwen and Gemma: the memory-flush turn writes to the analyst's own files, the conversation is summarised, and the turn runs on the fresh conversation. Claude does the same through Claude Code's own compaction, with a flush first.</figcaption>
 </figure>
 
-On 17 October 2026, Qwen kept RELIANCE's price and INFY's high and low through a compression, and Claude kept a 0.8% stop preference through `/compact`.
+On 17 October 2026, in trading-agent, from which research-agent was copied, Qwen kept three numbers it had been given through a compression, and Claude kept a stated preference through `/compact`.

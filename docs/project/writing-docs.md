@@ -16,7 +16,7 @@ The preview uses port 8150 so that it never clashes with the gateway on 8140. Al
 
 ## Publishing
 
-`.github/workflows/docs.yml` builds the site with `mkdocs build --strict` on every push and pull request, and publishes it to GitHub Pages from `main`, exactly as for tradingmachine. It installs only the packages in the `docs` extra, read from `pyproject.toml`. The site is published at https://pramodathani.github.io/research-agent/ from the public repository pramodathani/research-agent.
+`.github/workflows/docs.yml` builds the site with `mkdocs build --strict` on every push and pull request, and publishes it to GitHub Pages from `main`, exactly as for tradingmachine. It installs only the packages in the `docs` extra, read from `pyproject.toml`. The site will be published at https://pramodathani.github.io/research-agent/ once the repository pramodathani/research-agent exists on GitHub; on 18 October 2026 it did not exist yet.
 
 ## Diagrams
 
@@ -29,7 +29,7 @@ The animated diagrams are SVG files in `docs/assets/diagrams/`, included into pa
 </figure>
 ```
 
-Each SVG has the class `ta-svg` and no colours of its own: boxes, wires, text and dots take their colours from `docs/stylesheets/extra.css`, which defines them for the light and the dark theme. Every `id` in a diagram starts with the diagram's name, so two diagrams on one page never share an animation path. The diagrams began as the milestone diagrams of the build and were converted to this form.
+Each SVG has the class `ta-svg` and no colours of its own: boxes, wires, text and dots take their colours from `docs/stylesheets/extra.css`, which defines them for the light and the dark theme. Every `id` in a diagram starts with the diagram's name, so two diagrams on one page never share an animation path. The diagrams began as the milestone diagrams of trading-agent's build and were converted to this form; research-agent's copy was then updated to describe research rather than trading.
 
 ## The API reference
 

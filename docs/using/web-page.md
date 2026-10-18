@@ -2,7 +2,7 @@
 
 The gateway serves the web page at <http://127.0.0.1:8140>. It asks once for the access token, the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, and keeps it in that browser. Its look is copied from Claude Code on the web: the colours, sizes and spacing were measured from Claude Code in both themes, and the page is shown 10% larger, as Chrome shows claude.ai, so the two look the same size side by side.
 
-The header shows the analyst that the analyst-specific pages follow, chosen from a menu that also shows each analyst's state. It also says whether orders are a **DRY RUN** or **LIVE ORDERS**, and whether the live connection is up. On the Chat page it has a button that shows or hides the side panel.
+The header shows the analyst that the analyst-specific pages follow, chosen from a menu that also shows each analyst's state. It also says whether the live connection is up. On the Chat page it has a button that shows or hides the side panel.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/web-page.svg"
@@ -15,20 +15,19 @@ The left sidebar groups the pages, and its foot has the theme switch and **Forge
 
 | Group | Page | What you can do there |
 |---|---|---|
-| Trade | **Analysts** | One card per analyst: state, today's profit or loss, halts, models in the order tried, the last thing it did; Chat, Pause or Resume, and Flatten |
+| Work | **Analysts** | One card per analyst: its state, waiting triggers, models in the order tried, its session, and the last thing it did; Chat, and Pause or Resume |
 | | **Chat** | Talk to the chosen analyst, answer its questions and permission requests, and follow its work; [the next section](#the-chat-page) describes it |
 | | **Activity** | Every analyst's events today, newest first, with an analyst filter and search |
-| | **Trading** | Balance, margin, today and this week, each analyst's share and stocks, positions, halts, open orders, UBI's order book, and the kill switch |
 | Memory | **Sessions** | Each day's conversation, the daily summaries, the notes, and a search of the analyst's memory |
 | | **Files** | Edit your files and each Memory.md; accept or reject the analysts' proposals, shown as diffs |
 | | **Checkpoints** | Every snapshot of an analyst's own files, and restoring one |
-| Automation | **Schedule** | Jobs with their next three runs, run now, delete, new jobs, the latest runs, price alerts |
+| Automation | **Schedule** | Jobs with their next three runs, run now, delete, new jobs, and the latest runs |
 | | **Skills** | Each skill, how often it was used, and how often it was followed by trouble |
 | | **Extensions** | Subagents, MCP servers and installed packages |
 | System | **Models** | Each analyst's model order, today's token use and costs, including what DeepSeek charged, and Claude's subscription limits |
 | | **Channels** | Telegram's state, codes waiting for approval, paired chats |
 | | **Settings** | The configuration as the gateway read it, with secrets masked, and the standing "Always allow" permissions, each of which can be revoked |
-| Apps | one entry per app | An installed package's web app, such as sridhara, with its state and Start, Restart and Stop |
+| Apps | one entry per app | An installed package's web app, with its state and Start, Restart and Stop; the group appears only when a package brings an app |
 
 ## The chat page
 
@@ -38,7 +37,7 @@ The chat page has three parts: the conversation, the message box under it, and a
 
 The analyst's answers are drawn as formatted text, with headings, lists, tables, links and code blocks that have a Copy button. Your own messages stay plain, as in Claude Code. Raw HTML inside an answer is shown as text and never run, because analysts read web pages and documents written by strangers.
 
-While a turn runs, its last line shows what the analyst is doing, as Claude Code does: a spinning orange spark, a few words such as "Fetching a quote · RELIANCE" or "Running a command", and the seconds so far. A finished turn keeps its total time. Several tool calls in a row fold into one summary line, such as "Fetched 2 quotes, ran a command (1 failed)", which opens to show each tool's card with its arguments and result. When a tool showed the model a picture, such as a screenshot, the picture appears under its card.
+While a turn runs, its last line shows what the analyst is doing, as Claude Code does: a spinning orange spark, a few words such as "Fetching a page" or "Running a command", and the seconds so far. A finished turn keeps its total time. Several tool calls in a row fold into one summary line, such as "Searched the web, ran a command (1 failed)", which opens to show each tool's card with its arguments and result. When a tool showed the model a picture, such as a screenshot, the picture appears under its card.
 
 The chat stays at its newest line as it grows, unless you have scrolled up to read.
 
@@ -54,7 +53,7 @@ The message box is one row of controls. The table below lists them from left to 
 | Microphone | Fills the box as you speak, after any text already there |
 | Send | An arrow, shown once there is something to send |
 
-Below the box, a model menu lists the analyst's models in the order they are tried, then submenus of Claude's and DeepSeek's other models, then **Auto**. Choosing a model makes the analyst try it first from now on, as `/model` does. A different Claude model is switched inside the running conversation, so nothing is lost. A footer shows the trading mode.
+Below the box, a model menu lists the analyst's models in the order they are tried, then submenus of Claude's and DeepSeek's other models, then **Auto**. Choosing a model makes the analyst try it first from now on, as `/model` does. A different Claude model is switched inside the running conversation, so nothing is lost.
 
 A question, plan or permission request from the analyst is docked above the message box until you answer it; [Questions, plans and permissions](questions-and-permissions.md) explains them.
 
@@ -67,12 +66,9 @@ The side panel on the right shows the chosen analyst at a glance. Each card can 
 
 | Card | What it shows |
 |---|---|
-| Analyst | Its state, its waiting triggers, its session, and whether orders are a dry run or live |
+| Analyst | Its state, its waiting triggers and its session |
 | Model | The model that answered last, the one you chose to try first, and the fallback order |
 | Context | How much of the context window is used, with one row per category, such as messages or tool definitions |
-| Funds | The account's balance and the margin in use |
-| Profit and loss | This analyst today, and the account today and this week |
-| Orders and trades | Today's orders and fills of the analyst |
 | Tools | The analyst's tools and its MCP servers' tools |
 | Outputs | The files the analyst sent you |
 
@@ -84,7 +80,7 @@ At up to 760 pixels wide the page switches to a layout modelled on the Claude An
 
 ## Safety on the page
 
-Risky buttons ask before acting. Flatten asks for a reason, which goes to the journal. The kill switch asks for a reason and the typed word FLATTEN, and its button stays disabled until both are given. Saving a TradingRules.md that the risk engine cannot read is refused with the reason, so a typing mistake can never leave the analysts without limits. Saving a Memory.md takes a checkpoint first, so the edit can be undone.
+Restoring a checkpoint asks before acting, and says that the current files are snapshotted first, so the restore can itself be undone. Saving a Memory.md takes a checkpoint first, so the edit can be undone. Your own files, such as ResearchRules.md, are saved as you wrote them, and the analysts read them at their next turn.
 
 ## Building it
 

@@ -16,11 +16,11 @@
   <text class="small" x="150" y="112" text-anchor="middle">tracked in git, edited only by you</text>
   <text class="mono" x="150" y="148" text-anchor="middle">Agents.md</text>
   <text class="mono" x="150" y="168" text-anchor="middle">User.md</text>
-  <text class="mono" x="150" y="188" text-anchor="middle">TradingRules.md</text>
+  <text class="mono" x="150" y="188" text-anchor="middle">ResearchRules.md</text>
   <text class="mono" x="150" y="208" text-anchor="middle">Persona.md</text>
   <text class="small" x="150" y="242" text-anchor="middle">plus the analyst's own</text>
   <text class="mono" x="150" y="260" text-anchor="middle">Memory.md</text>
-  <text class="small" x="150" y="290" text-anchor="middle">limits as % of the live balance</text>
+  <text class="small" x="150" y="290" text-anchor="middle">house rules for every study</text>
   <rect class="accent-box" x="360" y="110" width="240" height="140" rx="8"/>
   <text class="title" x="480" y="140" text-anchor="middle">Prompt builder</text>
   <text class="small" x="480" y="162" text-anchor="middle">reads the files before every turn</text>

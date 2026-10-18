@@ -34,21 +34,21 @@
   <text class="small" x="375" y="258" text-anchor="middle">a time limit; afterwards it closes</text>
   <text class="small" x="375" y="273" text-anchor="middle">the task's shell and Claude process</text>
   <text class="small" x="375" y="303" text-anchor="middle">default tools: read-only</text>
-  <text class="small" x="375" y="318" text-anchor="middle">orders: only when listed</text>
+  <text class="small" x="375" y="318" text-anchor="middle">bash and writing: only when listed</text>
   <text class="small" x="375" y="333" text-anchor="middle">never: delegate_task, browser</text>
   <text class="small" x="375" y="355" text-anchor="middle">one failure never stops the others</text>
 
   <rect class="box" x="560" y="90" width="200" height="100" rx="8"/>
-  <text class="title" x="660" y="118" text-anchor="middle">news_reader</text>
-  <text class="mono" x="660" y="138" text-anchor="middle">model: qwen</text>
-  <text class="small" x="660" y="158" text-anchor="middle">7 searches, 5 articles;</text>
-  <text class="small" x="660" y="173" text-anchor="middle">reported after 103 s</text>
+  <text class="title" x="660" y="118" text-anchor="middle">literature_scout</text>
+  <text class="mono" x="660" y="138" text-anchor="middle">model: the analyst's</text>
+  <text class="small" x="660" y="158" text-anchor="middle">replications, critiques and</text>
+  <text class="small" x="660" y="173" text-anchor="middle">Indian studies, with links</text>
 
   <rect class="box" x="560" y="330" width="200" height="100" rx="8"/>
-  <text class="title" x="660" y="358" text-anchor="middle">market_researcher</text>
-  <text class="mono" x="660" y="378" text-anchor="middle">model: qwen</text>
-  <text class="small" x="660" y="398" text-anchor="middle">candles, then python3 in its</text>
-  <text class="small" x="660" y="413" text-anchor="middle">own shell; reported after 89 s</text>
+  <text class="title" x="660" y="358" text-anchor="middle">data_scout</text>
+  <text class="mono" x="660" y="378" text-anchor="middle">model: the analyst's</text>
+  <text class="small" x="660" y="398" text-anchor="middle">data sources; checks a sample</text>
+  <text class="small" x="660" y="413" text-anchor="middle">with curl in its own shell</text>
 
   <rect class="store" x="820" y="90" width="150" height="100" rx="8"/>
   <text class="title" x="895" y="125" text-anchor="middle">The web</text>
@@ -56,9 +56,9 @@
   <text class="small" x="895" y="162" text-anchor="middle">scanned for injection</text>
 
   <rect class="store" x="820" y="330" width="150" height="100" rx="8"/>
-  <text class="title" x="895" y="365" text-anchor="middle">Market data</text>
-  <text class="small" x="895" y="387" text-anchor="middle">quotes and candles</text>
-  <text class="small" x="895" y="402" text-anchor="middle">through UBI</text>
+  <text class="title" x="895" y="365" text-anchor="middle">Data sources</text>
+  <text class="small" x="895" y="387" text-anchor="middle">NSE and BSE archives,</text>
+  <text class="small" x="895" y="402" text-anchor="middle">RBI, AMFI and more</text>
 
   <text class="small" x="500" y="460" text-anchor="middle">Definitions: workspace/shared/agents/*.md and packages' agents/, in Claude Code's format</text>
   <circle cx="240" cy="500" r="6" class="dot"/>
