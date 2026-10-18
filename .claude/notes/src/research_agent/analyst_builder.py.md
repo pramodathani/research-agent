@@ -109,3 +109,5 @@ Each analyst gets a `JobRunner` over its sandbox, its `jobs/` records and its sc
 `read_paper`, `view_paper_page` and `search_papers` join the analyst's tools since 2026-10-18 (Phase 3).
 
 `export_instruments` and `export_prices` join the analyst's tools since 2026-10-18 (Phase 3), sharing one `MarketDataReader`, and so one UBI lock, across every analyst.
+
+One `GapRegister` is shared by every analyst's `record_gap` tool since 2026-10-18 (Phase 3); building it writes the register from its template on first start.

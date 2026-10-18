@@ -81,6 +81,11 @@ class WorkspaceLayout:
         return self.root / 'analysts'
 
     @property
+    def gaps_file(self) -> Path:
+        """The shared register of what tradingmachine lacks, which analysts add to with record_gap."""
+        return self.shared_directory / 'tradingmachine_gaps.md'
+
+    @property
     def projects_directory(self) -> Path:
         """The folder holding one project folder per analyst, where each study's own repository lives."""
         return self.root / 'projects'

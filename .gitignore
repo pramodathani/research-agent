@@ -18,6 +18,7 @@ workspace/analysts/*/
 !workspace/analysts/general/
 workspace/analysts/general/*.tmp
 workspace/projects/
+workspace/shared/tradingmachine_gaps.md
 workspace/analysts/*/scratch/
 workspace/analysts/*/uploads/
 workspace/analysts/*/proposals/

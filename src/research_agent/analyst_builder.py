@@ -100,6 +100,7 @@ from research_agent.tools import present_plan_tool
 from research_agent.tools import propose_file_change_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import read_paper_tool
+from research_agent.tools import record_gap_tool
 from research_agent.tools import schedule_wakeup_tool
 from research_agent.tools import screenshot_page_tool
 from research_agent.tools import search_knowledge_tool
@@ -119,6 +120,7 @@ from research_agent.tools import view_paper_page_tool
 from research_agent.tools import web_fetch_tool
 from research_agent.tools import web_search_tool
 from research_agent.tools import write_file_tool
+from research_agent.workspace import gap_register
 from research_agent.workspace import proposal_store
 from research_agent.workspace import workspace_layout
 
@@ -176,6 +178,7 @@ class AnalystBuilder:
         self._skill_libraries: dict[str, skill_library.SkillLibrary] = {}
         self._roster: Callable[[], Sequence[str]] | None = None
         self._job_runners: dict[str, job_runner_module.JobRunner] = {}
+        self._gap_register = gap_register.GapRegister(self._layout)
         self._market_data_reader = market_data_reader.MarketDataReader(
             configuration.tradingmachine_environment_file
         )
@@ -636,6 +639,9 @@ class AnalystBuilder:
             ),
             find_files_tool.FindFilesTool(policy),
             read_paper_tool.ReadPaperTool(policy),
+            record_gap_tool.RecordGapTool(
+                self._gap_register, analyst_configuration.name
+            ),
             export_instruments_tool.ExportInstrumentsTool(
                 self._market_data_reader, policy
             ),

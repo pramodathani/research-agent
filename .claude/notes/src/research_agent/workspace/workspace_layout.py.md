@@ -47,3 +47,5 @@ On 2026-10-18, when trading-agent was turned into research-agent, `trading_rules
 `analysts_directory` and `analyst_file` were added on 2026-10-18 for the per-analyst `analyst.toml` records of Phase 1.
 
 `projects_directory` and `project_directory` were added on 2026-10-18 for Phase 2. Each analyst's study lives in `workspace/projects/<name>`, its own git repository, which the harness's .gitignore leaves out, as the plan decided on 2026-10-18.
+
+`gaps_file`, the shared register `workspace/shared/tradingmachine_gaps.md`, was added on 2026-10-18 for Phase 3.
