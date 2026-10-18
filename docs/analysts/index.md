@@ -14,13 +14,61 @@ The plan is for each analyst to own one research project: one paper, studied and
 
 ## The analysts on this machine
 
-research-agent is at Phase 0 of its [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc), so this machine has one analyst. The table below describes it.
+research-agent is at Phase 1 of its [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc), which makes analysts something you create when you need one. A fresh workspace starts with one analyst, general, and the analysts you create afterwards join it. The table below describes general.
 
 | Analyst | What it is for | Models, in order | Wakes up |
 |---|---|---|---|
 | general | Trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own; it never starts a full study on its own | Claude Opus, DeepSeek, Qwen, Gemma | When you message it, at its own scheduled jobs, and at the daily rollover at 23:30 |
 
-More analysts are added as `[[analysts]]` tables in `research_agent.toml`, each with its own `Persona.md` describing its project.
+Each analyst is described by its own record, `workspace/analysts/<name>/analyst.toml`, which holds its project, its source, its models, its schedule and whether it is retired. `research_agent.toml` no longer lists the analysts; its `[analysts]` table only holds the defaults that a new analyst gets, as [Configuration](../get-started/configuration.md#analysts) shows. Of the analysts' folders, only general's is tracked by git, because the analysts you create and their work are your own data.
+
+## Creating an analyst
+
+You create an analyst while the gateway runs, without editing any file or restarting anything. You give it a name and a project, and optionally the paper or link the project starts from and any further instructions. The gateway then does three things in order.
+
+1. It writes the analyst's folder, its `analyst.toml` with the defaults from `[analysts]`, and a `Persona.md` written from what you gave.
+2. It starts the analyst at once, alongside the others, and publishes an `analyst_created` event so every open page shows it.
+3. It sends the analyst a first message asking it to restate the project in its own words, say whether it can get the source, and propose its first steps. The analyst then waits for you to say go before it starts the work.
+
+A name uses lower-case letters, digits, hyphens and underscores, starts with a letter, and is at most 40 characters long, such as `momentum`. The table below shows the four ways to create an analyst.
+
+| Where | How |
+|---|---|
+| The web page | On the **Analysts** page, press **New analyst**, fill in Name, Source, Project and Instructions, and press **Create analyst**. The page then opens the new analyst's chat, so you see its introduction arrive |
+| The terminal | `bin/research-agent analysts new momentum --project "Recreate Jegadeesh and Titman (1993) momentum for NSE shares" --source "Jegadeesh and Titman (1993)"`, with `--instructions TEXT` for anything else; its first reply appears on the web page |
+| Telegram | `/create momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares`; the chat switches to the new analyst, and its introduction arrives in that chat |
+| The API | `POST /api/analysts` with a JSON body holding `name`, `project` and optionally `source`, `instructions`, `backend_order` and `introduce`, as [The gateway API](../architecture/gateway-api.md) describes |
+
+## Retiring and restoring an analyst
+
+When a project is finished or put aside, you retire its analyst. A retired analyst stops: it no longer answers messages, runs its schedule or receives heartbeats. Its folder, memory, conversations and study all stay, and `retired = true` is written to its `analyst.toml`. Restoring it later starts it again with its memory and sessions. The last running analyst cannot be retired. The table below shows where to do each.
+
+| Where | Retire | Restore |
+|---|---|---|
+| The web page | **Retire** on the analyst's card on the **Analysts** page, after a confirmation | **Restore** under **Retired analysts** on the same page |
+| The terminal | `bin/research-agent analysts retire NAME` | `bin/research-agent analysts restore NAME` |
+| Telegram | `/retire NAME` | `/restore NAME`, which also switches the chat to it |
+| The API | `POST /api/analysts/{analyst}/retire` | `POST /api/analysts/{analyst}/restore` |
+
+`bin/research-agent analysts list`, `/analysts` in Telegram, and `GET /api/analyst-records` list every analyst, retired ones included, with its project. On this machine the command printed the line below on 18 October 2026.
+
+```text
+general (running): None of its own. This is the general analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own.
+```
+
+## What an analyst is doing
+
+Every analyst is in one of the states below at any moment. The web page shows the state on the analyst's card, in the analyst menu, in the side panel and in the chat header, and `/status` reports it in the chat.
+
+| State | What it means |
+|---|---|
+| idle | The analyst is waiting for a message or a scheduled job, with its model processes ready |
+| busy | The analyst is running a turn; a new message steers that turn |
+| waiting | The analyst has a turn to run but waits for a free slot, because `[analysts] maximum_running` analysts are already running turns. Like a busy analyst, it gets no heartbeats while it waits |
+| sleeping | The analyst has been idle for `[analysts] sleep_after_minutes`, 30 minutes by default, and has stopped its model processes to save memory. Your next message, a scheduled job or a heartbeat wakes it, and Claude resumes the same session, so the conversation carries on |
+| stopped | The analyst's loop is not running, such as while the gateway shuts down |
+
+Falling asleep publishes an `analyst_sleeping` event. A sleeping analyst keeps no model process running, so many analysts can exist on one machine while only a few of them are working.
 
 ## What every message starts with
 

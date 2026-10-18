@@ -11,7 +11,7 @@ The table below lists the main decisions, what was chosen, and why.
 | Which actions need permission? | Only the tools in `[approvals]`, enforced by the harness; none today | A rule the model could skip is no rule; a permission that lapses after five minutes cannot be acted on long after it was asked for |
 | What answers when Claude cannot? | DeepSeek V4 Pro, then Qwen, then Gemma, switching only when Claude refuses | DeepSeek has Claude's 1,000,000-token window; the local models are free and always there |
 | How is Claude used? | Claude Code through the Agent SDK, on the Max subscription | The subscription may not be used through the API directly; Claude Code with a setup token is the documented way for scripts |
-| One agent or several? | Independent analysts in one gateway, one per research project; one general analyst at Phase 0 | Each project needs its own memory and conversation, but they share models, tools and your files |
+| One agent or several? | Independent analysts in one gateway, one per research project; created and retired while the gateway runs, with the general analyst always there for questions | Each project needs its own memory and conversation, but they share models, tools and your files |
 | Where do instructions live? | Markdown files you edit, read at every turn | Plain files are easy to read, diff, version and correct |
 | What may the agent change? | Only its own notes, memory, skills and scratch folder | Your instructions and house rules stay yours; changes to them are proposals |
 | How is a mistake undone? | Checkpoints of the analyst's own files, before every write | Any change by the analyst, the curator or you can be rolled back |

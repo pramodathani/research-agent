@@ -2,7 +2,7 @@
 
 The gateway serves the web page at <http://127.0.0.1:8140>. It asks once for the access token, the value of `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` in `.env`, and keeps it in that browser. Its look is copied from Claude Code on the web: the colours, sizes and spacing were measured from Claude Code in both themes, and the page is shown 10% larger, as Chrome shows claude.ai, so the two look the same size side by side.
 
-The header shows the analyst that the analyst-specific pages follow, chosen from a menu that also shows each analyst's state. It also says whether the live connection is up. On the Chat page it has a button that shows or hides the side panel.
+The header shows the analyst that the analyst-specific pages follow, chosen from a menu that also shows each analyst's state. A sleeping analyst is shown as "sleeping — wakes on your next message", and one held back by `[analysts] maximum_running` as "waiting for a turn slot"; [The analysts](../analysts/index.md#what-an-analyst-is-doing) explains every state. The header also says whether the live connection is up. On the Chat page it has a button that shows or hides the side panel.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/web-page.svg"
@@ -15,7 +15,7 @@ The left sidebar groups the pages, and its foot has the theme switch and **Forge
 
 | Group | Page | What you can do there |
 |---|---|---|
-| Work | **Analysts** | One card per analyst: its state, waiting triggers, models in the order tried, its session, and the last thing it did; Chat, and Pause or Resume |
+| Work | **Analysts** | One card per analyst: its state, waiting triggers, project and source, models in the order tried, its session, and the last thing it did; Chat, Pause or Resume, and Retire. **New analyst** creates an analyst, and **Retired analysts** lists the retired ones with **Restore**; [the section below](#creating-and-retiring-analysts) describes them |
 | | **Chat** | Talk to the chosen analyst, answer its questions and permission requests, and follow its work; [the next section](#the-chat-page) describes it |
 | | **Activity** | Every analyst's events today, newest first, with an analyst filter and search |
 | Memory | **Sessions** | Each day's conversation, the daily summaries, the notes, and a search of the analyst's memory |
@@ -73,6 +73,16 @@ The side panel on the right shows the chosen analyst at a glance. Each card can 
 | Outputs | The files the analyst sent you |
 
 Claude's context numbers are measured by Claude Code at the end of each turn. The other models have no such report, so their breakdown is estimated from the conversation and marked "estimated". `/context` gives the same read-out on Telegram.
+
+## Creating and retiring analysts
+
+The **Analysts** page is where you create, retire and restore analysts while the gateway runs. The list below describes each control.
+
+- **New analyst** opens a form with four fields: Name, Source (a paper, link or title, optional), Project (what the analyst should study), and Instructions (anything else it should know or do, optional). The page checks the name as you type, using the gateway's rule, and shows the gateway's own reason if it refuses. **Create analyst** creates and starts the analyst, chooses it in the header and opens its chat, so you see its introduction arrive: it restates the project, proposes its first steps, and waits for you to say go.
+- **Retire** on an analyst's card first asks for confirmation, explaining that the analyst stops answering messages, running its schedule and receiving heartbeats, while its files, memory and study stay in its folder. The button is hidden when only one analyst is running, because the last one cannot be retired. If the retired analyst was the one chosen in the header, the page switches to the first running analyst.
+- **Retired analysts**, below the cards, lists every retired analyst with **Restore**, which starts it again with its memory and sessions.
+
+The list of analysts refreshes at once when the gateway reports an `analyst_created`, `analyst_retired` or `analyst_sleeping` event, so a change made from Telegram or the terminal shows up without reloading the page. [Creating an analyst](../analysts/index.md#creating-an-analyst) describes the other ways to do the same.
 
 ## On a phone
 

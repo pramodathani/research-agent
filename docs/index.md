@@ -18,16 +18,16 @@ hide:
 
 ## Where it stands
 
-research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It is now at **Phase 0**: a working research gateway with one analyst, called *general*, for questions and planning. The table below summarises what that means today.
+research-agent started on 18 October 2026 as a copy of the trading-agent harness, with everything to do with trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc). It is now at **Phase 1: analysts on demand**. You create an analyst for each research project while the gateway runs, from the web page, the terminal, Telegram or the API, and the analyst introduces itself and waits for your go-ahead. The general analyst stays for questions and planning. The table below summarises what that means today.
 
 | Part | State today |
 |---|---|
 | The gateway | Runs as the systemd user service `research-agent.service` on <http://127.0.0.1:8140> |
-| Analysts | One, `general`; an analyst per research project comes in later phases |
+| Analysts | `general`, plus one per research project that you create; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes, as [The analysts](analysts/index.md#creating-an-analyst) describes |
 | House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout` |
 | Web search | Its own SearXNG on port 5001, started with `docker compose up -d` |
-| Telegram and phone notifications | Switched off until research-agent has its own Telegram bot and its own Firebase app |
+| Telegram and phone notifications | Switched off until you set them up: Telegram needs research-agent's own bot, made with BotFather as [Setting up Telegram](telegram_setup.md) explains, and notifications need research-agent added as a second Android app in the existing Firebase project, as [The Android app](using/android-app.md#2-firebase-for-notifications) explains |
 
 ## How to use it
 

@@ -11,3 +11,7 @@ research-agent ships with `[telegram] enabled = false`, because it must not shar
 The trading commands (`/positions`, `/pnl`, `/kill`) and the trading notifications (`fills`, `rejections`, `alerts`, `halts`) were removed from the code on 2026-10-18 and from the guide with them, leaving six notification kinds. The guide's path stays `docs/telegram_setup.md`, because the doctor's messages name it.
 
 `telegram.svg`, which existed but was not used on any page, was updated and added to the "How it works" section.
+
+## Phase 1 analyst commands, 2026-10-18
+
+Step 6's table gained `/analysts`, `/create <name> <project>`, `/retire <name>` and `/restore <name>`, which `channels/telegram_commands.py` answers by code through the analyst registry. The create command was first `/new`, which hid the analyst's own `/new` (start a fresh conversation) from Telegram; when the docs pass found this on 2026-10-18 the command was renamed `/create`, and the guide now says the analyst's `/new` is passed on like its other commands.

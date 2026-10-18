@@ -23,3 +23,7 @@ research-agent started as a copy of trading-agent, so its diagrams described tra
 ## Screenshots, since 2026-10-18
 
 The three terminal screenshots in `assets/screenshots/` were deleted. They were taken in trading-agent and showed its name, a DRY RUN marker, desks, the Trading page and a flatten permission request, so they misdescribed research-agent. New screenshots should be taken from research-agent's own terminal program and added back to `using/terminal.md`.
+
+## model-router.svg, 2026-10-18
+
+The caption under the diagram said each analyst sets `backend_order` in research_agent.toml; since Phase 1 it is set in the analyst's own `analyst.toml`, so the text now says that.

@@ -6,16 +6,16 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent is at Phase 0 of the plan: a working research gateway with one analyst, `general`, for questions and planning. The table below lists what is in place today.
+research-agent is at Phase 1 of the plan, analysts on demand. You create an analyst for each research project while the gateway runs, and it introduces itself and waits for your go-ahead; the general analyst stays for questions and planning. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|
 | The gateway | The systemd user service `research-agent.service`, serving <http://127.0.0.1:8140> |
-| Analysts | One, `general` |
+| Analysts | `general`, plus one per project that you create from the web page's Analysts page, `bin/research-agent analysts new`, Telegram's `/create` or `POST /api/analysts`; each is kept in `workspace/analysts/<name>/analyst.toml`, can be retired and restored, and sleeps after 30 idle minutes |
 | House rules | `workspace/shared/ResearchRules.md` |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout`, in `workspace/shared/agents/` |
 | Web search | research-agent's own SearXNG on port 5001, from this repository's `docker-compose.yml` |
-| Telegram and phone notifications | Switched off until research-agent has its own Telegram bot and Firebase app |
+| Telegram and phone notifications | Switched off until you set them up: Telegram needs research-agent's own bot from BotFather (`docs/telegram_setup.md`), and notifications need research-agent added as a second Android app in the existing Firebase project (`docs/using/android-app.md`) |
 
 ## Using it
 
@@ -40,6 +40,7 @@ The table below lists the commands for everyday tasks.
 | Run the gateway by hand | `bin/research-agent serve` (the service normally runs it) |
 | The service | `systemctl --user status research-agent`, `restart`, `stop`; log with `journalctl --user -u research-agent -f` |
 | Install the service on a new machine | `systemctl --user link $PWD/deploy/research-agent.service && systemctl --user enable --now research-agent` |
+| Create, list, retire and restore analysts | `bin/research-agent analysts new momentum --project "Recreate Jegadeesh and Titman (1993) momentum for NSE shares"`, `analysts list`, `analysts retire NAME`, `analysts restore NAME` |
 | Message an analyst from a terminal | `bin/research-agent send --analyst general "Summarise what Jegadeesh and Titman (1993) tested."` |
 | Proposals, checkpoints, skills | `bin/research-agent proposals list`, `checkpoints list`, `skills list` |
 | Packages and their apps | `bin/research-agent packages install <folder>`, `apps list` |
@@ -57,7 +58,7 @@ research-agent/
 ├── bin/research-agent        the command
 ├── src/research_agent/       the gateway, analysts, backends, tools, scheduling, channels
 ├── frontend/                 the web page (React and Vite), served from frontend/dist, and the Android app
-├── workspace/                your files and the analysts' memory, journals and sessions
+├── workspace/                your files and the analysts' memory, journals and sessions; of the analysts' folders, git tracks only general's
 ├── deploy/                   the systemd unit and SearXNG's settings
 ├── docker-compose.yml        research-agent's own SearXNG, on port 5001
 ├── docs/                     the documentation site

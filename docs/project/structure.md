@@ -26,7 +26,8 @@ The table below lists the packages under `src/research_agent/` and what each hol
 
 | Package | What it holds |
 |---|---|
-| `runtime` | The analyst runtime, the base turn runner, the event bus, triggers, slash commands and the steering inbox |
+| `runtime` | The analyst runtime, the base turn runner, the event bus, triggers, slash commands, the steering inbox and the turn slots that enforce `[analysts] maximum_running` |
+| `analysts` | The analyst store, which reads and writes each analyst's `analyst.toml` and creates a new analyst's folder and `Persona.md`, and the analyst registry, which builds, runs, creates, retires and restores analysts while the gateway runs |
 | `agent` | The agent loop and its turn runner, the conversation, the prompt builder, context compression, the context-usage breakdown and the loop guard |
 | `backends` | The Ollama, OpenAI-compatible, DeepSeek and Claude Code backends, and the model router |
 | `tools` | The 37 tools, the tool-call executor, the bash sandbox, the browser session and the address guard |
@@ -48,4 +49,4 @@ The table below lists the packages under `src/research_agent/` and what each hol
 | `terminal` | The terminal program: the gateway client, the event stream, the chat transcript, the chat screen with its side panel and request dock, and one screen per page |
 | `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview and the three starter subagents) and proposals |
 
-`application.py` holds the `Application` class that `__main__.py` runs, and `analyst_builder.py` builds each analyst from its configuration. The [API reference](../reference/research_agent/index.md) has one page per module.
+`application.py` holds the `Application` class that `__main__.py` runs, and `analyst_builder.py` builds each analyst from its record. The [API reference](../reference/research_agent/index.md) has one page per module.

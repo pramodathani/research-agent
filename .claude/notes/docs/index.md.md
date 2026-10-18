@@ -7,3 +7,7 @@ The plan itself is a claude.ai artifact, linked from this page, the analysts pag
 The doctor output and the `/status` output on the page are real, copied from runs against the running service on 2026-10-18. The doctor's one warning is the Telegram pairing check, which warns whenever no phone is paired, and Telegram is off by design until research-agent has its own bot.
 
 The "Going live" card and the "Who approves the orders?" and "How do I stop it?" rows were removed with live trading. A "Does it trade?" row replaces them, because a reader who knows trading-agent will ask.
+
+## Phase 1, 2026-10-18
+
+"Where it stands" now says Phase 1, analysts on demand: analysts are created, retired and restored while the gateway runs, kept in `workspace/analysts/<name>/analyst.toml`, and sleep after 30 idle minutes (`[analysts] sleep_after_minutes`). The Telegram and notifications row names what the user still has to do: make research-agent's own bot with BotFather, and add research-agent as a second Android app in the Firebase project trading-agent already uses.

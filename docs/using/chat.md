@@ -27,7 +27,7 @@ The last column says when a command is answered. **At once** means it is answere
 | `/pause`, `/resume` | Stops the analyst asking any model, and starts it again; commands still work while paused, except `/btw`, which asks a model | Queued |
 | `/<skill-name> ...` | Asks the analyst to follow one of its skills | Queued |
 
-`/model` and `/think` last until the gateway restarts; lasting settings belong in `research_agent.toml`. For Claude, a new `/think` level restarts Claude Code at the next turn and resumes the same session, so the conversation is kept. Qwen and Gemma think or not, so every level except `off` turns thinking on. DeepSeek and OpenAI decide for themselves.
+`/model` and `/think` last until the gateway restarts. A lasting model order belongs in the analyst's own `analyst.toml`, and a lasting `effort` or `thinking` setting in the backend's table in `research_agent.toml`. For Claude, a new `/think` level restarts Claude Code at the next turn and resumes the same session, so the conversation is kept. Qwen and Gemma think or not, so every level except `off` turns thinking on. DeepSeek and OpenAI decide for themselves.
 
 `/btw` asks the model that answered last. For Claude it runs in a throwaway copy of the session, in which every tool call is refused, and the copy is deleted afterwards.
 

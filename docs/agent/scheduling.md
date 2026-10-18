@@ -4,11 +4,11 @@ An agent that only answers messages is not always on. Two parts of the gateway w
 
 ## The cron scheduler
 
-Every analyst has built-in jobs from `research_agent.toml` and its own jobs from `cron/jobs.json`. Schedules are five-field cron expressions in India time, such as `0 9 * * 1-5` for 09:00 on weekdays, and the table below lists the kinds of job.
+Every analyst has built-in jobs from its record, `workspace/analysts/<name>/analyst.toml`, and its own jobs from `cron/jobs.json`. A new analyst's record gets `heartbeat_minutes` and `rollover_time` from the `[analysts]` defaults in `research_agent.toml`. Schedules are five-field cron expressions in India time, such as `0 9 * * 1-5` for 09:00 on weekdays, and the table below lists the kinds of job.
 
 | Job | Set by | What it does |
 |---|---|---|
-| Heartbeat | `heartbeat_minutes` | Wakes the analyst to look at its running background jobs and its plans; it answers `NOTHING_TO_DO` silently when nothing needs doing. It is off unless set, because every heartbeat is a model turn |
+| Heartbeat | `heartbeat_minutes` | Wakes the analyst to look at its running background jobs and its plans; it answers `NOTHING_TO_DO` silently when nothing needs doing. It is off unless set, because every heartbeat is a model turn. A heartbeat is skipped while the analyst is busy, waiting for a turn slot, or has messages queued; a sleeping analyst still gets it, and wakes for it |
 | Scheduled checks | `scheduled_checks` | Wakes the analyst at set times each day to do what its Persona.md says for that time |
 | Rollover | `rollover_time`, 23:30 by default | Summarises the day and starts a fresh session |
 | The analyst's own jobs | `cron_create`, `schedule_wakeup`, or the Schedule page | An instruction to the analyst, a shell command run in the sandbox without a model, or a task for a subagent |

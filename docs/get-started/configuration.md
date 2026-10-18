@@ -40,18 +40,47 @@ These settings choose where the gateway listens and which pages may call it.
 | `frontend_directory` | `"frontend/dist"` | The built web page |
 | `allowed_origins` | `[]` | Other web origins whose pages may call the API; `["https://localhost"]` on this machine lets the [Android app](../using/android-app.md) call it |
 
-### [[analysts]]
+### [analysts]
 
-One table per analyst. This machine has one analyst, `general`, described in the [analysts section](../analysts/index.md).
+This table holds the defaults for analysts and the settings that decide how they run. The analysts themselves are not listed here: each one has its own record, `workspace/analysts/<name>/analyst.toml`, which the gateway writes when you create the analyst, as [Creating an analyst](../analysts/index.md#creating-an-analyst) describes. Changing a default therefore affects only analysts created afterwards.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `name` | required | Used in folder names, the API and the web page; lower-case letters, digits and underscores |
-| `enabled` | `true` | Whether the analyst starts with the gateway |
-| `backend_order` | `[]` | The models the analyst may use, most preferred first; empty means commands only |
-| `heartbeat_minutes` | none | Minutes between heartbeats, from 1 to 240; each heartbeat is a model turn, so it is off unless set |
-| `rollover_time` | `"23:30"` | The India time each day when the session is summarised and a new one starts |
-| `scheduled_checks` | `[]` | India times each day when the analyst is woken to do what its Persona.md says for that time |
+| `backend_order` | `[]` | The models a new analyst may use, most preferred first; `["claude", "deepseek", "qwen", "gemma"]` on this machine |
+| `heartbeat_minutes` | none | A new analyst's minutes between heartbeats, from 1 to 240; each heartbeat is a model turn, so it is off unless set |
+| `rollover_time` | `"23:30"` | A new analyst's India time each day when its session is summarised and a new one starts |
+| `first_analyst` | `"general"` | The analyst created when the workspace has none |
+| `sleep_after_minutes` | `30` | How long an analyst may sit idle before it stops its model processes and shows as sleeping; its next message or scheduled job wakes it and resumes the same conversation. `0` keeps every analyst awake. |
+| `maximum_running` | none | The most analysts that may run a model turn at the same time; a turn beyond the limit waits, and its analyst shows as waiting. Unset means no limit |
+
+### The analyst record, analyst.toml
+
+Each analyst's own settings live in `workspace/analysts/<name>/analyst.toml`. The gateway writes this file when the analyst is created, retired or restored, and you can also edit it by hand; the gateway reads it when it starts. The table below lists its keys.
+
+| Key | Meaning |
+|---|---|
+| `name` | The analyst's name, which must match its folder: lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
+| `project` | What the analyst works on, in a sentence or two |
+| `source` | The paper, link or title the project starts from, or an empty string |
+| `created_at` | When the analyst was created, in India time; empty for general, which existed before records did |
+| `retired` | Whether the analyst is retired; a retired analyst keeps its files but does not run |
+| `backend_order` | The models the analyst may use, most preferred first; empty means commands only |
+| `heartbeat_minutes` | Minutes between heartbeats, from 1 to 240, or left out for none |
+| `rollover_time` | The India time each day when the session is summarised and a new one starts |
+| `scheduled_checks` | India times each day when the analyst is woken to do what its Persona.md says for that time |
+
+The record of general on this machine is shown below.
+
+```toml
+name = "general"
+project = "None of its own. This is the general analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own."
+source = ""
+created_at = ""
+retired = false
+backend_order = ["claude", "deepseek", "qwen", "gemma"]
+rollover_time = "23:30"
+scheduled_checks = []
+```
 
 ### [backends.<name>]
 
@@ -119,7 +148,7 @@ These settings control the Telegram channel, which is switched off on this machi
 | Setting | Default | Meaning |
 |---|---|---|
 | `enabled` | `false` | Whether the gateway talks to Telegram; it also needs `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN`. `false` on this machine until research-agent has its own bot |
-| `default_analyst` | the first analyst | The analyst a paired chat talks to at first; `"general"` on this machine |
+| `default_analyst` | `"general"` | The analyst a paired chat talks to until it chooses another with `/analyst`, or creates one with `/create` |
 | `notifications` | all six kinds | What is pushed to your phone; see [Telegram](../telegram_setup.md#7-choose-what-is-pushed-to-you) |
 | `poll_seconds` | `30` | How long one request to Telegram waits for a message |
 

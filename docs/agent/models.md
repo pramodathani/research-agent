@@ -1,6 +1,6 @@
 # Models
 
-Each analyst lists its models in `backend_order`, most preferred first. Four kinds of backend are supported, and the table below shows what each reaches.
+Each analyst lists its models in `backend_order` in its `analyst.toml`, most preferred first; a new analyst gets the order from `[analysts] backend_order` in `research_agent.toml`. Four kinds of backend are supported, and the table below shows what each reaches.
 
 | Kind | Reaches | On this machine |
 |---|---|---|

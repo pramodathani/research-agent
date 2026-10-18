@@ -33,6 +33,36 @@ These routes read and control one analyst, and send it messages and files.
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/pause` | Stop the analyst asking its models | yes |
 | <span class="method post">POST</span> | `/api/analysts/{analyst}/resume` | Start it again | yes |
 
+## Creating, retiring and restoring analysts
+
+These routes change which analysts exist, while the gateway runs. A refused request, such as a name that is invalid or already taken, an unknown backend, or retiring the last running analyst, gets status 400 with the reason in `detail`.
+
+| Method | Route | What it does | Token |
+|---|---|---|---|
+| <span class="method get">GET</span> | `/api/analyst-records` | Every analyst's record, retired ones included, oldest first, each with `running` saying whether it runs now | yes |
+| <span class="method post">POST</span> | `/api/analysts` | Create an analyst and start it; answers its record with status 201 | yes |
+| <span class="method post">POST</span> | `/api/analysts/{analyst}/retire` | Stop an analyst and mark it retired; its files stay | yes |
+| <span class="method post">POST</span> | `/api/analysts/{analyst}/restore` | Bring a retired analyst back, with its memory and sessions | yes |
+
+The body of `POST /api/analysts` holds the fields in the table below. The records have their own address, `/api/analyst-records`, because `/api/analysts/records` would be read as an analyst named "records".
+
+| Field | Needed | Meaning |
+|---|---|---|
+| `name` | yes | Lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
+| `project` | yes | What the analyst will work on, up to 4,000 characters |
+| `source` | no | The paper, link or title the project starts from |
+| `instructions` | no | Anything else the analyst should know or do; it goes into the analyst's `Persona.md` |
+| `backend_order` | no | The backends to use, most preferred first; empty or left out means `[analysts] backend_order` |
+| `introduce` | no | Whether to ask the analyst at once to restate its project and propose its first steps; `true` unless given |
+
+The example below creates an analyst from a script.
+
+```bash
+curl -s -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+  -d '{"name": "momentum", "project": "Recreate Jegadeesh and Titman (1993) momentum for NSE shares", "source": "Jegadeesh and Titman (1993)"}' \
+  http://127.0.0.1:8140/api/analysts
+```
+
 ## Questions, plans and permissions
 
 These routes list the analysts' requests to you and answer them.
@@ -135,7 +165,7 @@ This route takes the webhook token instead of the access token, as [Scheduling a
 
 ## The event stream
 
-`/ws/events?token=<token>` is a WebSocket that sends every event as JSON as it happens: its `kind`, its `analyst`, its `payload` and its `created_at`. Add `&analyst=general` to receive one analyst's events and the events that belong to no analyst. A wrong token closes the connection with code 1008.
+`/ws/events?token=<token>` is a WebSocket that sends every event as JSON as it happens: its `kind`, its `analyst`, its `payload` and its `created_at`. Add `&analyst=general` to receive one analyst's events and the events that belong to no analyst. A wrong token closes the connection with code 1008. Changes to the roster arrive as events too: `analyst_created` when an analyst is created or restored, `analyst_retired` when one is retired, and `analyst_sleeping` when an idle analyst falls asleep, as [The analysts](../analysts/index.md#what-an-analyst-is-doing) describes.
 
 ```json
 {"kind": "tool_call", "analyst": "general", "payload": {"trigger_id": "c38a67fb...", "call_id": "f60067d3...", "name": "get_time", "arguments": {}}, "created_at": "2026-10-16T19:35:41.662832+00:00"}

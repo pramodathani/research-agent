@@ -7,7 +7,7 @@ You instruct the analysts with plain Markdown files. The analysts read them at e
 | `Agents.md` | `workspace/shared/` | How every analyst works: every number comes from code or a named source, long work runs in the background, it asks you only for decisions that are yours, and it never places a real order or publishes without your approval |
 | `User.md` | `workspace/shared/` | Who you are: your background, your research interests, your publishing identity, and how and when you want to hear from the analysts |
 | `ResearchRules.md` | `workspace/shared/` | The house rules every research project follows: sources, adapting to Indian markets, data, costs and statistics, code, and publishing and orders |
-| `Persona.md` | `workspace/analysts/<analyst>/` | One analyst's project: the paper or source, what you want from it, special instructions, and what the analyst must never do |
+| `Persona.md` | `workspace/analysts/<analyst>/` | One analyst's project: the paper or source, what you want from it, special instructions, and what the analyst must never do. It is written from what you give when you [create the analyst](index.md#creating-an-analyst), and you can edit it afterwards |
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/prompt-builder.svg"

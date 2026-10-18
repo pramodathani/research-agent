@@ -58,5 +58,5 @@
   <text x="282" y="592" dominant-baseline="middle">the turn going out</text>
   <circle cx="468" cy="592" r="6" class="dot alt"/>
   <text x="482" y="592" dominant-baseline="middle">what comes back</text>
-  <text class="small" x="500" y="620" text-anchor="middle">This is the general analyst's order; each analyst sets its own with backend_order in research_agent.toml.</text>
+  <text class="small" x="500" y="620" text-anchor="middle">This is the general analyst's order; each analyst sets its own with backend_order in its analyst.toml.</text>
 </svg>

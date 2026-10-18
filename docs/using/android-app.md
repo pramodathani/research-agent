@@ -3,7 +3,7 @@
 Research Agent for Android puts the web page on your phone, laid out like the Claude Android app, with the phone's own speech recognition for the microphone and notifications that arrive even when the app is closed. It is a [Capacitor](https://capacitorjs.com) app: a small Android shell around its own copy of the built web page, so every page, card and button is the same code as on the desktop.
 
 !!! note "Notifications are switched off for now"
-    The app was copied from trading-agent's along with the rest of the project, and its package name is already `com.pramodathani.researchagent`. Notifications need a Firebase app of research-agent's own, which does not exist yet, so `[push] enabled` stays `false` in `research_agent.toml` until you create one with [step 2](#2-firebase-for-notifications). Everything else in the app works without it.
+    The app was copied from trading-agent's along with the rest of the project, and its package name is already `com.pramodathani.researchagent`. Notifications need research-agent to be registered as a second Android app in the Firebase project that trading-agent already uses, which has not been done yet, so `[push] enabled` stays `false` in `research_agent.toml` until you do it with [step 2](#2-firebase-for-notifications). Everything else in the app works without it.
 
 The app talks to the gateway on this computer over [Tailscale](https://tailscale.com), a private network between your own devices. The gateway keeps listening on 127.0.0.1 only; `tailscale serve` gives it an HTTPS address that only your devices can reach, wherever the phone is.
 
@@ -52,11 +52,11 @@ The app opens on the chat. The microphone uses Android's speech recognizer, whic
 
 ### 2. Firebase, for notifications
 
-Notifications go through Google's Firebase Cloud Messaging, because only Google's servers can wake an Android app that is closed. research-agent needs its own Firebase app, because trading-agent's is registered for trading-agent's package name.
+Notifications go through Google's Firebase Cloud Messaging, because only Google's servers can wake an Android app that is closed. A Firebase project can hold several Android apps, so research-agent does not need a project of its own: it is added as a second app to the project trading-agent already uses. It does need that second app, because trading-agent's app is registered for trading-agent's package name.
 
-1. At [console.firebase.google.com](https://console.firebase.google.com), create a project for research-agent, or use an existing one (Analytics can stay off).
-2. Add an Android app with the package name `com.pramodathani.researchagent`, download its `google-services.json`, and put it in `frontend/android/app/`. Git ignores it.
-3. Under **Project settings → Service accounts**, generate a private key. Keep that file outside the repository, readable only by you, and name it in `.env`:
+1. At [console.firebase.google.com](https://console.firebase.google.com), open the project trading-agent already uses.
+2. On the project overview, choose **Add app**, then Android, and give the package name `com.pramodathani.researchagent`. Download the `google-services.json` it offers and put it in `frontend/android/app/`. Git ignores it.
+3. Under **Project settings → Service accounts**, generate a private key. A key belongs to the whole project, so the key trading-agent uses would work too, but a separate one can be revoked without affecting trading-agent. Keep the file outside the repository, readable only by you, and name it in `.env`:
 
     ```bash
     RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=/home/pramod/.config/research-agent/firebase-service-account.json
@@ -102,7 +102,7 @@ Open **Research Agent** on the phone. The first page asks for the gateway's Tail
 | `errors` | A turn failed |
 | `requests` | An analyst asks a question or presents a plan, or an action waits for your permission |
 
-The app shows every notification in an Android notification channel whose id is still `trading`, a name inherited from trading-agent. The gateway's Firebase sender uses the same id, so the two must be renamed together; that will happen with the Android app's own work in Phase 1 of the plan.
+The app shows every notification in an Android notification channel whose id is `research`. The gateway's Firebase sender names the same id, so the two must always be changed together.
 
 Each notification is titled with its analyst, and tapping it opens that analyst's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
 

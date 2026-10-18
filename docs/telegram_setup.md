@@ -104,13 +104,17 @@ The table below lists messages to send the bot, and what each does.
 | `/status` | Every analyst and what it is doing, answered by code without a model, so it works even when every model is down |
 | `What did Jegadeesh and Titman find?` | The message goes to your analyst (general at first), and its answer comes back |
 | `/analyst general` | Later messages go to the named analyst; without a name, the bot says which analyst the chat talks to |
+| `/analysts` | Every analyst with its state and project, retired ones included |
+| `/create momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares` | Creates an analyst named `momentum` for that project and switches the chat to it. The new analyst introduces itself in the chat, restating the project and proposing its first steps, and waits for you to say go |
+| `/retire momentum` | Stops that analyst and marks it retired; its files stay. The last running analyst cannot be retired |
+| `/restore momentum` | Brings a retired analyst back with its memory, and switches the chat to it |
 | `/pause all` | Every analyst stops asking its models; `/resume all` starts them again |
 | `/stop` | The analyst's running turn stops at once |
 | `/btw why did you skip the 1990s data?` | A side answer from the analyst, which is not kept in its conversation |
 | `/context` | How full the analyst's context window is |
 | `/approve` or `/deny <reason>` | Allows or refuses an action an analyst is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
 
-Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all.
+Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all. The analyst's own `/new`, which starts a fresh conversation, is passed on too; creating an analyst is `/create`.
 
 A message you send while the analyst is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
 
