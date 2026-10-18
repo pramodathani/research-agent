@@ -4,14 +4,12 @@ The starter subagents from the plan, copied into `workspace/shared/agents/` the 
 
 | Subagent | Model | Tools | Purpose |
 |---|---|---|---|
-| news_reader | qwen | web_search, web_fetch, search_knowledge, get_time | dated news with sources, and what could move the price |
-| market_researcher | qwen | quotes, candles, instruments, bash_run, web, knowledge | levels, trend, support and resistance, computed in python3 |
-| strategy_tester | the desk's order | candles, bash_run, bash_check, read_file, knowledge, time | tests a simple rule on daily candles without look-ahead, with costs and limitations |
+| paper_reader | the desk's order | read_file, bash_run, search_knowledge, get_time | reads a paper's text, extracted with `pdftotext -layout`, and reports its question, data, method and every result table with page numbers, precisely enough to write code from |
+| literature_scout | the desk's order | web_search, web_fetch, search_knowledge, get_time | finds replications, extensions, critiques and Indian studies of the same effect, with links and one-line findings |
+| data_scout | the desk's order | web_search, web_fetch, bash_run, search_knowledge, get_time | finds where the data a study needs can be had, tradingmachine and UBI first, and reports coverage, format, cost and catches such as missing delisted shares |
 
-The reader and the researcher use Qwen so routine reading does not use the Max subscription's limits; strategy_tester, which needs judgement, inherits the desk's order, which starts with Claude. If a named backend is removed from research_agent.toml, the subagent falls back to the desk's order with a note.
-
-As of 2026-10-18 market_researcher and strategy_tester still list the quote, candle and instrument tools of trading-agent, which were removed that day, and their instructions still speak of an Indian trading desk. A subagent is given only the tools its desk has, so these two now run without their market-data tools until their definitions are rewritten for research.
+They were written on 2026-10-18 from the steps the Jegadeesh and Titman study needed: reading the paper closely, surveying what data existed (an Explore agent surveyed tradingmachine's history), and finding NSE archives for what tradingmachine lacked. None names a model, so each inherits the desk's order, which starts with Claude; reading a paper precisely is judgement work, and the Qwen-first choice of trading-agent's routine readers did not fit. None may write files or place orders; they only report.
 
 ## History
 
-There were four starters until 2026-10-18. The fourth, trade_reviewer, inherited the desk's order and had read_file, search_sessions, orders, portfolio, candles and knowledge tools; it checked a trade against TradingRules.md and the desk's history and never traded. It was removed, together with the `/review` command that ran it, when trading-agent was turned into research-agent.
+Until 2026-10-18 the starters were trading-agent's news_reader, market_researcher and strategy_tester, which read market news, studied a stock's levels with quotes and candles, and tested a simple rule on daily candles; the reader and the researcher used Qwen to spare the Max subscription's limits. They were replaced by the three research starters above. There had been four starters until that day. The fourth, trade_reviewer, inherited the desk's order and had read_file, search_sessions, orders, portfolio, candles and knowledge tools; it checked a trade against TradingRules.md and the desk's history and never traded. It was removed, together with the `/review` command that ran it, when trading-agent was turned into research-agent.

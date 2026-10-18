@@ -38,7 +38,7 @@ class TestWorkspaceLayout:
 
         created = layout.create_missing(['main'])
         layout.user_file.write_text('edited by the user', encoding='utf-8')
-        (layout.agents_directory / 'news_reader.md').unlink()
+        (layout.agents_directory / 'paper_reader.md').unlink()
         created_again = layout.create_missing(['main'])
 
         agent_names = sorted(
@@ -47,9 +47,9 @@ class TestWorkspaceLayout:
             if path.parent == layout.agents_directory
         )
         assert agent_names == [
-            'market_researcher.md',
-            'news_reader.md',
-            'strategy_tester.md',
+            'data_scout.md',
+            'literature_scout.md',
+            'paper_reader.md',
         ]
         assert len(created) == 8
         assert created_again == []
