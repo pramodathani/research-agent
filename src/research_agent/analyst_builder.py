@@ -18,6 +18,8 @@ from research_agent.agent import agent_turn_runner
 from research_agent.agent import context_compressor
 from research_agent.agent import loop_guard
 from research_agent.agent import prompt_builder
+from research_agent.analysts import analyst_store
+from research_agent.analysts import project_stage_keeper
 from research_agent.attachments import attachment_store
 from research_agent.backends import backend as backend_module
 from research_agent.backends import claude_code_turn_runner
@@ -81,6 +83,7 @@ from research_agent.tools import browser_snapshot_tool
 from research_agent.tools import browser_tabs_tool
 from research_agent.tools import browser_type_tool
 from research_agent.tools import call_mcp_tool_tool
+from research_agent.tools import complete_stage_tool
 from research_agent.tools import cron_create_tool
 from research_agent.tools import cron_delete_tool
 from research_agent.tools import cron_list_tool
@@ -196,6 +199,17 @@ class AnalystBuilder:
         self._knowledge_base = knowledge_base.KnowledgeBase(
             self._layout.knowledge_directory,
             self._layout.knowledge_index_file,
+        )
+        self.stage_keeper = project_stage_keeper.ProjectStageKeeper(
+            analyst_store.AnalystStore(
+                self._layout,
+                configuration.analysts,
+                tuple(configuration.backends),
+            ),
+            self._layout,
+            event_bus,
+            configuration.analysts,
+            configuration.backends,
         )
 
     def build(
@@ -382,6 +396,7 @@ class AnalystBuilder:
         self._skill_libraries.pop(analyst_name, None)
         self._schedule_parts.pop(analyst_name, None)
         self._job_runners.pop(analyst_name, None)
+        self.stage_keeper.forget(analyst_name)
 
     def shared_parts(self) -> gateway_parts.SharedParts:
         """The parts every analyst shares, for the gateway's API.
@@ -456,13 +471,15 @@ class AnalystBuilder:
                 analyst_configuration.name,
             )
             return no_model_turn_runner.NoModelTurnRunner()
-        return model_router.ModelRouter(
+        router = model_router.ModelRouter(
             analyst_configuration.name,
             routes,
             self._event_bus,
             session_store=store,
             completed_calls=executor.completed_calls,
         )
+        self.stage_keeper.register_router(analyst_configuration.name, router)
+        return router
 
     def backend_runner(
         self,
@@ -650,6 +667,12 @@ class AnalystBuilder:
                 self._market_data_reader, policy
             ),
             run_backtest_tool.RunBacktestTool(sandbox, policy),
+            complete_stage_tool.CompleteStageTool(
+                self.stage_keeper,
+                self.user_request_store,
+                self._event_bus,
+                analyst_configuration.name,
+            ),
             view_paper_page_tool.ViewPaperPageTool(
                 policy,
                 self._layout.scratch_directory(analyst_configuration.name)
@@ -885,6 +908,9 @@ class AnalystBuilder:
                 analyst_configuration.name
             ).resolve(),
             self._commit_author(),
+            functools.partial(
+                self.stage_keeper.prompt_text, analyst_configuration.name
+            ),
         )
 
     def _other_analyst_names(self, analyst_name: str) -> list[str]:

@@ -49,6 +49,7 @@ class PromptBuilder:
         other_analysts: Callable[[], Sequence[str]] | None = None,
         project_directory: Path | None = None,
         commit_author: str = '',
+        project_stage: Callable[[], str] | None = None,
     ):
         """Creates the builder.
 
@@ -61,6 +62,7 @@ class PromptBuilder:
             other_analysts (Callable[[], Sequence[str]] | None): Returns the other analysts' names, asked afresh for every prompt so a new analyst is named at once; None names none.
             project_directory (Path | None): The analyst's project folder, named in the header, or None.
             commit_author (str): The author git puts on the analyst's commits, such as "Pramod Athani <pramod.athani@gmail.com>", named in the header, or an empty string.
+            project_stage (Callable[[], str] | None): Gives the section describing the project's current stage, asked afresh for every prompt, or None; an empty section is left out.
         """
         self._layout = layout
         self._analyst_name = analyst_name
@@ -70,6 +72,7 @@ class PromptBuilder:
         self._other_analysts = other_analysts
         self._project_directory = project_directory
         self._commit_author = commit_author
+        self._project_stage = project_stage
 
     def build(self) -> SystemPrompt:
         """Reads the files and assembles the prompt.
@@ -90,6 +93,10 @@ class PromptBuilder:
                 'Memory.md', self._layout.memory_file(self._analyst_name)
             ),
         ]
+        if self._project_stage is not None:
+            stage_text = self._project_stage()
+            if stage_text:
+                sections.insert(4, stage_text)
         if self._skill_library is not None:
             sections.append(self._skill_library.index_text())
         if self._subagent_library is not None:
@@ -138,7 +145,7 @@ class PromptBuilder:
         return '\n'.join(
             [
                 *lines,
-                'After a note on how your memory works, the files below are your instructions, in this order: how every analyst works, your persona, the user, the research rules, and your own memory. An index of your skills comes last.',
+                "After a note on how your memory works, the files below are your instructions, in this order: how every analyst works, your persona, your project's stage when you have one, the user, the research rules, and your own memory. An index of your skills comes last.",
             ]
         )
 

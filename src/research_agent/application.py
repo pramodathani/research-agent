@@ -371,6 +371,7 @@ class Application:
             analysts,
             registry.tool_registries,
             builder.permission_grants,
+            builder.stage_keeper,
         )
         redactor = secret_redactor.SecretRedactor.from_files(
             secrets,

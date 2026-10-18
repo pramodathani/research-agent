@@ -14,6 +14,10 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from research_agent.agent import messages
+from research_agent.analysts import (
+    project_stage_keeper as project_stage_keeper_module,
+)
+from research_agent.requests import gate_response as gate_response_module
 from research_agent.requests import (
     permission_grants as permission_grants_module,
 )
@@ -32,6 +36,7 @@ from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
+from research_agent.tools import complete_stage_tool
 from research_agent.tools import tool_registry as tool_registry_module
 
 
@@ -46,6 +51,8 @@ class UserRequestResponder:
         tool_registries: Mapping[str, tool_registry_module.ToolRegistry]
         | None = None,
         grants: permission_grants_module.PermissionGrants | None = None,
+        stage_keeper: project_stage_keeper_module.ProjectStageKeeper
+        | None = None,
     ):
         """Creates the responder.
 
@@ -55,12 +62,14 @@ class UserRequestResponder:
             analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts, keyed by name, which receive the responses.
             tool_registries (Mapping[str, tool_registry_module.ToolRegistry] | None): Each analyst's tools, which run a call the user allows; None when permissions are not used.
             grants (permission_grants_module.PermissionGrants | None): Where "Always allow" is saved; None when permissions are not used.
+            stage_keeper (project_stage_keeper_module.ProjectStageKeeper | None): Moves a project past a gate the user approves; None when there are no project stages.
         """
         self._store = store
         self._event_bus = event_bus
         self._analysts = analysts
         self._tool_registries = tool_registries or {}
         self._grants = grants
+        self._stage_keeper = stage_keeper
 
     def answer_question(
         self,
@@ -128,13 +137,50 @@ class UserRequestResponder:
             request, decision, feedback
         )
         response.check()
+        message = response.message()
+        gate_name = request.content.get(complete_stage_tool.GATE_KEY)
+        if gate_name is not None:
+            message = self._gate_message(request, decision, feedback, gate_name)
         return self._finish(
             request,
             user_request_module.ANSWERED,
             response.stored(),
-            response.message(),
+            message,
             via,
         )
+
+    def _gate_message(
+        self,
+        request: user_request_module.UserRequest,
+        decision: str,
+        feedback: str,
+        gate_name: str,
+    ) -> str:
+        """Moves the project past an approved gate and words the analyst's message.
+
+        Args:
+            request (user_request_module.UserRequest): The gate card.
+            decision (str): "approve" or "revise".
+            feedback (str): The user's note or requested changes.
+            gate_name (str): The gate stage the card is for.
+
+        Returns:
+            str: The message for the analyst.
+        """
+        next_stage = None
+        if (
+            decision == plan_response_module.APPROVE
+            and self._stage_keeper is not None
+        ):
+            try:
+                next_stage = self._stage_keeper.pass_gate(
+                    request.analyst, gate_name, feedback.strip()
+                )
+            except project_stage_keeper_module.StageError:
+                next_stage = None
+        return gate_response_module.GateResponse(
+            request, decision, feedback, next_stage
+        ).message()
 
     async def decide_permission(
         self,
