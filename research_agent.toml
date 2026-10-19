@@ -1,4 +1,4 @@
-tradingmachine_environment_file = "/home/pramod/Projects/tradingmachine/.env"
+tradingmachine_environment_file = "~/Projects/tradingmachine/.env"
 
 [gateway]
 host = "127.0.0.1"
@@ -86,7 +86,7 @@ default_analyst = "general"
 
 [publishing]
 github_owner = "pramodathani"
-trading_agent_command = "/home/pramod/Projects/trading-agent/bin/trading-agent"
+trading_agent_command = "~/Projects/trading-agent/bin/trading-agent"
 
 [test_orders]
 maximum_order_value = 2000

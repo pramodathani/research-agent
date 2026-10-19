@@ -56,6 +56,38 @@ class TestConfigurationLoader:
         assert configuration.gateway.host == '127.0.0.1'
         assert configuration.backends['gemma'].context_window == 32768
 
+    def test_load_expands_home_in_paths(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A leading ~ in tradingmachine's .env and trading-agent's program becomes the home folder.
+
+        Args:
+            tmp_path (Path): A temporary directory from pytest.
+            monkeypatch (pytest.MonkeyPatch): Sets HOME for the test.
+        """
+        monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+        path = self._write(
+            tmp_path,
+            '\n'.join(
+                [
+                    'tradingmachine_environment_file = "~/tradingmachine/.env"',
+                    _VALID_CONFIGURATION,
+                    '',
+                    '[publishing]',
+                    'trading_agent_command = "~/trading-agent/bin/trading-agent"',
+                ]
+            ),
+        )
+
+        configuration = configuration_loader.ConfigurationLoader(path).load()
+
+        assert configuration.tradingmachine_environment_file == (
+            tmp_path / 'home' / 'tradingmachine' / '.env'
+        )
+        assert configuration.publishing.trading_agent_command == (
+            tmp_path / 'home' / 'trading-agent' / 'bin' / 'trading-agent'
+        )
+
     def test_load_missing_file_raises(self, tmp_path: Path) -> None:
         """A missing file raises ConfigurationError naming the file.
 

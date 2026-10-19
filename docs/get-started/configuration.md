@@ -26,7 +26,7 @@ These settings stand at the top of the file, before any table.
 | Setting | Default | Meaning |
 |---|---|---|
 | `workspace_directory` | `"workspace"` | Your files and the analysts' memory, journals and sessions |
-| `tradingmachine_environment_file` | none | tradingmachine's `.env`, which holds UBI's address and credentials. The secrets in it are masked in the journal and the live stream like research-agent's own, and the export tools build their UBI client from it; without it, `export_instruments` and `export_prices` answer that market data is not available. This machine names `/home/pramod/Projects/tradingmachine/.env` |
+| `tradingmachine_environment_file` | none | tradingmachine's `.env`, which holds UBI's address and credentials. The secrets in it are masked in the journal and the live stream like research-agent's own, and the export tools build their UBI client from it; without it, `export_instruments` and `export_prices` answer that market data is not available. This machine names `~/Projects/tradingmachine/.env`; a leading `~` stands for your home folder. |
 | `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every analyst can use, as [described below](#mcp_serversjson) |
 
 ### [gateway]
@@ -183,7 +183,7 @@ These settings say where finished studies go, as [Publishing, hand-off and test 
 |---|---|---|
 | `github_owner` | `pramodathani` | The GitHub account study repositories are created under |
 | `github_command` | `gh` | The gh program, run by the gateway with your own login |
-| `trading_agent_command` | none | trading-agent's program, whose `packages install` installs a hand-off package; this machine names `/home/pramod/Projects/trading-agent/bin/trading-agent` |
+| `trading_agent_command` | none | trading-agent's program, whose `packages install` installs a hand-off package; this machine names `~/Projects/trading-agent/bin/trading-agent`; a leading `~` stands for your home folder |
 
 ### [test_orders]
 

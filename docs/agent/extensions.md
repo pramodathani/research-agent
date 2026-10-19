@@ -22,12 +22,12 @@ On this machine `mcp_servers.json` names one server, the user's read-only tradin
   "mcpServers": {
     "tradingmachine": {
       "type": "stdio",
-      "command": "/home/pramod/Projects/tradingmachine_mcp/.venv/bin/python",
+      "command": "${HOME}/Projects/tradingmachine_mcp/.venv/bin/python",
       "args": [
         "-m",
         "tradingmachine_mcp"
       ],
-      "cwd": "/home/pramod/Projects/tradingmachine_mcp",
+      "cwd": "${HOME}/Projects/tradingmachine_mcp",
       "disabled_tools": [
         "get_order_book",
         "get_portfolio"

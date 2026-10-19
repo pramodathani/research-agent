@@ -57,3 +57,7 @@ Telegram's `default_analyst` became a plain name with the default `general`. It 
 ## ~/.cache/git is hidden (Phase 6)
 
 git's credential cache helper (`credential.helper cache`, set on this machine) keeps recently used GitHub credentials in a daemon reached through ~/.cache/git/credential/socket. The sandbox's HOME is elsewhere, so git inside it would not find the socket by itself, but an analyst could name the socket explicitly and borrow the user's login. Hiding the folder keeps every push on the gateway's approved github_push path. gh's own token is in the desktop keyring, reached over the session bus under /run/user, which was already hidden.
+
+## A leading ~ in the two outside paths
+
+`tradingmachine_environment_file` and `[publishing] trading_agent_command` expand a leading `~`, so the tracked research_agent.toml can name `~/Projects/...` instead of one user's home folder before research-agent is published. The systemd user service has HOME set, so the expansion gives the same path there as in a terminal. mcp_servers.json needs no code change for the same purpose, because its reader already replaces `${HOME}` in a server's command and cwd.

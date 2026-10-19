@@ -367,6 +367,21 @@ class PublishingConfiguration(pydantic.BaseModel):
     github_command: str = 'gh'
     trading_agent_command: Path | None = None
 
+    @pydantic.field_validator('trading_agent_command')
+    @classmethod
+    def _expand_home(cls, command: Path | None) -> Path | None:
+        """Expands a leading ~ to the user's home folder.
+
+        Args:
+            command (Path | None): The program as written in the settings.
+
+        Returns:
+            Path | None: The program with ~ expanded, or None when none is set.
+        """
+        if command is None:
+            return None
+        return command.expanduser()
+
 
 class TestOrderConfiguration(pydantic.BaseModel):
     """The limits on the real test orders an analyst may place, each only after the user approves it.
@@ -505,6 +520,21 @@ class AgentConfiguration(pydantic.BaseModel):
     approvals: ApprovalConfiguration = ApprovalConfiguration()
     publishing: PublishingConfiguration = PublishingConfiguration()
     test_orders: TestOrderConfiguration = TestOrderConfiguration()
+
+    @pydantic.field_validator('tradingmachine_environment_file')
+    @classmethod
+    def _expand_home(cls, environment_file: Path | None) -> Path | None:
+        """Expands a leading ~ to the user's home folder.
+
+        Args:
+            environment_file (Path | None): tradingmachine's .env as written in the settings.
+
+        Returns:
+            Path | None: The file with ~ expanded, or None when none is set.
+        """
+        if environment_file is None:
+            return None
+        return environment_file.expanduser()
 
     @pydantic.model_validator(mode='after')
     def _require_known_backends(self) -> AgentConfiguration:
