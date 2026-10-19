@@ -4,7 +4,7 @@ It knows two kinds of secret: the exact values of the agent's own secrets and of
 
 Typical usage example:
 
-  redactor = SecretRedactor.from_files(secrets, Path('/home/pramod/Projects/tradingmachine/.env'))
+  redactor = SecretRedactor.from_files(secrets, Path('~/Projects/tradingmachine/.env').expanduser())
   safe = redactor.redact(payload)
 """
 

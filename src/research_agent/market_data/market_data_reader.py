@@ -8,7 +8,7 @@ The export tools use only read routes; UBI's batch prices route is a POST, becau
 
 Typical usage example:
 
-  reader = MarketDataReader(Path('/home/pramod/Projects/tradingmachine/.env'))
+  reader = MarketDataReader(Path('~/Projects/tradingmachine/.env').expanduser())
   master = await reader.call(lambda: reader.get('/api/instruments/master', {'exchange': 'nse', 'segment': 'equities'}))
 """
 

@@ -5,7 +5,7 @@ description: How to build a study's companion web page, the static, paper-styled
 
 # Companion site
 
-Every study gets the same kind of companion web page as the Jegadeesh and Titman study, which the user called "perfect". It is live at https://pramodathani.github.io/jegadeesh-titman-momentum-india/. Its source is in `/home/pramod/Projects/research/jstor/jegadeesh_and_titman/`. Copy these files and adapt them:
+Every study gets the same kind of companion web page as the Jegadeesh and Titman study, which the user called "perfect". It is live at https://pramodathani.github.io/jegadeesh-titman-momentum-india/. Its source is public at https://github.com/pramodathani/jegadeesh-titman-momentum-india, and on this machine its clone is under `~/Projects/research/jstor/jegadeesh_and_titman/`. Copy these files and adapt them:
 
 - `src/jegadeesh_titman_india/site/index.html`, `style.css` and `app.js`;
 - `src/jegadeesh_titman_india/site_server.py`;

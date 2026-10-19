@@ -46,7 +46,7 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
 1. On this computer, open the project's `.env` file in a text editor, for example:
 
    ```bash
-   nano /home/pramod/Projects/research-agent/.env
+   nano ~/Projects/research-agent/.env
    ```
 
 2. Add this line, with your new bot's token after the `=` and no spaces or quotes:

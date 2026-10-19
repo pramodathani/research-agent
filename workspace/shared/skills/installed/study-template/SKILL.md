@@ -5,7 +5,7 @@ description: How to lay out a new study's repository, Python package, tests, REA
 
 # Study template
 
-Every study is its own git repository and installable Python package in your project folder. It is published on its own later, so that researchers can find each study separately. The reference study is Jegadeesh and Titman (1993) on NSE shares: read-only at `/home/pramod/Projects/research/jstor/jegadeesh_and_titman/`, and public at https://github.com/pramodathani/jegadeesh-titman-momentum-india. Read its README and code when you are unsure how something should look.
+Every study is its own git repository and installable Python package in your project folder. It is published on its own later, so that researchers can find each study separately. The reference study is Jegadeesh and Titman (1993) on NSE shares: read-only at `~/Projects/research/jstor/jegadeesh_and_titman/`, and public at https://github.com/pramodathani/jegadeesh-titman-momentum-india. Read its README and code when you are unsure how something should look.
 
 ## Names
 
@@ -39,7 +39,7 @@ Keep the paper's PDF out of git unless its licence allows sharing. Results table
 
 1. Create the study's own environment in the project folder with `python3.14 -m venv .venv`.
 2. Install the study with `.venv/bin/pip install -e ".[test]"`.
-3. Install the backtesting engine with `.venv/bin/pip install -e /home/pramod/Projects/brahmagupta` until it is published.
+3. Install the backtesting engine with `.venv/bin/pip install -e ~/Projects/brahmagupta` until it is published.
 4. Keep `tradingmachine` out of the required dependencies. Make it an optional `live` extra, so strangers can rerun the research without it.
 
 ## README sections, in this order

@@ -56,8 +56,8 @@ $ bin/research-agent doctor
 [ ok ] Gateway access token: Set (43 characters).
 [ ok ] Backend gemma (Ollama): gemma4:31b is installed at http://127.0.0.1:11434.
 [ ok ] Backend qwen (Ollama): qwen3.8:27b is installed at http://127.0.0.1:11434.
-[ ok ] Backend claude (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
-[ ok ] Backend claude_sonnet (Claude Code): 2.1.301 (Claude Code) at /home/pramod/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
+[ ok ] Backend claude (Claude Code): 2.1.301 (Claude Code) at ~/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
+[ ok ] Backend claude_sonnet (Claude Code): 2.1.301 (Claude Code) at ~/Projects/research-agent/.venv/lib/python3.14/site-packages/claude_agent_sdk/_bundled/claude; the subscription token is set.
 [ ok ] Backend deepseek (DeepSeek): The key in DEEPSEEK_API_KEY works and deepseek-v4-pro is available.
 [ ok ] Web search (SearXNG): SearXNG at http://127.0.0.1:5001 returned 20 results.
 [ ok ] Backtesting engine (brahmagupta): brahmagupta 0.1.0 is installed.

@@ -6,7 +6,7 @@ The notification's title and text pass through Google's servers on their way to 
 
 Typical usage example:
 
-  sender = FirebaseSender(Path('/home/pramod/.config/research-agent/firebase.json'))
+  sender = FirebaseSender(Path('~/.config/research-agent/firebase.json').expanduser())
   outcome = await sender.send(token, 'scalper', 'COMPLETE buy 50 RELIANCE', {'analyst': 'scalper'})
 """
 

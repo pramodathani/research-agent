@@ -10,7 +10,7 @@ The plan says a package can hold "an app.toml (a web page plus a systemd unit)",
 
 ## unit_file
 
-Optional, for apps not yet installed as services. `%h` stands for the home folder, as in systemd's own unit files, which keeps the sample package free of a hard-coded /home/pramod. A relative path is inside the package.
+Optional, for apps not yet installed as services. `%h` stands for the home folder, as in systemd's own unit files, which keeps the sample package free of a hard-coded home folder. A relative path is inside the package.
 
 ## open_in
 

@@ -4,7 +4,7 @@ The gateway runs trading-agent's own `packages install --replace` with the packa
 
 Typical usage example:
 
-  tool = InstallIntoTradingAgentTool(checker, requirement, policy, Path('/home/pramod/Projects/trading-agent/bin/trading-agent'), 'momentum')
+  tool = InstallIntoTradingAgentTool(checker, requirement, policy, Path('~/Projects/trading-agent/bin/trading-agent').expanduser(), 'momentum')
 """
 
 import asyncio

@@ -59,7 +59,7 @@ Notifications go through Google's Firebase Cloud Messaging, because only Google'
 3. Under **Project settings → Service accounts**, generate a private key. A key belongs to the whole project, so the key trading-agent uses would work too, but a separate one can be revoked without affecting trading-agent. Keep the file outside the repository, readable only by you, and name it in `.env`:
 
     ```bash
-    RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=/home/pramod/.config/research-agent/firebase-service-account.json
+    RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE=~/.config/research-agent/firebase-service-account.json
     ```
 
 4. Switch push on in `research_agent.toml`, where it is `false` today, and restart the gateway:

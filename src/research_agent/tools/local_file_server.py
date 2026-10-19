@@ -130,7 +130,7 @@ class LocalFileServer:
             path (Path): A resolved, readable file.
 
         Returns:
-            str: Such as http://127.0.0.1:41234/home/pramod/.../site/index.html.
+            str: Such as http://127.0.0.1:41234/home/user/.../site/index.html.
         """
         port = self._server.server_address[1]
         return f'http://127.0.0.1:{port}{urllib.parse.quote(path.as_posix())}'

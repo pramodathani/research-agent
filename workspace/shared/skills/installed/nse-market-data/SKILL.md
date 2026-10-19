@@ -30,7 +30,7 @@ UBI is enough for a recent-period study of liquid shares. A study that needs the
 
 ## 2. NSE's public archives
 
-The Jegadeesh and Titman study built 1995–2026 daily total returns from NSE's own files. Its code, which you may copy and adapt, is in `/home/pramod/Projects/research/jstor/jegadeesh_and_titman/src/jegadeesh_titman_india/bhavcopy/`.
+The Jegadeesh and Titman study built 1995–2026 daily total returns from NSE's own files. Its code, which you may copy and adapt, is public at https://github.com/pramodathani/jegadeesh-titman-momentum-india/tree/main/src/jegadeesh_titman_india/bhavcopy, and on this machine its clone is under `~/Projects/research/jstor/jegadeesh_and_titman/`.
 
 | Data | Address | Format and catches |
 |---|---|---|
