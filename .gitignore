@@ -36,6 +36,7 @@ workspace/analysts/*/requests/
 workspace/shared/telegram_pairing.json
 workspace/shared/phone_devices.json
 workspace/shared/permission_grants.json
+workspace/shared/test_orders.jsonl
 workspace/shared/packages/
 workspace/.checkpoints/
 
