@@ -6,7 +6,7 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through the tradingmachine MCP server and through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, brahmagupta. The table below lists what is in place today.
+research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, brahmagupta. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|
@@ -15,7 +15,7 @@ research-agent has finished Phase 3 of the plan, research tools. Phase 1 made an
 | Project folders | `workspace/projects/<name>/`, one per analyst, where its study's own git repository lives; git ignores the folder, and the analysts' commits are authored by `[workbench]` in `research_agent.toml` |
 | Long jobs | `job_start` runs a download, backtest grid or preview server as a systemd user unit that survives a gateway restart, is stopped after a day, and wakes the analyst when it ends; `systemctl --user list-units 'research-agent-job-*'` lists the running ones |
 | Papers | `read_paper`, `view_paper_page` and `search_papers`; reading needs `pdftotext` and `pdftoppm` from `poppler-utils` |
-| Market data | The tradingmachine MCP server from `mcp_servers.json`, with `get_portfolio` and `get_order_book` hidden by `disabled_tools`; `export_instruments` and `export_prices` save UBI data as Parquet or CSV, using `tradingmachine_environment_file` |
+| Market data | `export_instruments` and `export_prices` save UBI data as Parquet or CSV, using `tradingmachine_environment_file`; the tradingmachine MCP server was removed on 29 October 2026, when its project was deleted |
 | Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, written from a template the first time the gateway starts and ignored by git; analysts add rows with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md` |
 | Starter subagents | `paper_reader`, `literature_scout` and `data_scout`, in `workspace/shared/agents/` |

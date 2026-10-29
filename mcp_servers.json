@@ -1,17 +1,3 @@
 {
-  "mcpServers": {
-    "tradingmachine": {
-      "type": "stdio",
-      "command": "${HOME}/Projects/tradingmachine_mcp/.venv/bin/python",
-      "args": [
-        "-m",
-        "tradingmachine_mcp"
-      ],
-      "cwd": "${HOME}/Projects/tradingmachine_mcp",
-      "disabled_tools": [
-        "get_order_book",
-        "get_portfolio"
-      ]
-    }
-  }
+  "mcpServers": {}
 }

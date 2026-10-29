@@ -5,14 +5,14 @@ Every study starts the same way: the analyst reads the paper closely, looks for 
 | Part | What it gives the analyst |
 |---|---|
 | [Papers](#papers) | `read_paper` reads a PDF's text with page numbers, `view_paper_page` shows one page as a picture, and `search_papers` searches academic papers |
-| [Market data](#market-data) | The tradingmachine MCP server, for looking around UBI's data a little at a time, and `export_instruments` and `export_prices`, for saving whole segments to files |
+| [Market data](#market-data) | `export_instruments` and `export_prices`, for saving whole segments of UBI's data to files |
 | [The gaps register](#the-gaps-register) | One shared table of what tradingmachine and UBI lack, which every analyst reads and adds to with `record_gap` |
 
 The diagram below shows where each kind of request goes. Every one of these tools runs in the gateway, outside the analyst's sandbox, so UBI's credentials never reach the analyst.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/research-tools.svg"
-<figcaption>The orange dots are a paper search going to SearXNG, an export going through the market data reader to UBI, and an MCP call going through the client manager and the tradingmachine MCP server to UBI. The blue dots are the papers coming back, the prices being written to the study's data folder, and the MCP tool's answer coming back.</figcaption>
+<figcaption>The diagram still shows the tradingmachine MCP server, which was removed on 29 October 2026. The orange dots are a paper search going to SearXNG, an export going through the market data reader to UBI, and an MCP call going through the client manager and the tradingmachine MCP server to UBI. The blue dots are the papers coming back, the prices being written to the study's data folder, and the MCP tool's answer coming back.</figcaption>
 </figure>
 
 ## Papers
@@ -43,33 +43,11 @@ Both reading tools need `pdftotext`, `pdfinfo` and `pdftoppm`, which come in the
 
 ## Market data
 
-An analyst reaches Indian market data in two ways, and the table below says which suits which work.
+An analyst reaches Indian market data through `export_instruments` and `export_prices`, which save a study's real data, such as every share in a segment or years of candles for thousands of shares, as a Parquet or CSV file in the study's folder, with a short summary in the conversation.
 
-| Way | Suits | Answer |
-|---|---|---|
-| The tradingmachine MCP server, through `tool_search` and `call_mcp_tool` | Looking around: finding an instrument's exact name, a quote, a few candles, running one of tradingmachine's analyses, or reading tradingmachine's and UBI's documentation | Text in the conversation; a long table keeps only its last rows |
-| `export_instruments` and `export_prices` | A study's real data: every share in a segment, or years of candles for thousands of shares | A Parquet or CSV file in the study's folder, and a short summary in the conversation |
+### The tradingmachine MCP server, removed
 
-### The tradingmachine MCP server
-
-`mcp_servers.json` starts the user's tradingmachine MCP server, `~/Projects/tradingmachine_mcp`, for every analyst. It is a separate program that the gateway starts over stdio, and it reads UBI's address and credentials from tradingmachine's own `.env`, not from anything the gateway passes it. The server itself only reads: it cannot place, change or cancel an order. Two of its tools, `get_portfolio` and `get_order_book`, read the live trading account, so research-agent hides them with `disabled_tools`, as [Extensions](extensions.md#hiding-a-servers-tools) explains. The table below lists the 12 tools the analysts are given.
-
-| Tool | What it does |
-|---|---|
-| `connection_status` | Reports whether UBI's access token is valid and when it expires |
-| `list_segments` | Lists every exchange segment and the fields that name an instrument in it |
-| `search_instruments` | Finds securities in one segment whose trading symbol contains some text |
-| `list_contracts` | Lists the futures or option contracts on one underlying, soonest expiry first |
-| `describe_instrument` | Gives an instrument's identity, lot size, tick size and the brokers that carry it |
-| `get_quote` | Gives an instrument's full live quote, including the last price and market depth |
-| `get_candles` | Gives an instrument's price candles for a range, keeping only the last rows |
-| `list_analyses` | Lists the analysis methods `run_analysis` can run |
-| `describe_analysis` | Gives one analysis method's full description, parameters and defaults |
-| `run_analysis` | Runs one analysis method on an instrument's candles |
-| `search_documentation` | Finds the pages of tradingmachine's and UBI's documentation that best match some words |
-| `read_documentation` | Reads one documentation page, or one piece of a long page |
-
-These descriptions are the server's own, as `bin/research-agent mcp list` printed them on 18 October 2026, when it reported `tradingmachine (stdio): ready, 12 tools`. On the same day, a check through research-agent's own MCP manager found that `connection_status` reported UBI connected, INFY's daily candles came back, and a call to `get_portfolio` was refused.
+From 18 October 2026 `mcp_servers.json` also started the user's read-only tradingmachine MCP server, `~/Projects/tradingmachine_mcp`, which the analysts used for looking around a little at a time: an instrument's exact name, a quote, a few candles, one of tradingmachine's analyses, or tradingmachine's and UBI's documentation. Its `get_portfolio` and `get_order_book` were hidden with `disabled_tools`, as [Extensions](extensions.md#hiding-a-servers-tools) explains. The project was deleted, and its entry was removed on 29 October 2026, so an analyst who needs a quick look writes a small export instead.
 
 ### Exporting to files
 
@@ -104,7 +82,7 @@ An export may run for 30 minutes. On 18 October 2026 the daily candles of every 
 
 The market data reader, in the `market_data` package, is the one place where research-agent's own code talks to UBI. It builds tradingmachine's client from the `.env` file that `tradingmachine_environment_file` names in `research_agent.toml`, rather than letting tradingmachine look for a `.env` in the gateway's folder, where it would find research-agent's own. The sandbox hides that file as it hides every `.env` under `~/Projects`, and [Security](../architecture/security.md#market-data-from-the-gateway) explains how its values are kept out of the sandboxes and Claude Code. If the setting is missing, the export tools answer that market data is not available.
 
-The reader runs one UBI request at a time, shared by every analyst, as the tradingmachine MCP server does, because UBI holds a single access token and the brokers' rate limits are shared. It uses only routes that read; the batch prices route is a POST only because the list of instruments travels in the request's body.
+The reader runs one UBI request at a time, shared by every analyst, as the tradingmachine MCP server did, because UBI holds a single access token and the brokers' rate limits are shared. It uses only routes that read; the batch prices route is a POST only because the list of instruments travels in the request's body.
 
 ### What UBI cannot give
 
