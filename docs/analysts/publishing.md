@@ -54,7 +54,7 @@ A finished strategy reaches trading-agent as a package that trading-agent's own 
 | Monthly target command | The command that builds the coming month's target portfolio, `scripts/build_targets.py` |
 | Risk limits | Suggested limits for trading-agent's TradingRules.md |
 | Capital minimum | The smallest capital at which the portfolio works, with the reasoning |
-| Backtest summary | Results after Indian costs from brahmagupta, with the reviewer's verdict and caveats |
+| Backtest summary | Results after Indian costs from the shared backtesting engine, with the reviewer's verdict and caveats |
 
 The target script only builds targets; a script that calls an order method is refused, because trading-agent's desks trade under your own rules and risk engine. The checker also scans every file for secrets and every Markdown file for prompt injection, since trading-agent's models read the skill. Installing replaces an earlier version of the same package.
 

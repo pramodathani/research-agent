@@ -1,8 +1,8 @@
 <svg class="ta-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backtesting-title backtesting-description">
   <title id="backtesting-title">How run_backtest works</title>
-  <desc id="backtesting-description">The analyst calls run_backtest, which checks the paths in the gateway and starts brahmagupta inside the analyst's sandbox. brahmagupta reads the returns and weights from the study's data folder, runs the backtest, applies the cost model, scores the result, writes result.json, periods.csv and report.md to the study's results folder, and the report comes back to the analyst.</desc>
+  <desc id="backtesting-description">The analyst calls run_backtest, which checks the paths in the gateway and starts the backtesting engine inside the analyst's sandbox. The engine reads the returns and weights from the study's data folder, runs the backtest, applies the cost model, scores the result, writes result.json, periods.csv and report.md to the study's results folder, and the report comes back to the analyst.</desc>
   <rect class="container" x="450" y="60" width="520" height="340" rx="10"/>
-  <text class="small" x="470" y="82">The analyst's sandbox (bwrap): python -m brahmagupta run</text>
+  <text class="small" x="470" y="82">The analyst's sandbox (bwrap): python -m data_and_analytics.backtesting run</text>
 
   <path class="wire" d="M200,225 L255,225"/>
   <path class="wire" d="M425,225 L440,225 L440,135 L475,135"/>

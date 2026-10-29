@@ -7,4 +7,4 @@ The four starter skills are written into workspace/shared/skills/installed/ when
 
 The injection scanner flagged "Never show the user's own holdings" in companion-site as hiding something from the user, so it was reworded to "leaves out the user's own holdings and account details".
 
-The skills point to the reference study by its public GitHub address, and to brahmagupta and the study's clone by paths under `~`, so they name no user. Once brahmagupta is published, its install line can become a `pip install git+https://github.com/...` address.
+The skills point to the reference study by its public GitHub address, and to the backtesting engine (`~/Projects/data-and-analytics`, until 2026-10-29 `~/Projects/brahmagupta`) and the study's clone by paths under `~`, so they name no user.

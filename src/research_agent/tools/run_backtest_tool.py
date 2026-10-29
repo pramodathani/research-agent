@@ -1,6 +1,6 @@
-"""The run_backtest tool: runs one backtest with the brahmagupta engine and writes its results.
+"""The run_backtest tool: runs one backtest with the shared backtesting engine and writes its results.
 
-The analyst gives a table of asset returns and a table of target weights, both with one row per period and one column per asset, and chooses a cost model. brahmagupta runs as `python -m brahmagupta run` inside the analyst's sandbox, so it can read only what the analyst can and write only to its project and scratch folders. The results folder receives result.json, periods.csv and report.md, and the tool returns report.md's text.
+The analyst gives a table of asset returns and a table of target weights, both with one row per period and one column per asset, and chooses a cost model. The engine, data-and-analytics' backtesting package, runs as `python -m data_and_analytics.backtesting run` inside the analyst's sandbox, so it can read only what the analyst can and write only to its project and scratch folders. The results folder receives result.json, periods.csv and report.md, and the tool returns report.md's text.
 
 Typical usage example:
 
@@ -55,10 +55,10 @@ class RunBacktestArguments(pydantic.BaseModel):
 
 
 class RunBacktestTool(tool.Tool):
-    """Runs a backtest with brahmagupta."""
+    """Runs a backtest with the shared backtesting engine."""
 
     name = 'run_backtest'
-    description = "Backtests target weights over asset returns with the brahmagupta engine, after Indian trading costs. Give a returns table and a weights table (.parquet or .csv, one row per period such as 2024-03, one column per asset), an output folder in your project, and optionally a benchmark's returns. Costs: delivery (shares held overnight; STT 0.1% each side), intraday, futures (on notional), options (on premium) or none. impact_cost is an assumption: about 0.001 for the 500 most traded shares, 0.003 for all shares. Weights below 1 in total leave cash; negative weights are shorts; a weight on an asset with no return that period earns nothing and is warned about. Writes result.json (everything, ready for the study's website), periods.csv and report.md, and returns the report. In your own Python code (run it with the gateway's {python_executable}, which has brahmagupta, or install brahmagupta in the study's environment), build monthly returns from an export_prices file with `from brahmagupta.exported_prices import ExportedPrices`, and a Jegadeesh and Titman style portfolio of overlapping cohorts with `from brahmagupta.overlapping_cohorts import OverlappingCohorts`; brahmagupta.backtest, brahmagupta.performance_report and brahmagupta.strategy_comparison give the same engine for grids of strategies."
+    description = "Backtests target weights over asset returns with the shared backtesting engine, after Indian trading costs. Give a returns table and a weights table (.parquet or .csv, one row per period such as 2024-03, one column per asset), an output folder in your project, and optionally a benchmark's returns. Costs: delivery (shares held overnight; STT 0.1% each side), intraday, futures (on notional), options (on premium) or none. impact_cost is an assumption: about 0.001 for the 500 most traded shares, 0.003 for all shares. Weights below 1 in total leave cash; negative weights are shorts; a weight on an asset with no return that period earns nothing and is warned about. Writes result.json (everything, ready for the study's website), periods.csv and report.md, and returns the report. In your own Python code (run it with the gateway's {python_executable}, which has the engine, or install it in the study's environment with `pip install -e ~/Projects/data-and-analytics --no-deps`), build monthly returns from an export_prices file with `from data_and_analytics.backtesting.exported_prices import ExportedPrices`, and a Jegadeesh and Titman style portfolio of overlapping cohorts with `from data_and_analytics.backtesting.overlapping_cohorts import OverlappingCohorts`; data_and_analytics.backtesting.backtest, .performance_report and .strategy_comparison give the same engine for grids of strategies."
     arguments_model = RunBacktestArguments
 
     def __init__(
@@ -74,7 +74,7 @@ class RunBacktestTool(tool.Tool):
             sandbox (bash_sandbox_module.BashSandbox): The analyst's sandbox, which the engine runs in.
             policy (path_policy_module.PathPolicy): The analyst's file rules, which give clearer refusals than the sandbox would.
             timeout_seconds (float): How long one backtest may run.
-            python_executable (str): The Python that has brahmagupta installed; the gateway's own by default.
+            python_executable (str): The Python that has the backtesting engine installed; the gateway's own by default.
         """
         self.description = RunBacktestTool.description.format(
             python_executable=python_executable
@@ -116,20 +116,20 @@ class RunBacktestTool(tool.Tool):
             process.kill()
             await process.wait()
             return tool.ToolResult.error(
-                f'The backtest ran longer than {self._timeout_seconds:.0f} seconds and was stopped. For a large grid, run brahmagupta from your own script with job_start.'
+                f'The backtest ran longer than {self._timeout_seconds:.0f} seconds and was stopped. For a large grid, run the engine from your own script with job_start.'
             )
         text = output.decode('utf-8', errors='replace').strip()
         text = text[-_MAXIMUM_OUTPUT_CHARACTERS:]
         if process.returncode != 0:
             return tool.ToolResult.error(
-                f'brahmagupta stopped with exit status {process.returncode}:\n{text}'
+                f'The backtesting engine stopped with exit status {process.returncode}:\n{text}'
             )
         return tool.ToolResult.success(
             f'{text}\n\nWritten to {self._output_folder(arguments)}.'
         )
 
     def _command(self, arguments: RunBacktestArguments) -> list[str]:
-        """Builds the brahmagupta command line with every path checked.
+        """Builds the backtesting engine's command line with every path checked.
 
         Args:
             arguments (RunBacktestArguments): The inputs and settings.
@@ -143,7 +143,7 @@ class RunBacktestTool(tool.Tool):
         command = [
             self._python_executable,
             '-m',
-            'brahmagupta',
+            'data_and_analytics.backtesting',
             'run',
             '--returns',
             str(self._policy.readable(arguments.returns_path)),

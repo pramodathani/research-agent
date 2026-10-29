@@ -5,7 +5,7 @@ research-agent is a Python 3.14 project with a React web page. The table below l
 | Needed | What for | Check |
 |---|---|---|
 | Python 3.14 | The gateway and the analysts | `python3.14 --version` |
-| The `brahmagupta` project beside this one | The shared backtesting engine | `ls ../brahmagupta` |
+| The `data-and-analytics` project beside this one | The shared backtesting engine, its `data_and_analytics.backtesting` package | `ls ../data-and-analytics` |
 | UBI on 127.0.0.1:8080 and the `tradingmachine` project beside this one | Indian market data for the studies | UBI's own documentation |
 | Ollama with `gemma4:31b` and `qwen3.8:27b` | The local models | `ollama list` |
 | Claude Code and a Max subscription | The Claude backend | `claude --version` |
@@ -21,9 +21,11 @@ From the project folder, create the virtual environment and install the project 
 ```bash
 python3.14 -m venv .venv
 .venv/bin/pip install -e ../tradingmachine
-.venv/bin/pip install -e ../brahmagupta
+.venv/bin/pip install -e ../data-and-analytics --no-deps
 .venv/bin/pip install -e ".[development,docs]"
 ```
+
+`--no-deps` installs only data-and-analytics itself: its backtesting package needs numpy, pandas and statsmodels, which research-agent already has, and its other dependencies are for its own gateway.
 
 The browser tools drive the installed Google Chrome through Playwright, so Playwright downloads no browser of its own.
 

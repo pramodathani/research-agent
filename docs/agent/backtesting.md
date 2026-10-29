@@ -4,15 +4,17 @@ Most studies end in a backtest: a portfolio rule run over past prices to see wha
 
 | Part | What it is |
 |---|---|
-| [brahmagupta](#the-brahmagupta-engine) | A separate Python package at `~/Projects/brahmagupta`, the engine itself, which a study's own code can import |
-| [`run_backtest`](#the-run_backtest-tool) | A tool that runs brahmagupta on files, for a quick backtest without writing code |
+| [The engine](#the-backtesting-engine) | The `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`, which a study's own code can import |
+| [`run_backtest`](#the-run_backtest-tool) | A tool that runs the engine on files, for a quick backtest without writing code |
 | [`backtest_reviewer`](#the-backtest_reviewer-subagent) | A starter subagent that checks a backtest adversarially before its results are reported |
 
-brahmagupta is a library rather than an agent. A backtest is a calculation that should give the same answer every time, so it is code with tests, and the judgement around it belongs to the reviewer subagent.
+The engine is a library rather than an agent. A backtest is a calculation that should give the same answer every time, so it is code with tests, and the judgement around it belongs to the reviewer subagent.
 
-## The brahmagupta engine
+## The backtesting engine
 
-brahmagupta takes two tables. The first holds each asset's return in each period, and the second holds the portfolio weights wanted at the start of each period. A study keeps its own logic, such as ranking shares and choosing a universe, and hands brahmagupta only the weights that logic produces. A backtest then goes through five steps:
+The engine began as a separate project, brahmagupta, at `~/Projects/brahmagupta`. On 29 October 2026 it moved into data-and-analytics as `data_and_analytics.backtesting`, and the brahmagupta folder was deleted. The classes kept their names and their behaviour; the move added intraday backtests and two options to `Backtest`, `close_at_end` and `trade_only_changes`, which are off unless a study asks for them.
+
+The engine takes two tables. The first holds each asset's return in each period, and the second holds the portfolio weights wanted at the start of each period. A study keeps its own logic, such as ranking shares and choosing a universe, and hands the engine only the weights that logic produces. A backtest then goes through five steps:
 
 1. **Weights.** The study builds them, or lets `OverlappingCohorts` build them. That class forms a new selection each period and holds each one for K periods, as Jegadeesh and Titman (1993) do.
 2. **Returns.** Each period's return is the weighted sum of the assets' returns. Weights that add up to less than 1 leave the rest in cash earning nothing, and negative weights are short positions.
@@ -40,11 +42,11 @@ The futures and options STT rates are the increases announced in the Union Budge
 - optionally, a benchmark's returns, such as the NIFTY 500 total return;
 - the cost model, the market impact and, if needed, the brokerage, the periods per year, the Newey-West lags and the number of subperiods.
 
-The diagram below shows what happens when an analyst calls it. The tool checks the analyst's read and write rules in the gateway first, so a refused path gets a clear answer. It then runs `python -m brahmagupta run` inside the analyst's own sandbox, so the engine can read only what the analyst can read and write only to its project and scratch folders.
+The diagram below shows what happens when an analyst calls it. The tool checks the analyst's read and write rules in the gateway first, so a refused path gets a clear answer. It then runs `python -m data_and_analytics.backtesting run` inside the analyst's own sandbox, so the engine can read only what the analyst can read and write only to its project and scratch folders.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/backtesting.svg"
-<figcaption>The orange dots are the analyst's request reaching brahmagupta in the sandbox, then the backtest moving through the engine. The blue dots are the returns and weights being read from the study's data folder, the results being written to its results folder, and report.md coming back to the analyst.</figcaption>
+<figcaption>The orange dots are the analyst's request reaching the engine in the sandbox, then the backtest moving through the engine. The blue dots are the returns and weights being read from the study's data folder, the results being written to its results folder, and report.md coming back to the analyst.</figcaption>
 </figure>
 
 The output folder receives three files, which the table below describes.
@@ -55,7 +57,7 @@ The output folder receives three files, which the table below describes.
 | `periods.csv` | Each period's gross return, bought, sold, turnover, costs, net return, weight on assets without a return, and number of holdings |
 | `report.md` | A short table of the headline numbers with any warnings, which the tool also returns to the analyst |
 
-A backtest may run for up to ten minutes. A large grid of strategies belongs in the study's own code, run with `job_start`, which imports brahmagupta directly. The gateway's Python has brahmagupta installed, and so can a study's own virtual environment, with `pip install -e ~/Projects/brahmagupta`.
+A backtest may run for up to ten minutes. A large grid of strategies belongs in the study's own code, run with `job_start`, which imports `data_and_analytics.backtesting` directly. The gateway's Python has it installed, and so can a study's own virtual environment, with `pip install -e ~/Projects/data-and-analytics --no-deps`.
 
 ## The backtest_reviewer subagent
 
@@ -73,7 +75,7 @@ It writes only under the study's `results/review/` folder. It ends with a verdic
 
 ## Tested against the Jegadeesh and Titman India study
 
-brahmagupta's acceptance tests check it against the published results of the earlier Jegadeesh and Titman India study, using that study's own inputs. A script run once with the study's own Python environment exports those inputs: its monthly returns for 2005 to September 2026, its decile assignments and its benchmark. The tests then rebuild the study's portfolios with `OverlappingCohorts` and run them through `Backtest`. They passed on 18 October 2026, with the results in the table below.
+The engine's acceptance tests, now in data-and-analytics' `acceptance/backtesting/`, check it against the published results of the earlier Jegadeesh and Titman India study, using that study's own inputs. A script run once with the study's own Python environment exports those inputs: its monthly returns for 2005 to September 2026, its decile assignments and its benchmark. The tests then rebuild the study's portfolios with `OverlappingCohorts` and run them through `Backtest`. They passed on 18 October 2026, with the results in the table below.
 
 | What was compared | Size | Largest difference |
 |---|---|---|

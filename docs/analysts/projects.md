@@ -17,7 +17,7 @@ The table below says what each stage produces and which model does the work.
 | 2. Reading | `paper/summary.md`, every table to reproduce with its page, and `paper/literature.md` | Planning |
 | 3. Adapt to India, a gate | `plan/india_plan.md`: what changes for India and why, where the data comes from, which tables and tests | Planning |
 | 4. Data | The data in the git-ignored `data/` folder, UBI first, with `data/README.md` and real coverage counts | Coding |
-| 5. Build and test | The study as a tested package, with backtests run on [brahmagupta](../agent/backtesting.md), committed in phases | Coding |
+| 5. Build and test | The study as a tested package, with backtests run on the [shared backtesting engine](../agent/backtesting.md), committed in phases | Coding |
 | 6. Results | `results/summary.md`, each table next to the paper's, before and after costs, checked by `backtest_reviewer` | Planning |
 | 7. Companion site | The paper-styled web page, built with the `companion-site` skill | Coding |
 | 8. Publish, a gate | A secret scan and a list of exactly what will become public | Planning |

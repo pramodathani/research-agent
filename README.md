@@ -6,7 +6,7 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, brahmagupta. The table below lists what is in place today.
+research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, now the `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|

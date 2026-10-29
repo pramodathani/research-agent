@@ -73,7 +73,7 @@ STAGES = (
         name='build',
         title='Build and test',
         summary='package, tests, phase commits',
-        instructions='Write the study as a tested Python package in its src/ layout, following the approved plan. Use the brahmagupta engine for backtests instead of writing your own. Tests run without the network; commit in phases, one purpose per commit.',
+        instructions='Write the study as a tested Python package in its src/ layout, following the approved plan. Use the shared backtesting engine, data_and_analytics.backtesting, for backtests instead of writing your own. Tests run without the network; commit in phases, one purpose per commit.',
         gate=False,
         work_kind=CODING,
     ),

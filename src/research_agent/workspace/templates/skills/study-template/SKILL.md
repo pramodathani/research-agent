@@ -39,7 +39,7 @@ Keep the paper's PDF out of git unless its licence allows sharing. Results table
 
 1. Create the study's own environment in the project folder with `python3.14 -m venv .venv`.
 2. Install the study with `.venv/bin/pip install -e ".[test]"`.
-3. Install the backtesting engine with `.venv/bin/pip install -e ~/Projects/brahmagupta` until it is published.
+3. Install the backtesting engine with `.venv/bin/pip install -e ~/Projects/data-and-analytics --no-deps`, and import it as `data_and_analytics.backtesting`.
 4. Keep `tradingmachine` out of the required dependencies. Make it an optional `live` extra, so strangers can rerun the research without it.
 
 ## README sections, in this order

@@ -13,7 +13,7 @@ The user's rule is to use UBI's historical prices through tradingmachine first. 
 |---|---|
 | `export_instruments` | A segment's instrument master, such as `nse` / `equities`, saved as Parquet or CSV |
 | `export_prices` | Daily or intraday candles for a list of symbols or a whole segment, saved as Parquet or CSV |
-| `brahmagupta.exported_prices.ExportedPrices` | Turning an `export_prices` file into monthly returns in Python |
+| `data_and_analytics.backtesting.exported_prices.ExportedPrices` | Turning an `export_prices` file into monthly returns in Python |
 
 What UBI gives and lacks for NSE shares, measured on 18 October 2026:
 

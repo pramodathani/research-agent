@@ -11,7 +11,7 @@ from research_agent.channels import pairing_store
 from research_agent.configuration import agent_configuration
 from research_agent.configuration import secrets as secrets_module
 from research_agent.doctor import doctor_check
-from research_agent.doctor.checks import brahmagupta_check
+from research_agent.doctor.checks import backtesting_engine_check
 from research_agent.doctor.checks import bubblewrap_check
 from research_agent.doctor.checks import chrome_check
 from research_agent.doctor.checks import claude_code_backend_check
@@ -124,7 +124,7 @@ class Doctor:
         checks.append(
             searxng_check.SearxngCheck(self._configuration.web.searxng_base_url)
         )
-        checks.append(brahmagupta_check.BrahmaguptaCheck())
+        checks.append(backtesting_engine_check.BacktestingEngineCheck())
         checks.append(
             telegram_check.TelegramCheck(
                 self._configuration.telegram,

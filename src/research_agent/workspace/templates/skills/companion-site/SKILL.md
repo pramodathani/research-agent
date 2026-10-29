@@ -31,7 +31,7 @@ Every study gets the same kind of companion web page as the Jegadeesh and Titman
 ## How it is built
 
 - The site lives inside the package at `src/<package>/site/`, so it ships in the wheel.
-- Its data is in `site/data/` as compact JSON written by `scripts/build_snapshot.py` from derived results only, never raw exchange data. Store the smallest building blocks, such as cohorts rather than holdings, and compute views in the browser. brahmagupta's `PerformanceReport.to_dict()` and `result.json` give curves, drawdowns and a monthly grid ready to use.
+- Its data is in `site/data/` as compact JSON written by `scripts/build_snapshot.py` from derived results only, never raw exchange data. Store the smallest building blocks, such as cohorts rather than holdings, and compute views in the browser. The backtesting engine's `PerformanceReport.to_dict()` and `result.json` give curves, drawdowns and a monthly grid ready to use.
 - `.gitignore` rules for raw data must be anchored (`/data/`, `/pdf/`), or they hide `site/data/`.
 - For running it locally, add a console script, such as `jt-momentum-app`, that serves the folder with `http.server` on 127.0.0.1 on a free port, because browsers block JSON loaded from `file://`.
 - Keep the page's state in the URL hash, such as `#j12-k3-skip5-top500`, so every view can be linked. Every summary number uses the same common sample as the README.

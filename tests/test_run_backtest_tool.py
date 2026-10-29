@@ -1,4 +1,4 @@
-"""Tests for the run_backtest tool, run against the real bwrap and brahmagupta."""
+"""Tests for the run_backtest tool, run against the real bwrap and backtesting engine."""
 
 import asyncio
 import importlib.util
@@ -16,8 +16,8 @@ from research_agent.tools import run_backtest_tool
 
 pytestmark = pytest.mark.skipif(
     shutil.which('bwrap') is None
-    or importlib.util.find_spec('brahmagupta') is None,
-    reason='bwrap or brahmagupta is not installed',
+    or importlib.util.find_spec('data_and_analytics.backtesting') is None,
+    reason='bwrap or the backtesting engine is not installed',
 )
 
 
@@ -88,7 +88,7 @@ class BacktestFolders:
 
 
 class TestRunBacktestTool:
-    """The tool runs brahmagupta in the sandbox and returns its report."""
+    """The tool runs the backtesting engine in the sandbox and returns its report."""
 
     def test_backtest_writes_results_in_the_project(
         self,
@@ -134,11 +134,11 @@ class TestRunBacktestTool:
         assert result.is_error
         assert 'inside your project' in result.text
 
-    def test_unusable_inputs_report_brahmagupta_message(
+    def test_unusable_inputs_report_the_engine_message(
         self,
         tmp_path: Path,
     ) -> None:
-        """Weights naming an asset the returns lack come back as an error with brahmagupta's reason.
+        """Weights naming an asset the returns lack come back as an error with the engine's reason.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.

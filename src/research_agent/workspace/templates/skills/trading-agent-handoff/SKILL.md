@@ -39,7 +39,7 @@ The frontmatter has `name` and a `description` that says when a trading desk sho
 2. **`## Monthly target command`:** the exact command that builds the month's targets, naming `scripts/build_targets.py`. Say what it needs installed, when to run it (for example the first trading day of the month, after the previous month's prices are in UBI), what it prints and writes, and how long it takes.
 3. **`## Risk limits`:** suggested limits for trading-agent's TradingRules.md. These cover the most per share, the most per sector, the number of holdings, and when to stop: for example, pause after a drawdown worse than the backtest's worst plus a margin. Say these are suggestions for the user to set.
 4. **`## Capital minimum`:** the smallest capital at which the portfolio works, worked out from the number of holdings, the smallest weight, share prices and the fixed costs per trade. Give the number in rupees with its reasoning.
-5. **`## Backtest summary`:** the results after Indian costs, from brahmagupta's `result.json`. Give the period, compound annual return, benchmark, excess return with its t-statistic, volatility, Sharpe ratio, worst drawdown, turnover and costs. Add the reviewer's verdict and the main caveats, such as survivorship, the short sample or price-only returns.
+5. **`## Backtest summary`:** the results after Indian costs, from the backtesting engine's `result.json`. Give the period, compound annual return, benchmark, excess return with its t-statistic, volatility, Sharpe ratio, worst drawdown, turnover and costs. Add the reviewer's verdict and the main caveats, such as survivorship, the short sample or price-only returns.
 
 ## The target script
 
