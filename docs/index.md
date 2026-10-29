@@ -28,7 +28,7 @@ research-agent started on 18 October 2026 as a copy of the trading-agent harness
 | Projects | Ten stages from Intake to Upkeep, with gates at the India plan, publishing and the hand-off; the analyst finishes a stage with `complete_stage`, a gate becomes a card for you to approve, and the Projects page shows where each project stands |
 | Long jobs | Downloads, backtest grids and preview servers run as systemd user units that survive a gateway restart and wake the analyst when they end |
 | Papers | `read_paper` reads a PDF with page numbers, `view_paper_page` shows a page as a picture, and `search_papers` searches arXiv, Semantic Scholar, Google Scholar, Europe PMC and OpenAIRE |
-| Market data | The tradingmachine MCP server, with its two account tools hidden, for looking around; `export_instruments` and `export_prices` for saving a whole segment to a file, such as every NSE share's 2026 daily candles in 24 seconds |
+| Market data | `export_instruments` and `export_prices` for saving a whole segment to a file, such as every NSE share's 2026 daily candles in 24 seconds |
 | Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, started from the Jegadeesh and Titman study's 22 gaps, which the analysts add to with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md`: sources, adapting to India, data, costs, statistics, code and publishing |
 | Backtesting | The `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`, installed with `--no-deps`; `run_backtest` runs it in the analyst's sandbox and writes `result.json`, `periods.csv` and `report.md` |

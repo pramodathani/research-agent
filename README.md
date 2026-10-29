@@ -6,7 +6,7 @@ It started on 18 October 2026 as a copy of trading-agent with the trading taken 
 
 ## Where it stands
 
-research-agent has finished Phase 3 of the plan, research tools. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through exports to files, and a shared register of what tradingmachine lacks. The next phase, Phase 4, adds a backtesting engine, now the `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`. The table below lists what is in place today.
+research-agent has finished Phase 6 of the plan, outputs, and the next phase, Phase 7, is the pilot: redoing Jegadeesh and Titman from the PDF, then a new paper. Phase 1 made analysts something you create for each research project while the gateway runs; each introduces itself and waits for your go-ahead, and the general analyst stays for questions and planning. Phase 2 gave each analyst a writable project folder for its study, commits under your name, long jobs that outlive the gateway, code search, and pictures of its own charts and pages. Phase 3 gave the analysts tools for reading and searching papers, Indian market data from UBI through exports to files, and a shared register of what tradingmachine lacks. Phase 4 added a shared backtesting engine, the `run_backtest` tool and the `backtest_reviewer` subagent; since 29 October 2026 the engine is the `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`. Phase 5 gave every project ten stages with three approval gates, and four starter skills. Phase 6 added site previews, GitHub publishing, the trading-agent hand-off and test orders, each outward action approved by you every time. The table below lists what is in place today.
 
 | Part | State today |
 |---|---|
@@ -18,7 +18,11 @@ research-agent has finished Phase 3 of the plan, research tools. Phase 1 made an
 | Market data | `export_instruments` and `export_prices` save UBI data as Parquet or CSV, using `tradingmachine_environment_file`; the tradingmachine MCP server was removed on 29 October 2026, when its project was deleted |
 | Gaps in tradingmachine | `workspace/shared/tradingmachine_gaps.md`, written from a template the first time the gateway starts and ignored by git; analysts add rows with `record_gap` |
 | House rules | `workspace/shared/ResearchRules.md` |
-| Starter subagents | `paper_reader`, `literature_scout` and `data_scout`, in `workspace/shared/agents/` |
+| Projects | Ten stages from Intake to Upkeep, with gates at the India plan, publishing and the hand-off, shown on the Projects page |
+| Backtesting | The `data_and_analytics.backtesting` package of `~/Projects/data-and-analytics`, installed with `--no-deps`; `run_backtest` runs it in the analyst's sandbox |
+| Starter subagents | `paper_reader`, `literature_scout`, `data_scout` and `backtest_reviewer`, in `workspace/shared/agents/` |
+| Starter skills | `study-template`, `nse-market-data`, `companion-site`, `author-identity` and `trading-agent-handoff` |
+| Outputs | Site previews, GitHub repositories private until the Publish gate, trading-agent hand-off packages and test orders, each sent only on your approval |
 | Web search | research-agent's own SearXNG on port 5001, from this repository's `docker-compose.yml` |
 | Telegram and phone notifications | Switched on: Telegram uses research-agent's own bot, @pramod_research_agent_bot (`docs/telegram_setup.md`), and notifications reach the Android app through research-agent's own entry in the existing Firebase project (`docs/using/android-app.md`) |
 
