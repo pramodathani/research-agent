@@ -1,6 +1,6 @@
 # research-agent
 
-research-agent is an always-on harness of AI Research Analysts. Each Research Analyst studies a piece of published quantitative-finance research, works out what has to change for Indian markets, and recreates the study with tested Python code, using the `tradingmachine` library and UBI for Indian market data. It is meant to replace running Claude Code by hand for paper-reproduction work such as the Jegadeesh and Titman (1993) momentum study in `~/Projects/research`. The Research Analysts think with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on Ollama. research-agent does not trade.
+research-agent is an always-on harness of AI Research Analysts. Each Research Analyst studies a piece of published quantitative-finance research, works out what has to change for Indian markets, and recreates the study with tested Python code, using the `tradingmachine` library and UBI for Indian market data. It is meant to replace running Claude Code by hand for paper-reproduction work such as the Jegadeesh and Titman (1993) momentum study the user first recreated that way. The Research Analysts think with Claude through the Max subscription, with DeepSeek when Claude is unavailable, and with Gemma and Qwen on Ollama. research-agent does not trade.
 
 It started on 18 October 2026 as a copy of trading-agent with the trading taken out. The phases of its plan are described in the [research-agent plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc).
 

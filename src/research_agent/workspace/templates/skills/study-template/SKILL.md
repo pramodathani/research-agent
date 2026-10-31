@@ -1,16 +1,17 @@
 ---
 name: study-template
-description: How to lay out a new study's repository, Python package, tests, README and code style, following the Jegadeesh and Titman India study. Use it at the Intake stage when starting a project, and whenever adding files to a study.
+description: How to lay out a new study's repository, Python package, tests, README and code style. Use it at the Intake stage when starting a project, and whenever adding files to a study.
 ---
 
 # Study template
 
-Every study is its own git repository and installable Python package in your project folder. It is published on its own later, so that researchers can find each study separately. The reference study is Jegadeesh and Titman (1993) on NSE shares: read-only at `~/Projects/research/jstor/jegadeesh_and_titman/`, and public at https://github.com/pramodathani/jegadeesh-titman-momentum-india. Read its README and code when you are unsure how something should look.
+Every study is its own git repository and installable Python package in your project folder. It is published on its own later, so that researchers can find each study separately and rerun it without research-agent. This skill describes everything a study needs; there is no example study to copy.
 
 ## Names
 
 - **Repository:** `Research-Paper-` followed by a searchable title of the form `<First-Author>-<Second-Author>-<Topic>-India`, such as `Research-Paper-Jegadeesh-Titman-Momentum-India`. The prefix makes the user's research repositories stand out on GitHub, and `github_create_repository` adds it if you leave it out. The repository's description starts with `Research Paper - `, such as `Research Paper - Jegadeesh and Titman (1993) momentum for Indian shares`.
 - **Package:** the title without the prefix, in lower-case snake case and ending in `_india`, such as `jegadeesh_titman_momentum_india`.
+- **Console scripts:** a short hyphenated name for each program a reader runs, such as `jt-momentum-app` for the companion site's local server.
 
 ## Layout
 
@@ -23,7 +24,7 @@ CITATION.cff            the study and, under references, the original paper with
 paper/                  the paper's PDF (git-ignored when it is not openly licensed), summary.md, literature.md
 plan/                   india_plan.md, the plan the user approved
 src/<package>/
-├── data/ or bhavcopy/  downloading and parsing raw data
+├── data/               downloading and parsing raw data, one class per source
 ├── <topic>/            the study itself: returns, signals, portfolios, statistics
 ├── site/               the companion web page and its data snapshot (companion-site skill)
 └── scripts/            one command-line program per step, each run with python -m
@@ -33,14 +34,68 @@ data/                   raw and intermediate data, git-ignored, with a README.md
 .claude/notes/          one Markdown note per source file holding the reasoning behind it
 ```
 
-Keep the paper's PDF out of git unless its licence allows sharing. Results tables are small and go in git.
+Keep the paper's PDF out of git unless its licence allows sharing. Results tables are small and go in git. Anchor the `.gitignore` rules with a leading `/`, because an unanchored `data/` also hides `src/<package>/site/data/`.
+
+## pyproject.toml
+
+Use hatchling, and make sure the wheel contains the site's files as well as the code:
+
+```toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "<package-with-hyphens>"
+version = "<YYYY.MM.DD>"
+description = "<one line naming the paper and saying it is recreated for Indian shares>"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+keywords = [
+    "<topic>",
+    "NSE",
+    "India",
+    "replication",
+]
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest",
+]
+live = [
+    "tradingmachine",
+]
+
+[project.scripts]
+<short-name>-app = "<package>.site_server:SiteServerApplication.main"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/<package>",
+]
+```
+
+Fill the `[project]` author fields from the author-identity skill. Pin nothing tighter than the study needs, so a stranger can install it later.
 
 ## Environment
 
 1. Create the study's own environment in the project folder with `python3.14 -m venv .venv`.
 2. Install the study with `.venv/bin/pip install -e ".[test]"`.
 3. Install the backtesting engine with `.venv/bin/pip install -e ~/Projects/data-and-analytics --no-deps`, and import it as `data_and_analytics.backtesting`.
-4. Keep `tradingmachine` out of the required dependencies. Make it an optional `live` extra, so strangers can rerun the research without it.
+4. Keep `tradingmachine` out of the required dependencies. Make it the optional `live` extra, so strangers can rerun the research without it.
+
+## Tests
+
+- Test each class on a small table you build by hand in the test, whose right answer you worked out yourself, such as five shares over four months where you know which share ranks first.
+- Test the corners the paper's method depends on: the first and last month of the sample, a share that stops trading, a month with a missing price, ties in a ranking, and an empty portfolio.
+- Never touch the network or the real data in tests. A test of a downloader feeds it a saved sample response.
+- Before the Results stage, add one end-to-end test that runs the whole study on a made-up dataset small enough to finish in seconds.
 
 ## README sections, in this order
 
@@ -48,17 +103,19 @@ Keep the paper's PDF out of git unless its licence allows sharing. Results table
 2. One paragraph on what was replicated.
 3. **In one line:** the main result, with its biggest catch.
 4. A chart.
-5. The interactive companion.
+5. The interactive companion, linked.
 6. Headline results as a table.
 7. What the Indian data says, as numbered findings.
 8. The paper in brief.
 9. What was changed for India, and why, as a table.
-10. Data.
+10. Data: each source, its period and coverage, and what is missing.
 11. Detailed results.
 12. Caveats, including how many variants were tried.
 13. Reproducing the results, with exact commands.
 14. Repository layout.
 15. Citation.
+
+Write the README for a researcher who has not read the paper recently: say what a number means the first time it appears, and give every return with its period, such as "1.2% a month".
 
 ## Code style
 
