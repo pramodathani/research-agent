@@ -2,7 +2,7 @@
 
 The home page was rewritten on 2026-10-18, when research-agent was made from a copy of trading-agent. It leads with what research-agent is for, which is replacing Claude Code run by hand for paper-reproduction research such as the Jegadeesh and Titman study in `~/Projects/research`, then says where it stands, which is Phase 0 of the plan, and how to use it.
 
-The plan itself is a claude.ai artifact, linked from this page, the analysts page and the README, because the phases are described there and not in the repository.
+The plan itself is a claude.ai artifact, linked from this page, the Research Analysts page and the README, because the phases are described there and not in the repository.
 
 The doctor output and the `/status` output on the page are real, copied from runs against the running service on 2026-10-18. The doctor's one warning is the Telegram pairing check, which warns whenever no phone is paired, and Telegram is off by design until research-agent has its own bot.
 
@@ -10,7 +10,7 @@ The "Going live" card and the "Who approves the orders?" and "How do I stop it?"
 
 ## Phase 1, 2026-10-18
 
-"Where it stands" now says Phase 1, analysts on demand: analysts are created, retired and restored while the gateway runs, kept in `workspace/analysts/<name>/analyst.toml`, and sleep after 30 idle minutes (`[analysts] sleep_after_minutes`). The Telegram and notifications row names what the user still has to do: make research-agent's own bot with BotFather, and add research-agent as a second Android app in the Firebase project trading-agent already uses.
+"Where it stands" now says Phase 1, Research Analysts on demand: Research Analysts are created, retired and restored while the gateway runs, kept in `workspace/research_analysts/<name>/research_analyst.toml`, and sleep after 30 idle minutes (`[research_analysts] sleep_after_minutes`). The Telegram and notifications row names what the user still has to do: make research-agent's own bot with BotFather, and add research-agent as a second Android app in the Firebase project trading-agent already uses.
 
 ## Phase 2, 2026-10-18
 

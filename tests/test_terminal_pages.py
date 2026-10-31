@@ -31,7 +31,7 @@ class _PagesGateway(chat_tests._StandInGateway):
         self.actions: list[tuple[str, Any]] = []
 
     async def journal(self, limit: int = 1500) -> dict[str, Any]:
-        """No events of no analyst.
+        """No events of no Research Analyst.
 
         Args:
             limit (int): Ignored.
@@ -44,16 +44,16 @@ class _PagesGateway(chat_tests._StandInGateway):
             'events': [],
         }
 
-    async def sessions(self, analyst_name: str) -> dict[str, Any]:
+    async def sessions(self, research_analyst_name: str) -> dict[str, Any]:
         """One session.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The sessions document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'current': 's1',
             'sessions': [
@@ -64,30 +64,30 @@ class _PagesGateway(chat_tests._StandInGateway):
             ],
         }
 
-    async def summaries(self, analyst_name: str) -> dict[str, Any]:
+    async def summaries(self, research_analyst_name: str) -> dict[str, Any]:
         """No summaries.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The summaries document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'summaries': [],
         }
 
-    async def notes(self, analyst_name: str) -> dict[str, Any]:
+    async def notes(self, research_analyst_name: str) -> dict[str, Any]:
         """No notes.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The notes document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'notes': [],
         }
@@ -102,7 +102,7 @@ class _PagesGateway(chat_tests._StandInGateway):
             'files': [
                 {
                     'name': 'User.md',
-                    'analyst': None,
+                    'research_analyst': None,
                     'exists': True,
                     'characters': 5,
                 },
@@ -110,31 +110,31 @@ class _PagesGateway(chat_tests._StandInGateway):
         }
 
     async def file_text(
-        self, name: str, analyst_name: str | None
+        self, name: str, research_analyst_name: str | None
     ) -> dict[str, Any]:
         """The file's text.
 
         Args:
             name (str): The file.
-            analyst_name (str | None): Its analyst.
+            research_analyst_name (str | None): Its Research Analyst.
 
         Returns:
             dict[str, Any]: The file document.
         """
         return {
             'name': name,
-            'analyst': analyst_name,
+            'research_analyst': research_analyst_name,
             'text': 'hello',
         }
 
     async def save_file(
-        self, name: str, analyst_name: str | None, text: str
+        self, name: str, research_analyst_name: str | None, text: str
     ) -> dict[str, Any]:
         """Records a save.
 
         Args:
             name (str): The file.
-            analyst_name (str | None): Its analyst.
+            research_analyst_name (str | None): Its Research Analyst.
             text (str): The new text.
 
         Returns:
@@ -163,16 +163,16 @@ class _PagesGateway(chat_tests._StandInGateway):
             'proposals': [],
         }
 
-    async def checkpoints(self, analyst_name: str) -> dict[str, Any]:
+    async def checkpoints(self, research_analyst_name: str) -> dict[str, Any]:
         """Two checkpoints, newest first.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The checkpoints document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'checkpoints': [
                 {
@@ -188,31 +188,31 @@ class _PagesGateway(chat_tests._StandInGateway):
             ],
         }
 
-    async def jobs(self, analyst_name: str) -> dict[str, Any]:
+    async def jobs(self, research_analyst_name: str) -> dict[str, Any]:
         """No jobs.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The jobs document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'jobs': [],
             'recent_runs': [],
         }
 
-    async def skills(self, analyst_name: str) -> dict[str, Any]:
+    async def skills(self, research_analyst_name: str) -> dict[str, Any]:
         """No skills.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The skills document.
         """
-        del analyst_name
+        del research_analyst_name
         return {
             'available': [],
             'hidden': [],
@@ -246,7 +246,7 @@ class _PagesGateway(chat_tests._StandInGateway):
             dict[str, Any]: The usage document.
         """
         return {
-            'analysts': {},
+            'research_analysts': {},
             'rate_limits': {},
         }
 
@@ -292,33 +292,33 @@ class _PagesGateway(chat_tests._StandInGateway):
         """
         return []
 
-    async def pause(self, analyst_name: str) -> dict[str, Any]:
+    async def pause(self, research_analyst_name: str) -> dict[str, Any]:
         """Records a pause.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
-            dict[str, Any]: The analyst's new state.
+            dict[str, Any]: The Research Analyst's new state.
         """
         self.actions.append(
             (
                 'pause',
-                analyst_name,
+                research_analyst_name,
             )
         )
         return {
-            'analyst': analyst_name,
+            'research_analyst': research_analyst_name,
             'paused': True,
         }
 
     async def restore_checkpoint(
-        self, analyst_name: str, checkpoint_id: str
+        self, research_analyst_name: str, checkpoint_id: str
     ) -> dict[str, Any]:
         """Records a restore.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             checkpoint_id (str): The checkpoint.
 
         Returns:
@@ -416,18 +416,20 @@ class TestPages:
 
         _run(scenario, tmp_path)
 
-    def test_p_pauses_the_highlighted_analyst(self, tmp_path: Path) -> None:
-        """p on the Analysts page pauses the highlighted analyst."""
+    def test_p_pauses_the_highlighted_research_analyst(
+        self, tmp_path: Path
+    ) -> None:
+        """p on the Research Analysts page pauses the highlighted Research Analyst."""
 
         async def scenario(program, pilot, gateway) -> None:
-            """Pauses the first analyst.
+            """Pauses the first Research Analyst.
 
             Args:
                 program (terminal_application.TerminalApplication): The program.
                 pilot (Any): The test pilot.
                 gateway (_PagesGateway): The stand-in gateway.
             """
-            program.open_page('/analysts')
+            program.open_page('/research-analysts')
             await pilot.pause(0.4)
             await pilot.press('p')
             await pilot.pause(0.3)

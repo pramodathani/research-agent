@@ -1,6 +1,6 @@
 """The send_image tool: shows the user a picture, in the web chat and on Telegram.
 
-The picture is copied into the analyst's uploads folder, so it stays viewable after the analyst's scratch files are cleared, and is published as a message event that carries it. The web page shows it in the chat, and Telegram sends it as a photo: to the chat that asked when the user wrote from Telegram, otherwise to every paired chat when messages are pushed.
+The picture is copied into the Research Analyst's uploads folder, so it stays viewable after the Research Analyst's scratch files are cleared, and is published as a message event that carries it. The web page shows it in the chat, and Telegram sends it as a photo: to the chat that asked when the user wrote from Telegram, otherwise to every paired chat when messages are pushed.
 
 Typical usage example:
 
@@ -26,7 +26,7 @@ class SendImageArguments(pydantic.BaseModel):
     """The arguments of send_image.
 
     Attributes:
-        path: The picture; a relative path starts at your analyst folder.
+        path: The picture; a relative path starts at your Research Analyst folder.
         caption: A line shown with the picture, or an empty string.
     """
 
@@ -40,7 +40,7 @@ class SendImageTool(tool.Tool):
     """Sends the user a picture file."""
 
     name = 'send_image'
-    description = 'Shows the user a picture file (PNG, JPEG, WebP or GIF, at most 20 MB) in the web chat and on Telegram, with an optional caption. Use it whenever the user asks to see a picture, chart or table you made, or a screenshot: they cannot see files in your folder or the pictures your tools show you. Make the picture first, for example with Python in scratch/ or with browser_screenshot, then pass its path. A relative path starts at your analyst folder.'
+    description = 'Shows the user a picture file (PNG, JPEG, WebP or GIF, at most 20 MB) in the web chat and on Telegram, with an optional caption. Use it whenever the user asks to see a picture, chart or table you made, or a screenshot: they cannot see files in your folder or the pictures your tools show you. Make the picture first, for example with Python in scratch/ or with browser_screenshot, then pass its path. A relative path starts at your Research Analyst folder.'
     arguments_model = SendImageArguments
 
     def __init__(
@@ -48,20 +48,20 @@ class SendImageTool(tool.Tool):
         policy: path_policy_module.PathPolicy,
         store: attachment_store_module.AttachmentStore,
         event_bus: event_bus_module.EventBus,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
             store (attachment_store_module.AttachmentStore): Keeps the copy of the picture that is shown.
             event_bus (event_bus_module.EventBus): Where the message is published.
-            analyst_name (str): The analyst sending it.
+            research_analyst_name (str): The Research Analyst sending it.
         """
         self._policy = policy
         self._store = store
         self._event_bus = event_bus
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def run(self, arguments: SendImageArguments) -> tool.ToolResult:
         """Copies the picture and publishes it.
@@ -93,7 +93,7 @@ class SendImageTool(tool.Tool):
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.MESSAGE,
-                self._analyst_name,
+                self._research_analyst_name,
                 {
                     'text': arguments.caption,
                     'urgent': False,
@@ -120,5 +120,5 @@ class SendImageTool(tool.Tool):
             attachment_store_module.AttachmentRefusedError: The file is empty or not a picture that can be read.
         """
         return self._store.save(
-            self._analyst_name, path.name, path.read_bytes()
+            self._research_analyst_name, path.name, path.read_bytes()
         )

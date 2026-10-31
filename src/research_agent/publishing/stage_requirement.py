@@ -5,8 +5,10 @@ Typical usage example:
   StageRequirement(keeper).require_past('momentum', 'publish', 'make its repository public')
 """
 
-from research_agent.analysts import project_stage_keeper as keeper_module
-from research_agent.analysts import project_stages
+from research_agent.research_analysts import (
+    project_stage_keeper as keeper_module,
+)
+from research_agent.research_analysts import project_stages
 from research_agent.tools import tool
 
 
@@ -24,25 +26,25 @@ class StageRequirement:
 
     def require_past(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         gate_name: str,
         action: str,
     ) -> None:
         """Refuses an action until the project has moved past a gate.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             gate_name (str): The gate, such as "publish".
-            action (str): What the analyst wants to do, for the message.
+            action (str): What the Research Analyst wants to do, for the message.
 
         Raises:
-            tool.ApprovalRefusedError: The analyst has no project, or its project has not passed the gate.
+            tool.ApprovalRefusedError: The Research Analyst has no project, or its project has not passed the gate.
         """
         gate = self._stages.find(gate_name)
-        stage = self._keeper.stage(analyst_name)
+        stage = self._keeper.stage(research_analyst_name)
         if stage is None:
             raise tool.ApprovalRefusedError(
-                f'Only an analyst with a project can {action}, after its {gate.title} gate.'
+                f'Only a Research Analyst with a project can {action}, after its {gate.title} gate.'
             )
         if self._stages.position(stage.name) <= self._stages.position(
             gate.name

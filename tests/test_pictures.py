@@ -1,4 +1,4 @@
-"""Tests for the pictures analysts show: view_image, send_image, tool-card pictures and Telegram photos."""
+"""Tests for the pictures Research Analysts show: view_image, send_image, tool-card pictures and Telegram photos."""
 
 import asyncio
 import io
@@ -53,26 +53,32 @@ def _picture(width: int = 40, height: int = 30) -> bytes:
     return output.getvalue()
 
 
-def _analyst(directory: Path) -> tuple[Path, path_policy.PathPolicy]:
-    """Makes a main analyst folder with a picture in scratch/ and a secret beside it.
+def _research_analyst(directory: Path) -> tuple[Path, path_policy.PathPolicy]:
+    """Makes a main Research Analyst folder with a picture in scratch/ and a secret beside it.
 
     Args:
         directory (Path): A scratch workspace.
 
     Returns:
-        tuple[Path, path_policy.PathPolicy]: The analyst folder and its file rules, with secrets/ hidden.
+        tuple[Path, path_policy.PathPolicy]: The Research Analyst folder and its file rules, with secrets/ hidden.
     """
     layout = workspace_layout.WorkspaceLayout(directory)
-    analyst_directory = layout.analyst_directory('main')
-    (analyst_directory / 'scratch').mkdir(parents=True)
-    (analyst_directory / 'scratch' / 'chart.png').write_bytes(_picture())
-    (analyst_directory / 'scratch' / 'notes.txt').write_text('not a picture')
-    (analyst_directory / 'scratch' / 'fake.png').write_text('not a picture')
+    research_analyst_directory = layout.research_analyst_directory('main')
+    (research_analyst_directory / 'scratch').mkdir(parents=True)
+    (research_analyst_directory / 'scratch' / 'chart.png').write_bytes(
+        _picture()
+    )
+    (research_analyst_directory / 'scratch' / 'notes.txt').write_text(
+        'not a picture'
+    )
+    (research_analyst_directory / 'scratch' / 'fake.png').write_text(
+        'not a picture'
+    )
     secrets = directory / 'secrets'
     secrets.mkdir()
     (secrets / 'key.png').write_bytes(_picture())
-    return analyst_directory, path_policy.PathPolicy(
-        analyst_directory,
+    return research_analyst_directory, path_policy.PathPolicy(
+        research_analyst_directory,
         [
             secrets,
         ],
@@ -83,8 +89,8 @@ class TestViewImageTool:
     """Tests for looking at a picture file."""
 
     def test_picture_is_shown_with_its_path(self, tmp_path: Path) -> None:
-        """A picture in the analyst folder comes back as an image, with its path for the web page."""
-        _analyst_directory, policy = _analyst(tmp_path)
+        """A picture in the Research Analyst folder comes back as an image, with its path for the web page."""
+        _research_analyst_directory, policy = _research_analyst(tmp_path)
         viewer = view_image_tool.ViewImageTool(policy)
 
         result = asyncio.run(
@@ -96,11 +102,11 @@ class TestViewImageTool:
         assert not result.is_error
         assert result.image is not None
         assert result.image.media_type == 'image/jpeg'
-        assert result.picture_analyst_path == 'scratch/chart.png'
+        assert result.picture_research_analyst_path == 'scratch/chart.png'
 
     def test_text_file_is_refused(self, tmp_path: Path) -> None:
         """A file that is not a picture, even one named .png, gives an error and no image."""
-        _analyst_directory, policy = _analyst(tmp_path)
+        _research_analyst_directory, policy = _research_analyst(tmp_path)
         viewer = view_image_tool.ViewImageTool(policy)
 
         result = asyncio.run(
@@ -115,7 +121,7 @@ class TestViewImageTool:
 
     def test_secret_picture_is_refused(self, tmp_path: Path) -> None:
         """A picture inside a hidden secret folder cannot be looked at."""
-        _analyst_directory, policy = _analyst(tmp_path)
+        _research_analyst_directory, policy = _research_analyst(tmp_path)
         viewer = view_image_tool.ViewImageTool(policy)
 
         result = asyncio.run(
@@ -140,7 +146,7 @@ class TestSendImageTool:
         event_bus_module.EventSubscription,
         attachment_store_module.AttachmentStore,
     ]:
-        """Builds the tool for a main analyst.
+        """Builds the tool for a main Research Analyst.
 
         Args:
             directory (Path): A scratch workspace.
@@ -148,7 +154,7 @@ class TestSendImageTool:
         Returns:
             tuple[send_image_tool.SendImageTool, event_bus_module.EventSubscription, attachment_store_module.AttachmentStore]: The tool, a subscription to its events, and the upload store.
         """
-        _analyst_directory, policy = _analyst(directory)
+        _research_analyst_directory, policy = _research_analyst(directory)
         event_bus = event_bus_module.EventBus()
         subscription = event_bus.subscribe()
         store = attachment_store_module.AttachmentStore(
@@ -172,12 +178,12 @@ class TestSendImageTool:
 
         assert not result.is_error
         assert published.kind == event_module.EventKind.MESSAGE
-        assert published.analyst == 'main'
+        assert published.research_analyst == 'main'
         assert published.payload['text'] == 'Today'
         sent = published.payload['attachments'][0]
         kept = store.find('main', sent['attachment_id'])
         assert kept.is_image
-        assert kept.analyst_path.startswith('uploads/')
+        assert kept.research_analyst_path.startswith('uploads/')
         assert kept.stored_file().read_bytes() == _picture()
 
     def test_document_is_refused(self, tmp_path: Path) -> None:
@@ -208,7 +214,7 @@ class TestSendImageTool:
 
 
 class _PictureTool(tool.Tool):
-    """A tool that returns a picture saved in the analyst folder."""
+    """A tool that returns a picture saved in the Research Analyst folder."""
 
     name = 'show_picture'
     description = 'Returns a picture.'
@@ -220,13 +226,13 @@ class _PictureTool(tool.Tool):
             arguments (tool.NoArguments): No arguments.
 
         Returns:
-            tool.ToolResult: A picture with its analyst path.
+            tool.ToolResult: A picture with its Research Analyst path.
         """
         del arguments
         return tool.ToolResult(
             text='A picture.',
             image=messages.MessageImage('image/png', _picture()),
-            picture_analyst_path='scratch/chart.png',
+            picture_research_analyst_path='scratch/chart.png',
         )
 
 
@@ -318,15 +324,15 @@ class TestToolPictures:
         ]
 
 
-class _StandInAnalyst:
-    """An analyst the routes can find."""
+class _StandInResearchAnalyst:
+    """A Research Analyst the routes can find."""
 
 
 class TestPictureRoute:
-    """Tests for GET /api/analysts/{analyst}/pictures/{path}."""
+    """Tests for GET /api/research-analysts/{research_analyst}/pictures/{path}."""
 
     def _client(self, directory: Path) -> fastapi.testclient.TestClient:
-        """Mounts the attachment routes over an analyst with pictures.
+        """Mounts the attachment routes over a Research Analyst with pictures.
 
         Args:
             directory (Path): A scratch workspace.
@@ -334,13 +340,13 @@ class TestPictureRoute:
         Returns:
             fastapi.testclient.TestClient: A client sending the token.
         """
-        _analyst(directory)
+        _research_analyst(directory)
         layout = workspace_layout.WorkspaceLayout(directory)
         application = fastapi.FastAPI()
         application.include_router(
             attachment_routes.AttachmentRoutes(
                 {
-                    'main': _StandInAnalyst(),
+                    'main': _StandInResearchAnalyst(),
                 },
                 attachment_store_module.AttachmentStore(layout),
                 layout,
@@ -354,24 +360,28 @@ class TestPictureRoute:
             },
         )
 
-    def test_picture_in_the_analyst_folder_is_served(
+    def test_picture_in_the_research_analyst_folder_is_served(
         self, tmp_path: Path
     ) -> None:
         """A screenshot-like picture comes back with its media type."""
         client = self._client(tmp_path)
 
-        answer = client.get('/api/analysts/main/pictures/scratch/chart.png')
+        answer = client.get(
+            '/api/research-analysts/main/pictures/scratch/chart.png'
+        )
 
         assert answer.status_code == 200
         assert answer.headers['content-type'] == 'image/png'
         assert answer.content == _picture()
 
-    def test_path_outside_the_analyst_is_refused(self, tmp_path: Path) -> None:
-        """A path climbing out of the analyst folder finds nothing."""
+    def test_path_outside_the_research_analyst_is_refused(
+        self, tmp_path: Path
+    ) -> None:
+        """A path climbing out of the Research Analyst folder finds nothing."""
         client = self._client(tmp_path)
 
         answer = client.get(
-            '/api/analysts/main/pictures/scratch/%2E%2E/%2E%2E/%2E%2E/secrets/key.png'
+            '/api/research-analysts/main/pictures/scratch/%2E%2E/%2E%2E/%2E%2E/secrets/key.png'
         )
 
         assert answer.status_code == 404
@@ -382,7 +392,9 @@ class TestPictureRoute:
         """A text file named .png is not served."""
         client = self._client(tmp_path)
 
-        answer = client.get('/api/analysts/main/pictures/scratch/fake.png')
+        answer = client.get(
+            '/api/research-analysts/main/pictures/scratch/fake.png'
+        )
 
         assert answer.status_code == 404
 
@@ -421,7 +433,7 @@ class _PhotoTelegram:
 
 
 class TestTelegramPictures:
-    """Tests for sending the pictures analysts show to Telegram."""
+    """Tests for sending the pictures Research Analysts show to Telegram."""
 
     def _channel(
         self,

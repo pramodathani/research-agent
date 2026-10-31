@@ -36,20 +36,20 @@ class PreviewSiteTool(tool.Tool):
         self,
         previews: site_previews_module.SitePreviews,
         project_directory: Path,
-        analyst_name: str,
+        research_analyst_name: str,
         gateway_address: str,
     ):
         """Creates the tool.
 
         Args:
             previews (site_previews_module.SitePreviews): The previews and their keys.
-            project_directory (Path): The analyst's project folder.
-            analyst_name (str): The analyst.
+            project_directory (Path): The Research Analyst's project folder.
+            research_analyst_name (str): The Research Analyst.
             gateway_address (str): The gateway's own address, such as http://127.0.0.1:8140.
         """
         self._previews = previews
         self._project_directory = project_directory.resolve()
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._gateway_address = gateway_address.rstrip('/')
 
     async def run(self, arguments: PreviewSiteArguments) -> tool.ToolResult:
@@ -68,9 +68,9 @@ class PreviewSiteTool(tool.Tool):
             )
         if not (folder / 'index.html').is_file():
             return tool.ToolResult.error(f'{folder} has no index.html')
-        self._previews.set_folder(self._analyst_name, folder)
+        self._previews.set_folder(self._research_analyst_name, folder)
         address = self._gateway_address + self._previews.path(
-            self._analyst_name
+            self._research_analyst_name
         )
         return tool.ToolResult.success(
             f'The site in {folder} is served at {address} on this computer. The user opens it from the Projects page, which links to it from their phone too. Only people with the link can open it, and nothing leaves the machine.'

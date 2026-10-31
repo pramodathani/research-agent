@@ -1,6 +1,6 @@
 # telegram_channel.py
 
-The channel is a background worker of the gateway, like the scheduler. (Until 2026-10-18 the comparison was the market watcher, which was removed when trading-agent was turned into research-agent.) It has two loops in one task group: the message loop (Telegram to the analysts) and the event loop (the analysts to Telegram).
+The channel is a background worker of the gateway, like the scheduler. (Until 2026-10-18 the comparison was the market watcher, which was removed when trading-agent was turned into research-agent.) It has two loops in one task group: the message loop (Telegram to the Research Analysts) and the event loop (the Research Analysts to Telegram).
 
 ## Strangers
 
@@ -8,11 +8,11 @@ A chat that is not paired gets a pairing code and nothing else, and every messag
 
 ## Answers go back to the chat that asked
 
-A message from a paired chat becomes a user-message trigger on the chat's analyst. The channel remembers which chat sent which trigger, and when the analyst's text (or error) for that trigger arrives, it is sent to that chat only. A message typed on the web page is therefore not echoed to Telegram, and a Telegram conversation is not broadcast to other chats.
+A message from a paired chat becomes a user-message trigger on the chat's Research Analyst. The channel remembers which chat sent which trigger, and when the Research Analyst's text (or error) for that trigger arrives, it is sent to that chat only. A message typed on the web page is therefore not echoed to Telegram, and a Telegram conversation is not broadcast to other chats.
 
 ## Steering from the phone
 
-If the analyst is working, the analyst's runtime turns the message into steering. When the steering event says it was delivered, the channel tells the chat and adds the chat to the running turn's reply list, so the answer that took the message into account reaches the phone. A message that was not delivered in time becomes its own turn, and its answer comes back as usual.
+If the Research Analyst is working, the Research Analyst's runtime turns the message into steering. When the steering event says it was delivered, the channel tells the chat and adds the chat to the running turn's reply list, so the answer that took the message into account reaches the phone. A message that was not delivered in time becomes its own turn, and its answer comes back as usual.
 
 ## Failures
 
@@ -24,13 +24,13 @@ Telegram being unreachable never stops the gateway: connecting and polling retry
 
 ## Photos and files, since 2026-10-17
 
-A paired chat's photo or file is downloaded and stored as an upload, and sent to the analyst with the caption as the message text. The pairing check comes first, so a stranger's file is never downloaded; a test checks that. A file Telegram reports as larger than 20 MB is refused before downloading, and any refusal is told to the chat in the store's words.
+A paired chat's photo or file is downloaded and stored as an upload, and sent to the Research Analyst with the caption as the message text. The pairing check comes first, so a stranger's file is never downloaded; a test checks that. A file Telegram reports as larger than 20 MB is refused before downloading, and any refusal is told to the chat in the store's words.
 
-A message with a file is never treated as a command, even when its caption starts with a slash, because the file is meant for an analyst. Storing runs in a worker thread, as on the web, because reading a PDF can take a second.
+A message with a file is never treated as a command, even when its caption starts with a slash, because the file is meant for a Research Analyst. Storing runs in a worker thread, as on the web, because reading a PDF can take a second.
 
 ## Pictures from send_image
 
-A `message` event with `attachments` is a picture from `send_image`, and is sent with `send_photo` instead of as text. The event carries no `trigger_id`, because tools do not know their trigger, so the channel remembers each analyst's running trigger from `turn_started` and `turn_finished`. An analyst runs one turn at a time, so this identifies the turn exactly. When that turn came from a Telegram chat, the picture goes to that chat whatever the notification settings, because the user asked for it; otherwise it is pushed to every paired chat only when `messages` notifications are on, with the formatter's "Picture from <analyst>:" caption. The caption goes on the first picture only.
+A `message` event with `attachments` is a picture from `send_image`, and is sent with `send_photo` instead of as text. The event carries no `trigger_id`, because tools do not know their trigger, so the channel remembers each Research Analyst's running trigger from `turn_started` and `turn_finished`. A Research Analyst runs one turn at a time, so this identifies the turn exactly. When that turn came from a Telegram chat, the picture goes to that chat whatever the notification settings, because the user asked for it; otherwise it is pushed to every paired chat only when `messages` notifications are on, with the formatter's "Picture from <research_analyst>:" caption. The caption goes on the first picture only.
 
 The picture is read from the absolute `path` in the attachment dictionary rather than looked up in the store, so the channel works when it was built without a store. The path comes from our own tool, not from a model or a user.
 
@@ -38,4 +38,4 @@ The picture is read from the absolute `path` in the attachment dictionary rather
 
 After each successful connect, `_register_menu` sends `TelegramCommands.menu()` to Telegram with `setMyCommands`. A refusal is logged and ignored, because the bot works without a menu and a failed menu must not keep the channel from starting.
 
-Since 2026-10-18 (Phase 1) the channel sends the introduction of each analyst created with `/create` as the asking chat's own message, right after answering the command; see telegram_commands.py.
+Since 2026-10-18 (Phase 1) the channel sends the introduction of each Research Analyst created with `/create` as the asking chat's own message, right after answering the command; see telegram_commands.py.

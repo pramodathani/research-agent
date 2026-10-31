@@ -2,7 +2,7 @@
 
 It listens to the event bus like the Telegram channel does and words most notifications with the same NotificationFormatter, so a job result reads the same on Telegram and on the phone. The user chooses the kinds in research_agent.toml's [push] notifications list. Requests that need the user (a permission, a question or a plan) are pushed too, so the user can answer them in the app before they lapse.
 
-Each notification carries the analyst's name, so tapping it opens that analyst's chat.
+Each notification carries the Research Analyst's name, so tapping it opens that Research Analyst's chat.
 
 Typical usage example:
 
@@ -112,12 +112,12 @@ class PushChannel:
         text = self._formatter.format(published_event, source, trigger_text)
         if text is None:
             return
-        analyst = published_event.analyst or ''
+        research_analyst = published_event.research_analyst or ''
         await self.push(
-            analyst or _APP_TITLE,
-            self._without_analyst_prefix(analyst, text),
+            research_analyst or _APP_TITLE,
+            self._without_research_analyst_prefix(research_analyst, text),
             {
-                'analyst': analyst,
+                'research_analyst': research_analyst,
                 'kind': str(kind),
             },
         )
@@ -177,15 +177,15 @@ class PushChannel:
             return
         content = request.content
         if request.kind == user_request_module.PERMISSION:
-            title = f'{request.analyst} needs your permission'
+            title = f'{request.research_analyst} needs your permission'
             body = f'It wants to run {content.get("tool_name", "a tool")}. Open the app to allow or deny it.'
         elif request.kind == user_request_module.PLAN:
-            title = f'{request.analyst} presents a plan'
+            title = f'{request.research_analyst} presents a plan'
             body = str(
                 content.get('title', 'A plan is waiting for your approval.')
             )
         else:
-            title = f'{request.analyst} has a question'
+            title = f'{request.research_analyst} has a question'
             questions = content.get('questions') or []
             body = 'Open the app to answer it.'
             if questions:
@@ -194,7 +194,7 @@ class PushChannel:
             title,
             body,
             {
-                'analyst': request.analyst,
+                'research_analyst': request.research_analyst,
                 'kind': 'user_request',
                 'request_id': request.request_id,
             },
@@ -215,17 +215,19 @@ class PushChannel:
         )
 
     @staticmethod
-    def _without_analyst_prefix(analyst: str, text: str) -> str:
-        """Drops the "analyst: " the formatter starts with, because the analyst is already the title.
+    def _without_research_analyst_prefix(
+        research_analyst: str, text: str
+    ) -> str:
+        """Drops the "Research Analyst: " the formatter starts with, because the Research Analyst is already the title.
 
         Args:
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
             text (str): The formatted notification.
 
         Returns:
             str: The text without the prefix.
         """
-        prefix = f'{analyst}: '
-        if analyst and text.startswith(prefix):
+        prefix = f'{research_analyst}: '
+        if research_analyst and text.startswith(prefix):
             return text[len(prefix) :]
         return text

@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="journal-title journal-description">
   <title id="journal-title">The journal</title>
-  <desc id="journal-description">Every step of an analyst's turn goes on the event bus; the secret redactor masks it before the journal writes it and the live stream sends it.</desc>
+  <desc id="journal-description">Every step of a Research Analyst's turn goes on the event bus; the secret redactor masks it before the journal writes it and the live stream sends it.</desc>
   <text class="small" x="40" y="40">Recording every step</text>
   <path class="wire" d="M220,180 L290,180"/>
   <path class="wire" d="M490,180 L560,180"/>
@@ -13,7 +13,7 @@
   <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.38;0.6;1" keyPoints="0;0;1;1"><mpath href="#journal-write"/></animateMotion></circle>
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.62;0.85;1" keyPoints="0;0;1;1"><mpath href="#journal-stream"/></animateMotion></circle>
   <rect class="box" x="40" y="115" width="180" height="130" rx="8"/>
-  <text class="title" x="130" y="143" text-anchor="middle">Analyst</text>
+  <text class="title" x="130" y="143" text-anchor="middle">Research Analyst</text>
   <text class="small" x="130" y="163" text-anchor="middle">a tool call and its result</text>
   <text class="mono" x="130" y="189" text-anchor="middle">bash_run</text>
   <text class="mono" x="130" y="207" text-anchor="middle">web_fetch</text>
@@ -30,7 +30,7 @@
   <text class="mono" x="655" y="226" text-anchor="middle">→ [redacted]</text>
   <rect class="store" x="810" y="55" width="160" height="130" rx="8"/>
   <text class="title" x="890" y="83" text-anchor="middle">Journal</text>
-  <text class="small" x="890" y="105" text-anchor="middle">one file per analyst</text>
+  <text class="small" x="890" y="105" text-anchor="middle">one file per Research Analyst</text>
   <text class="small" x="890" y="121" text-anchor="middle">per India date,</text>
   <text class="small" x="890" y="137" text-anchor="middle">lines only added</text>
   <text class="mono" x="890" y="163" text-anchor="middle">2026-10-18.jsonl</text>

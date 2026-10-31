@@ -24,7 +24,7 @@ export interface SteeringStep {
   message: ChatTurn;
 }
 
-/** A question, plan or permission request the analyst made during the turn, with its latest status. */
+/** A question, plan or permission request the Research Analyst made during the turn, with its latest status. */
 export interface RequestStep {
   type: 'request';
   request: UserRequest;
@@ -32,7 +32,7 @@ export interface RequestStep {
 
 export type TurnStep = ToolStep | EventStep | SteeringStep | RequestStep;
 
-/** One trigger and everything the analyst did about it. */
+/** One trigger and everything the Research Analyst did about it. */
 export interface ChatTurn {
   type: 'turn';
   triggerId: string;
@@ -55,7 +55,7 @@ export interface ChatTurn {
   requestId: string | null;
 }
 
-/** An event that belongs to no turn, such as a scheduled job firing while the analyst was idle. */
+/** An event that belongs to no turn, such as a scheduled job firing while the Research Analyst was idle. */
 export interface LooseEvent {
   type: 'loose';
   event: AgentEvent;
@@ -65,7 +65,7 @@ export type ChatItem = ChatTurn | LooseEvent;
 
 const TURN_LESS_KINDS_SHOWN = new Set([
   'message',
-  'analyst_created',
+  'research_analyst_created',
   'session_started',
   'cron_fired',
   'cron_result',
@@ -80,11 +80,11 @@ const STEP_KINDS_SHOWN = new Set([
   'message',
 ]);
 
-/** Groups one analyst's events into chat turns, one per trigger. */
+/** Groups one Research Analyst's events into chat turns, one per trigger. */
 export class ChatTurnBuilder {
   /**
-   * Builds the chat from an analyst's events.
-   * @param events The analyst's events, oldest first.
+   * Builds the chat from a Research Analyst's events.
+   * @param events The Research Analyst's events, oldest first.
    * @returns The turns and loose events, oldest first.
    */
   build(events: AgentEvent[]): ChatItem[] {

@@ -1,6 +1,6 @@
 """The view_paper_page tool: shows one page of a PDF as a picture.
 
-A paper's results are in its tables and figures, and text extraction can scramble a table's columns or lose a chart entirely. Looking at the page itself lets the analyst copy numbers exactly as printed, as the Jegadeesh and Titman study did when it typed in the paper's Table I. The page is drawn with pdftoppm into the analyst's screenshots folder. The tool runs in the gateway, so the PDF must pass the analyst's read rules first.
+A paper's results are in its tables and figures, and text extraction can scramble a table's columns or lose a chart entirely. Looking at the page itself lets the Research Analyst copy numbers exactly as printed, as the Jegadeesh and Titman study did when it typed in the paper's Table I. The page is drawn with pdftoppm into the Research Analyst's screenshots folder. The tool runs in the gateway, so the PDF must pass the Research Analyst's read rules first.
 
 Typical usage example:
 
@@ -22,7 +22,7 @@ class ViewPaperPageArguments(pydantic.BaseModel):
     """The arguments of view_paper_page.
 
     Attributes:
-        path: The PDF; a relative path starts at your analyst folder.
+        path: The PDF; a relative path starts at your Research Analyst folder.
         page: The page to show.
         resolution: Dots per inch; raise it for small print.
     """
@@ -50,8 +50,8 @@ class ViewPaperPageTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
-            screenshots_directory (Path): Where the pages are drawn, inside the analyst's scratch folder.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
+            screenshots_directory (Path): Where the pages are drawn, inside the Research Analyst's scratch folder.
             image_preparer (image_preparer_module.ImagePreparer | None): Resizes pictures for the model; None for a new one.
         """
         self._policy = policy
@@ -108,12 +108,12 @@ class ViewPaperPageTool(tool.Tool):
         if image is None:
             return tool.ToolResult.error('The page picture could not be read.')
         relative = None
-        if picture.is_relative_to(self._policy.analyst_directory):
+        if picture.is_relative_to(self._policy.research_analyst_directory):
             relative = picture.relative_to(
-                self._policy.analyst_directory
+                self._policy.research_analyst_directory
             ).as_posix()
         return tool.ToolResult(
             text=f'This is page {arguments.page} of {arguments.path}.',
             image=image,
-            picture_analyst_path=relative,
+            picture_research_analyst_path=relative,
         )

@@ -1,4 +1,4 @@
-"""The user's answers to an analyst's questions: checked against the options, and written up for the analyst.
+"""The user's answers to a Research Analyst's questions: checked against the options, and written up for the Research Analyst.
 
 Typical usage example:
 
@@ -83,7 +83,7 @@ class QuestionResponse:
         }
 
     def message(self) -> str:
-        """The message the analyst receives.
+        """The message the Research Analyst receives.
 
         Returns:
             str: Each question with the user's answer.

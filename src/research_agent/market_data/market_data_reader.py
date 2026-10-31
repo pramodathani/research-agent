@@ -1,6 +1,6 @@
 """The one place research-agent itself reads market data from UBI, through tradingmachine's client.
 
-tradingmachine is synchronous, so each request runs in a worker thread and the analysts keep working while UBI answers. A lock lets one request run at a time, as the tradingmachine MCP server does, because UBI holds a single access token and the brokers' rate limits are shared.
+tradingmachine is synchronous, so each request runs in a worker thread and the Research Analysts keep working while UBI answers. A lock lets one request run at a time, as the tradingmachine MCP server does, because UBI holds a single access token and the brokers' rate limits are shared.
 
 The client is built from tradingmachine's own `.env`, named by `tradingmachine_environment_file` in research_agent.toml. Left to itself, tradingmachine would look for a `.env` in the gateway's folder and find research-agent's, which has no UBI settings. tradingmachine's Configuration would also copy every value of that file into the process environment, which every program the gateway starts inherits; PrivateConfiguration reads the file into a dictionary of its own instead, so the passwords never enter the gateway's environment.
 

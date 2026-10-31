@@ -1,6 +1,6 @@
 """The run_backtest tool: runs one backtest with the shared backtesting engine and writes its results.
 
-The analyst gives a table of asset returns and a table of target weights, both with one row per period and one column per asset, and chooses a cost model. The engine, data-and-analytics' backtesting package, runs as `python -m data_and_analytics.backtesting run` inside the analyst's sandbox, so it can read only what the analyst can and write only to its project and scratch folders. The results folder receives result.json, periods.csv and report.md, and the tool returns report.md's text.
+The Research Analyst gives a table of asset returns and a table of target weights, both with one row per period and one column per asset, and chooses a cost model. The engine, data-and-analytics' backtesting package, runs as `python -m data_and_analytics.backtesting run` inside the Research Analyst's sandbox, so it can read only what the Research Analyst can and write only to its project and scratch folders. The results folder receives result.json, periods.csv and report.md, and the tool returns report.md's text.
 
 Typical usage example:
 
@@ -71,8 +71,8 @@ class RunBacktestTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            sandbox (bash_sandbox_module.BashSandbox): The analyst's sandbox, which the engine runs in.
-            policy (path_policy_module.PathPolicy): The analyst's file rules, which give clearer refusals than the sandbox would.
+            sandbox (bash_sandbox_module.BashSandbox): The Research Analyst's sandbox, which the engine runs in.
+            policy (path_policy_module.PathPolicy): The Research Analyst's file rules, which give clearer refusals than the sandbox would.
             timeout_seconds (float): How long one backtest may run.
             python_executable (str): The Python that has the backtesting engine installed; the gateway's own by default.
         """

@@ -11,7 +11,7 @@ import { ChannelsPage } from './pages/ChannelsPage';
 import { ChatPage } from './pages/ChatPage';
 import { CheckpointsPage } from './pages/CheckpointsPage';
 import { CronPage } from './pages/CronPage';
-import { AnalystsPage } from './pages/AnalystsPage';
+import { ResearchAnalystsPage } from './pages/ResearchAnalystsPage';
 import { ExtensionsPage } from './pages/ExtensionsPage';
 import { FilesPage } from './pages/FilesPage';
 import { ModelsPage } from './pages/ModelsPage';
@@ -48,8 +48,8 @@ export function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout />}>
-          <Route index element={<Navigate to={platform.isApp() ? '/chat' : '/analysts'} replace />} />
-          <Route path="analysts" element={<AnalystsPage />} />
+          <Route index element={<Navigate to={platform.isApp() ? '/chat' : '/research-analysts'} replace />} />
+          <Route path="research-analysts" element={<ResearchAnalystsPage />} />
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="chat" element={<ChatPage />} />
           <Route path="activity" element={<ActivityPage />} />
@@ -63,7 +63,7 @@ export function App() {
           <Route path="channels" element={<ChannelsPage />} />
           <Route path="apps/:packageName" element={<AppPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="*" element={<Navigate to="/analysts" replace />} />
+          <Route path="*" element={<Navigate to="/research-analysts" replace />} />
         </Route>
       </Routes>
     </BrowserRouter>

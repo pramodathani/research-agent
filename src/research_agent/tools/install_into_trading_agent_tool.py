@@ -32,22 +32,22 @@ class InstallIntoTradingAgentTool(tool.Tool):
         requirement: requirement_module.StageRequirement,
         policy: path_policy_module.PathPolicy,
         trading_agent_command: Path | None,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
         Args:
             checker (checker_module.HandoffPackageChecker): Checks packages.
             requirement (requirement_module.StageRequirement): Holds the call until the Hand-off gate is passed.
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
             trading_agent_command (Path | None): trading-agent's program, or None when there is none here.
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
         self._checker = checker
         self._requirement = requirement
         self._policy = policy
         self._trading_agent_command = trading_agent_command
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def approval_details(
         self,
@@ -130,7 +130,7 @@ class InstallIntoTradingAgentTool(tool.Tool):
             tool.ApprovalRefusedError: The call cannot go ahead.
         """
         self._requirement.require_past(
-            self._analyst_name,
+            self._research_analyst_name,
             'handoff',
             'install your package into trading-agent',
         )

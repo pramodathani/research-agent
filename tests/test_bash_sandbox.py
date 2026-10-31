@@ -289,7 +289,7 @@ class TestBashSandbox:
 
 
 class TestProjectFolder:
-    """The analyst's project folder is writable, the terminal starts in it, and commits carry the configured author."""
+    """The Research Analyst's project folder is writable, the terminal starts in it, and commits carry the configured author."""
 
     def test_terminal_works_and_commits_in_the_project_folder(
         self, tmp_path: Path

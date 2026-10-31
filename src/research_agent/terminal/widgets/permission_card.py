@@ -1,6 +1,6 @@
 """The card for a tool call that needs the user's permission, as the web page's PermissionCard.tsx and Claude Code show it.
 
-The card names the tool and its arguments and counts down to the moment the request lapses. The choices are Yes (once), Yes and don't ask again for this tool on this analyst (until revoked on the Settings screen), and No with an optional reason that goes to the analyst.
+The card names the tool and its arguments and counts down to the moment the request lapses. The choices are Yes (once), Yes and don't ask again for this tool on this Research Analyst (until revoked on the Settings screen), and No with an optional reason that goes to the Research Analyst.
 
 Keys: Up and Down move, Enter or 1 to 3 decides, Tab moves to the reason box and back. Typing a letter while the choices have the focus goes into the reason box, so a reason being typed can never be lost and Enter can never pick Yes in its place.
 
@@ -78,7 +78,7 @@ class PermissionCard(containers.Vertical):
         """
         content = self._request.get('content') or {}
         tool_name = content.get('tool_name', 'a tool')
-        analyst = self._request.get('analyst', '')
+        research_analyst = self._request.get('research_analyst', '')
         yield widgets.Static('', classes='request-heading')
         yield widgets.Static(
             Content.from_markup('Run [b $accent]$tool[/]?', tool=tool_name),
@@ -107,23 +107,23 @@ class PermissionCard(containers.Vertical):
             options.append(
                 option_list.Option(
                     Content.from_markup(
-                        "2  [b]Yes, and don't ask again for $tool on $analyst[/b]  [dim]until you revoke it on Settings[/dim]",
+                        "2  [b]Yes, and don't ask again for $tool on $research_analyst[/b]  [dim]until you revoke it on Settings[/dim]",
                         tool=tool_name,
-                        analyst=analyst,
+                        research_analyst=research_analyst,
                     )
                 )
             )
         options.append(
             option_list.Option(
                 Content.from_markup(
-                    '$number  [b]No[/b]  [dim]tell the analyst why in the box below (optional)[/dim]',
+                    '$number  [b]No[/b]  [dim]tell the Research Analyst why in the box below (optional)[/dim]',
                     number=str(len(self._decisions)),
                 )
             )
         )
         yield widgets.OptionList(*options, classes='question-options')
         yield widgets.Input(
-            placeholder='Reason for No, sent to the analyst (optional)',
+            placeholder='Reason for No, sent to the Research Analyst (optional)',
             classes='permission-reason',
             select_on_focus=False,
         )
@@ -201,7 +201,9 @@ class PermissionCard(containers.Vertical):
             decision (str): "allow_once", "always_allow" or "deny".
         """
         if self._seconds_left() == 0:
-            self._error('This request has lapsed; the analyst was told no.')
+            self._error(
+                'This request has lapsed; the Research Analyst was told no.'
+            )
             return
         reason = self.query_one('.permission-reason', widgets.Input).value
         self._send(decision, reason.strip())
@@ -242,8 +244,8 @@ class PermissionCard(containers.Vertical):
             )
         self.query_one('.request-heading', widgets.Static).update(
             Content.from_markup(
-                f'[b]$analyst[/b] needs your permission   {countdown}',
-                analyst=self._request.get('analyst', ''),
+                f'[b]$research_analyst[/b] needs your permission   {countdown}',
+                research_analyst=self._request.get('research_analyst', ''),
             )
         )
 

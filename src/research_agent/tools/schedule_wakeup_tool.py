@@ -1,4 +1,4 @@
-"""The schedule_wakeup tool: wakes the analyst once, later, with a message to itself.
+"""The schedule_wakeup tool: wakes the Research Analyst once, later, with a message to itself.
 
 Typical usage example:
 
@@ -50,7 +50,7 @@ class ScheduleWakeupArguments(pydantic.BaseModel):
 
 
 class ScheduleWakeupTool(tool.Tool):
-    """Adds a one-off job that messages the analyst."""
+    """Adds a one-off job that messages the Research Analyst."""
 
     name = 'schedule_wakeup'
     description = 'Wakes you once, later, with a message to yourself: in a number of minutes, or at an India time today (tomorrow if it has passed). Use it to come back to something, such as checking whether a long download has finished.'
@@ -60,7 +60,7 @@ class ScheduleWakeupTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            store (cron_job_store_module.CronJobStore): The analyst's jobs.
+            store (cron_job_store_module.CronJobStore): The Research Analyst's jobs.
         """
         self._store = store
 
@@ -71,7 +71,7 @@ class ScheduleWakeupTool(tool.Tool):
             arguments (ScheduleWakeupArguments): When, and the message.
 
         Returns:
-            tool.ToolResult: When the analyst will wake.
+            tool.ToolResult: When the Research Analyst will wake.
         """
         now = datetime.datetime.now(_INDIA)
         if arguments.minutes is not None:
@@ -90,7 +90,7 @@ class ScheduleWakeupTool(tool.Tool):
             schedule=None,
             run_at=moment.isoformat(timespec='seconds'),
             text=arguments.message,
-            created_by='analyst',
+            created_by='research_analyst',
         )
         self._store.add(job)
         return tool.ToolResult.success(

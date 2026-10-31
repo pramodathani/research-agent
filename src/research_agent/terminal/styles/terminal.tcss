@@ -353,14 +353,14 @@ Collapsible > Contents {
     height: auto;
 }
 
-.analyst-message {
+.research-analyst-message {
     height: auto;
     border-left: thick $secondary;
     padding: 0 1;
     margin: 0 0 1 0;
 }
 
-.analyst-message.urgent {
+.research-analyst-message.urgent {
     border-left: thick $warning;
 }
 

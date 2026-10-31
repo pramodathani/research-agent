@@ -9,7 +9,6 @@ Typical usage example:
 import dataclasses
 
 from research_agent.terminal.screens import activity_screen
-from research_agent.terminal.screens import analysts_screen
 from research_agent.terminal.screens import apps_screen
 from research_agent.terminal.screens import channels_screen
 from research_agent.terminal.screens import checkpoints_screen
@@ -17,6 +16,7 @@ from research_agent.terminal.screens import extensions_screen
 from research_agent.terminal.screens import files_screen
 from research_agent.terminal.screens import models_screen
 from research_agent.terminal.screens import page_screen
+from research_agent.terminal.screens import research_analysts_screen
 from research_agent.terminal.screens import schedule_screen
 from research_agent.terminal.screens import sessions_screen
 from research_agent.terminal.screens import settings_screen
@@ -51,45 +51,45 @@ class PageCatalogue:
         """
         return [
             Page(
-                '/analysts',
-                'Analysts',
-                'every analyst, with pause, resume and chat',
-                analysts_screen.AnalystsScreen,
+                '/research-analysts',
+                'Research Analysts',
+                'every Research Analyst, with pause, resume and chat',
+                research_analysts_screen.ResearchAnalystsScreen,
             ),
             Page(
                 '/activity',
                 'Activity',
-                "today's events from every analyst, live",
+                "today's events from every Research Analyst, live",
                 activity_screen.ActivityScreen,
             ),
             Page(
                 '/sessions',
                 'Sessions',
-                "an analyst's sessions, memory search, summaries and notes",
+                "a Research Analyst's sessions, memory search, summaries and notes",
                 sessions_screen.SessionsScreen,
             ),
             Page(
                 '/files',
                 'Files',
-                "edit your files and review the analysts' proposals",
+                "edit your files and review the Research Analysts' proposals",
                 files_screen.FilesScreen,
             ),
             Page(
                 '/checkpoints',
                 'Checkpoints',
-                "snapshots of an analyst's own files, with restore",
+                "snapshots of a Research Analyst's own files, with restore",
                 checkpoints_screen.CheckpointsScreen,
             ),
             Page(
                 '/schedule',
                 'Schedule',
-                "an analyst's scheduled jobs",
+                "a Research Analyst's scheduled jobs",
                 schedule_screen.ScheduleScreen,
             ),
             Page(
                 '/skills',
                 'Skills',
-                "an analyst's usable and hidden skills",
+                "a Research Analyst's usable and hidden skills",
                 skills_screen.SkillsScreen,
             ),
             Page(

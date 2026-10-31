@@ -1,6 +1,6 @@
 """The export_instruments tool: saves every instrument in one UBI segment to a file.
 
-A study's universe starts from the instrument list, such as every NSE share. The tool asks UBI's instrument master through the gateway's market data reader, so the analyst never handles tradingmachine's credentials, and writes the table where the analyst may write, normally its study's data folder.
+A study's universe starts from the instrument list, such as every NSE share. The tool asks UBI's instrument master through the gateway's market data reader, so the Research Analyst never handles tradingmachine's credentials, and writes the table where the Research Analyst may write, normally its study's data folder.
 
 Typical usage example:
 
@@ -56,7 +56,7 @@ class ExportInstrumentsTool(tool.Tool):
 
         Args:
             reader (market_data_reader_module.MarketDataReader): Reads from UBI.
-            policy (path_policy_module.PathPolicy): The analyst's write rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's write rules.
         """
         self._reader = reader
         self._policy = policy

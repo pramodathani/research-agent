@@ -1,8 +1,8 @@
-"""The chat with one analyst: today's turns, the live progress line and the message box.
+"""The chat with one Research Analyst: today's turns, the live progress line and the message box.
 
-The screen reads today's journal of the analyst when it opens, then takes live events from the application. Events that arrive while the journal is still loading are held and added afterwards; ChatTranscript drops the ones the journal already had.
+The screen reads today's journal of the Research Analyst when it opens, then takes live events from the application. Events that arrive while the journal is still loading are held and added afterwards; ChatTranscript drops the ones the journal already had.
 
-The terminal program's own commands (/attach, /analyst, /model with no name, /theme, /keys, /exit, and one per page such as /schedule) are handled here. Files are attached with @path in a message, /attach, by dragging them onto the terminal, or with Ctrl+V for a picture on the clipboard; they upload at once and go with the next message. Every other message, including every other /command, goes to the analyst, which answers commands such as /status itself.
+The terminal program's own commands (/attach, /research_analyst, /model with no name, /theme, /keys, /exit, and one per page such as /schedule) are handled here. Files are attached with @path in a message, /attach, by dragging them onto the terminal, or with Ctrl+V for a picture on the clipboard; they upload at once and go with the next message. Every other message, including every other /command, goes to the Research Analyst, which answers commands such as /status itself.
 
 Typical usage example:
 
@@ -31,8 +31,6 @@ from research_agent.terminal import model_names
 from research_agent.terminal import prompt_history as prompt_history_module
 from research_agent.terminal import terminal_settings
 from research_agent.terminal.screens import page_catalogue
-from research_agent.terminal.widgets import analyst_message_view
-from research_agent.terminal.widgets import analyst_picker
 from research_agent.terminal.widgets import command_menu
 from research_agent.terminal.widgets import composer as composer_module
 from research_agent.terminal.widgets import event_step_view
@@ -42,6 +40,8 @@ from research_agent.terminal.widgets import model_picker
 from research_agent.terminal.widgets import pending_files
 from research_agent.terminal.widgets import progress_line
 from research_agent.terminal.widgets import request_dock
+from research_agent.terminal.widgets import research_analyst_message_view
+from research_agent.terminal.widgets import research_analyst_picker
 from research_agent.terminal.widgets import side_panel
 from research_agent.terminal.widgets import turn_view
 
@@ -60,7 +60,7 @@ _CONNECTION_WORDS = {
 }
 _TERMINAL_COMMANDS = (
     '/attach',
-    '/analyst',
+    '/research_analyst',
     '/theme',
     '/keys',
     '/exit',
@@ -76,7 +76,7 @@ class ChatScreen(screen.Screen[None]):
         binding.Binding('ctrl+c', 'interrupt', 'Clear or exit', priority=True),
         binding.Binding('ctrl+d', 'exit_when_empty', 'Exit', priority=True),
         binding.Binding('tab', 'focus_dock', 'Answer', show=False),
-        binding.Binding('alt+d', 'pick_analyst', 'Analyst'),
+        binding.Binding('alt+d', 'pick_research_analyst', 'Research Analyst'),
         binding.Binding('alt+p', 'pick_model', 'Model'),
         binding.Binding('ctrl+o', 'toggle_tools', 'Tools'),
         binding.Binding('ctrl+b', 'toggle_side_panel', 'Panel'),
@@ -88,7 +88,7 @@ class ChatScreen(screen.Screen[None]):
         self,
         gateway: gateway_client.GatewayClient,
         history: prompt_history_module.PromptHistory,
-        analyst_name: str,
+        research_analyst_name: str,
         settings: terminal_settings.TerminalSettings,
         opener: attachment_opener.AttachmentOpener,
     ):
@@ -97,12 +97,12 @@ class ChatScreen(screen.Screen[None]):
         Args:
             gateway (gateway_client.GatewayClient): The gateway's routes.
             history (prompt_history_module.PromptHistory): The earlier prompts.
-            analyst_name (str): The analyst to open on.
+            research_analyst_name (str): The Research Analyst to open on.
             settings (terminal_settings.TerminalSettings): The remembered choices, such as whether the side panel is shown.
-            opener (attachment_opener.AttachmentOpener): Downloads and opens the analyst's files.
+            opener (attachment_opener.AttachmentOpener): Downloads and opens the Research Analyst's files.
         """
         super().__init__()
-        self.analyst_name = analyst_name
+        self.research_analyst_name = research_analyst_name
         self._gateway = gateway
         self._history = history
         self._settings = settings
@@ -111,7 +111,7 @@ class ChatScreen(screen.Screen[None]):
         self._views: dict[str, Any] = {}
         self._loading = True
         self._held_events: list[dict[str, Any]] = []
-        self._analysts_document: dict[str, Any] = {}
+        self._research_analysts_document: dict[str, Any] = {}
         self._connection = event_stream.CONNECTING
         self._tools_expanded = False
         self._last_escape = 0.0
@@ -139,27 +139,27 @@ class ChatScreen(screen.Screen[None]):
         with containers.Vertical(id='composer-box'):
             yield composer_module.Composer(self._history)
         yield widgets.Static(
-            '[dim]enter send · shift+enter new line · / commands · esc stop · alt+d analyst · alt+p model · ctrl+o tools · ctrl+b panel · f2 pages · ? keys[/dim]',
+            '[dim]enter send · shift+enter new line · / commands · esc stop · alt+d Research Analyst · alt+p model · ctrl+o tools · ctrl+b panel · f2 pages · ? keys[/dim]',
             id='key-hints',
         )
 
     def on_mount(self) -> None:
-        """Loads the analyst's chat and focuses the message box."""
+        """Loads the Research Analyst's chat and focuses the message box."""
         self.query_one(composer_module.Composer).focus()
         self.query_one(
             side_panel.SidePanel
         ).display = self._settings.side_panel_open
         self._show_status()
-        self.load_analyst(self.analyst_name)
+        self.load_research_analyst(self.research_analyst_name)
         self.set_interval(_REQUESTS_REFRESH_SECONDS, self.refresh_requests)
 
     def take_event(self, event: dict[str, Any]) -> None:
-        """Adds one live event to the chat, when it belongs to this analyst.
+        """Adds one live event to the chat, when it belongs to this Research Analyst.
 
         Args:
             event (dict[str, Any]): The event.
         """
-        if event.get('analyst') != self.analyst_name:
+        if event.get('research_analyst') != self.research_analyst_name:
             return
         if event.get('kind') in _REQUEST_KINDS:
             self.refresh_requests()
@@ -168,16 +168,16 @@ class ChatScreen(screen.Screen[None]):
             return
         self._add_events([event])
 
-    def take_analysts(self, document: dict[str, Any]) -> None:
-        """Updates the status line and placeholder from the analysts' states.
+    def take_research_analysts(self, document: dict[str, Any]) -> None:
+        """Updates the status line and placeholder from the Research Analysts' states.
 
         Args:
-            document (dict[str, Any]): The answer of GET /api/analysts.
+            document (dict[str, Any]): The answer of GET /api/research-analysts.
         """
-        self._analysts_document = document
+        self._research_analysts_document = document
         self._show_status()
         for panel in self.query(side_panel.SidePanel):
-            panel.take_analyst(self.analyst())
+            panel.take_research_analyst(self.research_analyst())
 
     def take_connection(self, state: str) -> None:
         """Shows the event stream's state, and reloads the chat after a reconnect.
@@ -189,28 +189,30 @@ class ChatScreen(screen.Screen[None]):
         self._connection = state
         self._show_status()
         if was_down and state == event_stream.LIVE:
-            self.load_analyst(self.analyst_name)
+            self.load_research_analyst(self.research_analyst_name)
 
-    def analyst(self) -> dict[str, Any] | None:
-        """The summary of the analyst this chat shows.
+    def research_analyst(self) -> dict[str, Any] | None:
+        """The summary of the Research Analyst this chat shows.
 
         Returns:
-            dict[str, Any] | None: The summary, or None before the analysts are known.
+            dict[str, Any] | None: The summary, or None before the Research Analysts are known.
         """
-        for analyst in self._analysts_document.get('analysts', []):
-            if analyst.get('name') == self.analyst_name:
-                return analyst
+        for research_analyst in self._research_analysts_document.get(
+            'research_analysts', []
+        ):
+            if research_analyst.get('name') == self.research_analyst_name:
+                return research_analyst
         return None
 
     @work(exclusive=True, group='load')
-    async def load_analyst(self, analyst_name: str) -> None:
-        """Clears the chat and fills it with the analyst's journal of today.
+    async def load_research_analyst(self, research_analyst_name: str) -> None:
+        """Clears the chat and fills it with the Research Analyst's journal of today.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
-        self.analyst_name = analyst_name
-        self.app.remember_analyst(analyst_name)
+        self.research_analyst_name = research_analyst_name
+        self.app.remember_research_analyst(research_analyst_name)
         self._loading = True
         self._held_events = []
         self._transcript = chat_transcript.ChatTranscript()
@@ -218,13 +220,15 @@ class ChatScreen(screen.Screen[None]):
         transcript = self.query_one('#transcript', containers.VerticalScroll)
         await transcript.remove_children()
         self._show_status()
-        self._load_commands(analyst_name)
+        self._load_commands(research_analyst_name)
         self.refresh_requests()
         panel = self.query_one(side_panel.SidePanel)
-        panel.set_analyst(analyst_name)
-        panel.take_analyst(self.analyst())
+        panel.set_research_analyst(research_analyst_name)
+        panel.take_research_analyst(self.research_analyst())
         try:
-            journal = await self._gateway.analyst_journal(analyst_name)
+            journal = await self._gateway.research_analyst_journal(
+                research_analyst_name
+            )
         except gateway_client.GatewayError as error:
             await transcript.mount(
                 widgets.Static(
@@ -246,8 +250,8 @@ class ChatScreen(screen.Screen[None]):
             await transcript.mount(
                 widgets.Static(
                     Content.from_markup(
-                        '[dim]Nothing today yet with $analyst. Say hello, or try /status.[/dim]',
-                        analyst=analyst_name,
+                        '[dim]Nothing today yet with $research_analyst. Say hello, or try /status.[/dim]',
+                        research_analyst=research_analyst_name,
                     ),
                     classes='notice',
                     id='empty-notice',
@@ -258,14 +262,14 @@ class ChatScreen(screen.Screen[None]):
 
     @work(exclusive=True, group='requests')
     async def refresh_requests(self) -> None:
-        """Reads the pending requests and shows this analyst's first one in the dock."""
+        """Reads the pending requests and shows this Research Analyst's first one in the dock."""
         try:
             pending = await self._gateway.requests('pending')
         except gateway_client.GatewayError:
             return
         mine = []
         for request in pending:
-            if request.get('analyst') == self.analyst_name:
+            if request.get('research_analyst') == self.research_analyst_name:
                 mine.append(request)
         docks = self.query(request_dock.RequestDock)
         if not docks:
@@ -279,7 +283,7 @@ class ChatScreen(screen.Screen[None]):
             return
         if dock.shown_request_id() is not None:
             self.notify(
-                'The analyst is waiting for your answer above the message box. Press tab to answer.',
+                'The Research Analyst is waiting for your answer above the message box. Press tab to answer.',
                 timeout=6,
             )
         if focus_was_in_dock:
@@ -297,11 +301,11 @@ class ChatScreen(screen.Screen[None]):
         self.refresh_requests()
 
     @work(exclusive=True, group='commands')
-    async def _load_commands(self, analyst_name: str) -> None:
-        """Fills the command menu with the terminal's and the analyst's commands.
+    async def _load_commands(self, research_analyst_name: str) -> None:
+        """Fills the command menu with the terminal's and the Research Analyst's commands.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
         entries = keys_screen.TerminalCommandList().entries()
         for page in page_catalogue.PageCatalogue().pages():
@@ -313,7 +317,9 @@ class ChatScreen(screen.Screen[None]):
                 }
             )
         try:
-            answer = await self._gateway.analyst_commands(analyst_name)
+            answer = await self._gateway.research_analyst_commands(
+                research_analyst_name
+            )
         except gateway_client.GatewayError:
             answer = {
                 'commands': [],
@@ -397,7 +403,7 @@ class ChatScreen(screen.Screen[None]):
         if text and self._run_terminal_command(text):
             return
         for word, path in attachable_files.AttachableFiles().mentioned(text):
-            problem = tray.add(self.analyst_name, path)
+            problem = tray.add(self.research_analyst_name, path)
             if problem is not None:
                 self.notify(problem, title='Not attached', severity='error')
                 composer.set_text(text)
@@ -408,7 +414,7 @@ class ChatScreen(screen.Screen[None]):
 
     @work(group='send')
     async def _send(self, text: str) -> None:
-        """Sends a message or analyst command to the analyst, with the files in the tray once they have uploaded.
+        """Sends a message or Research Analyst command to the Research Analyst, with the files in the tray once they have uploaded.
 
         Args:
             text (str): The message.
@@ -423,7 +429,7 @@ class ChatScreen(screen.Screen[None]):
                 return
         try:
             await self._gateway.send_message(
-                self.analyst_name, text, attachment_ids
+                self.research_analyst_name, text, attachment_ids
             )
         except gateway_client.GatewayError as error:
             self.notify(error.message, title='Not sent', severity='error')
@@ -482,7 +488,7 @@ class ChatScreen(screen.Screen[None]):
         """
         tray = self.query_one(pending_files.PendingFiles)
         for path in paths:
-            problem = tray.add(self.analyst_name, path)
+            problem = tray.add(self.research_analyst_name, path)
             if problem is not None:
                 self.notify(problem, title='Not attached', severity='error')
 
@@ -494,7 +500,7 @@ class ChatScreen(screen.Screen[None]):
             menu.hide()
             composer.menu_open = False
             return
-        if self._analyst_is_busy():
+        if self._research_analyst_is_busy():
             self._send('/stop')
             self.notify('Stopping the running turn.', timeout=3)
             return
@@ -513,7 +519,7 @@ class ChatScreen(screen.Screen[None]):
         if composer.text:
             composer.set_text('')
             return
-        if self._analyst_is_busy():
+        if self._research_analyst_is_busy():
             self._send('/stop')
             self.notify('Stopping the running turn.', timeout=3)
             return
@@ -523,7 +529,8 @@ class ChatScreen(screen.Screen[None]):
             return
         self._last_interrupt = now
         self.notify(
-            'Press ctrl+c again to exit. The analysts keep running.', timeout=2
+            'Press ctrl+c again to exit. The Research Analysts keep running.',
+            timeout=2,
         )
 
     def action_exit_when_empty(self) -> None:
@@ -539,27 +546,34 @@ class ChatScreen(screen.Screen[None]):
         self._last_exit_press = now
         self.notify('Press ctrl+d again to exit.', timeout=2)
 
-    def action_pick_analyst(self) -> None:
-        """Opens the analyst list."""
-        analysts = self._analysts_document.get('analysts', [])
-        if not analysts:
-            self.notify('The analysts are not known yet.', severity='warning')
-            return
-        self.app.push_screen(
-            analyst_picker.AnalystPicker(analysts, self.analyst_name),
-            self._switch_analyst,
+    def action_pick_research_analyst(self) -> None:
+        """Opens the Research Analyst list."""
+        research_analysts = self._research_analysts_document.get(
+            'research_analysts', []
         )
-
-    def action_pick_model(self) -> None:
-        """Opens the model list for this analyst."""
-        analyst = self.analyst()
-        if analyst is None or not analyst.get('backends'):
+        if not research_analysts:
             self.notify(
-                'This analyst has no models to choose from.', severity='warning'
+                'The Research Analysts are not known yet.', severity='warning'
             )
             return
         self.app.push_screen(
-            model_picker.ModelPicker(analyst), self._choose_model
+            research_analyst_picker.ResearchAnalystPicker(
+                research_analysts, self.research_analyst_name
+            ),
+            self._switch_research_analyst,
+        )
+
+    def action_pick_model(self) -> None:
+        """Opens the model list for this Research Analyst."""
+        research_analyst = self.research_analyst()
+        if research_analyst is None or not research_analyst.get('backends'):
+            self.notify(
+                'This Research Analyst has no models to choose from.',
+                severity='warning',
+            )
+            return
+        self.app.push_screen(
+            model_picker.ModelPicker(research_analyst), self._choose_model
         )
 
     def action_toggle_side_panel(self) -> None:
@@ -637,11 +651,11 @@ class ChatScreen(screen.Screen[None]):
                 return True
             self._attach_files([Path(path_text).expanduser()])
             return True
-        if name == '/analyst':
+        if name == '/research_analyst':
             if len(words) == 1:
-                self.action_pick_analyst()
+                self.action_pick_research_analyst()
             else:
-                self._switch_analyst(words[1])
+                self._switch_research_analyst(words[1])
             return True
         if name == '/model' and len(words) == 1:
             self.action_pick_model()
@@ -659,38 +673,45 @@ class ChatScreen(screen.Screen[None]):
             return False
         return self.app.open_page(name)
 
-    def show_analyst(self, analyst_name: str) -> None:
-        """Shows another analyst's chat, as the Analysts page asks.
+    def show_research_analyst(self, research_analyst_name: str) -> None:
+        """Shows another Research Analyst's chat, as the Research Analysts page asks.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
-        self._switch_analyst(analyst_name)
+        self._switch_research_analyst(research_analyst_name)
 
-    def _switch_analyst(self, analyst_name: str | None) -> None:
-        """Shows another analyst's chat.
+    def _switch_research_analyst(
+        self, research_analyst_name: str | None
+    ) -> None:
+        """Shows another Research Analyst's chat.
 
         Args:
-            analyst_name (str | None): The analyst, or None to stay.
+            research_analyst_name (str | None): The Research Analyst, or None to stay.
         """
-        if analyst_name is None or analyst_name == self.analyst_name:
+        if (
+            research_analyst_name is None
+            or research_analyst_name == self.research_analyst_name
+        ):
             return
         known = []
-        for analyst in self._analysts_document.get('analysts', []):
-            known.append(analyst.get('name'))
-        if known and analyst_name not in known:
+        for research_analyst in self._research_analysts_document.get(
+            'research_analysts', []
+        ):
+            known.append(research_analyst.get('name'))
+        if known and research_analyst_name not in known:
             self.notify(
-                f'No analyst named {analyst_name}. The analysts are {", ".join(known)}.',
+                f'No Research Analyst named {research_analyst_name}. The Research Analysts are {", ".join(known)}.',
                 severity='error',
             )
             return
-        self.load_analyst(analyst_name)
+        self.load_research_analyst(research_analyst_name)
 
     @work(group='model')
     async def _choose_model(
         self, choice: model_picker.ModelChoice | None
     ) -> None:
-        """Makes the analyst try the chosen model first.
+        """Makes the Research Analyst try the chosen model first.
 
         Args:
             choice (model_picker.ModelChoice | None): The backend and model, (None, None) for Auto, or None to leave it.
@@ -700,14 +721,14 @@ class ChatScreen(screen.Screen[None]):
         backend_name, model = choice
         try:
             await self._gateway.choose_model(
-                self.analyst_name, backend_name, model
+                self.research_analyst_name, backend_name, model
             )
         except gateway_client.GatewayError as error:
             self.notify(
                 error.message, title='Model not changed', severity='error'
             )
             return
-        self.app.refresh_analysts()
+        self.app.refresh_research_analysts()
 
     def _use_prompt(self, prompt: str | None) -> None:
         """Puts a prompt found by the search into the message box.
@@ -767,10 +788,10 @@ class ChatScreen(screen.Screen[None]):
                     view.show(item)
                 continue
             if isinstance(item, chat_items.ChatTurn):
-                view = turn_view.TurnView(self.analyst_name, item)
+                view = turn_view.TurnView(self.research_analyst_name, item)
             elif item.event.get('kind') == 'message':
-                view = analyst_message_view.AnalystMessageView(
-                    self.analyst_name, item.event, with_time=True
+                view = research_analyst_message_view.ResearchAnalystMessageView(
+                    self.research_analyst_name, item.event, with_time=True
                 )
             else:
                 view = event_step_view.EventStepView(item.event, with_time=True)
@@ -815,16 +836,18 @@ class ChatScreen(screen.Screen[None]):
                 return
         line.follow(None)
 
-    def _analyst_is_busy(self) -> bool:
-        """Says whether the analyst is working on a turn.
+    def _research_analyst_is_busy(self) -> bool:
+        """Says whether the Research Analyst is working on a turn.
 
         Returns:
-            bool: True when the analyst is not idle, or a turn of this chat is running.
+            bool: True when the Research Analyst is not idle, or a turn of this chat is running.
         """
         if self._transcript.running_turn() is not None:
             return True
-        analyst = self.analyst()
-        return analyst is not None and analyst.get('state') not in (
+        research_analyst = self.research_analyst()
+        return research_analyst is not None and research_analyst.get(
+            'state'
+        ) not in (
             None,
             'idle',
         )
@@ -835,55 +858,53 @@ class ChatScreen(screen.Screen[None]):
         composers = self.query(composer_module.Composer)
         if not status_lines or not composers:
             return
-        analyst = self.analyst()
+        research_analyst = self.research_analyst()
         state = ''
         model = ''
-        if analyst is not None:
-            state = str(analyst.get('state', ''))
-            if analyst.get('paused'):
+        if research_analyst is not None:
+            state = str(research_analyst.get('state', ''))
+            if research_analyst.get('paused'):
                 state += ', paused'
-            if analyst.get('queued'):
-                state += f', {analyst["queued"]} waiting'
-            model = self._model_text(analyst)
+            if research_analyst.get('queued'):
+                state += f', {research_analyst["queued"]} waiting'
+            model = self._model_text(research_analyst)
         connection = _CONNECTION_WORDS.get(self._connection, self._connection)
         dot = '[$success]●[/]'
         if self._connection != event_stream.LIVE:
             dot = '[$warning]●[/]'
         status_lines.first(widgets.Static).update(
             Content.from_markup(
-                f'{dot} $connection   [b]$analyst[/b] [dim]$state[/dim]   [dim]$model[/dim]',
+                f'{dot} $connection   [b]$research_analyst[/b] [dim]$state[/dim]   [dim]$model[/dim]',
                 connection=connection,
-                analyst=self.analyst_name,
+                research_analyst=self.research_analyst_name,
                 state=state,
                 model=model,
             )
         )
         composer = composers.first(composer_module.Composer)
-        if self._analyst_is_busy():
-            composer.placeholder = f'{self.analyst_name} is working; a message now goes to it at its next tool call'
+        if self._research_analyst_is_busy():
+            composer.placeholder = f'{self.research_analyst_name} is working; a message now goes to it at its next tool call'
         else:
-            composer.placeholder = (
-                f'Message {self.analyst_name}…  (/ for commands, ? for keys)'
-            )
+            composer.placeholder = f'Message {self.research_analyst_name}…  (/ for commands, ? for keys)'
 
-    def _model_text(self, analyst: dict[str, Any]) -> str:
-        """The model the analyst tries first, or answered with last.
+    def _model_text(self, research_analyst: dict[str, Any]) -> str:
+        """The model the Research Analyst tries first, or answered with last.
 
         Args:
-            analyst (dict[str, Any]): The analyst summary.
+            research_analyst (dict[str, Any]): The Research Analyst summary.
 
         Returns:
             str: Such as "Opus (claude)" or "Auto · last Opus (claude)".
         """
-        backends = analyst.get('backends') or []
-        preferred = analyst.get('preferred_model')
+        backends = research_analyst.get('backends') or []
+        preferred = research_analyst.get('preferred_model')
         for backend in backends:
             if backend.get('name') == preferred:
                 label = self._names.label(
                     backend.get('active_model') or backend.get('model')
                 )
                 return f'{label} ({preferred})'
-        last = analyst.get('last_model')
+        last = research_analyst.get('last_model')
         if not last:
             return 'Auto'
         for backend in backends:

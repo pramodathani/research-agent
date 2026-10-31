@@ -145,7 +145,7 @@ def _trigger(text: str) -> trigger_module.Trigger:
     )
 
 
-class _Analyst:
+class _ResearchAnalyst:
     """A router with a resuming and a forgetting backend, over one sessions folder.
 
     Attributes:
@@ -159,7 +159,7 @@ class _Analyst:
     """
 
     def __init__(self, directory: Path, calendar: _Calendar):
-        """Builds the analyst's memory parts.
+        """Builds the Research Analyst's memory parts.
 
         Args:
             directory (Path): The sessions folder.
@@ -187,7 +187,7 @@ class _Analyst:
         )
 
     async def turn(self, text: str) -> str:
-        """Runs one turn the way the analyst runtime does.
+        """Runs one turn the way the Research Analyst runtime does.
 
         Args:
             text (str): The trigger's text.
@@ -226,7 +226,7 @@ class TestSessionStore:
         assert store.load_state() == state
 
     def test_damaged_state_is_treated_as_missing(self, tmp_path: Path) -> None:
-        """A state file that is not JSON does not stop the analyst.
+        """A state file that is not JSON does not stop the Research Analyst.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -284,7 +284,7 @@ class TestSessionStore:
 
 
 class TestCrashRecovery:
-    """After a restart the analyst continues the same session."""
+    """After a restart the Research Analyst continues the same session."""
 
     def test_resuming_backend_continues_and_forgetting_one_gets_a_hand_over(
         self,
@@ -299,39 +299,39 @@ class TestCrashRecovery:
 
         async def before_restart() -> None:
             """Runs two turns on Claude."""
-            analyst = _Analyst(tmp_path, calendar)
-            await analyst.keeper.start()
-            await analyst.turn('Buy IDEA?')
-            await analyst.turn('And now?')
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            await research_analyst.keeper.start()
+            await research_analyst.turn('Buy IDEA?')
+            await research_analyst.turn('And now?')
 
         asyncio.run(before_restart())
 
-        async def after_restart() -> _Analyst:
-            """Starts a fresh analyst on the same folder and runs one turn on each backend.
+        async def after_restart() -> _ResearchAnalyst:
+            """Starts a fresh Research Analyst on the same folder and runs one turn on each backend.
 
             Returns:
-                _Analyst: The restarted analyst.
+                _ResearchAnalyst: The restarted Research Analyst.
             """
-            analyst = _Analyst(tmp_path, calendar)
-            await analyst.keeper.start()
-            await analyst.turn('Still there, Claude?')
-            analyst.router.prefer('gemma')
-            await analyst.turn('Still there, Gemma?')
-            return analyst
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            await research_analyst.keeper.start()
+            await research_analyst.turn('Still there, Claude?')
+            research_analyst.router.prefer('gemma')
+            await research_analyst.turn('Still there, Gemma?')
+            return research_analyst
 
-        analyst = asyncio.run(after_restart())
-        assert analyst.router.session_id == '2026-10-19-1'
-        assert analyst.claude.restored_state == {
+        research_analyst = asyncio.run(after_restart())
+        assert research_analyst.router.session_id == '2026-10-19-1'
+        assert research_analyst.claude.restored_state == {
             'session_id': 'claude-session',
         }
-        assert analyst.claude.received_texts == [
+        assert research_analyst.claude.received_texts == [
             'Still there, Claude?',
         ]
-        hand_over = analyst.gemma.received_texts[0]
+        hand_over = research_analyst.gemma.received_texts[0]
         assert 'Trigger: Buy IDEA?' in hand_over
         assert 'Trigger: Still there, Claude?' in hand_over
         assert hand_over.endswith('Still there, Gemma?')
-        assert len(analyst.router.exchanges) == 4
+        assert len(research_analyst.router.exchanges) == 4
 
     def test_start_announces_whether_the_session_was_resumed(
         self,
@@ -346,15 +346,15 @@ class TestCrashRecovery:
         reasons = []
 
         async def start_twice() -> None:
-            """Starts two analysts on the same folder, one after the other."""
+            """Starts two Research Analysts on the same folder, one after the other."""
             for _ in range(2):
-                analyst = _Analyst(tmp_path, calendar)
-                subscription = analyst.event_bus.subscribe()
-                await analyst.keeper.start()
+                research_analyst = _ResearchAnalyst(tmp_path, calendar)
+                subscription = research_analyst.event_bus.subscribe()
+                await research_analyst.keeper.start()
                 published = await subscription.next_event()
                 assert published.kind == event_module.EventKind.SESSION_STARTED
                 reasons.append(published.payload['reason'])
-                await analyst.turn('hello')
+                await research_analyst.turn('hello')
 
         asyncio.run(start_twice())
         assert reasons == [
@@ -377,38 +377,40 @@ class TestDailyRollover:
         """
         calendar = _Calendar(_MONDAY)
 
-        async def scenario() -> _Analyst:
+        async def scenario() -> _ResearchAnalyst:
             """Runs a turn on Monday and two on Tuesday.
 
             Returns:
-                _Analyst: The analyst.
+                _ResearchAnalyst: The Research Analyst.
             """
-            analyst = _Analyst(tmp_path, calendar)
-            await analyst.keeper.start()
-            await analyst.turn('Monday trade')
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            await research_analyst.keeper.start()
+            await research_analyst.turn('Monday trade')
             calendar.today = _TUESDAY
-            analyst.claude.answer = 'Bought 1 IDEA at 12.21; holding it.'
-            await analyst.turn('Good morning')
-            analyst.claude.answer = None
-            await analyst.turn('Second message')
-            return analyst
+            research_analyst.claude.answer = (
+                'Bought 1 IDEA at 12.21; holding it.'
+            )
+            await research_analyst.turn('Good morning')
+            research_analyst.claude.answer = None
+            await research_analyst.turn('Second message')
+            return research_analyst
 
-        analyst = asyncio.run(scenario())
-        summary_request = analyst.claude.received_texts[1]
+        research_analyst = asyncio.run(scenario())
+        summary_request = research_analyst.claude.received_texts[1]
         assert 'session for 2026-10-19 is ending' in summary_request
         assert 'notes/2026-10-19.md' in summary_request
         summary_file = tmp_path / 'summaries' / '2026-10-19.md'
         assert summary_file.read_text(encoding='utf-8') == (
             'Bought 1 IDEA at 12.21; holding it.\n'
         )
-        first_of_tuesday = analyst.claude.received_texts[2]
+        first_of_tuesday = research_analyst.claude.received_texts[2]
         assert 'Summary of your previous session, from 2026-10-19' in (
             first_of_tuesday
         )
         assert 'Bought 1 IDEA at 12.21' in first_of_tuesday
         assert first_of_tuesday.endswith('Good morning')
-        assert analyst.claude.received_texts[3] == 'Second message'
-        assert analyst.router.session_id == '2026-10-20-1'
+        assert research_analyst.claude.received_texts[3] == 'Second message'
+        assert research_analyst.router.session_id == '2026-10-20-1'
 
     def test_summary_lists_the_exchanges_when_no_model_answers(
         self,
@@ -423,13 +425,13 @@ class TestDailyRollover:
 
         async def scenario() -> None:
             """Runs a turn on Monday, then rolls over with every backend down."""
-            analyst = _Analyst(tmp_path, calendar)
-            await analyst.keeper.start()
-            await analyst.turn('Monday trade')
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            await research_analyst.keeper.start()
+            await research_analyst.turn('Monday trade')
             calendar.today = _TUESDAY
-            analyst.claude.available = False
-            analyst.gemma.available = False
-            await analyst.keeper.roll_over()
+            research_analyst.claude.available = False
+            research_analyst.gemma.available = False
+            await research_analyst.keeper.roll_over()
 
         asyncio.run(scenario())
         text = (tmp_path / 'summaries' / '2026-10-19.md').read_text(
@@ -447,27 +449,27 @@ class TestDailyRollover:
         """
         calendar = _Calendar(_MONDAY)
 
-        async def scenario() -> _Analyst:
+        async def scenario() -> _ResearchAnalyst:
             """Starts on Monday and runs the first turn on Tuesday.
 
             Returns:
-                _Analyst: The analyst.
+                _ResearchAnalyst: The Research Analyst.
             """
-            analyst = _Analyst(tmp_path, calendar)
-            await analyst.keeper.start()
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            await research_analyst.keeper.start()
             calendar.today = _TUESDAY
-            await analyst.turn('Good morning')
-            return analyst
+            await research_analyst.turn('Good morning')
+            return research_analyst
 
-        analyst = asyncio.run(scenario())
+        research_analyst = asyncio.run(scenario())
         assert not (tmp_path / 'summaries').exists()
-        assert analyst.claude.received_texts == [
+        assert research_analyst.claude.received_texts == [
             'Good morning',
         ]
 
 
 class TestCheckpoints:
-    """Checkpoints snapshot the analyst's own files and restore them."""
+    """Checkpoints snapshot the Research Analyst's own files and restore them."""
 
     def test_restore_returns_files_and_leaves_scratch_alone(
         self,
@@ -478,28 +480,36 @@ class TestCheckpoints:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analyst'
-        (analyst_directory / 'scratch').mkdir(parents=True)
-        (analyst_directory / 'Memory.md').write_text('one', encoding='utf-8')
+        research_analyst_directory = tmp_path / 'research_analyst'
+        (research_analyst_directory / 'scratch').mkdir(parents=True)
+        (research_analyst_directory / 'Memory.md').write_text(
+            'one', encoding='utf-8'
+        )
         checkpoints = checkpoints_module.Checkpoints(
             tmp_path / 'main.git',
-            analyst_directory,
+            research_analyst_directory,
         )
         first = checkpoints.snapshot('first')
         assert checkpoints.snapshot('nothing changed') is None
-        (analyst_directory / 'Memory.md').write_text('two', encoding='utf-8')
-        (analyst_directory / 'notes').mkdir()
-        (analyst_directory / 'notes' / 'a.md').write_text('a', encoding='utf-8')
-        (analyst_directory / 'scratch' / 'x').write_text('x', encoding='utf-8')
+        (research_analyst_directory / 'Memory.md').write_text(
+            'two', encoding='utf-8'
+        )
+        (research_analyst_directory / 'notes').mkdir()
+        (research_analyst_directory / 'notes' / 'a.md').write_text(
+            'a', encoding='utf-8'
+        )
+        (research_analyst_directory / 'scratch' / 'x').write_text(
+            'x', encoding='utf-8'
+        )
         before = checkpoints.restore(first)
-        assert (analyst_directory / 'Memory.md').read_text(
+        assert (research_analyst_directory / 'Memory.md').read_text(
             encoding='utf-8'
         ) == ('one')
-        assert not (analyst_directory / 'notes' / 'a.md').exists()
-        assert (analyst_directory / 'scratch' / 'x').exists()
+        assert not (research_analyst_directory / 'notes' / 'a.md').exists()
+        assert (research_analyst_directory / 'scratch' / 'x').exists()
         checkpoints.restore(before)
-        assert (analyst_directory / 'notes' / 'a.md').exists()
-        assert (analyst_directory / 'Memory.md').read_text(
+        assert (research_analyst_directory / 'notes' / 'a.md').exists()
+        assert (research_analyst_directory / 'Memory.md').read_text(
             encoding='utf-8'
         ) == ('two')
 
@@ -509,12 +519,14 @@ class TestCheckpoints:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analyst'
-        analyst_directory.mkdir()
-        (analyst_directory / 'Memory.md').write_text('one', encoding='utf-8')
+        research_analyst_directory = tmp_path / 'research_analyst'
+        research_analyst_directory.mkdir()
+        (research_analyst_directory / 'Memory.md').write_text(
+            'one', encoding='utf-8'
+        )
         checkpoints = checkpoints_module.Checkpoints(
             tmp_path / 'main.git',
-            analyst_directory,
+            research_analyst_directory,
         )
         checkpoints.snapshot('first')
         with pytest.raises(checkpoints_module.CheckpointError):
@@ -526,15 +538,17 @@ class TestCheckpoints:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analyst'
-        analyst_directory.mkdir()
-        (analyst_directory / 'Memory.md').write_text('old', encoding='utf-8')
+        research_analyst_directory = tmp_path / 'research_analyst'
+        research_analyst_directory.mkdir()
+        (research_analyst_directory / 'Memory.md').write_text(
+            'old', encoding='utf-8'
+        )
         checkpoints = checkpoints_module.Checkpoints(
             tmp_path / 'main.git',
-            analyst_directory,
+            research_analyst_directory,
         )
         tool = write_file_tool.WriteFileTool(
-            path_policy.PathPolicy(analyst_directory, []),
+            path_policy.PathPolicy(research_analyst_directory, []),
             checkpoints,
         )
         result = asyncio.run(
@@ -549,7 +563,7 @@ class TestCheckpoints:
         listed = checkpoints.list()
         assert listed[0].reason == 'before write_file Memory.md'
         checkpoints.restore(listed[0].checkpoint_id)
-        assert (analyst_directory / 'Memory.md').read_text(
+        assert (research_analyst_directory / 'Memory.md').read_text(
             encoding='utf-8'
         ) == ('old')
 
@@ -559,17 +573,19 @@ class TestCheckpoints:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analyst'
-        analyst_directory.mkdir()
+        research_analyst_directory = tmp_path / 'research_analyst'
+        research_analyst_directory.mkdir()
         output = io.StringIO()
         checkpoints = checkpoints_module.Checkpoints(
             tmp_path / 'main.git',
-            analyst_directory,
+            research_analyst_directory,
         )
         commands = checkpoint_commands.CheckpointCommands(checkpoints, output)
         assert commands.run('list', None) == 0
         assert 'No checkpoints yet.' in output.getvalue()
-        (analyst_directory / 'Memory.md').write_text('one', encoding='utf-8')
+        (research_analyst_directory / 'Memory.md').write_text(
+            'one', encoding='utf-8'
+        )
         first = checkpoints.snapshot('first')
         assert commands.run('list', None) == 0
         assert f'{first}  ' in output.getvalue()
@@ -587,13 +603,13 @@ class TestAddNote:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analyst'
+        research_analyst_directory = tmp_path / 'research_analyst'
         checkpoints = checkpoints_module.Checkpoints(
             tmp_path / 'main.git',
-            analyst_directory,
+            research_analyst_directory,
         )
         tool = add_note_tool.AddNoteTool(
-            analyst_directory / 'notes',
+            research_analyst_directory / 'notes',
             checkpoints,
             lambda: datetime.datetime(2026, 10, 19, 10, 15, tzinfo=_INDIA),
         )
@@ -616,9 +632,9 @@ class TestAddNote:
                 )
             )
         )
-        text = (analyst_directory / 'notes' / '2026-10-19.md').read_text(
-            encoding='utf-8'
-        )
+        text = (
+            research_analyst_directory / 'notes' / '2026-10-19.md'
+        ).read_text(encoding='utf-8')
         assert text == (
             '# Notes for 2026-10-19\n'
             '\n'
@@ -652,28 +668,28 @@ class TestAddNote:
 class TestSessionSearch:
     """search_sessions finds exchanges, summaries, notes and journal actions."""
 
-    def _write_records(self, analyst_directory: Path) -> None:
+    def _write_records(self, research_analyst_directory: Path) -> None:
         """Writes one record of each kind.
 
         Args:
-            analyst_directory (Path): The analyst folder.
+            research_analyst_directory (Path): The Research Analyst folder.
         """
         store = session_store_module.SessionStore(
-            analyst_directory / 'sessions'
+            research_analyst_directory / 'sessions'
         )
         store.write_summary(_TUESDAY, 'NIFTY recovered the gap by noon.')
-        notes = analyst_directory / 'notes'
+        notes = research_analyst_directory / 'notes'
         notes.mkdir()
         (notes / '2026-10-18.md').write_text(
             '# Notes for 2026-10-18\n\n- 10:00 Gap down days reward patience.\n',
             encoding='utf-8',
         )
-        journal = analyst_directory / 'journal'
+        journal = research_analyst_directory / 'journal'
         journal.mkdir()
         lines = [
             {
                 'kind': 'trigger_received',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'trigger_id': 't1',
                     'text': 'NIFTY gapped down 1%, what now?',
@@ -682,7 +698,7 @@ class TestSessionSearch:
             },
             {
                 'kind': 'tool_result',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'trigger_id': 't1',
                     'text': 'NIFTY gap tool output',
@@ -691,7 +707,7 @@ class TestSessionSearch:
             },
             {
                 'kind': 'text',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'trigger_id': 't1',
                     'text': 'Waited for the first 15 minutes.',
@@ -700,7 +716,7 @@ class TestSessionSearch:
             },
             {
                 'kind': 'tool_call',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'name': 'search_sessions',
                     'arguments': {
@@ -711,7 +727,7 @@ class TestSessionSearch:
             },
             {
                 'kind': 'order',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'action': 'placed',
                     'order': 'buy 1 NIFTY future',
@@ -720,7 +736,7 @@ class TestSessionSearch:
             },
             {
                 'kind': 'model_usage',
-                'analyst': 'main',
+                'research_analyst': 'main',
                 'payload': {
                     'model': 'NIFTY gap',
                 },
@@ -733,7 +749,7 @@ class TestSessionSearch:
         )
 
     def test_every_keyword_must_match(self, tmp_path: Path) -> None:
-        """Only records holding both keywords are returned, newest first, without tool results or the analyst's own searches.
+        """Only records holding both keywords are returned, newest first, without tool results or the Research Analyst's own searches.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -850,28 +866,28 @@ class TestSkillReviewAtRollover:
         calendar = _Calendar(_MONDAY)
         curator = _FakeCurator()
 
-        async def scenario() -> _Analyst:
+        async def scenario() -> _ResearchAnalyst:
             """Runs a Monday turn and the first Tuesday turn.
 
             Returns:
-                _Analyst: The analyst.
+                _ResearchAnalyst: The Research Analyst.
             """
-            analyst = _Analyst(tmp_path, calendar)
-            analyst.keeper = session_keeper_module.SessionKeeper(
+            research_analyst = _ResearchAnalyst(tmp_path, calendar)
+            research_analyst.keeper = session_keeper_module.SessionKeeper(
                 'main',
-                analyst.router,
-                analyst.store,
-                analyst.event_bus,
+                research_analyst.router,
+                research_analyst.store,
+                research_analyst.event_bus,
                 curator,
             )
-            await analyst.keeper.start()
-            await analyst.turn('Monday trade')
+            await research_analyst.keeper.start()
+            await research_analyst.turn('Monday trade')
             calendar.today = _TUESDAY
-            await analyst.turn('Good morning')
-            return analyst
+            await research_analyst.turn('Good morning')
+            return research_analyst
 
-        analyst = asyncio.run(scenario())
-        texts = analyst.claude.received_texts
+        research_analyst = asyncio.run(scenario())
+        texts = research_analyst.claude.received_texts
         assert 'is ending' in texts[1]
         assert texts[2] == "Skill review for 2026-10-19; archived ['old-skill']"
         assert texts[3].endswith('Good morning')

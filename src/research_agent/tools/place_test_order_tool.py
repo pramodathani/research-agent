@@ -23,15 +23,17 @@ class PlaceTestOrderTool(tool.Tool):
     description = "Places one REAL cash-equity test order through UBI, with real money, to check that a study's portfolio can be traded. The user approves every call on a card showing the full order; it is never always allowed, and orders beyond the per-order or per-day rupee limits are refused. Dry-run it with preview_test_order first. Never use it to trade a strategy: trading-agent does that."
     arguments_model = test_order_module.TestOrderArguments
 
-    def __init__(self, desk: test_order_module.TestOrder, analyst_name: str):
+    def __init__(
+        self, desk: test_order_module.TestOrder, research_analyst_name: str
+    ):
         """Creates the tool.
 
         Args:
             desk (test_order_module.TestOrder): Values and sends test orders.
-            analyst_name (str): The analyst, recorded in the ledger.
+            research_analyst_name (str): The Research Analyst, recorded in the ledger.
         """
         self._desk = desk
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def approval_details(
         self, arguments: test_order_module.TestOrderArguments
@@ -87,7 +89,9 @@ class PlaceTestOrderTool(tool.Tool):
             return tool.ToolResult.error(
                 f'UBI refused the order, or its outcome is unknown: {error}. Check the order book before trying again.'
             )
-        self._desk.record(arguments, valuation, self._analyst_name, answer)
+        self._desk.record(
+            arguments, valuation, self._research_analyst_name, answer
+        )
         return tool.ToolResult.success(
             f'Sent {self._desk.describe(arguments)}, worth Rs {valuation.value:,.2f}. UBI answered:\n{json.dumps(answer, indent=2, default=str)[:4000]}'
         )

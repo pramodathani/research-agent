@@ -1,6 +1,6 @@
 """Runs gh and git in the gateway for a study's repository, with the user's own GitHub login.
 
-The gateway, not the analyst's sandbox, runs these programs. gh keeps the user's token in the desktop keyring and git reaches it through gh's credential helper, so the token never enters a sandbox or anything the model wrote. Each method here is called only after the user has approved the action on an approval card.
+The gateway, not the Research Analyst's sandbox, runs these programs. gh keeps the user's token in the desktop keyring and git reaches it through gh's credential helper, so the token never enters a sandbox or anything the model wrote. Each method here is called only after the user has approved the action on an approval card.
 
 Typical usage example:
 
@@ -76,7 +76,7 @@ class GitHubClient:
         A name that already starts with the prefix, in any letter case, has it written the standard way instead of getting a second one.
 
         Args:
-            name (str): The name the analyst chose, with or without the prefix.
+            name (str): The name the Research Analyst chose, with or without the prefix.
 
         Returns:
             str: The name starting with REPOSITORY_NAME_PREFIX.
@@ -90,7 +90,7 @@ class GitHubClient:
         """Gives a study repository's description the prefix every study repository carries.
 
         Args:
-            description (str): The description the analyst wrote, with or without the prefix.
+            description (str): The description the Research Analyst wrote, with or without the prefix.
 
         Returns:
             str: The description starting with DESCRIPTION_PREFIX.

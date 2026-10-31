@@ -1,6 +1,6 @@
 # Backtesting
 
-Most studies end in a backtest: a portfolio rule run over past prices to see what it would have earned. A backtest is easy to get subtly wrong, and every analyst writing its own engine would repeat the same mistakes. Phase 4 of the [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc) therefore added three shared parts, which the table below lists.
+Most studies end in a backtest: a portfolio rule run over past prices to see what it would have earned. A backtest is easy to get subtly wrong, and every Research Analyst writing its own engine would repeat the same mistakes. Phase 4 of the [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc) therefore added three shared parts, which the table below lists.
 
 | Part | What it is |
 |---|---|
@@ -38,15 +38,15 @@ The futures and options STT rates are the increases announced in the Union Budge
 `run_backtest` runs one backtest from files. It takes:
 
 - a returns table and a weights table, as Parquet or CSV files with one row per period, such as `2024-03`, and one column per asset;
-- an output folder inside the analyst's project;
+- an output folder inside the Research Analyst's project;
 - optionally, a benchmark's returns, such as the NIFTY 500 total return;
 - the cost model, the market impact and, if needed, the brokerage, the periods per year, the Newey-West lags and the number of subperiods.
 
-The diagram below shows what happens when an analyst calls it. The tool checks the analyst's read and write rules in the gateway first, so a refused path gets a clear answer. It then runs `python -m data_and_analytics.backtesting run` inside the analyst's own sandbox, so the engine can read only what the analyst can read and write only to its project and scratch folders.
+The diagram below shows what happens when a Research Analyst calls it. The tool checks the Research Analyst's read and write rules in the gateway first, so a refused path gets a clear answer. It then runs `python -m data_and_analytics.backtesting run` inside the Research Analyst's own sandbox, so the engine can read only what the Research Analyst can read and write only to its project and scratch folders.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/backtesting.svg"
-<figcaption>The orange dots are the analyst's request reaching the engine in the sandbox, then the backtest moving through the engine. The blue dots are the returns and weights being read from the study's data folder, the results being written to its results folder, and report.md coming back to the analyst.</figcaption>
+<figcaption>The orange dots are the Research Analyst's request reaching the engine in the sandbox, then the backtest moving through the engine. The blue dots are the returns and weights being read from the study's data folder, the results being written to its results folder, and report.md coming back to the Research Analyst.</figcaption>
 </figure>
 
 The output folder receives three files, which the table below describes.
@@ -55,13 +55,13 @@ The output folder receives three files, which the table below describes.
 |---|---|
 | `result.json` | The inputs, the cost model with its unverified rates, the summary before costs, the full report after costs with its wealth and drawdown curves, and the trading summary. It is ready for the study's website |
 | `periods.csv` | Each period's gross return, bought, sold, turnover, costs, net return, weight on assets without a return, and number of holdings |
-| `report.md` | A short table of the headline numbers with any warnings, which the tool also returns to the analyst |
+| `report.md` | A short table of the headline numbers with any warnings, which the tool also returns to the Research Analyst |
 
 A backtest may run for up to ten minutes. A large grid of strategies belongs in the study's own code, run with `job_start`, which imports `data_and_analytics.backtesting` directly. The gateway's Python has it installed, and so can a study's own virtual environment, with `pip install -e ~/Projects/data-and-analytics --no-deps`.
 
 ## The backtest_reviewer subagent
 
-`ResearchRules.md` asks every analyst to have `backtest_reviewer` check a backtest before reporting its results. The reviewer goes through seven checks in order:
+`ResearchRules.md` asks every Research Analyst to have `backtest_reviewer` check a backtest before reporting its results. The reviewer goes through seven checks in order:
 
 1. It restates what was tested.
 2. It looks for look-ahead, such as a ranking period that overlaps the holding period, or a screen that uses future data.

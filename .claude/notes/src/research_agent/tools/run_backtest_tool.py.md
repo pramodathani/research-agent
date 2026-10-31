@@ -2,9 +2,9 @@
 
 ## Why the engine runs in the sandbox, not the gateway
 
-The tool could import the engine and run it in the gateway, as `export_prices` runs tradingmachine there. It does not, because a backtest reads files the analyst names and writes a results folder. Running it in the analyst's bwrap sandbox means the kernel enforces the same limits as for the analyst's own commands: hidden secrets read as empty, and only the project and scratch folders are writable. A slow or memory-hungry backtest also cannot stall the gateway's event loop.
+The tool could import the engine and run it in the gateway, as `export_prices` runs tradingmachine there. It does not, because a backtest reads files the Research Analyst names and writes a results folder. Running it in the Research Analyst's bwrap sandbox means the kernel enforces the same limits as for the Research Analyst's own commands: hidden secrets read as empty, and only the project and scratch folders are writable. A slow or memory-hungry backtest also cannot stall the gateway's event loop.
 
-The PathPolicy checks happen first anyway, so a refused path gets a clear message instead of a confusing failure from inside the sandbox. The output folder must be inside the sandbox's writable folders (project or scratch); `PathPolicy.writable` alone would also allow the analyst's memory and notes folders, which the sandbox cannot write.
+The PathPolicy checks happen first anyway, so a refused path gets a clear message instead of a confusing failure from inside the sandbox. The output folder must be inside the sandbox's writable folders (project or scratch); `PathPolicy.writable` alone would also allow the Research Analyst's memory and notes folders, which the sandbox cannot write.
 
 ## Why sys.executable
 
@@ -20,7 +20,7 @@ The engine exits with 2 and a one-line message for unusable inputs, which the to
 
 ## Naming the engine's modules in the description
 
-In the live test on 18 October 2026 the general analyst guessed `from brahmagupta import ExportedPrices`, which fails, and had to read the package to find the module. The description now names the import lines and the interpreter that has the engine installed. The interpreter's path is filled in when the tool is created, so the description is right on any machine.
+In the live test on 18 October 2026 the general Research Analyst guessed `from brahmagupta import ExportedPrices`, which fails, and had to read the package to find the module. The description now names the import lines and the interpreter that has the engine installed. The interpreter's path is filled in when the tool is created, so the description is right on any machine.
 
 ## The engine's move
 

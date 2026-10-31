@@ -9,17 +9,17 @@ import type {
   CronJob,
   CronRun,
   DailySummary,
-  AnalystRecord,
-  AnalystRecordsDocument,
-  AnalystSummary,
-  AnalystsDocument,
+  ResearchAnalystRecord,
+  ResearchAnalystRecordsDocument,
+  ResearchAnalystSummary,
+  ResearchAnalystsDocument,
   DevicesDocument,
   EditableFile,
   Exchange,
   HiddenSkillEntry,
   JournalDocument,
   McpServerEntry,
-  NewAnalyst,
+  NewResearchAnalyst,
   NewJob,
   NotesFile,
   PackageEntry,
@@ -56,13 +56,13 @@ export class ApiError extends Error {
 /** Calls the gateway's API with the access token. */
 export class ApiClient {
   /**
-   * Checks a token by asking for the analysts with it.
+   * Checks a token by asking for the Research Analysts with it.
    * @param token The token to check.
    * @param address The gateway to ask, or the saved one when left out.
    * @returns True when the gateway accepts it.
    */
   async isAccepted(token: string, address?: string): Promise<boolean> {
-    const response = await fetch(gatewayAddress.url('/api/analysts', address), {
+    const response = await fetch(gatewayAddress.url('/api/research-analysts', address), {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -71,23 +71,23 @@ export class ApiClient {
   }
 
   /**
-   * Every analyst's state.
-   * @returns The analysts.
+   * Every Research Analyst's state.
+   * @returns The Research Analysts.
    */
-  analysts(): Promise<AnalystsDocument> {
-    return this.request<AnalystsDocument>('GET', '/api/analysts');
+  research_analysts(): Promise<ResearchAnalystsDocument> {
+    return this.request<ResearchAnalystsDocument>('GET', '/api/research-analysts');
   }
 
   /**
-   * Every analyst's record, retired ones included.
-   * @returns The records, oldest first, each with whether the analyst is running now.
+   * Every Research Analyst's record, retired ones included.
+   * @returns The records, oldest first, each with whether the Research Analyst is running now.
    */
-  analystRecords(): Promise<AnalystRecordsDocument> {
-    return this.request<AnalystRecordsDocument>('GET', '/api/analyst-records');
+  researchAnalystRecords(): Promise<ResearchAnalystRecordsDocument> {
+    return this.request<ResearchAnalystRecordsDocument>('GET', '/api/research-analyst-records');
   }
 
   /**
-   * The ten project stages and every project analyst's stage, history and waiting gate card.
+   * The ten project stages and every project Research Analyst's stage, history and waiting gate card.
    * @returns The stages and the projects, oldest first.
    */
   projects(): Promise<ProjectsDocument> {
@@ -95,52 +95,52 @@ export class ApiClient {
   }
 
   /**
-   * Puts an analyst's project in any stage, forwards or back.
-   * @param analystName The analyst.
+   * Puts a Research Analyst's project in any stage, forwards or back.
+   * @param researchAnalystName The Research Analyst.
    * @param stage The stage's short name, such as "data".
    * @param reason Why, which the stage history keeps.
    * @returns The project afterwards.
-   * @throws ApiError when there is no such analyst or stage.
+   * @throws ApiError when there is no such Research Analyst or stage.
    */
-  setProjectStage(analystName: string, stage: string, reason: string): Promise<ProjectSummary> {
-    return this.request<ProjectSummary>('POST', `/api/projects/${analystName}/stage`, {
+  setProjectStage(researchAnalystName: string, stage: string, reason: string): Promise<ProjectSummary> {
+    return this.request<ProjectSummary>('POST', `/api/projects/${researchAnalystName}/stage`, {
       stage,
       reason,
     });
   }
 
   /**
-   * Creates an analyst and starts it.
-   * @param analyst The new analyst's name, project, source and instructions.
+   * Creates a Research Analyst and starts it.
+   * @param research_analyst The new Research Analyst's name, project, source and instructions.
    * @returns Its record.
    * @throws ApiError with the gateway's reason when the name is invalid or taken or the project is empty.
    */
-  createAnalyst(analyst: NewAnalyst): Promise<AnalystRecord> {
-    return this.request<AnalystRecord>('POST', '/api/analysts', analyst);
+  createResearchAnalyst(research_analyst: NewResearchAnalyst): Promise<ResearchAnalystRecord> {
+    return this.request<ResearchAnalystRecord>('POST', '/api/research-analysts', research_analyst);
   }
 
   /**
-   * Stops an analyst and marks it retired; its files, memory and study stay.
-   * @param analystName The analyst.
+   * Stops a Research Analyst and marks it retired; its files, memory and study stay.
+   * @param researchAnalystName The Research Analyst.
    * @returns Its record, now retired.
-   * @throws ApiError when it is not running or is the last running analyst.
+   * @throws ApiError when it is not running or is the last running Research Analyst.
    */
-  retireAnalyst(analystName: string): Promise<AnalystRecord> {
-    return this.request<AnalystRecord>('POST', `/api/analysts/${analystName}/retire`);
+  retireResearchAnalyst(researchAnalystName: string): Promise<ResearchAnalystRecord> {
+    return this.request<ResearchAnalystRecord>('POST', `/api/research-analysts/${researchAnalystName}/retire`);
   }
 
   /**
-   * Brings a retired analyst back with its memory and sessions.
-   * @param analystName The analyst.
+   * Brings a retired Research Analyst back with its memory and sessions.
+   * @param researchAnalystName The Research Analyst.
    * @returns Its record.
-   * @throws ApiError when there is no such retired analyst.
+   * @throws ApiError when there is no such retired Research Analyst.
    */
-  restoreAnalyst(analystName: string): Promise<AnalystRecord> {
-    return this.request<AnalystRecord>('POST', `/api/analysts/${analystName}/restore`);
+  restoreResearchAnalyst(researchAnalystName: string): Promise<ResearchAnalystRecord> {
+    return this.request<ResearchAnalystRecord>('POST', `/api/research-analysts/${researchAnalystName}/restore`);
   }
 
   /**
-   * The analysts' questions, plans and permission requests.
+   * The Research Analysts' questions, plans and permission requests.
    * @param status "pending" for those waiting, or "all".
    * @returns The requests, oldest first.
    */
@@ -150,7 +150,7 @@ export class ApiClient {
   }
 
   /**
-   * Answers an analyst's questions.
+   * Answers a Research Analyst's questions.
    * @param requestId The request.
    * @param answers One answer per question, in order.
    * @returns The answered request.
@@ -162,7 +162,7 @@ export class ApiClient {
   }
 
   /**
-   * Approves an analyst's plan, or asks for changes.
+   * Approves a Research Analyst's plan, or asks for changes.
    * @param requestId The request.
    * @param decision "approve" or "revise".
    * @param feedback What should change, or a note with an approval.
@@ -199,20 +199,20 @@ export class ApiClient {
   }
 
   /**
-   * Makes an analyst ask again before using a tool.
-   * @param analyst The analyst.
+   * Makes a Research Analyst ask again before using a tool.
+   * @param research_analyst The Research Analyst.
    * @param toolName The tool.
    * @returns Whether a grant was removed.
    */
-  revokePermission(analyst: string, toolName: string): Promise<{ revoked: boolean }> {
+  revokePermission(research_analyst: string, toolName: string): Promise<{ revoked: boolean }> {
     return this.request('POST', '/api/permissions/revoke', {
-      analyst,
+      research_analyst,
       tool_name: toolName,
     });
   }
 
   /**
-   * Closes an analyst's request without answering it.
+   * Closes a Research Analyst's request without answering it.
    * @param requestId The request.
    * @returns The dismissed request.
    */
@@ -222,70 +222,70 @@ export class ApiClient {
 
   /**
    * Tries one backend first from now on, optionally with another of its provider's models, or returns to the configured order.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param backendName The backend, or null for the configured order.
    * @param model Another model the backend offers, or null for its configured one.
-   * @returns The analyst's state afterwards.
+   * @returns The Research Analyst's state afterwards.
    */
-  chooseModel(analystName: string, backendName: string | null, model: string | null = null): Promise<AnalystSummary> {
-    return this.request<AnalystSummary>('POST', `/api/analysts/${analystName}/model`, {
+  chooseModel(researchAnalystName: string, backendName: string | null, model: string | null = null): Promise<ResearchAnalystSummary> {
+    return this.request<ResearchAnalystSummary>('POST', `/api/research-analysts/${researchAnalystName}/model`, {
       backend: backendName,
       model,
     });
   }
 
   /**
-   * How full an analyst's context window is, and which tools it has.
-   * @param analystName The analyst.
+   * How full a Research Analyst's context window is, and which tools it has.
+   * @param researchAnalystName The Research Analyst.
    * @returns The latest snapshot, or null usage before the first turn, and the tool names.
    */
-  analystContext(analystName: string): Promise<ContextDocument> {
-    return this.request<ContextDocument>('GET', `/api/analysts/${analystName}/context`);
+  researchAnalystContext(researchAnalystName: string): Promise<ContextDocument> {
+    return this.request<ContextDocument>('GET', `/api/research-analysts/${researchAnalystName}/context`);
   }
 
   /**
-   * An analyst's slash commands and usable skills, as /help lists them.
-   * @param analystName The analyst.
-   * @returns The analyst and its command entries.
+   * A Research Analyst's slash commands and usable skills, as /help lists them.
+   * @param researchAnalystName The Research Analyst.
+   * @returns The Research Analyst and its command entries.
    */
-  analystCommands(analystName: string): Promise<CommandsDocument> {
-    return this.request<CommandsDocument>('GET', `/api/analysts/${analystName}/commands`);
+  researchAnalystCommands(researchAnalystName: string): Promise<CommandsDocument> {
+    return this.request<CommandsDocument>('GET', `/api/research-analysts/${researchAnalystName}/commands`);
   }
 
   /**
-   * Sends a message or slash command to an analyst, with files uploaded beforehand.
-   * @param analystName The analyst.
+   * Sends a message or slash command to a Research Analyst, with files uploaded beforehand.
+   * @param researchAnalystName The Research Analyst.
    * @param text The message; may be empty when files are attached.
    * @param attachmentIds The uploads to send with it.
    * @returns The new trigger's id.
    */
-  sendMessage(analystName: string, text: string, attachmentIds: string[] = []): Promise<{ trigger_id: string }> {
-    return this.request('POST', `/api/analysts/${analystName}/messages`, {
+  sendMessage(researchAnalystName: string, text: string, attachmentIds: string[] = []): Promise<{ trigger_id: string }> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/messages`, {
       text,
       attachment_ids: attachmentIds,
     });
   }
 
   /**
-   * Uploads one file for an analyst, to send with a message.
-   * @param analystName The analyst.
+   * Uploads one file for a Research Analyst, to send with a message.
+   * @param researchAnalystName The Research Analyst.
    * @param file The file.
    * @returns The stored attachment.
    */
-  uploadAttachment(analystName: string, file: File): Promise<Attachment> {
+  uploadAttachment(researchAnalystName: string, file: File): Promise<Attachment> {
     const form = new FormData();
     form.append('file', file, file.name);
-    return this.request('POST', `/api/analysts/${analystName}/attachments`, form);
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/attachments`, form);
   }
 
   /**
    * Fetches an uploaded file, to show a picture or open a document.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param attachmentId The upload.
    * @returns The file's contents.
    */
-  async attachmentFile(analystName: string, attachmentId: string): Promise<Blob> {
-    const response = await fetch(gatewayAddress.url(`/api/analysts/${analystName}/attachments/${attachmentId}`), {
+  async attachmentFile(researchAnalystName: string, attachmentId: string): Promise<Blob> {
+    const response = await fetch(gatewayAddress.url(`/api/research-analysts/${researchAnalystName}/attachments/${attachmentId}`), {
       headers: {
         Authorization: `Bearer ${tokenStore.current() ?? ''}`,
       },
@@ -297,14 +297,14 @@ export class ApiClient {
   }
 
   /**
-   * Fetches a picture in an analyst's folder, such as a screenshot shown in a tool's card.
-   * @param analystName The analyst.
-   * @param picturePath The picture's path relative to the analyst folder.
+   * Fetches a picture in a Research Analyst's folder, such as a screenshot shown in a tool's card.
+   * @param researchAnalystName The Research Analyst.
+   * @param picturePath The picture's path relative to the Research Analyst folder.
    * @returns The picture.
    */
-  async analystPicture(analystName: string, picturePath: string): Promise<Blob> {
+  async researchAnalystPicture(researchAnalystName: string, picturePath: string): Promise<Blob> {
     const encodedPath = picturePath.split('/').map(encodeURIComponent).join('/');
-    const response = await fetch(gatewayAddress.url(`/api/analysts/${analystName}/pictures/${encodedPath}`), {
+    const response = await fetch(gatewayAddress.url(`/api/research-analysts/${researchAnalystName}/pictures/${encodedPath}`), {
       headers: {
         Authorization: `Bearer ${tokenStore.current() ?? ''}`,
       },
@@ -316,43 +316,43 @@ export class ApiClient {
   }
 
   /**
-   * Pauses an analyst.
-   * @param analystName The analyst.
-   * @returns The analyst's new state.
+   * Pauses a Research Analyst.
+   * @param researchAnalystName The Research Analyst.
+   * @returns The Research Analyst's new state.
    */
-  pause(analystName: string): Promise<AnalystSummary> {
-    return this.request('POST', `/api/analysts/${analystName}/pause`);
+  pause(researchAnalystName: string): Promise<ResearchAnalystSummary> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/pause`);
   }
 
   /**
-   * Resumes an analyst.
-   * @param analystName The analyst.
-   * @returns The analyst's new state.
+   * Resumes a Research Analyst.
+   * @param researchAnalystName The Research Analyst.
+   * @returns The Research Analyst's new state.
    */
-  resume(analystName: string): Promise<AnalystSummary> {
-    return this.request('POST', `/api/analysts/${analystName}/resume`);
+  resume(researchAnalystName: string): Promise<ResearchAnalystSummary> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/resume`);
   }
 
   /**
-   * One analyst's journal for a day.
-   * @param analystName The analyst.
+   * One Research Analyst's journal for a day.
+   * @param researchAnalystName The Research Analyst.
    * @param limit The most events.
    * @returns The day's events, oldest first.
    */
-  analystJournal(analystName: string, limit: number): Promise<JournalDocument> {
-    return this.request('GET', `/api/analysts/${analystName}/journal?limit=${limit}`);
+  researchAnalystJournal(researchAnalystName: string, limit: number): Promise<JournalDocument> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/journal?limit=${limit}`);
   }
 
   /**
-   * Every analyst's journal for today, merged, plus the gateway's own.
-   * @param analystNames The analysts.
-   * @param limit The most events per analyst.
+   * Every Research Analyst's journal for today, merged, plus the gateway's own.
+   * @param researchAnalystNames The Research Analysts.
+   * @param limit The most events per Research Analyst.
    * @returns The events, oldest first.
    */
-  async allJournals(analystNames: string[], limit: number): Promise<JournalDocument> {
+  async allJournals(researchAnalystNames: string[], limit: number): Promise<JournalDocument> {
     const documents = [];
-    for (const analystName of analystNames) {
-      documents.push(this.analystJournal(analystName, limit));
+    for (const researchAnalystName of researchAnalystNames) {
+      documents.push(this.researchAnalystJournal(researchAnalystName, limit));
     }
     documents.push(this.request<JournalDocument>('GET', `/api/journal?limit=${limit}`));
     const answers = await Promise.all(documents);
@@ -368,50 +368,50 @@ export class ApiClient {
   }
 
   /**
-   * One analyst's sessions.
-   * @param analystName The analyst.
+   * One Research Analyst's sessions.
+   * @param researchAnalystName The Research Analyst.
    * @returns The current session and every session with its size.
    */
-  sessions(analystName: string): Promise<{ current: string | null; sessions: SessionEntry[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/sessions`);
+  sessions(researchAnalystName: string): Promise<{ current: string | null; sessions: SessionEntry[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/sessions`);
   }
 
   /**
    * One session's exchanges.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param sessionId The session.
    * @returns The exchanges, oldest first.
    */
-  session(analystName: string, sessionId: string): Promise<{ session_id: string; exchanges: Exchange[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/sessions/${sessionId}`);
+  session(researchAnalystName: string, sessionId: string): Promise<{ session_id: string; exchanges: Exchange[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/sessions/${sessionId}`);
   }
 
   /**
-   * One analyst's daily summaries.
-   * @param analystName The analyst.
+   * One Research Analyst's daily summaries.
+   * @param researchAnalystName The Research Analyst.
    * @returns The summaries, newest first.
    */
-  summaries(analystName: string): Promise<{ summaries: DailySummary[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/summaries`);
+  summaries(researchAnalystName: string): Promise<{ summaries: DailySummary[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/summaries`);
   }
 
   /**
-   * One analyst's notes files.
-   * @param analystName The analyst.
+   * One Research Analyst's notes files.
+   * @param researchAnalystName The Research Analyst.
    * @returns The notes, newest first.
    */
-  notes(analystName: string): Promise<{ notes: NotesFile[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/notes`);
+  notes(researchAnalystName: string): Promise<{ notes: NotesFile[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/notes`);
   }
 
   /**
-   * Searches an analyst's past sessions, summaries, journal and notes.
-   * @param analystName The analyst.
+   * Searches a Research Analyst's past sessions, summaries, journal and notes.
+   * @param researchAnalystName The Research Analyst.
    * @param keywords The words to look for.
    * @returns The hits, and whether they hold every word.
    */
-  search(analystName: string, keywords: string): Promise<{ matched_every_word: boolean; hits: SearchHit[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/search?keywords=${encodeURIComponent(keywords)}&limit=40`);
+  search(researchAnalystName: string, keywords: string): Promise<{ matched_every_word: boolean; hits: SearchHit[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/search?keywords=${encodeURIComponent(keywords)}&limit=40`);
   }
 
   /**
@@ -425,25 +425,25 @@ export class ApiClient {
   /**
    * One file's text.
    * @param name The file's name.
-   * @param analyst Its analyst, or null for a shared file.
+   * @param research_analyst Its Research Analyst, or null for a shared file.
    * @returns The text.
    */
-  fileText(name: string, analyst: string | null): Promise<{ name: string; analyst: string | null; text: string }> {
-    const analystPart = analyst === null ? '' : `&analyst=${encodeURIComponent(analyst)}`;
-    return this.request('GET', `/api/files/content?name=${encodeURIComponent(name)}${analystPart}`);
+  fileText(name: string, research_analyst: string | null): Promise<{ name: string; research_analyst: string | null; text: string }> {
+    const researchAnalystPart = research_analyst === null ? '' : `&research_analyst=${encodeURIComponent(research_analyst)}`;
+    return this.request('GET', `/api/files/content?name=${encodeURIComponent(name)}${researchAnalystPart}`);
   }
 
   /**
    * Saves one file.
    * @param name The file's name.
-   * @param analyst Its analyst, or null for a shared file.
+   * @param research_analyst Its Research Analyst, or null for a shared file.
    * @param text The new text.
    * @returns The saved size.
    */
-  saveFile(name: string, analyst: string | null, text: string): Promise<{ characters: number }> {
+  saveFile(name: string, research_analyst: string | null, text: string): Promise<{ characters: number }> {
     return this.request('PUT', '/api/files/content', {
       name,
-      analyst,
+      research_analyst,
       text,
     });
   }
@@ -467,51 +467,51 @@ export class ApiClient {
   }
 
   /**
-   * One analyst's jobs and recent runs.
-   * @param analystName The analyst.
+   * One Research Analyst's jobs and recent runs.
+   * @param researchAnalystName The Research Analyst.
    * @returns The jobs and runs.
    */
-  jobs(analystName: string): Promise<{ jobs: CronJob[]; recent_runs: CronRun[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/jobs`);
+  jobs(researchAnalystName: string): Promise<{ jobs: CronJob[]; recent_runs: CronRun[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/jobs`);
   }
 
   /**
    * Creates a job.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param job The job.
    * @returns The job with its next runs.
    */
-  createJob(analystName: string, job: NewJob): Promise<CronJob> {
-    return this.request('POST', `/api/analysts/${analystName}/jobs`, job);
+  createJob(researchAnalystName: string, job: NewJob): Promise<CronJob> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/jobs`, job);
   }
 
   /**
    * Deletes a job.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param jobId The job.
    * @returns The deleted job's description.
    */
-  deleteJob(analystName: string, jobId: string): Promise<{ deleted: string }> {
-    return this.request('DELETE', `/api/analysts/${analystName}/jobs/${jobId}`);
+  deleteJob(researchAnalystName: string, jobId: string): Promise<{ deleted: string }> {
+    return this.request('DELETE', `/api/research-analysts/${researchAnalystName}/jobs/${jobId}`);
   }
 
   /**
    * Starts a job now.
-   * @param analystName The analyst.
+   * @param researchAnalystName The Research Analyst.
    * @param jobId The job.
    * @returns A confirmation.
    */
-  runJob(analystName: string, jobId: string): Promise<{ started: string }> {
-    return this.request('POST', `/api/analysts/${analystName}/jobs/${jobId}/run`);
+  runJob(researchAnalystName: string, jobId: string): Promise<{ started: string }> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/jobs/${jobId}/run`);
   }
 
   /**
-   * One analyst's skills.
-   * @param analystName The analyst.
+   * One Research Analyst's skills.
+   * @param researchAnalystName The Research Analyst.
    * @returns The usable and hidden skills.
    */
-  skills(analystName: string): Promise<{ available: SkillEntry[]; hidden: HiddenSkillEntry[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/skills`);
+  skills(researchAnalystName: string): Promise<{ available: SkillEntry[]; hidden: HiddenSkillEntry[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/skills`);
   }
 
   /**
@@ -539,27 +539,27 @@ export class ApiClient {
   }
 
   /**
-   * One analyst's checkpoints.
-   * @param analystName The analyst.
+   * One Research Analyst's checkpoints.
+   * @param researchAnalystName The Research Analyst.
    * @returns The checkpoints, newest first.
    */
-  checkpoints(analystName: string): Promise<{ checkpoints: CheckpointEntry[] }> {
-    return this.request('GET', `/api/analysts/${analystName}/checkpoints`);
+  checkpoints(researchAnalystName: string): Promise<{ checkpoints: CheckpointEntry[] }> {
+    return this.request('GET', `/api/research-analysts/${researchAnalystName}/checkpoints`);
   }
 
   /**
-   * Restores an analyst's files from a checkpoint.
-   * @param analystName The analyst.
+   * Restores a Research Analyst's files from a checkpoint.
+   * @param researchAnalystName The Research Analyst.
    * @param checkpointId The checkpoint.
    * @returns The restored checkpoint and the one that undoes the restore.
    */
-  restoreCheckpoint(analystName: string, checkpointId: string): Promise<{ restored: string; undo_checkpoint_id: string }> {
-    return this.request('POST', `/api/analysts/${analystName}/checkpoints/${checkpointId}/restore`);
+  restoreCheckpoint(researchAnalystName: string, checkpointId: string): Promise<{ restored: string; undo_checkpoint_id: string }> {
+    return this.request('POST', `/api/research-analysts/${researchAnalystName}/checkpoints/${checkpointId}/restore`);
   }
 
   /**
    * Today's model usage.
-   * @returns Usage per analyst and backend, and rate-limit reports.
+   * @returns Usage per Research Analyst and backend, and rate-limit reports.
    */
   usage(): Promise<UsageDocument> {
     return this.request('GET', '/api/usage');

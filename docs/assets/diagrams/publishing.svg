@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="publishing-title publishing-description">
   <title id="publishing-title">How an approved push reaches GitHub</title>
-  <desc id="publishing-description">The analyst calls github_push. The gateway works out the commits and files the push sends and scans every added line for secrets, then holds the call as an approval card. You approve it on the web page, the app or Telegram. The gateway checks again and runs git with your own GitHub login, outside the sandbox, and the result goes back to the analyst.</desc>
+  <desc id="publishing-description">The Research Analyst calls github_push. The gateway works out the commits and files the push sends and scans every added line for secrets, then holds the call as an approval card. You approve it on the web page, the app or Telegram. The gateway checks again and runs git with your own GitHub login, outside the sandbox, and the result goes back to the Research Analyst.</desc>
   <rect class="container" x="225" y="40" width="530" height="300" rx="10"/>
   <text class="small" x="245" y="62">The gateway, outside the sandbox, with your gh login</text>
 
@@ -23,7 +23,7 @@
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.66;0.95;1" keyPoints="0;0;1;1"><mpath href="#publishing-answer-path"/></animateMotion></circle>
 
   <rect class="box" x="30" y="120" width="170" height="140" rx="8"/>
-  <text class="title" x="115" y="180" text-anchor="middle">An analyst turn</text>
+  <text class="title" x="115" y="180" text-anchor="middle">A Research Analyst turn</text>
   <text class="mono" x="115" y="202" text-anchor="middle">github_push</text>
   <text class="small" x="115" y="220" text-anchor="middle">branch and tip commit</text>
 
@@ -59,5 +59,5 @@
   <circle cx="150" cy="475" r="6" class="dot"/>
   <text x="164" y="475" dominant-baseline="middle">the call held for you, then the approved push</text>
   <circle cx="580" cy="475" r="6" class="dot alt"/>
-  <text x="594" y="475" dominant-baseline="middle">your approval, then the result to the analyst</text>
+  <text x="594" y="475" dominant-baseline="middle">your approval, then the result to the Research Analyst</text>
 </svg>

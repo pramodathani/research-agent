@@ -1,6 +1,6 @@
 """The WebSocket that streams every event to a client as it happens.
 
-A client can ask for one analyst's events only with `?analyst=<name>`; events that belong to no analyst, such as account-wide ones, are always sent.
+A client can ask for one Research Analyst's events only with `?research_analyst=<name>`; events that belong to no Research Analyst, such as account-wide ones, are always sent.
 
 The handler waits for two things at once: the next event, and the client hanging up. Without the second, a closed connection would only be noticed at the next send, and on a quiet bus its subscription would linger.
 
@@ -55,7 +55,7 @@ class EventRoutes:
         """Sends each event to the client as JSON until it disconnects.
 
         Args:
-            websocket (fastapi.WebSocket): The client's connection, with the token in its `token` query parameter and an optional analyst in `analyst`.
+            websocket (fastapi.WebSocket): The client's connection, with the token in its `token` query parameter and an optional Research Analyst in `research_analyst`.
         """
         if not self._guard.is_valid(websocket.query_params.get('token')):
             await websocket.close(code=_POLICY_VIOLATION)
@@ -70,7 +70,7 @@ class EventRoutes:
                     websocket,
                     subscription,
                     disconnect_task,
-                    websocket.query_params.get('analyst'),
+                    websocket.query_params.get('research_analyst'),
                 )
             except fastapi.WebSocketDisconnect:
                 return
@@ -82,7 +82,7 @@ class EventRoutes:
         websocket: fastapi.WebSocket,
         subscription: event_bus_module.EventSubscription,
         disconnect_task: asyncio.Task,
-        analyst_name: str | None,
+        research_analyst_name: str | None,
     ) -> None:
         """Sends events until the client disconnects.
 
@@ -90,7 +90,7 @@ class EventRoutes:
             websocket (fastapi.WebSocket): The client's connection.
             subscription (event_bus_module.EventSubscription): Where the events come from.
             disconnect_task (asyncio.Task): A task that finishes when the client hangs up.
-            analyst_name (str | None): Send only this analyst's events and those of no analyst, or None for every event.
+            research_analyst_name (str | None): Send only this Research Analyst's events and those of no Research Analyst, or None for every event.
         """
         while True:
             event_task = asyncio.create_task(subscription.next_event())
@@ -105,7 +105,11 @@ class EventRoutes:
                 event_task.cancel()
                 return
             event = event_task.result()
-            if analyst_name and event.analyst and event.analyst != analyst_name:
+            if (
+                research_analyst_name
+                and event.research_analyst
+                and event.research_analyst != research_analyst_name
+            ):
                 continue
             dictionary = event.to_json_dictionary()
             if self._redactor is not None:

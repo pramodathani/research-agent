@@ -1,4 +1,4 @@
-"""The cron_delete tool: removes one of the analyst's scheduled jobs.
+"""The cron_delete tool: removes one of the Research Analyst's scheduled jobs.
 
 Typical usage example:
 
@@ -34,7 +34,7 @@ class CronDeleteTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            store (cron_job_store_module.CronJobStore): The analyst's jobs.
+            store (cron_job_store_module.CronJobStore): The Research Analyst's jobs.
         """
         self._store = store
 

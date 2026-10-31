@@ -1,8 +1,8 @@
-"""The screenshot_page tool: renders one of the analyst's own pages in headless Chrome and shows it the picture.
+"""The screenshot_page tool: renders one of the Research Analyst's own pages in headless Chrome and shows it the picture.
 
-An analyst builds charts and a companion site for each study and must check how they look, as Claude Code did for the Jegadeesh and Titman site with headless Chrome screenshots. The browser tools cannot do this, because their address guard refuses local addresses so that web pages cannot reach the machine's services. This tool opens only local things: an HTML or SVG file the analyst may read, or a page on 127.0.0.1 or localhost, such as a preview server started with job_start. The page may still load scripts and fonts from the internet, as the companion sites do.
+A Research Analyst builds charts and a companion site for each study and must check how they look, as Claude Code did for the Jegadeesh and Titman site with headless Chrome screenshots. The browser tools cannot do this, because their address guard refuses local addresses so that web pages cannot reach the machine's services. This tool opens only local things: an HTML or SVG file the Research Analyst may read, or a page on 127.0.0.1 or localhost, such as a preview server started with job_start. The page may still load scripts and fonts from the internet, as the companion sites do.
 
-Each call starts a fresh headless Chrome and closes it afterwards, so no state is shared with the analyst's own browser. A local file is not opened as a file:// address but served by local_file_server, which applies the analyst's read rules to every file the page asks for, because Chrome runs outside the sandbox and a page the analyst wrote could otherwise embed a hidden file.
+Each call starts a fresh headless Chrome and closes it afterwards, so no state is shared with the Research Analyst's own browser. A local file is not opened as a file:// address but served by local_file_server, which applies the Research Analyst's read rules to every file the page asks for, because Chrome runs outside the sandbox and a page the Research Analyst wrote could otherwise embed a hidden file.
 
 Typical usage example:
 
@@ -56,7 +56,7 @@ class ScreenshotPageTool(tool.Tool):
     """Takes a picture of a local page."""
 
     name = 'screenshot_page'
-    description = 'Opens one of your own pages in a fresh headless Chrome and shows you a picture of it, so you can check a chart, a report or a companion site as a reader would see it. The target is an HTML or SVG file you may read (an absolute path, or one relative to your analyst folder) or an address on 127.0.0.1 or localhost, such as a preview server you started with job_start. Internet addresses are refused; use the browser tools for those. Set width to about 400 to see the phone layout, and full_page to capture everything below the first screen.'
+    description = 'Opens one of your own pages in a fresh headless Chrome and shows you a picture of it, so you can check a chart, a report or a companion site as a reader would see it. The target is an HTML or SVG file you may read (an absolute path, or one relative to your Research Analyst folder) or an address on 127.0.0.1 or localhost, such as a preview server you started with job_start. Internet addresses are refused; use the browser tools for those. Set width to about 400 to see the phone layout, and full_page to capture everything below the first screen.'
     arguments_model = ScreenshotPageArguments
 
     def __init__(
@@ -68,8 +68,8 @@ class ScreenshotPageTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's file rules.
-            screenshots_directory (Path): Where the pictures are saved, inside the analyst's scratch folder.
+            policy (path_policy_module.PathPolicy): The Research Analyst's file rules.
+            screenshots_directory (Path): Where the pictures are saved, inside the Research Analyst's scratch folder.
             image_preparer (image_preparer_module.ImagePreparer | None): Resizes pictures for the model; None for a new one.
         """
         self._policy = policy
@@ -110,18 +110,18 @@ class ScreenshotPageTool(tool.Tool):
         if image is None:
             return tool.ToolResult.error('The picture could not be read.')
         relative = None
-        if picture.is_relative_to(self._policy.analyst_directory):
+        if picture.is_relative_to(self._policy.research_analyst_directory):
             relative = picture.relative_to(
-                self._policy.analyst_directory
+                self._policy.research_analyst_directory
             ).as_posix()
         return tool.ToolResult(
             text=f'This is {arguments.target} at {arguments.width} pixels wide, saved as {picture}.',
             image=image,
-            picture_analyst_path=relative,
+            picture_research_analyst_path=relative,
         )
 
     def _local_file(self, target: str) -> Path | None:
-        """Checks the target: a local address, or a file the analyst may read.
+        """Checks the target: a local address, or a file the Research Analyst may read.
 
         Args:
             target (str): A local file or a local address.

@@ -1,6 +1,6 @@
-"""Serves the analyst's readable files over HTTP on 127.0.0.1, for screenshot_page.
+"""Serves the Research Analyst's readable files over HTTP on 127.0.0.1, for screenshot_page.
 
-screenshot_page runs Chrome in the gateway, outside the sandbox that hides secret files, so a local page must not be opened as a file:// address: a file page may load other files, and a page the analyst wrote could embed a hidden .env. Served from here instead, the page is an ordinary web page, which Chrome never lets load file:// addresses, and every file it asks for, by any path, passes the analyst's read rules first; anything else gets 404.
+screenshot_page runs Chrome in the gateway, outside the sandbox that hides secret files, so a local page must not be opened as a file:// address: a file page may load other files, and a page the Research Analyst wrote could embed a hidden .env. Served from here instead, the page is an ordinary web page, which Chrome never lets load file:// addresses, and every file it asks for, by any path, passes the Research Analyst's read rules first; anything else gets 404.
 
 The server listens on a free port only while one screenshot is taken.
 
@@ -24,7 +24,7 @@ class _PolicyServer(http.server.ThreadingHTTPServer):
     """A local HTTP server that knows the read rules its handler applies.
 
     Attributes:
-        policy: The analyst's read rules.
+        policy: The Research Analyst's read rules.
     """
 
     daemon_threads = True
@@ -33,7 +33,7 @@ class _PolicyServer(http.server.ThreadingHTTPServer):
         """Binds a free port on 127.0.0.1.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
         """
         super().__init__(('127.0.0.1', 0), _PolicyHandler)
         self.policy = policy
@@ -93,7 +93,7 @@ class LocalFileServer:
         """Creates the server without starting it.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
         """
         self._policy = policy
         self._server: _PolicyServer | None = None

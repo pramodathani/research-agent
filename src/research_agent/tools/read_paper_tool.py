@@ -1,6 +1,6 @@
 """The read_paper tool: reads a PDF's text, page by page, with page numbers.
 
-Reading the paper closely is the first step of every study, and a study cites pages. pdftotext keeps the layout, so tables stay readable as columns of text; view_paper_page shows a page as a picture when a table or figure needs checking. The tool runs in the gateway, outside the sandbox, so the PDF must pass the analyst's read rules first.
+Reading the paper closely is the first step of every study, and a study cites pages. pdftotext keeps the layout, so tables stay readable as columns of text; view_paper_page shows a page as a picture when a table or figure needs checking. The tool runs in the gateway, outside the sandbox, so the PDF must pass the Research Analyst's read rules first.
 
 Typical usage example:
 
@@ -24,7 +24,7 @@ class ReadPaperArguments(pydantic.BaseModel):
     """The arguments of read_paper.
 
     Attributes:
-        path: The PDF; a relative path starts at your analyst folder.
+        path: The PDF; a relative path starts at your Research Analyst folder.
         first_page: The first page to read.
         last_page: The last page to read, or 0 for as far as the length limit allows.
     """
@@ -47,7 +47,7 @@ class ReadPaperTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
         """
         self._policy = policy
 

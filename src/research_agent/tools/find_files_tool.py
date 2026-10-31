@@ -1,4 +1,4 @@
-"""The find_files tool: lists files by a glob pattern, by default in the analyst's project folder.
+"""The find_files tool: lists files by a glob pattern, by default in the Research Analyst's project folder.
 
 Typical usage example:
 
@@ -42,7 +42,7 @@ class FindFilesTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's file rules, which also name its project folder.
+            policy (path_policy_module.PathPolicy): The Research Analyst's file rules, which also name its project folder.
         """
         self._policy = policy
         self._walker = file_walker.FileWalker(policy)

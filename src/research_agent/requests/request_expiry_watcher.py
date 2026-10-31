@@ -1,6 +1,6 @@
-"""Notices requests that lapsed without an answer, and tells their analysts.
+"""Notices requests that lapsed without an answer, and tells their Research Analysts.
 
-Permission requests lapse after [approvals] expiry_minutes, because an action approved much later could act on stale prices. The watcher runs beside the analysts and checks every few seconds.
+Permission requests lapse after [approvals] expiry_minutes, because an action approved much later could act on stale prices. The watcher runs beside the Research Analysts and checks every few seconds.
 
 Typical usage example:
 
@@ -23,7 +23,7 @@ _CHECK_SECONDS = 15.0
 
 
 class RequestExpiryWatcher:
-    """Saves lapsed requests as expired and tells each analyst once."""
+    """Saves lapsed requests as expired and tells each Research Analyst once."""
 
     def __init__(
         self,
@@ -35,7 +35,7 @@ class RequestExpiryWatcher:
 
         Args:
             store (user_request_store_module.UserRequestStore): Where requests are kept.
-            responder (user_request_responder_module.UserRequestResponder): Tells the analysts.
+            responder (user_request_responder_module.UserRequestResponder): Tells the Research Analysts.
             check_seconds (float): How long to wait between checks.
         """
         self._store = store
@@ -43,7 +43,7 @@ class RequestExpiryWatcher:
         self._check_seconds = check_seconds
 
     def check(self) -> int:
-        """Expires every lapsed request now and tells its analyst.
+        """Expires every lapsed request now and tells its Research Analyst.
 
         Returns:
             int: How many requests expired.

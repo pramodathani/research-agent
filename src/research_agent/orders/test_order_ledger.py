@@ -1,6 +1,6 @@
-"""The record of every real test order the analysts placed, which keeps the daily limit.
+"""The record of every real test order the Research Analysts placed, which keeps the daily limit.
 
-Each real order is one line of workspace/shared/test_orders.jsonl, written after UBI answered. The limit counts every analyst's orders together, because they share one account.
+Each real order is one line of workspace/shared/test_orders.jsonl, written after UBI answered. The limit counts every Research Analyst's orders together, because they share one account.
 
 Typical usage example:
 

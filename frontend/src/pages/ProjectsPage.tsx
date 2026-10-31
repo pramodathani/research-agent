@@ -7,7 +7,7 @@ import type { ProjectStageDescription, ProjectSummary } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useLiveEvents } from '../hooks/useLiveEvents';
 import { usePolled } from '../hooks/usePolled';
-import { selectedAnalystStore } from '../layout/selectedAnalystStore';
+import { selectedResearchAnalystStore } from '../layout/selectedResearchAnalystStore';
 import { formatter } from '../utilities/formatter';
 
 const PROJECTS_REFRESH_MILLISECONDS = 30000;
@@ -15,8 +15,8 @@ const REFRESH_KINDS = new Set([
   'project_stage',
   'user_request',
   'user_response',
-  'analyst_created',
-  'analyst_retired',
+  'research_analyst_created',
+  'research_analyst_retired',
 ]);
 
 /**
@@ -49,23 +49,23 @@ export function ProjectsPage() {
     <div className="page">
       <div className="page-header">
         <h1>Projects</h1>
-        <p className="muted">Every project moves through ten stages. The analyst works on its own between them, and waits for your approval at the three gates: the India plan, publishing and the hand-off to trading-agent.</p>
+        <p className="muted">Every project moves through ten stages. The Research Analyst works on its own between them, and waits for your approval at the three gates: the India plan, publishing and the hand-off to trading-agent.</p>
       </div>
-      {active.length === 0 && <p className="muted">No project yet. Create an analyst for a paper on the Analysts page, and its project starts here at Intake.</p>}
+      {active.length === 0 && <p className="muted">No project yet. Create a Research Analyst for a paper on the Research Analysts page, and its project starts here at Intake.</p>}
       <div className="project-list">
         {active.map((project) => (
-          <ProjectCard key={project.analyst} project={project} stages={stages} onChanged={refreshProjects} />
+          <ProjectCard key={project.research_analyst} project={project} stages={stages} onChanged={refreshProjects} />
         ))}
       </div>
       {retired.length > 0 && (
-        <section className="panel retired-analysts">
+        <section className="panel retired-research-analysts">
           <h2>Retired projects</h2>
           <ul className="retired-list">
             {retired.map((project) => (
-              <li key={project.analyst} className="retired-item">
+              <li key={project.research_analyst} className="retired-item">
                 <div className="retired-text">
-                  <strong>{project.analyst}</strong> <span className="muted small">stopped at {project.stage_title ?? project.stage}</span>
-                  <p className="analyst-project small">{project.project}</p>
+                  <strong>{project.research_analyst}</strong> <span className="muted small">stopped at {project.stage_title ?? project.stage}</span>
+                  <p className="research-analyst-project small">{project.project}</p>
                 </div>
               </li>
             ))}
@@ -99,21 +99,21 @@ function ProjectCard(properties: ProjectCardProperties) {
   const current = stages.find((stage) => stage.name === project.stage);
 
   /**
-   * Shows the analyst's chat, where its gate card waits.
+   * Shows the Research Analyst's chat, where its gate card waits.
    */
   function openChat(): void {
-    selectedAnalystStore.choose(project.analyst);
+    selectedResearchAnalystStore.choose(project.research_analyst);
     void navigate('/chat');
   }
 
   return (
     <article className="project-card">
       <header className="project-card-header">
-        <h2>{project.analyst}</h2>
+        <h2>{project.research_analyst}</h2>
         {project.waiting_gate_request !== null && <span className="state-badge gate-waiting">waiting for your approval</span>}
         {!project.running && <span className="muted small">not running</span>}
       </header>
-      <p className="analyst-project">{project.project}</p>
+      <p className="research-analyst-project">{project.project}</p>
       {project.source && <p className="small muted">Source: {project.source}</p>}
       <ol className="stage-strip" aria-label="The project's stages">
         {stages.map((stage, index) => {
@@ -148,7 +148,7 @@ function ProjectCard(properties: ProjectCardProperties) {
       </p>
       {project.waiting_gate_request !== null && (
         <div className="notice gate-notice">
-          The analyst has finished the {project.stage_title} stage and is waiting for your approval. Its gate card is in the chat.
+          The Research Analyst has finished the {project.stage_title} stage and is waiting for your approval. Its gate card is in the chat.
           <button className="primary" type="button" onClick={openChat}>
             Open the gate card
           </button>
@@ -164,10 +164,10 @@ function ProjectCard(properties: ProjectCardProperties) {
           </a>
         )}
         <span className="spacer" />
-        <label className="small muted" htmlFor={`stage-${project.analyst}`}>
+        <label className="small muted" htmlFor={`stage-${project.research_analyst}`}>
           Move to
         </label>
-        <select id={`stage-${project.analyst}`} value={chosenStage} onChange={(event) => setChosenStage(event.target.value)}>
+        <select id={`stage-${project.research_analyst}`} value={chosenStage} onChange={(event) => setChosenStage(event.target.value)}>
           {stages.map((stage, index) => (
             <option key={stage.name} value={stage.name}>
               {index + 1}. {stage.title}
@@ -188,7 +188,7 @@ function ProjectCard(properties: ProjectCardProperties) {
               {project.history.map((change) => (
                 <li key={change.at + change.to_stage}>
                   <span className="mono muted">{formatter.dayTime(change.at)}</span> {change.from_stage === null ? '' : `${titleByName.get(change.from_stage) ?? change.from_stage} → `}
-                  <strong>{titleByName.get(change.to_stage) ?? change.to_stage}</strong>, by {change.by === 'user' ? 'you' : 'the analyst'}
+                  <strong>{titleByName.get(change.to_stage) ?? change.to_stage}</strong>, by {change.by === 'user' ? 'you' : 'the Research Analyst'}
                   {change.reason && <span className="muted">: {change.reason}</span>}
                 </li>
               ))}
@@ -198,11 +198,11 @@ function ProjectCard(properties: ProjectCardProperties) {
       )}
       {confirming && (
         <ConfirmDialog
-          title={`Move ${project.analyst} to ${titleByName.get(chosenStage) ?? chosenStage}?`}
-          explanation="The analyst sees its new stage from its next turn and works on that stage from then on. Moving past a gate counts as approving it."
+          title={`Move ${project.research_analyst} to ${titleByName.get(chosenStage) ?? chosenStage}?`}
+          explanation="The Research Analyst sees its new stage from its next turn and works on that stage from then on. Moving past a gate counts as approving it."
           confirmLabel="Move"
           onConfirm={async (reason) => {
-            await apiClient.setProjectStage(project.analyst, chosenStage, reason);
+            await apiClient.setProjectStage(project.research_analyst, chosenStage, reason);
             await properties.onChanged();
           }}
           onClose={() => setConfirming(false)}

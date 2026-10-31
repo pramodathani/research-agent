@@ -1,12 +1,12 @@
-"""Holds an analyst's call to a tool that needs the user's permission, and asks for it.
+"""Holds a Research Analyst's call to a tool that needs the user's permission, and asks for it.
 
-The tools listed in [approvals] tools, and the tools in ALWAYS_ASKED_TOOLS that act outside the machine, are never run straight away when an analyst or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once, except for ALWAYS_ASKED_TOOLS, which never offer it: publishing to GitHub, installing into trading-agent and real test orders are asked about every time, as the plan's safety rules require.
+The tools listed in [approvals] tools, and the tools in ALWAYS_ASKED_TOOLS that act outside the machine, are never run straight away when a Research Analyst or one of its subagents calls them. The call is saved as a permission request that lapses after [approvals] expiry_minutes, and the model is told to end its turn. If the user allows it, the harness runs exactly that call; the model never gets a way around it. A standing "Always allow" grant lets the call through at once, except for ALWAYS_ASKED_TOOLS, which never offer it: publishing to GitHub, installing into trading-agent and real test orders are asked about every time, as the plan's safety rules require.
 
-The user's own actions, such as the Flatten button on the Analysts page, do not pass through this gate.
+The user's own actions, such as the Flatten button on the Research Analysts page, do not pass through this gate.
 
 Typical usage example:
 
-  gate = PermissionGate(['flatten_analyst'], 5, store, grants, event_bus)
+  gate = PermissionGate(['flatten_research_analyst'], 5, store, grants, event_bus)
   if gate.needs_permission('main', call.name):
       result = gate.hold('main', call)
 """
@@ -71,25 +71,27 @@ class PermissionGate:
         self._grants = grants
         self._event_bus = event_bus
 
-    def needs_permission(self, analyst_name: str, tool_name: str) -> bool:
+    def needs_permission(
+        self, research_analyst_name: str, tool_name: str
+    ) -> bool:
         """Says whether a call must wait for the user.
 
         Args:
-            analyst_name (str): The analyst calling.
+            research_analyst_name (str): The Research Analyst calling.
             tool_name (str): The tool called.
 
         Returns:
-            bool: True for a tool in ALWAYS_ASKED_TOOLS, and for a covered tool the analyst has no standing permission for.
+            bool: True for a tool in ALWAYS_ASKED_TOOLS, and for a covered tool the Research Analyst has no standing permission for.
         """
         if tool_name in ALWAYS_ASKED_TOOLS:
             return True
         if tool_name not in self._tool_names:
             return False
-        return not self._grants.allows(analyst_name, tool_name)
+        return not self._grants.allows(research_analyst_name, tool_name)
 
     def hold(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         call: messages.ToolCall,
         details: str = '',
     ) -> tool_module.ToolResult:
@@ -98,7 +100,7 @@ class PermissionGate:
         A tool in ALWAYS_ASKED_TOOLS gets a request that does not offer "Always allow".
 
         Args:
-            analyst_name (str): The analyst calling.
+            research_analyst_name (str): The Research Analyst calling.
             call (messages.ToolCall): The call held.
             details (str): What the gateway worked out for the user to see, such as the commits a push would send, or an empty string.
 
@@ -115,7 +117,7 @@ class PermissionGate:
             minutes=minutes
         )
         request = user_request_module.UserRequest.new(
-            analyst_name,
+            research_analyst_name,
             user_request_module.PERMISSION,
             {
                 'tool_name': call.name,
@@ -130,7 +132,7 @@ class PermissionGate:
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.USER_REQUEST,
-                analyst_name,
+                research_analyst_name,
                 request.to_json_dictionary(),
             )
         )

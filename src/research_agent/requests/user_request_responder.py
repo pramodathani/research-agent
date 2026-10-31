@@ -1,10 +1,10 @@
-"""Records the user's response to an analyst's request and hands it to the analyst as a new message.
+"""Records the user's response to a Research Analyst's request and hands it to the Research Analyst as a new message.
 
 The web page and Telegram both answer through this class, so a request answered in one place shows as answered in the other.
 
 Typical usage example:
 
-  responder = UserRequestResponder(store, event_bus, analysts)
+  responder = UserRequestResponder(store, event_bus, research_analysts)
   responder.answer_question(request_id, [{'selected': ['Wait'], 'other': ''}], 'web')
 """
 
@@ -14,9 +14,6 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from research_agent.agent import messages
-from research_agent.analysts import (
-    project_stage_keeper as project_stage_keeper_module,
-)
 from research_agent.requests import gate_response as gate_response_module
 from research_agent.requests import (
     permission_grants as permission_grants_module,
@@ -32,9 +29,12 @@ from research_agent.requests import user_request as user_request_module
 from research_agent.requests import (
     user_request_store as user_request_store_module,
 )
-from research_agent.runtime import analyst_runtime
+from research_agent.research_analysts import (
+    project_stage_keeper as project_stage_keeper_module,
+)
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import trigger as trigger_module
 from research_agent.tools import complete_stage_tool
 from research_agent.tools import tool_registry as tool_registry_module
@@ -47,7 +47,9 @@ class UserRequestResponder:
         self,
         store: user_request_store_module.UserRequestStore,
         event_bus: event_bus_module.EventBus,
-        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
         tool_registries: Mapping[str, tool_registry_module.ToolRegistry]
         | None = None,
         grants: permission_grants_module.PermissionGrants | None = None,
@@ -59,14 +61,14 @@ class UserRequestResponder:
         Args:
             store (user_request_store_module.UserRequestStore): Where requests are kept.
             event_bus (event_bus_module.EventBus): Where each response is published.
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts, keyed by name, which receive the responses.
-            tool_registries (Mapping[str, tool_registry_module.ToolRegistry] | None): Each analyst's tools, which run a call the user allows; None when permissions are not used.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts, keyed by name, which receive the responses.
+            tool_registries (Mapping[str, tool_registry_module.ToolRegistry] | None): Each Research Analyst's tools, which run a call the user allows; None when permissions are not used.
             grants (permission_grants_module.PermissionGrants | None): Where "Always allow" is saved; None when permissions are not used.
             stage_keeper (project_stage_keeper_module.ProjectStageKeeper | None): Moves a project past a gate the user approves; None when there are no project stages.
         """
         self._store = store
         self._event_bus = event_bus
-        self._analysts = analysts
+        self._research_analysts = research_analysts
         self._tool_registries = tool_registries or {}
         self._grants = grants
         self._stage_keeper = stage_keeper
@@ -77,7 +79,7 @@ class UserRequestResponder:
         answers: Sequence[dict[str, Any]],
         via: str,
     ) -> user_request_module.UserRequest:
-        """Records the answers to a question request and tells the analyst.
+        """Records the answers to a question request and tells the Research Analyst.
 
         Args:
             request_id (str): The request.
@@ -113,7 +115,7 @@ class UserRequestResponder:
         feedback: str,
         via: str,
     ) -> user_request_module.UserRequest:
-        """Records the decision on a plan and tells the analyst.
+        """Records the decision on a plan and tells the Research Analyst.
 
         Args:
             request_id (str): The request.
@@ -156,7 +158,7 @@ class UserRequestResponder:
         feedback: str,
         gate_name: str,
     ) -> str:
-        """Moves the project past an approved gate and words the analyst's message.
+        """Moves the project past an approved gate and words the Research Analyst's message.
 
         Args:
             request (user_request_module.UserRequest): The gate card.
@@ -165,7 +167,7 @@ class UserRequestResponder:
             gate_name (str): The gate stage the card is for.
 
         Returns:
-            str: The message for the analyst.
+            str: The message for the Research Analyst.
         """
         next_stage = None
         if (
@@ -174,7 +176,7 @@ class UserRequestResponder:
         ):
             try:
                 next_stage = self._stage_keeper.pass_gate(
-                    request.analyst, gate_name, feedback.strip()
+                    request.research_analyst, gate_name, feedback.strip()
                 )
             except project_stage_keeper_module.StageError:
                 next_stage = None
@@ -189,7 +191,7 @@ class UserRequestResponder:
         reason: str,
         via: str,
     ) -> user_request_module.UserRequest:
-        """Records the decision on a held call, runs the call when it is allowed, and tells the analyst.
+        """Records the decision on a held call, runs the call when it is allowed, and tells the Research Analyst.
 
         Args:
             request_id (str): The request.
@@ -202,7 +204,7 @@ class UserRequestResponder:
 
         Raises:
             user_request_store_module.UserRequestError: The request does not exist, is no longer pending, or has expired.
-            ValueError: The request is not a permission request, the decision is not valid, or the analyst's tools are not known.
+            ValueError: The request is not a permission request, the decision is not valid, or the Research Analyst's tools are not known.
         """
         request = self._store.pending_request(request_id)
         if request.kind != user_request_module.PERMISSION:
@@ -215,17 +217,17 @@ class UserRequestResponder:
         response.check()
         result = None
         if response.allows:
-            registry = self._tool_registries.get(request.analyst)
+            registry = self._tool_registries.get(request.research_analyst)
             if registry is None:
                 raise ValueError(
-                    f'The tools of analyst {request.analyst!r} are not known here'
+                    f'The tools of Research Analyst {request.research_analyst!r} are not known here'
                 )
             if (
                 decision == permission_response_module.ALWAYS_ALLOW
                 and self._grants is not None
             ):
                 self._grants.grant(
-                    request.analyst, request.content['tool_name']
+                    request.research_analyst, request.content['tool_name']
                 )
             call = messages.ToolCall(
                 call_id=str(request.content.get('call_id', request.request_id)),
@@ -242,7 +244,7 @@ class UserRequestResponder:
         )
 
     def report_expired(self, request: user_request_module.UserRequest) -> None:
-        """Tells the analyst that a request lapsed without an answer.
+        """Tells the Research Analyst that a request lapsed without an answer.
 
         Args:
             request (user_request_module.UserRequest): The request, already saved as expired.
@@ -257,7 +259,7 @@ class UserRequestResponder:
     def dismiss(
         self, request_id: str, via: str
     ) -> user_request_module.UserRequest:
-        """Closes a request without answering it, and tells the analyst to use its own judgment.
+        """Closes a request without answering it, and tells the Research Analyst to use its own judgment.
 
         Args:
             request_id (str): The request.
@@ -287,13 +289,13 @@ class UserRequestResponder:
         message: str,
         via: str,
     ) -> user_request_module.UserRequest:
-        """Saves the response, publishes it, and sends the analyst its message.
+        """Saves the response, publishes it, and sends the Research Analyst its message.
 
         Args:
             request (user_request_module.UserRequest): The pending request.
             status (str): "answered" or "dismissed".
             response (dict[str, Any]): The response to save.
-            message (str): What the analyst is told.
+            message (str): What the Research Analyst is told.
             via (str): "web", "terminal" or "telegram".
 
         Returns:
@@ -329,7 +331,7 @@ class UserRequestResponder:
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.USER_RESPONSE,
-                request.analyst,
+                request.research_analyst,
                 {
                     'request_id': request.request_id,
                     'kind': request.kind,
@@ -344,19 +346,19 @@ class UserRequestResponder:
     def _send(
         self, request: user_request_module.UserRequest, message: str
     ) -> None:
-        """Hands the analyst a message about its request, as a user message naming the request.
+        """Hands the Research Analyst a message about its request, as a user message naming the request.
 
         Args:
             request (user_request_module.UserRequest): The request.
-            message (str): What the analyst is told.
+            message (str): What the Research Analyst is told.
         """
-        analyst = self._analysts.get(request.analyst)
-        if analyst is None:
+        research_analyst = self._research_analysts.get(request.research_analyst)
+        if research_analyst is None:
             return
-        analyst.submit(
+        research_analyst.submit(
             trigger_module.Trigger.now(
                 trigger_module.TriggerSource.USER_MESSAGE,
-                request.analyst,
+                request.research_analyst,
                 message,
                 request_id=request.request_id,
             )

@@ -1,4 +1,4 @@
-"""The job_list tool: lists the analyst's long-running jobs.
+"""The job_list tool: lists the Research Analyst's long-running jobs.
 
 Typical usage example:
 
@@ -19,7 +19,7 @@ class JobListTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            runner (job_runner_module.JobRunner): The analyst's job runner.
+            runner (job_runner_module.JobRunner): The Research Analyst's job runner.
         """
         self._runner = runner
 

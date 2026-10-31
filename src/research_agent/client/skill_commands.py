@@ -2,7 +2,7 @@
 
 Typical usage example:
 
-  exit_code = SkillCommands(layout, analyst_names, passed_environment).run('import', '~/.hermes/skills/research', replace=False)
+  exit_code = SkillCommands(layout, research_analyst_names, passed_environment).run('import', '~/.hermes/skills/research', replace=False)
 """
 
 import sys
@@ -21,7 +21,7 @@ class SkillCommands:
     def __init__(
         self,
         layout: workspace_layout.WorkspaceLayout,
-        analyst_names: Sequence[str],
+        research_analyst_names: Sequence[str],
         passed_environment: Mapping[str, str],
         output: TextIO = sys.stdout,
     ):
@@ -29,12 +29,12 @@ class SkillCommands:
 
         Args:
             layout (workspace_layout.WorkspaceLayout): Where the skills are.
-            analyst_names (Sequence[str]): The analysts whose own skills to list.
+            research_analyst_names (Sequence[str]): The Research Analysts whose own skills to list.
             passed_environment (Mapping[str, str]): The variables the bash sandbox receives, against which skills' needs are checked.
             output (TextIO): Where to print.
         """
         self._layout = layout
-        self._analyst_names = list(analyst_names)
+        self._research_analyst_names = list(research_analyst_names)
         self._passed_environment = passed_environment
         self._output = output
 
@@ -55,17 +55,17 @@ class SkillCommands:
         return self._import(source, replace)
 
     def _list(self) -> None:
-        """Prints each analyst's usable and hidden skills."""
-        for analyst_name in self._analyst_names:
+        """Prints each Research Analyst's usable and hidden skills."""
+        for research_analyst_name in self._research_analyst_names:
             library = skill_library.SkillLibrary(
                 self._layout.installed_skills_directory,
-                self._layout.agent_skills_directory(analyst_name),
+                self._layout.agent_skills_directory(research_analyst_name),
                 environment=self._passed_environment,
                 package_skill_roots=installed_packages.InstalledPackages(
                     self._layout.packages_directory
                 ).skill_roots,
             )
-            self._print(f'Analyst {analyst_name}:')
+            self._print(f'Research Analyst {research_analyst_name}:')
             available = library.available()
             if not available:
                 self._print('  no usable skills')
@@ -112,7 +112,7 @@ class SkillCommands:
                 'Some skills contain text that looks like it tries to steer an AI. Read those passages before relying on the skill; remove its folder if you do not trust it.'
             )
         self._print(
-            f'Installed skills live in {self._layout.installed_skills_directory}. Analysts see them from their next turn.'
+            f'Installed skills live in {self._layout.installed_skills_directory}. Research Analysts see them from their next turn.'
         )
         return exit_code
 

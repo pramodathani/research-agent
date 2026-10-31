@@ -95,7 +95,7 @@ def _channel(
 
 
 def _job_result() -> event_module.Event:
-    """A finished scheduled job on the research analyst.
+    """A finished scheduled job on the Research Analyst.
 
     Returns:
         event_module.Event: The cron_result event.
@@ -112,7 +112,7 @@ def _job_result() -> event_module.Event:
 
 
 def _permission_request() -> event_module.Event:
-    """A permission request from the research analyst.
+    """A permission request from the Research Analyst.
 
     Returns:
         event_module.Event: The user_request event.
@@ -122,7 +122,7 @@ def _permission_request() -> event_module.Event:
         'research',
         {
             'request_id': 'request-1',
-            'analyst': 'research',
+            'research_analyst': 'research',
             'kind': 'permission',
             'content': {
                 'tool_name': 'bash_run',
@@ -183,10 +183,10 @@ class TestDeviceStore:
 class TestPushChannel:
     """Tests for the worker that turns events into notifications."""
 
-    def test_job_result_is_pushed_with_the_analyst_as_title(
+    def test_job_result_is_pushed_with_the_research_analyst_as_title(
         self, tmp_path: Path
     ) -> None:
-        """A job result reaches every phone, titled with the analyst and carrying it for the tap."""
+        """A job result reaches every phone, titled with the Research Analyst and carrying it for the tap."""
         store = _store(tmp_path)
         store.register('firebase-token-1', 'Galaxy M53')
         sender = FakeSender()
@@ -201,7 +201,7 @@ class TestPushChannel:
                 'research',
                 'job morning-papers finished (ok).\nThree new papers on momentum.',
                 {
-                    'analyst': 'research',
+                    'research_analyst': 'research',
                     'kind': 'cron_result',
                 },
             ),

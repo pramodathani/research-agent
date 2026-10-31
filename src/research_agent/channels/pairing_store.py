@@ -1,8 +1,8 @@
-"""Which Telegram chats may command the analysts, and the pairing codes waiting for the user's approval.
+"""Which Telegram chats may command the Research Analysts, and the pairing codes waiting for the user's approval.
 
 Anyone who finds the bot can message it, so the bot obeys only chats the user has approved. A chat that is not paired gets an eight-character code. The user approves the code in the web page or with `research-agent pairing approve`, which proves the chat is theirs: only someone who can see the bot's reply and reach this machine can do both. A code expires after an hour.
 
-The store is one JSON file in workspace/shared, which the analysts can read but never write, so no analyst can pair a chat by itself. The file is read afresh for every question, so an approval made by the command line reaches the running gateway at once.
+The store is one JSON file in workspace/shared, which the Research Analysts can read but never write, so no Research Analyst can pair a chat by itself. The file is read afresh for every question, so an approval made by the command line reaches the running gateway at once.
 
 Typical usage example:
 
@@ -54,19 +54,19 @@ class PendingPairing:
 
 @dataclasses.dataclass(frozen=True)
 class PairedChat:
-    """A chat the analysts obey.
+    """A chat the Research Analysts obey.
 
     Attributes:
         chat_id: Telegram's id for the chat.
         name: The sender's name when it was paired.
         paired_at: When it was approved, as an ISO 8601 string in UTC.
-        analyst: The analyst the chat talks to.
+        research_analyst: The Research Analyst the chat talks to.
     """
 
     chat_id: int
     name: str
     paired_at: str
-    analyst: str
+    research_analyst: str
 
 
 class PairingStore:
@@ -116,12 +116,12 @@ class PairingStore:
             self._write(data)
             return code
 
-    def approve(self, code: str, analyst: str) -> PairedChat:
+    def approve(self, code: str, research_analyst: str) -> PairedChat:
         """Pairs the chat that was given a code.
 
         Args:
             code (str): The code, with or without a dash, in any case.
-            analyst (str): The analyst the chat starts talking to.
+            research_analyst (str): The Research Analyst the chat starts talking to.
 
         Returns:
             PairedChat: The newly paired chat.
@@ -139,7 +139,7 @@ class PairingStore:
                         chat_id=pending['chat_id'],
                         name=pending['name'],
                         paired_at=self._now().isoformat(timespec='seconds'),
-                        analyst=analyst,
+                        research_analyst=research_analyst,
                     )
                     data['paired'] = [
                         entry
@@ -154,7 +154,7 @@ class PairingStore:
         )
 
     def revoke(self, chat_id: int) -> PairedChat:
-        """Unpairs a chat, so the analysts stop obeying it.
+        """Unpairs a chat, so the Research Analysts stop obeying it.
 
         Args:
             chat_id (int): The chat.
@@ -214,12 +214,14 @@ class PairingStore:
             pending.append(PendingPairing(**entry))
         return pending
 
-    def choose_analyst(self, chat_id: int, analyst: str) -> None:
-        """Changes the analyst a paired chat talks to.
+    def choose_research_analyst(
+        self, chat_id: int, research_analyst: str
+    ) -> None:
+        """Changes the Research Analyst a paired chat talks to.
 
         Args:
             chat_id (int): The chat.
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
 
         Raises:
             PairingError: The chat is not paired.
@@ -228,7 +230,7 @@ class PairingStore:
             data = self._read_live()
             for entry in data['paired']:
                 if entry['chat_id'] == chat_id:
-                    entry['analyst'] = analyst
+                    entry['research_analyst'] = research_analyst
                     self._write(data)
                     return
         raise PairingError(f'Chat {chat_id} is not paired')

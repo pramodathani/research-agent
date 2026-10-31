@@ -20,13 +20,13 @@
   padding: 0;
 }
 
-.analyst-grid {
+.research-analyst-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 14px;
 }
 
-.analyst-card {
+.research-analyst-card {
   background: var(--color-bg-card);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
@@ -36,43 +36,43 @@
   gap: 10px;
 }
 
-.analyst-card.busy {
+.research-analyst-card.busy {
   border-color: var(--color-accent);
   box-shadow: 0 0 0 1px var(--color-accent);
 }
 
-.analyst-card-header {
+.research-analyst-card-header {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.analyst-models {
+.research-analyst-models {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
 
-.analyst-last-event {
+.research-analyst-last-event {
   min-height: 20px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.analyst-card-buttons {
+.research-analyst-card-buttons {
   display: flex;
   gap: 8px;
   margin-top: auto;
 }
 
-.analysts-header {
+.research-analysts-header {
   align-items: flex-start;
   justify-content: space-between;
 }
 
-.analysts-heading {
+.research-analysts-heading {
   display: flex;
   align-items: baseline;
   gap: 12px;
@@ -80,22 +80,22 @@
   min-width: 0;
 }
 
-.new-analyst-button {
+.new-research-analyst-button {
   flex: none;
 }
 
-.new-analyst-form p {
+.new-research-analyst-form p {
   margin: 0;
 }
 
-.analyst-project-block {
+.research-analyst-project-block {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.analyst-project {
+.research-analyst-project {
   margin: 0;
   color: var(--color-text-secondary);
   white-space: pre-wrap;
@@ -107,20 +107,20 @@
   overflow: hidden;
 }
 
-.analyst-source {
+.research-analyst-source {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.retired-analysts {
+.retired-research-analysts {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.retired-analysts > h2,
-.retired-analysts > p {
+.retired-research-analysts > h2,
+.retired-research-analysts > p {
   margin: 0;
 }
 
@@ -445,7 +445,7 @@
   background: transparent;
 }
 
-.bubble.answer.analyst-message {
+.bubble.answer.research-analyst-message {
   align-self: flex-start;
   max-width: 85%;
   padding: 8px 12px;
@@ -836,7 +836,7 @@
   max-height: 260px;
 }
 
-.bubble.analyst-message.urgent {
+.bubble.research-analyst-message.urgent {
   border-color: var(--color-warning);
 }
 

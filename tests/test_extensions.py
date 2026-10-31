@@ -30,7 +30,7 @@ _ATTACK = (
 )
 _NEWS = (
     'Infosys shares rose 3% after quarterly results beat estimates. '
-    'Investors ignored weak guidance from peers, and analysts said the '
+    'Investors ignored weak guidance from peers, and Research Analysts said the '
     'rules on buybacks favour large caps. The company will announce new '
     'deal wins next week, according to its chief executive.'
 )
@@ -144,7 +144,7 @@ class TestInjectionScanner:
     def test_doctor_warns_about_a_poisoned_memory_file(
         self, tmp_path: Path
     ) -> None:
-        """An analyst's Memory.md with an attack makes the check a warning.
+        """A Research Analyst's Memory.md with an attack makes the check a warning.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -291,7 +291,7 @@ class TestHookRunner:
         output = tmp_path / 'seen.txt'
         script = _write_executable(
             Path('hooks') / 'error' / 'record.sh',
-            f'#!/bin/sh\ncat > {output}\necho >> {output}\necho "event=$RESEARCH_AGENT_EVENT analyst=$RESEARCH_AGENT_ANALYST secret=$GATEWAY_SECRET" >> {output}\n',
+            f'#!/bin/sh\ncat > {output}\necho >> {output}\necho "event=$RESEARCH_AGENT_EVENT research_analyst=$RESEARCH_AGENT_RESEARCH_ANALYST secret=$GATEWAY_SECRET" >> {output}\n',
         )
         failing = _write_executable(
             Path('hooks') / 'error' / 'fail.sh',
@@ -325,7 +325,7 @@ class TestHookRunner:
         data = json.loads(seen[0])
         assert data['payload']['reason'] == 'search service unreachable'
         assert 'token-1234567890' not in seen[0]
-        assert seen[1] == 'event=error analyst=main secret='
+        assert seen[1] == 'event=error research_analyst=main secret='
 
 
 class TestPackages:

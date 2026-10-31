@@ -2,7 +2,7 @@
 
 Typical usage example:
 
-  tool = BrowserScreenshotTool(session, analyst_directory)
+  tool = BrowserScreenshotTool(session, research_analyst_directory)
 """
 
 from pathlib import Path
@@ -22,16 +22,16 @@ class BrowserScreenshotTool(browser_tool.BrowserTool):
     def __init__(
         self,
         session: browser_session_module.BrowserSession,
-        analyst_directory: Path,
+        research_analyst_directory: Path,
     ):
         """Creates the tool.
 
         Args:
-            session (browser_session_module.BrowserSession): The analyst's browser.
-            analyst_directory (Path): The analyst's folder, so the saved path can be shown relative to it.
+            session (browser_session_module.BrowserSession): The Research Analyst's browser.
+            research_analyst_directory (Path): The Research Analyst's folder, so the saved path can be shown relative to it.
         """
         super().__init__(session)
-        self._analyst_directory = analyst_directory.resolve()
+        self._research_analyst_directory = research_analyst_directory.resolve()
 
     async def run(self, arguments: tool.NoArguments) -> tool.ToolResult:
         """Takes the screenshot.
@@ -47,9 +47,11 @@ class BrowserScreenshotTool(browser_tool.BrowserTool):
             picture, path = await self._session.screenshot()
         except browser_session_module.BrowserError as error:
             return tool.ToolResult.error(str(error))
-        shown_path = path.resolve().relative_to(self._analyst_directory)
+        shown_path = path.resolve().relative_to(
+            self._research_analyst_directory
+        )
         return tool.ToolResult(
             text=f'Screenshot of the current page, saved as {shown_path}.',
             image=messages.MessageImage('image/png', picture),
-            picture_analyst_path=shown_path.as_posix(),
+            picture_research_analyst_path=shown_path.as_posix(),
         )

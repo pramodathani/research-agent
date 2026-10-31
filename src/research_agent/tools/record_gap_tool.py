@@ -37,16 +37,16 @@ class RecordGapTool(tool.Tool):
     def __init__(
         self,
         register: gap_register_module.GapRegister,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
         Args:
             register (gap_register_module.GapRegister): The shared register.
-            analyst_name (str): The analyst, named in the row.
+            research_analyst_name (str): The Research Analyst, named in the row.
         """
         self._register = register
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def run(self, arguments: RecordGapArguments) -> tool.ToolResult:
         """Adds the gap.
@@ -58,7 +58,7 @@ class RecordGapTool(tool.Tool):
             tool.ToolResult: The gap's number.
         """
         number = self._register.add(
-            self._analyst_name,
+            self._research_analyst_name,
             arguments.gap,
             arguments.workaround,
             arguments.possible_fix,

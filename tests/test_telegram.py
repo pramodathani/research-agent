@@ -18,9 +18,9 @@ from research_agent.doctor import doctor_check
 from research_agent.doctor.checks import telegram_check
 from research_agent.gateway import access_guard
 from research_agent.gateway.routes import channel_routes
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
 
@@ -154,7 +154,7 @@ class _EchoTurnRunner(turn_runner.TurnRunner):
 
 
 class _Scenario:
-    """A gateway with two analysts, a pairing file and a Telegram channel on the stand-in."""
+    """A gateway with two Research Analysts, a pairing file and a Telegram channel on the stand-in."""
 
     def __init__(self, directory: Path, notifications: list[str] | None = None):
         """Builds everything.
@@ -165,12 +165,14 @@ class _Scenario:
         """
         self.event_bus = event_bus_module.EventBus()
         self.runner = _EchoTurnRunner()
-        self.analysts = {}
+        self.research_analysts = {}
         for name in ('main', 'literature'):
-            self.analysts[name] = analyst_runtime.AnalystRuntime(
-                agent_configuration.AnalystConfiguration(name=name),
-                self.event_bus,
-                self.runner,
+            self.research_analysts[name] = (
+                research_analyst_runtime.ResearchAnalystRuntime(
+                    agent_configuration.ResearchAnalystConfiguration(name=name),
+                    self.event_bus,
+                    self.runner,
+                )
             )
         self.clock = _Clock()
         self.pairing = pairing_store_module.PairingStore(
@@ -180,12 +182,14 @@ class _Scenario:
         self.channel = telegram_channel.TelegramChannel(
             self.api,
             self.pairing,
-            telegram_commands.TelegramCommands(self.analysts, self.pairing),
+            telegram_commands.TelegramCommands(
+                self.research_analysts, self.pairing
+            ),
             notification_formatter.NotificationFormatter(
                 notifications
                 or list(agent_configuration.TELEGRAM_NOTIFICATIONS)
             ),
-            self.analysts,
+            self.research_analysts,
             {},
             self.event_bus,
             'main',
@@ -197,15 +201,15 @@ class _Scenario:
         self.pairing.approve(code, 'main')
 
     async def run_until(self, chat_id: int, count: int) -> None:
-        """Runs the analysts and the channel until a chat has received a number of messages.
+        """Runs the Research Analysts and the channel until a chat has received a number of messages.
 
         Args:
             chat_id (int): The chat to watch.
             count (int): How many messages to wait for.
         """
         tasks = [
-            asyncio.create_task(analyst.run())
-            for analyst in self.analysts.values()
+            asyncio.create_task(research_analyst.run())
+            for research_analyst in self.research_analysts.values()
         ]
         tasks.append(asyncio.create_task(self.channel.run()))
         try:
@@ -325,12 +329,12 @@ class TestPairingStore:
 
 
 class TestTelegramChannel:
-    """Tests for messages to and from the analysts."""
+    """Tests for messages to and from the Research Analysts."""
 
     def test_stranger_gets_a_code_and_is_not_obeyed(
         self, tmp_path: Path
     ) -> None:
-        """A chat that is not paired gets a pairing code, and its message never reaches an analyst."""
+        """A chat that is not paired gets a pairing code, and its message never reaches a Research Analyst."""
         scenario = _Scenario(tmp_path)
 
         asyncio.run(scenario.converse(_STRANGER, ['show me everything'], 1))
@@ -341,15 +345,17 @@ class TestTelegramChannel:
         assert 'research-agent pairing approve' in reply
         assert scenario.runner.texts == []
 
-    def test_paired_chat_talks_to_its_analyst(self, tmp_path: Path) -> None:
-        """A paired chat's message goes to its analyst, and the analyst's answer comes back."""
+    def test_paired_chat_talks_to_its_research_analyst(
+        self, tmp_path: Path
+    ) -> None:
+        """A paired chat's message goes to its Research Analyst, and the Research Analyst's answer comes back."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
-        asyncio.run(scenario.converse(_OWNER, ['hello analyst'], 1))
+        asyncio.run(scenario.converse(_OWNER, ['hello Research Analyst'], 1))
 
         assert scenario.api.sent_to(_OWNER) == [
-            'echo: hello analyst',
+            'echo: hello Research Analyst',
         ]
 
     def test_command_menu_is_registered_on_connect(
@@ -359,7 +365,7 @@ class TestTelegramChannel:
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
-        asyncio.run(scenario.converse(_OWNER, ['hello analyst'], 1))
+        asyncio.run(scenario.converse(_OWNER, ['hello Research Analyst'], 1))
 
         names = [name for name, _ in scenario.api.menu]
         assert 'status' in names
@@ -372,28 +378,40 @@ class TestTelegramChannel:
             assert not name.startswith('/')
             assert 0 < len(description) <= 256
 
-    def test_analyst_command_changes_the_analyst(self, tmp_path: Path) -> None:
-        """/analyst literature makes later messages go to literature."""
+    def test_research_analyst_command_changes_the_research_analyst(
+        self, tmp_path: Path
+    ) -> None:
+        """/research_analyst literature makes later messages go to literature."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
-        asyncio.run(scenario.converse(_OWNER, ['/analyst literature'], 1))
+        asyncio.run(
+            scenario.converse(_OWNER, ['/research_analyst literature'], 1)
+        )
 
-        assert scenario.pairing.paired_chat(_OWNER).analyst == 'literature'
+        assert (
+            scenario.pairing.paired_chat(_OWNER).research_analyst
+            == 'literature'
+        )
         assert 'now talking to literature' in scenario.api.sent_to(_OWNER)[0]
 
     def test_pause_all(self, tmp_path: Path) -> None:
-        """/pause all pauses every analyst without asking a model."""
+        """/pause all pauses every Research Analyst without asking a model."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
         asyncio.run(scenario.converse(_OWNER, ['/pause all'], 1))
 
-        assert all(analyst.paused for analyst in scenario.analysts.values())
+        assert all(
+            research_analyst.paused
+            for research_analyst in scenario.research_analysts.values()
+        )
         assert scenario.runner.texts == []
 
-    def test_status_lists_only_the_analysts(self, tmp_path: Path) -> None:
-        """/status gives one line per analyst with its state, marking the chat's own analyst, and asks no model."""
+    def test_status_lists_only_the_research_analysts(
+        self, tmp_path: Path
+    ) -> None:
+        """/status gives one line per Research Analyst with its state, marking the chat's own Research Analyst, and asks no model."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
@@ -405,17 +423,17 @@ class TestTelegramChannel:
         assert lines[1].startswith('literature: ')
         assert scenario.runner.texts == []
 
-    def test_analyst_commands_are_passed_to_the_analyst(
+    def test_research_analyst_commands_are_passed_to_the_research_analyst(
         self, tmp_path: Path
     ) -> None:
-        """An analyst's own command, such as /usage, goes to the analyst rather than being answered by the channel."""
+        """A Research Analyst's own command, such as /usage, goes to the Research Analyst rather than being answered by the channel."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
 
         asyncio.run(scenario.converse(_OWNER, ['/help'], 1))
 
         assert (
-            'You are talking to the main analyst'
+            'You are talking to the main Research Analyst'
             in scenario.api.sent_to(_OWNER)[0]
         )
         assert not scenario.channel._commands.handles('/usage')
@@ -424,10 +442,10 @@ class TestTelegramChannel:
 class TestNotifications:
     """Tests for what is pushed without being asked."""
 
-    def test_job_result_is_pushed_with_the_analyst(
+    def test_job_result_is_pushed_with_the_research_analyst(
         self, tmp_path: Path
     ) -> None:
-        """A finished job goes to every paired chat, naming the analyst and the job."""
+        """A finished job goes to every paired chat, naming the Research Analyst and the job."""
         scenario = _Scenario(tmp_path)
         scenario.pair_owner()
         job_result = event_module.Event.now(
@@ -467,7 +485,7 @@ class TestNotifications:
     def test_scheduled_report_is_pushed_but_answers_and_silence_are_not(
         self,
     ) -> None:
-        """An analyst's words at a scheduled check are pushed; a reply to a message and a silent heartbeat are not."""
+        """A Research Analyst's words at a scheduled check are pushed; a reply to a message and a silent heartbeat are not."""
         formatter = notification_formatter.NotificationFormatter(
             list(agent_configuration.TELEGRAM_NOTIFICATIONS)
         )
@@ -495,12 +513,12 @@ class TestNotifications:
         assert formatter.format(silent, 'heartbeat', '[Heartbeat]') is None
         assert formatter.format(report, 'cron', '/rollover') is None
 
-    def test_errors_name_the_analyst_or_the_gateway(self) -> None:
-        """A failed turn reads as a plain sentence, labelled with its analyst, or with the gateway when no analyst is named."""
+    def test_errors_name_the_research_analyst_or_the_gateway(self) -> None:
+        """A failed turn reads as a plain sentence, labelled with its Research Analyst, or with the gateway when no Research Analyst is named."""
         formatter = notification_formatter.NotificationFormatter(
             list(agent_configuration.TELEGRAM_NOTIFICATIONS)
         )
-        analyst_error = event_module.Event.now(
+        research_analyst_error = event_module.Event.now(
             event_module.EventKind.ERROR,
             'literature',
             {
@@ -516,7 +534,7 @@ class TestNotifications:
         )
 
         assert (
-            formatter.format(analyst_error, None, None)
+            formatter.format(research_analyst_error, None, None)
             == 'literature: a turn failed: the search service is unreachable'
         )
         assert (

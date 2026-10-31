@@ -1,7 +1,7 @@
 /** One event from the gateway's event bus, as the journal and the live stream carry it. */
 export interface AgentEvent {
   kind: string;
-  analyst: string | null;
+  research_analyst: string | null;
   payload: Record<string, unknown>;
   created_at: string;
 }
@@ -9,21 +9,21 @@ export interface AgentEvent {
 /** A file sent with a chat message, as the gateway stores it. */
 export interface Attachment {
   attachment_id: string;
-  analyst: string;
+  research_analyst: string;
   kind: 'image' | 'document';
   file_name: string;
   media_type: string;
   size_bytes: number;
-  analyst_path: string;
-  text_analyst_path: string | null;
+  research_analyst_path: string;
+  text_research_analyst_path: string | null;
   text_characters: number | null;
   page_count: number | null;
   problem: string;
   created_at: string;
 }
 
-/** One analyst's state, as GET /api/analysts describes it. */
-export interface AnalystSummary {
+/** One Research Analyst's state, as GET /api/research-analysts describes it. */
+export interface ResearchAnalystSummary {
   name: string;
   state: string;
   paused: boolean;
@@ -33,12 +33,12 @@ export interface AnalystSummary {
   last_model: string | null;
   session_id: string | null;
   exchanges: number;
-  backends?: AnalystBackend[];
+  backends?: ResearchAnalystBackend[];
   persona?: string | null;
 }
 
-/** One backend an analyst can use, and the model behind it. */
-export interface AnalystBackend {
+/** One backend a Research Analyst can use, and the model behind it. */
+export interface ResearchAnalystBackend {
   name: string;
   kind: string;
   model: string;
@@ -64,20 +64,20 @@ export interface ContextUsage {
   recorded_at: string;
 }
 
-/** The answer of GET /api/analysts/{analyst}/context. */
+/** The answer of GET /api/research-analysts/{research_analyst}/context. */
 export interface ContextDocument {
-  analyst: string;
+  research_analyst: string;
   usage: ContextUsage | null;
   tools: string[];
 }
 
-/** The answer of GET /api/analysts. */
-export interface AnalystsDocument {
-  analysts: AnalystSummary[];
+/** The answer of GET /api/research-analysts. */
+export interface ResearchAnalystsDocument {
+  research_analysts: ResearchAnalystSummary[];
 }
 
-/** One analyst's record, as GET /api/analyst-records describes it: what it works on, and whether it is retired or running. */
-export interface AnalystRecord {
+/** One Research Analyst's record, as GET /api/research-analyst-records describes it: what it works on, and whether it is retired or running. */
+export interface ResearchAnalystRecord {
   name: string;
   project: string;
   source: string;
@@ -102,13 +102,13 @@ export interface StageChange {
   at: string;
   from_stage: string | null;
   to_stage: string;
-  by: 'analyst' | 'user';
+  by: 'research_analyst' | 'user';
   reason: string;
 }
 
-/** One project analyst's project and where it stands. */
+/** One project Research Analyst's project and where it stands. */
 export interface ProjectSummary {
-  analyst: string;
+  research_analyst: string;
   project: string;
   source: string;
   retired: boolean;
@@ -130,13 +130,13 @@ export interface ProjectsDocument {
   projects: ProjectSummary[];
 }
 
-/** The answer of GET /api/analyst-records. */
-export interface AnalystRecordsDocument {
-  records: AnalystRecord[];
+/** The answer of GET /api/research-analyst-records. */
+export interface ResearchAnalystRecordsDocument {
+  records: ResearchAnalystRecord[];
 }
 
-/** The body of POST /api/analysts, which creates an analyst and starts it. */
-export interface NewAnalyst {
+/** The body of POST /api/research-analysts, which creates a Research Analyst and starts it. */
+export interface NewResearchAnalyst {
   name: string;
   project: string;
   source: string;
@@ -150,7 +150,7 @@ export interface JournalDocument {
   events: AgentEvent[];
 }
 
-/** One session in an analyst's list. */
+/** One session in a Research Analyst's list. */
 export interface SessionEntry {
   session_id: string;
   exchanges: number;
@@ -170,7 +170,7 @@ export interface DailySummary {
   text: string;
 }
 
-/** One of the analyst's notes files. */
+/** One of the Research Analyst's notes files. */
 export interface NotesFile {
   file: string;
   text: string;
@@ -186,7 +186,7 @@ export interface SearchHit {
 /** One file the user may edit. */
 export interface EditableFile {
   name: string;
-  analyst: string | null;
+  research_analyst: string | null;
   exists: boolean;
   characters: number;
 }
@@ -194,7 +194,7 @@ export interface EditableFile {
 /** One proposed change to a user file, with the difference it would make. */
 export interface Proposal {
   proposal_id: string;
-  analyst: string;
+  research_analyst: string;
   file_name: string;
   content: string;
   reason: string;
@@ -238,7 +238,7 @@ export interface NewJob {
   command: string | null;
 }
 
-/** One skill the analyst can use, with how often it was used. */
+/** One skill the Research Analyst can use, with how often it was used. */
 export interface SkillEntry {
   name: string;
   description: string;
@@ -288,14 +288,14 @@ export interface PackageEntry {
   has_app: boolean;
 }
 
-/** One checkpoint of an analyst's own files. */
+/** One checkpoint of a Research Analyst's own files. */
 export interface CheckpointEntry {
   checkpoint_id: string;
   created_at: string;
   reason: string;
 }
 
-/** One backend's usage today on one analyst. */
+/** One backend's usage today on one Research Analyst. */
 export interface BackendUsage {
   calls: number;
   prompt_tokens: number;
@@ -307,7 +307,7 @@ export interface BackendUsage {
 
 /** The answer of GET /api/usage. */
 export interface UsageDocument {
-  analysts: Record<string, Record<string, BackendUsage>>;
+  research_analysts: Record<string, Record<string, BackendUsage>>;
   rate_limits: Record<string, Record<string, unknown>>;
 }
 
@@ -325,12 +325,12 @@ export interface DevicesDocument {
   devices: PhoneDevice[];
 }
 
-/** A Telegram chat the analysts obey. */
+/** A Telegram chat the Research Analysts obey. */
 export interface PairedChat {
   chat_id: number;
   name: string;
   paired_at: string;
-  analyst: string;
+  research_analyst: string;
 }
 
 /** A Telegram chat waiting for its code to be approved. */
@@ -348,7 +348,7 @@ export interface TelegramStatus {
   state: string;
   error: string;
   username: string;
-  default_analyst: string;
+  default_research_analyst: string;
   notifications: string[];
   paired: PairedChat[];
   pending: PendingPairing[];
@@ -369,14 +369,14 @@ export interface AppEntry {
   unit_error: string;
 }
 
-/** One choice in an analyst's question. */
+/** One choice in a Research Analyst's question. */
 export interface RequestOption {
   label: string;
   description: string;
   preview: string | null;
 }
 
-/** One question in an analyst's question request. */
+/** One question in a Research Analyst's question request. */
 export interface RequestQuestion {
   question: string;
   header: string;
@@ -390,8 +390,8 @@ export interface QuestionAnswer {
   other: string;
 }
 
-/** One slash command or skill an analyst accepts, for the composer's command menu. */
-export interface AnalystCommand {
+/** One slash command or skill a Research Analyst accepts, for the composer's command menu. */
+export interface ResearchAnalystCommand {
   name: string;
   usage: string;
   description: string;
@@ -399,16 +399,16 @@ export interface AnalystCommand {
   runs: 'at_once' | 'beside' | 'queued';
 }
 
-/** An analyst's slash commands and usable skills. */
+/** A Research Analyst's slash commands and usable skills. */
 export interface CommandsDocument {
-  analyst: string;
-  commands: AnalystCommand[];
+  research_analyst: string;
+  commands: ResearchAnalystCommand[];
 }
 
-/** An analyst's question, plan or permission request to the user. */
+/** A Research Analyst's question, plan or permission request to the user. */
 export interface UserRequest {
   request_id: string;
-  analyst: string;
+  research_analyst: string;
   kind: 'question' | 'plan' | 'permission';
   content: {
     questions?: RequestQuestion[];
@@ -436,9 +436,9 @@ export interface UserRequest {
   expires_at: string | null;
 }
 
-/** A standing permission: an analyst may use a tool without asking. */
+/** A standing permission: a Research Analyst may use a tool without asking. */
 export interface PermissionGrant {
-  analyst: string;
+  research_analyst: string;
   tool_name: string;
   granted_at: string;
 }

@@ -1,4 +1,4 @@
-"""The search_text tool: finds lines matching a regular expression in text files, by default in the analyst's project folder.
+"""The search_text tool: finds lines matching a regular expression in text files, by default in the Research Analyst's project folder.
 
 ripgrep is not installed on this machine outside Claude Code, so the search is done in Python. Files larger than a megabyte and files that look binary are skipped.
 
@@ -51,7 +51,7 @@ class SearchTextTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's file rules, which also name its project folder.
+            policy (path_policy_module.PathPolicy): The Research Analyst's file rules, which also name its project folder.
         """
         self._policy = policy
         self._walker = file_walker.FileWalker(policy)

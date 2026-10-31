@@ -1,4 +1,4 @@
-"""Tests for the analyst command catalogue and GET /api/analysts/{analyst}/commands."""
+"""Tests for the Research Analyst command catalogue and GET /api/research-analysts/{research_analyst}/commands."""
 
 import asyncio
 
@@ -7,9 +7,9 @@ import fastapi.testclient
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import slash_commands
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
@@ -77,9 +77,9 @@ class TestCommandCatalogue:
         help_text = asyncio.run(commands.handle('/help'))
 
         assert help_text.startswith(
-            '/status              what the analyst is doing'
+            '/status              what the Research Analyst is doing'
         )
-        assert '/<skill-name> ...    ask the analyst' in help_text
+        assert '/<skill-name> ...    ask the Research Analyst' in help_text
 
 
 class TestCommandsRoute:
@@ -88,21 +88,23 @@ class TestCommandsRoute:
     def test_route_lists_commands_with_how_they_run(self) -> None:
         """The route lists the built-in commands with how each one runs."""
         event_bus = event_bus_module.EventBus()
-        analysts = {
-            'general': analyst_runtime.AnalystRuntime(
-                agent_configuration.AnalystConfiguration(name='general'),
+        research_analysts = {
+            'general': research_analyst_runtime.ResearchAnalystRuntime(
+                agent_configuration.ResearchAnalystConfiguration(
+                    name='general'
+                ),
                 event_bus,
                 no_model_turn_runner.NoModelTurnRunner(),
             ),
         }
         gateway = gateway_application.GatewayApplication(
             event_bus,
-            analysts,
+            research_analysts,
             access_guard.AccessGuard(_TOKEN),
         )
         with fastapi.testclient.TestClient(gateway.build()) as client:
             response = client.get(
-                '/api/analysts/general/commands',
+                '/api/research-analysts/general/commands',
                 headers={
                     'Authorization': f'Bearer {_TOKEN}',
                 },

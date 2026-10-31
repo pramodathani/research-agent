@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="research-tools-title research-tools-description">
   <title id="research-tools-title">The research tools</title>
-  <desc id="research-tools-description">An analyst's paper search goes to SearXNG, its MCP calls go through the client manager to the tradingmachine MCP server and on to UBI, and its exports go through the market data reader to UBI, with the prices written to the study's data folder. UBI's credentials stay in the gateway and the MCP server.</desc>
+  <desc id="research-tools-description">A Research Analyst's paper search goes to SearXNG, its MCP calls go through the client manager to the tradingmachine MCP server and on to UBI, and its exports go through the market data reader to UBI, with the prices written to the study's data folder. UBI's credentials stay in the gateway and the MCP server.</desc>
   <rect class="container" x="225" y="60" width="480" height="335" rx="10"/>
   <text class="small" x="245" y="82">The gateway, outside the sandbox</text>
 
@@ -31,7 +31,7 @@
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.8;0.97;1" keyPoints="0;0;1;1"><mpath href="#research-tools-mcp-answer-path"/></animateMotion></circle>
 
   <rect class="box" x="30" y="95" width="170" height="275" rx="8"/>
-  <text class="title" x="115" y="215" text-anchor="middle">An analyst turn</text>
+  <text class="title" x="115" y="215" text-anchor="middle">A Research Analyst turn</text>
   <text class="small" x="115" y="237" text-anchor="middle">any model; it never</text>
   <text class="small" x="115" y="252" text-anchor="middle">holds UBI's credentials</text>
 

@@ -1,6 +1,6 @@
-"""Runs a scheduled command job: one shell command in the analyst's sandbox, with no model.
+"""Runs a scheduled command job: one shell command in the Research Analyst's sandbox, with no model.
 
-The command runs with `bash -c` inside the same bwrap sandbox as the analyst's bash tools, so it can read the filesystem except hidden secrets and write only in the analyst's scratch folder. It is stopped after its time limit, and at most 4,000 characters of its output are kept.
+The command runs with `bash -c` inside the same bwrap sandbox as the Research Analyst's bash tools, so it can read the filesystem except hidden secrets and write only in the Research Analyst's scratch folder. It is stopped after its time limit, and at most 4,000 characters of its output are kept.
 
 Typical usage example:
 
@@ -15,7 +15,7 @@ _MAXIMUM_OUTPUT_CHARACTERS = 4000
 
 
 class CommandJobRunner:
-    """Runs command jobs for one analyst."""
+    """Runs command jobs for one Research Analyst."""
 
     def __init__(
         self,
@@ -25,7 +25,7 @@ class CommandJobRunner:
         """Creates the runner.
 
         Args:
-            sandbox (bash_sandbox_module.BashSandbox): The analyst's sandbox.
+            sandbox (bash_sandbox_module.BashSandbox): The Research Analyst's sandbox.
             timeout_seconds (float): How long one command may run.
         """
         self._sandbox = sandbox

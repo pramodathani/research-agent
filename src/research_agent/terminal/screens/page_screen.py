@@ -1,4 +1,4 @@
-"""The shared frame of the terminal program's pages, such as Analysts or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
+"""The shared frame of the terminal program's pages, such as Research Analysts or Schedule: a title line, Escape to go back to the chat, and timed refreshes.
 
 Each page is its own subclass, in its own file, with its own content. This base holds only what every page does the same way.
 
@@ -22,21 +22,21 @@ class PageScreen(screen.Screen[None]):
 
     TITLE_TEXT = ''
     REFRESH_SECONDS = 0.0
-    PER_ANALYST = False
+    PER_RESEARCH_ANALYST = False
 
     BINDINGS: ClassVar[list[binding.BindingType]] = [
         binding.Binding('escape', 'back', 'Back to the chat'),
         binding.Binding('r', 'refresh_page', 'Refresh'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the page.
 
         Args:
-            analyst_name (str): The analyst the chat shows, which an analyst's page starts on.
+            research_analyst_name (str): The Research Analyst the chat shows, which a Research Analyst's page starts on.
         """
         super().__init__(classes='page')
-        self.analyst_name = analyst_name
+        self.research_analyst_name = research_analyst_name
 
     def compose(self):
         """Builds the frame around the page's own content.
@@ -89,32 +89,32 @@ class PageScreen(screen.Screen[None]):
         """Reads the page's data again now."""
         self.refresh_page()
 
-    def action_next_analyst(self) -> None:
-        """Shows the next analyst, on pages that show one analyst."""
+    def action_next_research_analyst(self) -> None:
+        """Shows the next Research Analyst, on pages that show one Research Analyst."""
         names = []
-        for analyst in self.app.analysts_document.get('analysts', []):
-            names.append(analyst.get('name'))
+        for research_analyst in self.app.research_analysts_document.get(
+            'research_analysts', []
+        ):
+            names.append(research_analyst.get('name'))
         if not names:
             return
         index = 0
-        if self.analyst_name in names:
-            index = (names.index(self.analyst_name) + 1) % len(names)
-        self.analyst_name = names[index]
+        if self.research_analyst_name in names:
+            index = (names.index(self.research_analyst_name) + 1) % len(names)
+        self.research_analyst_name = names[index]
         self.show_title()
         self.refresh_page()
 
     def show_title(self) -> None:
         """Redraws the title line."""
-        analyst_part = ''
-        if self.PER_ANALYST:
-            analyst_part = (
-                f'  ·  analyst {self.analyst_name} (d for the next analyst)'
-            )
+        research_analyst_part = ''
+        if self.PER_RESEARCH_ANALYST:
+            research_analyst_part = f'  ·  Research Analyst {self.research_analyst_name} (d for the next Research Analyst)'
         self.query_one('#page-title', widgets.Static).update(
             Content.from_markup(
-                '[b]$title[/b][dim]$analyst  ·  esc back to the chat  ·  r refresh[/dim]',
+                '[b]$title[/b][dim]$research_analyst  ·  esc back to the chat  ·  r refresh[/dim]',
                 title=self.TITLE_TEXT,
-                analyst=analyst_part,
+                research_analyst=research_analyst_part,
             )
         )
 

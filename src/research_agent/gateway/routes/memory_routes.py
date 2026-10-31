@@ -1,14 +1,14 @@
-"""Routes for what the analysts remember: sessions, summaries, notes, the journal and session search.
+"""Routes for what the Research Analysts remember: sessions, summaries, notes, the journal and session search.
 
-  GET /api/analysts/{analyst}/sessions                the analyst's sessions, newest first
-  GET /api/analysts/{analyst}/sessions/{session_id}   one session's exchanges
-  GET /api/analysts/{analyst}/summaries               the daily summaries
-  GET /api/analysts/{analyst}/notes                   the daily notes files
-  GET /api/analysts/{analyst}/search?keywords=...     search_sessions, as the analyst sees it
-  GET /api/analysts/{analyst}/journal?day=...         the analyst's journal for a day
-  GET /api/journal?day=...                      the gateway's own journal, for events without an analyst
+  GET /api/research-analysts/{research_analyst}/sessions                the Research Analyst's sessions, newest first
+  GET /api/research-analysts/{research_analyst}/sessions/{session_id}   one session's exchanges
+  GET /api/research-analysts/{research_analyst}/summaries               the daily summaries
+  GET /api/research-analysts/{research_analyst}/notes                   the daily notes files
+  GET /api/research-analysts/{research_analyst}/search?keywords=...     search_sessions, as the Research Analyst sees it
+  GET /api/research-analysts/{research_analyst}/journal?day=...         the Research Analyst's journal for a day
+  GET /api/journal?day=...                      the gateway's own journal, for events without a Research Analyst
 
-Session ids and days are checked against a strict pattern before they become file names, so a request cannot reach outside the analyst's folder.
+Session ids and days are checked against a strict pattern before they become file names, so a request cannot reach outside the Research Analyst's folder.
 
 Typical usage example:
 
@@ -43,14 +43,14 @@ class MemoryRoutes(route_group.RouteGroup):
     def __init__(
         self,
         guard: access_guard.AccessGuard,
-        parts: Mapping[str, gateway_parts.AnalystParts],
+        parts: Mapping[str, gateway_parts.ResearchAnalystParts],
         layout: workspace_layout.WorkspaceLayout,
     ):
         """Creates the routes.
 
         Args:
             guard (access_guard.AccessGuard): Checks the access token.
-            parts (Mapping[str, gateway_parts.AnalystParts]): Each analyst's stores, keyed by analyst name.
+            parts (Mapping[str, gateway_parts.ResearchAnalystParts]): Each Research Analyst's stores, keyed by Research Analyst name.
             layout (workspace_layout.WorkspaceLayout): Where the journals and notes are.
         """
         super().__init__(guard)
@@ -64,45 +64,51 @@ class MemoryRoutes(route_group.RouteGroup):
             router (fastapi.APIRouter): The router.
         """
         router.add_api_route(
-            '/api/analysts/{analyst_name}/sessions',
+            '/api/research-analysts/{research_analyst_name}/sessions',
             self.sessions,
             methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/sessions/{session_id}',
+            '/api/research-analysts/{research_analyst_name}/sessions/{session_id}',
             self.session,
             methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/summaries',
+            '/api/research-analysts/{research_analyst_name}/summaries',
             self.summaries,
             methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/notes', self.notes, methods=['GET']
+            '/api/research-analysts/{research_analyst_name}/notes',
+            self.notes,
+            methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/search', self.search, methods=['GET']
+            '/api/research-analysts/{research_analyst_name}/search',
+            self.search,
+            methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/journal',
-            self.analyst_journal,
+            '/api/research-analysts/{research_analyst_name}/journal',
+            self.research_analyst_journal,
             methods=['GET'],
         )
         router.add_api_route(
             '/api/journal', self.gateway_journal, methods=['GET']
         )
 
-    def sessions(self, analyst_name: str) -> dict[str, Any]:
-        """The analyst's sessions.
+    def sessions(self, research_analyst_name: str) -> dict[str, Any]:
+        """The Research Analyst's sessions.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The current session's id and every session with its number of exchanges.
         """
-        store = self._find(self._parts, analyst_name, 'analyst').sessions
+        store = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        ).sessions
         state = store.load_state()
         sessions = []
         for session_id in store.session_ids():
@@ -117,11 +123,13 @@ class MemoryRoutes(route_group.RouteGroup):
             'sessions': sessions,
         }
 
-    def session(self, analyst_name: str, session_id: str) -> dict[str, Any]:
+    def session(
+        self, research_analyst_name: str, session_id: str
+    ) -> dict[str, Any]:
         """One session's exchanges.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             session_id (str): The session, such as 2026-10-19-1.
 
         Returns:
@@ -130,7 +138,9 @@ class MemoryRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: The id is not a session id (status 400).
         """
-        store = self._find(self._parts, analyst_name, 'analyst').sessions
+        store = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        ).sessions
         if not _SESSION_PATTERN.match(session_id):
             raise fastapi.HTTPException(
                 status_code=400, detail='Not a session id'
@@ -143,16 +153,18 @@ class MemoryRoutes(route_group.RouteGroup):
             'exchanges': exchanges,
         }
 
-    def summaries(self, analyst_name: str) -> dict[str, Any]:
-        """The analyst's daily summaries.
+    def summaries(self, research_analyst_name: str) -> dict[str, Any]:
+        """The Research Analyst's daily summaries.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The summaries, newest first.
         """
-        store = self._find(self._parts, analyst_name, 'analyst').sessions
+        store = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        ).sessions
         summaries = []
         for summary in store.summaries():
             summaries.append(
@@ -165,17 +177,17 @@ class MemoryRoutes(route_group.RouteGroup):
             'summaries': summaries,
         }
 
-    def notes(self, analyst_name: str) -> dict[str, Any]:
-        """The analyst's notes files.
+    def notes(self, research_analyst_name: str) -> dict[str, Any]:
+        """The Research Analyst's notes files.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: Each notes file's name and text, newest first.
         """
-        self._find(self._parts, analyst_name, 'analyst')
-        folder = self._layout.notes_directory(analyst_name)
+        self._find(self._parts, research_analyst_name, 'research_analyst')
+        folder = self._layout.notes_directory(research_analyst_name)
         files = []
         if folder.is_dir():
             for path in sorted(folder.glob('*.md'), reverse=True):
@@ -190,21 +202,21 @@ class MemoryRoutes(route_group.RouteGroup):
         }
 
     def search(
-        self, analyst_name: str, keywords: str, limit: int = 20
+        self, research_analyst_name: str, keywords: str, limit: int = 20
     ) -> dict[str, Any]:
-        """Searches the analyst's past, as search_sessions does.
+        """Searches the Research Analyst's past, as search_sessions does.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             keywords (str): The keywords.
             limit (int): The most results.
 
         Returns:
             dict[str, Any]: The hits, best and newest first, and whether they hold every keyword.
         """
-        self._find(self._parts, analyst_name, 'analyst')
+        self._find(self._parts, research_analyst_name, 'research_analyst')
         result = session_search.SessionSearch(
-            self._layout.analyst_directory(analyst_name)
+            self._layout.research_analyst_directory(research_analyst_name)
         ).search(keywords, max(1, min(limit, 100)))
         hits = []
         for hit in result.hits:
@@ -220,17 +232,17 @@ class MemoryRoutes(route_group.RouteGroup):
             'hits': hits,
         }
 
-    def analyst_journal(
+    def research_analyst_journal(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         day: str | None = None,
         kinds: str | None = None,
         limit: int = 500,
     ) -> dict[str, Any]:
-        """An analyst's journal for one day.
+        """A Research Analyst's journal for one day.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             day (str | None): The India date as YYYY-MM-DD, or None for today.
             kinds (str | None): Comma-separated event kinds to keep, or None for all.
             limit (int): The most events, the latest kept.
@@ -238,8 +250,11 @@ class MemoryRoutes(route_group.RouteGroup):
         Returns:
             dict[str, Any]: The day and its events, oldest first.
         """
-        self._find(self._parts, analyst_name, 'analyst')
-        folder = self._layout.analyst_directory(analyst_name) / 'journal'
+        self._find(self._parts, research_analyst_name, 'research_analyst')
+        folder = (
+            self._layout.research_analyst_directory(research_analyst_name)
+            / 'journal'
+        )
         return self._journal(folder, day, kinds, limit)
 
     def gateway_journal(

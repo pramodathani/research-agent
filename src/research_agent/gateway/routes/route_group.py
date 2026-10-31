@@ -56,12 +56,12 @@ class RouteGroup:
         raise NotImplementedError
 
     def _find(self, parts: Mapping[str, _Part], name: str, kind: str) -> _Part:
-        """Looks an analyst's part up by name, or answers 404.
+        """Looks a Research Analyst's part up by name, or answers 404.
 
         Args:
             parts (Mapping[str, _Part]): The parts, keyed by name.
             name (str): The name asked for.
-            kind (str): What is looked up, such as "analyst", for the message.
+            kind (str): What is looked up, such as "Research Analyst", for the message.
 
         Returns:
             _Part: The part.

@@ -492,7 +492,7 @@ class TestClaudeSessionRestore:
         Args:
             tmp_path (Path): Stands in for ~/.claude/projects.
         """
-        project_folder = tmp_path / '-home-pramod-analyst-scratch'
+        project_folder = tmp_path / '-home-pramod-research-analyst-scratch'
         project_folder.mkdir()
         (project_folder / 'abc-123.jsonl').write_text('{}', encoding='utf-8')
         runner = _runner(
@@ -620,7 +620,7 @@ class TestClaudeSideQuestion:
     def test_side_question_forks_the_session_and_deletes_the_fork(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
     ) -> None:
-        """The question runs in a fork of the analyst's session with every tool refused, and the fork's file is deleted while the analyst's is kept.
+        """The question runs in a fork of the Research Analyst's session with every tool refused, and the fork's file is deleted while the Research Analyst's is kept.
 
         Args:
             monkeypatch (pytest.MonkeyPatch): Replaces the SDK's query and removes ANTHROPIC_API_KEY for this test only.

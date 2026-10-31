@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="telegram-title telegram-description">
   <title id="telegram-title">Telegram</title>
-  <desc id="telegram-description">Your phone talks to the analysts through your bot; strangers get only a pairing code, and notifications come back to every paired chat.</desc>
+  <desc id="telegram-description">Your phone talks to the Research Analysts through your bot; strangers get only a pairing code, and notifications come back to every paired chat.</desc>
   <rect class="group" x="430" y="40" width="545" height="410" rx="10"/>
   <text class="small" x="702" y="60" text-anchor="middle">the gateway on this computer; no port is opened</text>
 
@@ -47,12 +47,12 @@
   <text class="small" x="820" y="120" text-anchor="middle">codes you approve; expire in an hour</text>
 
   <rect class="box" x="690" y="175" width="260" height="60" rx="8"/>
-  <text class="mono" x="820" y="200" text-anchor="middle">/status /analyst /pause /approve</text>
+  <text class="mono" x="820" y="200" text-anchor="middle">/status /research_analyst /pause /approve</text>
   <text class="small" x="820" y="220" text-anchor="middle">answered by code, no model</text>
 
   <rect class="box" x="690" y="285" width="260" height="60" rx="8"/>
-  <text class="title" x="820" y="310" text-anchor="middle">The chat's analyst</text>
-  <text class="small" x="820" y="330" text-anchor="middle">general at first; /analyst NAME to switch</text>
+  <text class="title" x="820" y="310" text-anchor="middle">The chat's Research Analyst</text>
+  <text class="small" x="820" y="330" text-anchor="middle">general at first; /research_analyst NAME to switch</text>
 
   <rect class="box" x="690" y="385" width="260" height="50" rx="8"/>
   <text class="title" x="820" y="408" text-anchor="middle">Event bus</text>

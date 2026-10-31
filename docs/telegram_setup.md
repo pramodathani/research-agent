@@ -1,6 +1,6 @@
 # Setting up Telegram
 
-This guide connects research-agent to Telegram, so you can talk to the analysts from your phone and hear from them when they report something at a scheduled check, finish a job, or need a decision from you. It assumes you have never used Telegram before. It takes about fifteen minutes.
+This guide connects research-agent to Telegram, so you can talk to the Research Analysts from your phone and hear from them when they report something at a scheduled check, finish a job, or need a decision from you. It assumes you have never used Telegram before. It takes about fifteen minutes.
 
 !!! note "Telegram is switched on"
     research-agent was copied from trading-agent, which already has a Telegram bot. The two programs cannot share that bot, because Telegram gives each bot's messages to only one program at a time, so research-agent has a bot of its own, @pramod_research_agent_bot, made with the steps below. `[telegram] enabled` has been `true` in `research_agent.toml` since 18 October 2026. On another machine, `[telegram] enabled` stays `false` until you make a bot, and the doctor reports Telegram as switched off.
@@ -13,7 +13,7 @@ The diagram below shows the parts and how a message travels between them.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/telegram.svg"
-<figcaption>The orange dot is your message, which the gateway fetches from Telegram and gives to the chat's analyst once the chat is paired. The blue dot is the analyst's answer, or a notification, going back to your phone.</figcaption>
+<figcaption>The orange dot is your message, which the gateway fetches from Telegram and gives to the chat's Research Analyst once the chat is paired. The blue dot is the Research Analyst's answer, or a notification, going back to your phone.</figcaption>
 </figure>
 
 ## 1. Install Telegram and create an account
@@ -33,7 +33,7 @@ You can also use Telegram on this computer at <https://web.telegram.org>, signin
 5. BotFather asks for a **username**. It must be unique across Telegram and end in `bot`, such as `pramod_research_agent_bot`. If it is taken, try another.
 6. BotFather replies with a message that contains the **token**, a long line such as `123456789:AAH...`. Keep this message private.
 
-The token is the bot's password. Anyone who has it can read what you send the bot and send messages that look like they come from it. They still could not command the analysts, because pairing stops that, but treat the token like a password all the same: do not paste it into a chat, an email, or a conversation with Claude.
+The token is the bot's password. Anyone who has it can read what you send the bot and send messages that look like they come from it. They still could not command the Research Analysts, because pairing stops that, but treat the token like a password all the same: do not paste it into a chat, an email, or a conversation with Claude.
 
 ### Recommended BotFather settings
 
@@ -66,10 +66,10 @@ You do not need BotFather's `/setcommands`. Each time the gateway connects, it r
    ```toml
    [telegram]
    enabled = true
-   default_analyst = "general"
+   default_research_analyst = "general"
    ```
 
-   Change `enabled = false` to `enabled = true`. `default_analyst` is the analyst a new chat talks to.
+   Change `enabled = false` to `enabled = true`. `default_research_analyst` is the Research Analyst a new chat talks to.
 
 2. Check the setup:
 
@@ -101,24 +101,24 @@ The table below lists messages to send the bot, and what each does.
 
 | Send | What happens |
 |---|---|
-| `/status` | Every analyst and what it is doing, answered by code without a model, so it works even when every model is down |
-| `What did Jegadeesh and Titman find?` | The message goes to your analyst (general at first), and its answer comes back |
-| `/analyst general` | Later messages go to the named analyst; without a name, the bot says which analyst the chat talks to |
-| `/analysts` | Every analyst with its state and project, retired ones included |
-| `/create momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares` | Creates an analyst named `momentum` for that project and switches the chat to it. The new analyst introduces itself in the chat, restating the project and proposing its first steps, and waits for you to say go |
-| `/retire momentum` | Stops that analyst and marks it retired; its files stay. The last running analyst cannot be retired |
-| `/restore momentum` | Brings a retired analyst back with its memory, and switches the chat to it |
-| `/pause all` | Every analyst stops asking its models; `/resume all` starts them again |
-| `/stop` | The analyst's running turn stops at once |
-| `/btw why did you skip the 1990s data?` | A side answer from the analyst, which is not kept in its conversation |
-| `/context` | How full the analyst's context window is |
-| `/approve` or `/deny <reason>` | Allows or refuses an action an analyst is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
+| `/status` | Every Research Analyst and what it is doing, answered by code without a model, so it works even when every model is down |
+| `What did Jegadeesh and Titman find?` | The message goes to your Research Analyst (general at first), and its answer comes back |
+| `/research_analyst general` | Later messages go to the named Research Analyst; without a name, the bot says which Research Analyst the chat talks to |
+| `/research_analysts` | Every Research Analyst with its state and project, retired ones included |
+| `/create momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares` | Creates a Research Analyst named `momentum` for that project and switches the chat to it. The new Research Analyst introduces itself in the chat, restating the project and proposing its first steps, and waits for you to say go |
+| `/retire momentum` | Stops that Research Analyst and marks it retired; its files stay. The last running Research Analyst cannot be retired |
+| `/restore momentum` | Brings a retired Research Analyst back with its memory, and switches the chat to it |
+| `/pause all` | Every Research Analyst stops asking its models; `/resume all` starts them again |
+| `/stop` | The Research Analyst's running turn stops at once |
+| `/btw why did you skip the 1990s data?` | A side answer from the Research Analyst, which is not kept in its conversation |
+| `/context` | How full the Research Analyst's context window is |
+| `/approve` or `/deny <reason>` | Allows or refuses an action a Research Analyst is holding for your permission, the same as its buttons. With several waiting, the bot lists them and you add the six-character id, as in `/approve a1b2c3`; `/approve a1b2c3 always` allows it from now on |
 
-Typing `/` shows a menu of every command, and `/help` lists them. The analyst's own commands, such as `/usage`, `/model`, `/think` and `/tools`, are passed to your analyst; [Talking to an analyst](using/chat.md#slash-commands) describes them all. The analyst's own `/new`, which starts a fresh conversation, is passed on too; creating an analyst is `/create`.
+Typing `/` shows a menu of every command, and `/help` lists them. The Research Analyst's own commands, such as `/usage`, `/model`, `/think` and `/tools`, are passed to your Research Analyst; [Talking to a Research Analyst](using/chat.md#slash-commands) describes them all. The Research Analyst's own `/new`, which starts a fresh conversation, is passed on too; creating a Research Analyst is `/create`.
 
-A message you send while the analyst is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
+A message you send while the Research Analyst is working is handed to the running turn at its next tool call, as on the web page; the bot tells you so.
 
-When an analyst asks you a question, shows you a plan or wants permission for an action, the bot sends it with buttons: one per option, ticks and **Done** when several answers are allowed, **Approve** and **Keep planning** for a plan, and **Allow once**, **Always allow** and **Deny** for a permission request. **Other** and **Keep planning** ask you to type a reply, and your next message is taken as that reply rather than sent to the analyst. [Questions, plans and permissions](using/questions-and-permissions.md) explains them.
+When a Research Analyst asks you a question, shows you a plan or wants permission for an action, the bot sends it with buttons: one per option, ticks and **Done** when several answers are allowed, **Approve** and **Keep planning** for a plan, and **Allow once**, **Always allow** and **Deny** for a permission request. **Other** and **Keep planning** ask you to type a reply, and your next message is taken as that reply rather than sent to the Research Analyst. [Questions, plans and permissions](using/questions-and-permissions.md) explains them.
 
 ## 7. Choose what is pushed to you
 
@@ -126,18 +126,18 @@ Without being asked, the bot sends every paired chat the events listed in `notif
 
 | Name | What you get |
 |---|---|
-| `model_switches` | An analyst switched model because one failed or hit a limit |
+| `model_switches` | A Research Analyst switched model because one failed or hit a limit |
 | `job_results` | A command job or a subagent job finished |
-| `analyst_reports` | What an analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a scheduled job, a webhook or the end of a long job |
-| `messages` | An analyst used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
+| `research_analyst_reports` | What a Research Analyst said when it woke on its own: a scheduled check, a heartbeat that found something to do, a scheduled job, a webhook or the end of a long job |
+| `messages` | A Research Analyst used `send_message` to tell you something, or `send_image` to show you a picture while no chat was waiting for its answer |
 | `errors` | A turn failed |
-| `daily_summaries` | Each analyst's summary of the day, at the daily rollover |
+| `daily_summaries` | Each Research Analyst's summary of the day, at the daily rollover |
 
 To get fewer, list only the ones you want, for example:
 
 ```toml
 notifications = [
-    "analyst_reports",
+    "research_analyst_reports",
     "messages",
     "daily_summaries",
 ]

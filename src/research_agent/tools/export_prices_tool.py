@@ -1,6 +1,6 @@
 """The export_prices tool: saves candles for many instruments of one UBI segment to one file.
 
-A study needs years of prices for hundreds or thousands of shares, far more than a tool answer can carry, so this tool writes them to a file instead, normally in the study's data folder. It asks UBI's batch prices route 200 instruments at a time, as the Jegadeesh and Titman study did, through the gateway's market data reader, so the analyst never handles tradingmachine's credentials. The answer says how many rows were saved, which instruments had no candles and why, and the date range covered.
+A study needs years of prices for hundreds or thousands of shares, far more than a tool answer can carry, so this tool writes them to a file instead, normally in the study's data folder. It asks UBI's batch prices route 200 instruments at a time, as the Jegadeesh and Titman study did, through the gateway's market data reader, so the Research Analyst never handles tradingmachine's credentials. The answer says how many rows were saved, which instruments had no candles and why, and the date range covered.
 
 Typical usage example:
 
@@ -82,7 +82,7 @@ class ExportPricesTool(tool.Tool):
 
         Args:
             reader (market_data_reader_module.MarketDataReader): Reads from UBI.
-            policy (path_policy_module.PathPolicy): The analyst's read and write rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read and write rules.
         """
         self._reader = reader
         self._policy = policy

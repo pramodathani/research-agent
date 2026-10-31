@@ -1,6 +1,6 @@
 <svg class="ta-svg" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="gateway-api-title gateway-api-description">
   <title id="gateway-api-title">The gateway API</title>
-  <desc id="gateway-api-description">The web page and your scripts reach each analyst's parts and the shared parts through the route groups, all behind the access token.</desc>
+  <desc id="gateway-api-description">The web page and your scripts reach each Research Analyst's parts and the shared parts through the route groups, all behind the access token.</desc>
 
   <path class="wire" d="M210,195 L290,195"/>
   <path class="wire" d="M290,235 L210,235"/>
@@ -8,15 +8,15 @@
   <path class="wire" d="M510,150 L620,150"/>
   <path class="wire" d="M510,345 L620,345"/>
   <path class="wire" d="M620,510 L120,510 L120,270"/>
-  <text class="small" x="140" y="502">/ws/events?analyst=general: that analyst, plus events that belong to no analyst</text>
+  <text class="small" x="140" y="502">/ws/events?research_analyst=general: that Research Analyst, plus events that belong to no Research Analyst</text>
 
-  <path id="gateway-api-ask-analyst" class="hidden-path" d="M150,195 L210,195 L290,195 L510,140 L620,140 L700,140"/>
-  <path id="gateway-api-answer-analyst" class="hidden-path" d="M700,150 L620,150 L510,150 L290,235 L210,235 L150,235"/>
+  <path id="gateway-api-ask-research-analyst" class="hidden-path" d="M150,195 L210,195 L290,195 L510,140 L620,140 L700,140"/>
+  <path id="gateway-api-answer-research-analyst" class="hidden-path" d="M700,150 L620,150 L510,150 L290,235 L210,235 L150,235"/>
   <path id="gateway-api-answer-request" class="hidden-path" d="M150,195 L210,195 L290,195 L510,345 L620,345 L700,345"/>
   <path id="gateway-api-event" class="hidden-path" d="M700,510 L620,510 L120,510 L120,270 L120,240"/>
 
-  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.16;1" keyPoints="0;1;1"><mpath href="#gateway-api-ask-analyst"/></animateMotion></circle>
-  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.2;0.36;1" keyPoints="0;0;1;1"><mpath href="#gateway-api-answer-analyst"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.16;1" keyPoints="0;1;1"><mpath href="#gateway-api-ask-research-analyst"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.2;0.36;1" keyPoints="0;0;1;1"><mpath href="#gateway-api-answer-research-analyst"/></animateMotion></circle>
   <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.4;0.58;1" keyPoints="0;0;1;1"><mpath href="#gateway-api-answer-request"/></animateMotion></circle>
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.66;0.88;1" keyPoints="0;0;1;1"><mpath href="#gateway-api-event"/></animateMotion></circle>
 
@@ -29,7 +29,7 @@
   <rect class="accent-box" x="290" y="60" width="220" height="410" rx="8"/>
   <text class="title" x="400" y="88" text-anchor="middle">Gateway API</text>
   <text class="small" x="400" y="106" text-anchor="middle">every route checks the token</text>
-  <text class="mono" x="310" y="136">analysts</text>
+  <text class="mono" x="310" y="136">Research Analysts</text>
   <text class="small" x="388" y="136">chat, pause, uploads</text>
   <text class="mono" x="310" y="174">memory</text>
   <text class="small" x="370" y="174">sessions, notes, search</text>
@@ -48,7 +48,7 @@
   <text class="small" x="400" y="448" text-anchor="middle">53 routes under /api</text>
 
   <rect class="store" x="620" y="60" width="180" height="170" rx="8"/>
-  <text class="title" x="710" y="88" text-anchor="middle">Each analyst's parts</text>
+  <text class="title" x="710" y="88" text-anchor="middle">Each Research Analyst's parts</text>
   <text class="small" x="710" y="112" text-anchor="middle">runtime and queue</text>
   <text class="small" x="710" y="130" text-anchor="middle">sessions and summaries</text>
   <text class="small" x="710" y="148" text-anchor="middle">cron jobs and runs</text>

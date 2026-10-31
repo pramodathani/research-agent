@@ -4,38 +4,38 @@ import { apiClient } from '../api/apiClient';
 import type { AgentEvent } from '../api/types';
 import { EventRow } from '../components/EventRow';
 import { useLiveEvents } from '../hooks/useLiveEvents';
-import { useAnalysts } from '../layout/analystsContext';
+import { useResearchAnalysts } from '../layout/researchAnalystsContext';
 import { eventDescriber } from '../utilities/eventDescriber';
 import { eventMerger } from '../utilities/eventMerger';
 
 const JOURNAL_LIMIT = 1000;
 const MOST_ROWS_SHOWN = 600;
-const ALL_ANALYSTS = '';
+const ALL_RESEARCH_ANALYSTS = '';
 
 /**
- * A live feed of every analyst's events today, newest first, with filters.
+ * A live feed of every Research Analyst's events today, newest first, with filters.
  * @returns The page.
  */
 export function ActivityPage() {
-  const analysts = useAnalysts();
+  const research_analysts = useResearchAnalysts();
   const liveEvents = useLiveEvents();
   const [loaded, setLoaded] = useState<AgentEvent[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [analystFilter, setAnalystFilter] = useState(ALL_ANALYSTS);
+  const [researchAnalystFilter, setResearchAnalystFilter] = useState(ALL_RESEARCH_ANALYSTS);
   const [showQuiet, setShowQuiet] = useState(false);
   const [search, setSearch] = useState('');
-  const analystNames = useMemo(() => (analysts.document?.analysts ?? []).map((analyst) => analyst.name), [
-    analysts.document,
+  const researchAnalystNames = useMemo(() => (research_analysts.document?.research_analysts ?? []).map((research_analyst) => research_analyst.name), [
+    research_analysts.document,
   ]);
-  const analystNamesKey = analystNames.join(',');
+  const researchAnalystNamesKey = researchAnalystNames.join(',');
 
   useEffect(() => {
-    if (!analystNamesKey) {
+    if (!researchAnalystNamesKey) {
       return;
     }
     let cancelled = false;
     apiClient
-      .allJournals(analystNamesKey.split(','), JOURNAL_LIMIT)
+      .allJournals(researchAnalystNamesKey.split(','), JOURNAL_LIMIT)
       .then((document) => {
         if (!cancelled) {
           setLoaded(document.events);
@@ -50,7 +50,7 @@ export function ActivityPage() {
       cancelled = true;
     };
   }, [
-    analystNamesKey,
+    researchAnalystNamesKey,
   ]);
 
   const rows = useMemo(() => {
@@ -62,7 +62,7 @@ export function ActivityPage() {
       if (event.kind === 'text_delta') {
         continue;
       }
-      if (analystFilter !== ALL_ANALYSTS && event.analyst !== analystFilter && event.analyst !== null) {
+      if (researchAnalystFilter !== ALL_RESEARCH_ANALYSTS && event.research_analyst !== researchAnalystFilter && event.research_analyst !== null) {
         continue;
       }
       const description = eventDescriber.describe(event);
@@ -78,7 +78,7 @@ export function ActivityPage() {
   }, [
     loaded,
     liveEvents,
-    analystFilter,
+    researchAnalystFilter,
     showQuiet,
     search,
   ]);
@@ -87,12 +87,12 @@ export function ActivityPage() {
     <div className="page">
       <div className="page-header">
         <h1>Activity</h1>
-        <p className="muted">Everything the analysts did today, newest first. New events appear as they happen.</p>
+        <p className="muted">Everything the Research Analysts did today, newest first. New events appear as they happen.</p>
       </div>
       <div className="filters">
-        <select value={analystFilter} onChange={(change) => setAnalystFilter(change.target.value)} aria-label="Analyst">
-          <option value={ALL_ANALYSTS}>All analysts</option>
-          {analystNames.map((name) => (
+        <select value={researchAnalystFilter} onChange={(change) => setResearchAnalystFilter(change.target.value)} aria-label="Research Analyst">
+          <option value={ALL_RESEARCH_ANALYSTS}>All Research Analysts</option>
+          {researchAnalystNames.map((name) => (
             <option key={name} value={name}>
               {name}
             </option>
@@ -108,7 +108,7 @@ export function ActivityPage() {
       <div className="panel feed">
         {rows.length === 0 && <p className="muted">Nothing matches.</p>}
         {rows.map((event) => (
-          <EventRow key={eventMerger.key(event)} event={event} showAnalyst={analystFilter === ALL_ANALYSTS} />
+          <EventRow key={eventMerger.key(event)} event={event} showResearchAnalyst={researchAnalystFilter === ALL_RESEARCH_ANALYSTS} />
         ))}
       </div>
     </div>

@@ -24,8 +24,8 @@ const QUIET_KINDS = new Set([
   'turn_finished',
   'model_usage',
   'rate_limit',
-  'analyst_started',
-  'analyst_sleeping',
+  'research_analyst_started',
+  'research_analyst_sleeping',
 ]);
 
 /** Turns gateway events into short sentences for the Activity feed and the chat. */
@@ -117,25 +117,25 @@ export class EventDescriber {
         return this.make(`Telegram: connected as @${this.text(payload.name)}`, '', 'quiet');
       case 'user_request':
         if (payload.kind === 'plan') {
-          return this.make('The analyst presented a plan for your approval', this.text((payload.content as Record<string, unknown> | undefined)?.title), 'warning');
+          return this.make('The Research Analyst presented a plan for your approval', this.text((payload.content as Record<string, unknown> | undefined)?.title), 'warning');
         }
         if (payload.kind === 'permission') {
-          return this.make('The analyst needs your permission', this.text((payload.content as Record<string, unknown> | undefined)?.tool_name), 'warning');
+          return this.make('The Research Analyst needs your permission', this.text((payload.content as Record<string, unknown> | undefined)?.tool_name), 'warning');
         }
-        return this.make('The analyst asked you a question', '', 'warning');
+        return this.make('The Research Analyst asked you a question', '', 'warning');
       case 'user_response':
         return this.make(payload.status === 'dismissed' ? `You dismissed a ${this.text(payload.kind)}` : `You answered a ${this.text(payload.kind)}`, this.text(payload.title), 'good');
       case 'stopped':
         return this.make('Turn stopped by you', '', 'warning');
-      case 'analyst_started':
-        return this.make('Analyst started', '', 'quiet');
-      case 'analyst_stopped':
-        return this.make('Analyst stopped', '', 'warning');
-      case 'analyst_created':
-        return this.make('Analyst created or restored', this.projectWords(payload), 'good');
-      case 'analyst_retired':
-        return this.make('Analyst retired; its files, memory and study are kept, and it can be restored', this.projectWords(payload), 'warning');
-      case 'analyst_sleeping':
+      case 'research_analyst_started':
+        return this.make('Research Analyst started', '', 'quiet');
+      case 'research_analyst_stopped':
+        return this.make('Research Analyst stopped', '', 'warning');
+      case 'research_analyst_created':
+        return this.make('Research Analyst created or restored', this.projectWords(payload), 'good');
+      case 'research_analyst_retired':
+        return this.make('Research Analyst retired; its files, memory and study are kept, and it can be restored', this.projectWords(payload), 'warning');
+      case 'research_analyst_sleeping':
         return this.make('Fell asleep; wakes on the next message', '', 'quiet');
       default:
         return this.make(event.kind.replaceAll('_', ' '), this.json(payload), QUIET_KINDS.has(event.kind) ? 'quiet' : 'normal');
@@ -143,7 +143,7 @@ export class EventDescriber {
   }
 
   /**
-   * Names what woke an analyst.
+   * Names what woke a Research Analyst.
    * @param source The trigger's source.
    * @returns Plain words, such as "Message from you".
    */
@@ -153,7 +153,7 @@ export class EventDescriber {
   }
 
   /**
-   * Describes an analyst's project and source from a creation or retirement payload.
+   * Describes a Research Analyst's project and source from a creation or retirement payload.
    * @param payload The event's payload.
    * @returns Such as "Project: ...\nSource: ...", or an empty string when neither is set.
    */

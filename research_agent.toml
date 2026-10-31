@@ -10,7 +10,7 @@ allowed_origins = [
 [agent]
 maximum_rounds = 200
 
-[analysts]
+[research_analysts]
 backend_order = [
     "claude",
     "deepseek",
@@ -82,7 +82,7 @@ enabled = true
 
 [telegram]
 enabled = true
-default_analyst = "general"
+default_research_analyst = "general"
 
 [publishing]
 github_owner = "pramodathani"

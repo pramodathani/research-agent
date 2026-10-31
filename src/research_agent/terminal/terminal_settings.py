@@ -1,11 +1,11 @@
-"""Remembers the terminal program's choices between runs: the analyst, the theme, the side panel and its folded cards.
+"""Remembers the terminal program's choices between runs: the Research Analyst, the theme, the side panel and its folded cards.
 
 They are kept in ~/.local/state/research-agent/terminal.json, beside the prompt history. A missing or unreadable file gives the defaults.
 
 Typical usage example:
 
   settings = TerminalSettings.load()
-  settings.analyst = 'scalper'
+  settings.research_analyst = 'scalper'
   settings.save()
 """
 
@@ -21,7 +21,7 @@ class TerminalSettings:
     """The remembered choices.
 
     Attributes:
-        analyst: The analyst the chat opened on last, or None.
+        research_analyst: The Research Analyst the chat opened on last, or None.
         theme: The theme's name.
         side_panel_open: Whether the right-hand panel is shown.
         collapsed_cards: The side panel cards that are folded, by short name.
@@ -34,7 +34,7 @@ class TerminalSettings:
         Args:
             file (Path): Where the choices are kept.
         """
-        self.analyst: str | None = None
+        self.research_analyst: str | None = None
         self.theme = terminal_themes.TerminalThemes.DARK
         self.side_panel_open = True
         self.collapsed_cards: list[str] = []
@@ -71,8 +71,8 @@ class TerminalSettings:
             return settings
         if not isinstance(stored, dict):
             return settings
-        if isinstance(stored.get('analyst'), str):
-            settings.analyst = stored['analyst']
+        if isinstance(stored.get('research_analyst'), str):
+            settings.research_analyst = stored['research_analyst']
         if stored.get('theme') in (
             terminal_themes.TerminalThemes.DARK,
             terminal_themes.TerminalThemes.LIGHT,
@@ -94,7 +94,7 @@ class TerminalSettings:
             self.file.write_text(
                 json.dumps(
                     {
-                        'analyst': self.analyst,
+                        'research_analyst': self.research_analyst,
                         'theme': self.theme,
                         'side_panel_open': self.side_panel_open,
                         'collapsed_cards': self.collapsed_cards,

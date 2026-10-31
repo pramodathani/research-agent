@@ -45,7 +45,7 @@ class GitHubCreateRepositoryTool(tool.Tool):
 
         Args:
             client (github_client_module.GitHubClient): Runs gh with the user's login.
-            project_directory (Path): The analyst's project folder.
+            project_directory (Path): The Research Analyst's project folder.
         """
         self._client = client
         self._project_directory = project_directory

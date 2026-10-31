@@ -1,11 +1,11 @@
 """Routes for the gateway itself: model usage and the configuration.
 
-  GET /api/usage          today's tokens per analyst and backend, and the latest rate-limit reports
+  GET /api/usage          today's tokens per Research Analyst and backend, and the latest rate-limit reports
   GET /api/configuration  research_agent.toml as the gateway read it, with every known secret masked
 
 Typical usage example:
 
-  application.include_router(SystemRoutes(guard, configuration, usage, redactor, analyst_names).router())
+  application.include_router(SystemRoutes(guard, configuration, usage, redactor, research_analyst_names).router())
 """
 
 import dataclasses
@@ -30,7 +30,7 @@ class SystemRoutes(route_group.RouteGroup):
         configuration: agent_configuration.AgentConfiguration,
         usage: usage_tracker.UsageTracker,
         redactor: secret_redactor.SecretRedactor,
-        analyst_names: Sequence[str],
+        research_analyst_names: Sequence[str],
     ):
         """Creates the routes.
 
@@ -39,13 +39,13 @@ class SystemRoutes(route_group.RouteGroup):
             configuration (agent_configuration.AgentConfiguration): The configuration the gateway runs with.
             usage (usage_tracker.UsageTracker): Today's model usage.
             redactor (secret_redactor.SecretRedactor): Masks secrets in the configuration.
-            analyst_names (Sequence[str]): The running analysts.
+            research_analyst_names (Sequence[str]): The running Research Analysts.
         """
         super().__init__(guard)
         self._configuration = configuration
         self._usage = usage
         self._redactor = redactor
-        self._analyst_names = list(analyst_names)
+        self._research_analyst_names = list(research_analyst_names)
 
     def _add_routes(self, router: fastapi.APIRouter) -> None:
         """Adds the system routes.
@@ -62,16 +62,18 @@ class SystemRoutes(route_group.RouteGroup):
         """Today's model usage.
 
         Returns:
-            dict[str, Any]: For each analyst, the calls, tokens and cost per backend, and each backend's latest rate-limit report.
+            dict[str, Any]: For each Research Analyst, the calls, tokens and cost per backend, and each backend's latest rate-limit report.
         """
-        analysts = {}
-        for analyst_name in self._analyst_names:
+        research_analysts = {}
+        for research_analyst_name in self._research_analyst_names:
             backends = {}
-            for backend_name, counts in self._usage.today(analyst_name).items():
+            for backend_name, counts in self._usage.today(
+                research_analyst_name
+            ).items():
                 backends[backend_name] = dataclasses.asdict(counts)
-            analysts[analyst_name] = backends
+            research_analysts[research_analyst_name] = backends
         return {
-            'analysts': analysts,
+            'research_analysts': research_analysts,
             'rate_limits': self._usage.rate_limits(),
         }
 

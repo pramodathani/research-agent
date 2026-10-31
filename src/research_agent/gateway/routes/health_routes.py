@@ -1,10 +1,10 @@
 """The open health check route, which needs no access token.
 
-It reveals only that the gateway is running and the state of each analyst, so `research-agent doctor` and systemd checks can call it without the token.
+It reveals only that the gateway is running and the state of each Research Analyst, so `research-agent doctor` and systemd checks can call it without the token.
 
 Typical usage example:
 
-  application.include_router(HealthRoutes(analysts).router())
+  application.include_router(HealthRoutes(research_analysts).router())
 """
 
 from collections.abc import Mapping
@@ -12,19 +12,24 @@ from typing import Any
 
 import fastapi
 
-from research_agent.runtime import analyst_runtime
+from research_agent.runtime import research_analyst_runtime
 
 
 class HealthRoutes:
     """Builds the /api/health route."""
 
-    def __init__(self, analysts: Mapping[str, analyst_runtime.AnalystRuntime]):
-        """Creates the routes for a set of analysts.
+    def __init__(
+        self,
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
+    ):
+        """Creates the routes for a set of Research Analysts.
 
         Args:
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts, keyed by name.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts, keyed by name.
         """
-        self._analysts = analysts
+        self._research_analysts = research_analysts
 
     def router(self) -> fastapi.APIRouter:
         """Builds the router holding the health route.
@@ -37,21 +42,21 @@ class HealthRoutes:
         return router
 
     def health(self) -> dict[str, Any]:
-        """Reports that the gateway is running, with each analyst's state.
+        """Reports that the gateway is running, with each Research Analyst's state.
 
         Returns:
-            dict[str, Any]: The status and a list of analysts with their state and queue length.
+            dict[str, Any]: The status and a list of Research Analysts with their state and queue length.
         """
-        analyst_summaries = []
-        for analyst in self._analysts.values():
-            analyst_summaries.append(
+        research_analyst_summaries = []
+        for research_analyst in self._research_analysts.values():
+            research_analyst_summaries.append(
                 {
-                    'name': analyst.name,
-                    'state': str(analyst.state),
-                    'queued': analyst.queued_count,
+                    'name': research_analyst.name,
+                    'state': str(research_analyst.state),
+                    'queued': research_analyst.queued_count,
                 }
             )
         return {
             'status': 'ok',
-            'analysts': analyst_summaries,
+            'research_analysts': research_analyst_summaries,
         }

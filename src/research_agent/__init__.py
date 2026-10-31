@@ -1,1 +1,1 @@
-"""An always-on harness of AI research analysts that adapt quantitative investing research to Indian markets."""
+"""An always-on harness of AI Research Analysts that adapt quantitative investing research to Indian markets."""

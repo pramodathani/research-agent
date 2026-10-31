@@ -6,6 +6,6 @@ The chat transcript scrolls in one box that runs the full width of the content a
 
 The panel opens by default on screens at least 1100 px wide; after that the header button's choice, and each card's folded state, are remembered in localStorage by `sidePanelStore`.
 
-Each card is its own component in its own file: the analyst, its model, its context window, its tools and the files it sent. The panel polls the context route every 20 s, and asks again at once when the analyst's events show a finished turn, a compaction, a new session or a model switch.
+Each card is its own component in its own file: the Research Analyst, its model, its context window, its tools and the files it sent. The panel polls the context route every 20 s, and asks again at once when the Research Analyst's events show a finished turn, a compaction, a new session or a model switch.
 
 The funds, profit and orders cards were removed on 2026-10-18 when the harness stopped trading, together with the account and order book polling they needed.

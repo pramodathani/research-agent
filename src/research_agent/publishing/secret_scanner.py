@@ -1,6 +1,6 @@
 """Looks for secrets in what a push would publish: the exact secret values the gateway knows, credential shapes, and files that hold credentials.
 
-A finding names what was found and where, never the secret itself, because the findings are shown on an approval card and in the analyst's conversation.
+A finding names what was found and where, never the secret itself, because the findings are shown on an approval card and in the Research Analyst's conversation.
 
 Typical usage example:
 

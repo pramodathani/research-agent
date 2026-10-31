@@ -16,21 +16,21 @@ from research_agent.command_line import CommandLine
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
+from research_agent.runtime import research_analyst_runtime
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 
 
 def _event(
-    event_kind: str, analyst: str = 'general', **payload: Any
+    event_kind: str, research_analyst: str = 'general', **payload: Any
 ) -> dict[str, Any]:
     """Makes one event.
 
     Args:
         event_kind (str): The event's kind.
-        analyst (str): The event's analyst.
+        research_analyst (str): The event's Research Analyst.
         **payload (Any): The event's payload.
 
     Returns:
@@ -38,28 +38,30 @@ def _event(
     """
     return {
         'kind': event_kind,
-        'analyst': analyst,
+        'research_analyst': research_analyst,
         'payload': payload,
         'created_at': '2026-10-19T04:30:00+00:00',
     }
 
 
 class _RunningGateway:
-    """A real gateway with one analyst that has no model, served on a free port in a thread."""
+    """A real gateway with one Research Analyst that has no model, served on a free port in a thread."""
 
     def __init__(self):
         """Builds the gateway without starting it."""
         event_bus = event_bus_module.EventBus()
-        analysts = {
-            'general': analyst_runtime.AnalystRuntime(
-                agent_configuration.AnalystConfiguration(name='general'),
+        research_analysts = {
+            'general': research_analyst_runtime.ResearchAnalystRuntime(
+                agent_configuration.ResearchAnalystConfiguration(
+                    name='general'
+                ),
                 event_bus,
                 no_model_turn_runner.NoModelTurnRunner(),
             ),
         }
         application = gateway_application.GatewayApplication(
             event_bus,
-            analysts,
+            research_analysts,
             access_guard.AccessGuard(_TOKEN),
         ).build()
         with socket.socket() as probe:
@@ -133,7 +135,7 @@ class TestTurnFollower:
         assert follower.handle(_event('turn_finished', trigger_id='t2'))
 
     def test_requests_are_printed_with_their_ids(self) -> None:
-        """A permission request of the analyst is printed with its id; another analyst's is not."""
+        """A permission request of the Research Analyst is printed with its id; another Research Analyst's is not."""
         output = io.StringIO()
         follower = message_client.TurnFollower('general', 't1', output, 'text')
         follower.handle(
@@ -142,7 +144,7 @@ class TestTurnFollower:
                 request_id='r1',
                 kind='permission',
                 content={
-                    'tool_name': 'flatten_analyst',
+                    'tool_name': 'flatten_research_analyst',
                     'arguments': {
                         'reason': 'test',
                     },
@@ -152,7 +154,7 @@ class TestTurnFollower:
         follower.handle(
             _event(
                 'user_request',
-                analyst='scalper',
+                research_analyst='scalper',
                 request_id='r2',
                 kind='question',
                 content={},
@@ -160,7 +162,7 @@ class TestTurnFollower:
         )
 
         printed = output.getvalue()
-        assert 'flatten_analyst' in printed
+        assert 'flatten_research_analyst' in printed
         assert 'request r1' in printed
         assert 'r2' not in printed
 
@@ -220,7 +222,7 @@ class TestMessageClient:
     """Tests against a real gateway on a free port."""
 
     def test_send_prints_the_reply(self) -> None:
-        """A message sent to a running gateway comes back as the analyst's reply."""
+        """A message sent to a running gateway comes back as the Research Analyst's reply."""
         gateway = _RunningGateway()
         gateway.start()
         try:
@@ -238,7 +240,7 @@ class TestMessageClient:
     def test_a_reply_that_takes_too_long(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        """When the reply does not come in time, the client says the analyst is still working instead of printing a traceback.
+        """When the reply does not come in time, the client says the Research Analyst is still working instead of printing a traceback.
 
         Args:
             monkeypatch (pytest.MonkeyPatch): Shortens the wait to nothing.
@@ -283,7 +285,7 @@ class TestCommandLine:
             [
                 '-p',
                 '/status',
-                '--analyst',
+                '--research-analyst',
                 'scalper',
                 '--output-format',
                 'json',
@@ -292,7 +294,7 @@ class TestCommandLine:
 
         assert arguments.command == 'print'
         assert arguments.print_text == '/status'
-        assert arguments.chosen_analyst == 'scalper'
+        assert arguments.chosen_research_analyst == 'scalper'
         assert arguments.output_format == 'json'
 
     def test_bare_command_opens_the_terminal_program(self) -> None:

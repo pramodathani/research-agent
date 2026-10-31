@@ -1,19 +1,19 @@
-"""The message an analyst receives when the user decides a gate card: the gate passed, or the stage needs rework.
+"""The message a Research Analyst receives when the user decides a gate card: the gate passed, or the stage needs rework.
 
-A gate card is a plan card whose content names a project stage under "gate". Its decision is recorded like a plan's, but the analyst is told about its project's stage rather than about a plan.
+A gate card is a plan card whose content names a project stage under "gate". Its decision is recorded like a plan's, but the Research Analyst is told about its project's stage rather than about a plan.
 
 Typical usage example:
 
   text = GateResponse(request, 'approve', '', next_stage).message()
 """
 
-from research_agent.analysts import project_stages
 from research_agent.requests import plan_response as plan_response_module
 from research_agent.requests import user_request as user_request_module
+from research_agent.research_analysts import project_stages
 
 
 class GateResponse:
-    """The analyst's message after a gate decision."""
+    """The Research Analyst's message after a gate decision."""
 
     def __init__(
         self,
@@ -36,7 +36,7 @@ class GateResponse:
         self._next_stage = next_stage
 
     def message(self) -> str:
-        """The message the analyst receives.
+        """The message the Research Analyst receives.
 
         Returns:
             str: What was decided and what to do next.

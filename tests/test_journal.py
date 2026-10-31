@@ -41,12 +41,12 @@ class TestSecretRedactor:
         redactor = secret_redactor.SecretRedactor([])
 
         text = redactor.redact(
-            'key sk-ant-oat01-abcdefghijklmnop, header Bearer abcdefghijklmnopqrstuvwxyz, url /ws?token=xyz123&analyst=main, api-key: s3cr3tvalue'
+            'key sk-ant-oat01-abcdefghijklmnop, header Bearer abcdefghijklmnopqrstuvwxyz, url /ws?token=xyz123&research_analyst=main, api-key: s3cr3tvalue'
         )
 
         assert 'sk-ant-oat01' not in text
         assert 'abcdefghijklmnopqrstuvwxyz' not in text
-        assert 'token=[redacted]&analyst=main' in text
+        assert 'token=[redacted]&research_analyst=main' in text
         assert 's3cr3tvalue' not in text
 
     def test_short_values_are_not_treated_as_secrets(self) -> None:
@@ -156,14 +156,14 @@ class TestTradeJournal:
     def _event(
         self,
         kind: event_module.EventKind,
-        analyst: str | None,
+        research_analyst: str | None,
         payload: dict,
     ) -> event_module.Event:
         """Builds an event at 23:00 UTC on 2026-10-16, which is already 2026-10-17 in India.
 
         Args:
             kind (event_module.EventKind): The kind.
-            analyst (str | None): The analyst.
+            research_analyst (str | None): The Research Analyst.
             payload (dict): The payload.
 
         Returns:
@@ -171,17 +171,17 @@ class TestTradeJournal:
         """
         return event_module.Event(
             kind=kind,
-            analyst=analyst,
+            research_analyst=research_analyst,
             payload=payload,
             created_at=datetime.datetime(
                 2026, 10, 16, 23, 0, tzinfo=datetime.UTC
             ),
         )
 
-    def test_events_go_to_the_analyst_file_for_the_india_date(
+    def test_events_go_to_the_research_analyst_file_for_the_india_date(
         self, tmp_path: Path
     ) -> None:
-        """An event is appended to its analyst's file, named by the date in India, with secrets masked.
+        """An event is appended to its Research Analyst's file, named by the date in India, with secrets masked.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -204,7 +204,7 @@ class TestTradeJournal:
         path = (
             tmp_path
             / 'workspace'
-            / 'analysts'
+            / 'research_analysts'
             / 'main'
             / 'journal'
             / '2026-10-17.jsonl'
@@ -234,13 +234,13 @@ class TestTradeJournal:
         )
 
         assert not (
-            tmp_path / 'workspace' / 'analysts' / 'main' / 'journal'
+            tmp_path / 'workspace' / 'research_analysts' / 'main' / 'journal'
         ).exists()
 
-    def test_event_without_a_analyst_goes_to_the_gateway_journal(
+    def test_event_without_a_research_analyst_goes_to_the_gateway_journal(
         self, tmp_path: Path
     ) -> None:
-        """An event that belongs to no analyst is written to the workspace's own journal folder.
+        """An event that belongs to no Research Analyst is written to the workspace's own journal folder.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.

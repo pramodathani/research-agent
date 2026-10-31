@@ -1,7 +1,7 @@
 # gateway_client.py
 
-One method per route of `frontend/src/api/apiClient.ts`, plus `analyst_commands` and `health`. Errors carry FastAPI's `detail`, joined when it is a list of validation errors, because that is the text a person can act on. A connection failure becomes `GatewayError` with status 0 and the commands that start the gateway, so every caller can show one helpful message.
+One method per route of `frontend/src/api/apiClient.ts`, plus `research_analyst_commands` and `health`. Errors carry FastAPI's `detail`, joined when it is a list of validation errors, because that is the text a person can act on. A connection failure becomes `GatewayError` with status 0 and the commands that start the gateway, so every caller can show one helpful message.
 
 Tests pass an `httpx.ASGITransport` so the client calls a real `GatewayApplication` in the same process without a port.
 
-`analyst_records`, `create_analyst`, `retire_analyst` and `restore_analyst` were added on 2026-10-18 for Phase 1. The command line's analyst commands use them, and the terminal program can use them in the same way.
+`research_analyst_records`, `create_research_analyst`, `retire_research_analyst` and `restore_research_analyst` were added on 2026-10-18 for Phase 1. The command line's Research Analyst commands use them, and the terminal program can use them in the same way.

@@ -1,6 +1,6 @@
 # skill_writer.py
 
-Agent-written skills (block 24). The analyst writes only through `skill_create`, `skill_patch` and `skill_archive`; `write_file` cannot reach `skills/` (`path_policy.py`), so every skill the analyst writes is checked for format.
+Agent-written skills (block 24). The Research Analyst writes only through `skill_create`, `skill_patch` and `skill_archive`; `write_file` cannot reach `skills/` (`path_policy.py`), so every skill the Research Analyst writes is checked for format.
 
 ## Decisions
 

@@ -4,10 +4,10 @@ Hooks (block 28): the user's scripts, run as separate processes when events happ
 
 ## Decisions
 
-- **Folder per event.** `workspace/shared/hooks/<event>/` and each package's `hooks/<event>/`. Any event kind works as a folder name, such as `cron_result`, `session_started`, `analyst_stopped` or `error`. The plan's examples map to existing kinds: `analyst_stopped` is a kind; `session_ended` is covered by `session_started`, whose payload names the previous session at a rollover.
+- **Folder per event.** `workspace/shared/hooks/<event>/` and each package's `hooks/<event>/`. Any event kind works as a folder name, such as `cron_result`, `session_started`, `research_analyst_stopped` or `error`. The plan's examples map to existing kinds: `research_analyst_stopped` is a kind; `session_ended` is covered by `session_started`, whose payload names the previous session at a rollover.
 - **Never on text pieces.** `text_delta` events are skipped, as in the journal.
-- **Isolation.** A hook gets the event as JSON on stdin with secrets masked by the same redactor as the journal, and a minimal environment (HOME, LANG, LOGNAME, PATH, USER, plus RESEARCH_AGENT_EVENT and RESEARCH_AGENT_ANALYST). Hooks are the user's own scripts, so they are not sandboxed, like git hooks.
-- **Cannot hurt an analyst.** At most four run at once, each for at most 30 seconds; failures, timeouts and missing interpreters are logged and nothing else happens. Hook failures are deliberately not published on the event bus, because an `error` hook reacting to its own failure could loop forever.
+- **Isolation.** A hook gets the event as JSON on stdin with secrets masked by the same redactor as the journal, and a minimal environment (HOME, LANG, LOGNAME, PATH, USER, plus RESEARCH_AGENT_EVENT and RESEARCH_AGENT_RESEARCH_ANALYST). Hooks are the user's own scripts, so they are not sandboxed, like git hooks.
+- **Cannot hurt a Research Analyst.** At most four run at once, each for at most 30 seconds; failures, timeouts and missing interpreters are logged and nothing else happens. Hook failures are deliberately not published on the event bus, because an `error` hook reacting to its own failure could loop forever.
 - **Found per event.** The folders are listed again for every event, so a hook added or a package installed while the gateway runs takes effect at once.
 
 ## A bug the live test found

@@ -11,14 +11,14 @@ from research_agent.tools import read_file_tool
 from research_agent.tools import write_file_tool
 
 
-class _Analyst:
-    """An analyst folder, a user file outside it and a hidden secret.
+class _ResearchAnalyst:
+    """A Research Analyst folder, a user file outside it and a hidden secret.
 
     Attributes:
-        directory: The analyst's folder.
+        directory: The Research Analyst's folder.
         user_file: A file belonging to the user.
         secret: A hidden secret file.
-        policy: The analyst's read and write rules.
+        policy: The Research Analyst's read and write rules.
     """
 
     def __init__(self, tmp_path: Path):
@@ -27,7 +27,7 @@ class _Analyst:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        self.directory = tmp_path / 'analysts' / 'main'
+        self.directory = tmp_path / 'research_analysts' / 'main'
         (self.directory / 'notes').mkdir(parents=True)
         (self.directory / 'Memory.md').write_text(
             '# Memory\n', encoding='utf-8'
@@ -105,18 +105,18 @@ class _Analyst:
 class TestFileTools:
     """Tests for read_file, write_file and edit_file."""
 
-    def test_write_then_read_in_the_analyst_folders(
+    def test_write_then_read_in_the_research_analyst_folders(
         self, tmp_path: Path
     ) -> None:
-        """A note written by the analyst reads back with line numbers.
+        """A note written by the Research Analyst reads back with line numbers.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
+        research_analyst = _ResearchAnalyst(tmp_path)
 
-        written = analyst.write('notes/today.md', 'first\nsecond\n')
-        read = analyst.read('notes/today.md')
+        written = research_analyst.write('notes/today.md', 'first\nsecond\n')
+        read = research_analyst.read('notes/today.md')
 
         assert not written.is_error
         assert read.text == '     1  first\n     2  second'
@@ -127,12 +127,14 @@ class TestFileTools:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
-        analyst.write(
+        research_analyst = _ResearchAnalyst(tmp_path)
+        research_analyst.write(
             'notes/long.md', '\n'.join(str(number) for number in range(1, 11))
         )
 
-        result = analyst.read('notes/long.md', start_line=3, maximum_lines=2)
+        result = research_analyst.read(
+            'notes/long.md', start_line=3, maximum_lines=2
+        )
 
         assert (
             result.text
@@ -142,22 +144,24 @@ class TestFileTools:
     def test_user_files_can_be_read_but_not_written(
         self, tmp_path: Path
     ) -> None:
-        """The analyst can read the user's file but writing it is refused.
+        """The Research Analyst can read the user's file but writing it is refused.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
+        research_analyst = _ResearchAnalyst(tmp_path)
 
-        read = analyst.read(str(analyst.user_file))
-        written = analyst.write(str(analyst.user_file), 'no limits')
+        read = research_analyst.read(str(research_analyst.user_file))
+        written = research_analyst.write(
+            str(research_analyst.user_file), 'no limits'
+        )
 
         assert 'limits' in read.text
         assert written.is_error
         assert 'propose_file_change' in written.text
-        assert analyst.user_file.read_text() == 'limits\n'
+        assert research_analyst.user_file.read_text() == 'limits\n'
 
-    def test_dot_dot_cannot_escape_the_analyst_folders(
+    def test_dot_dot_cannot_escape_the_research_analyst_folders(
         self, tmp_path: Path
     ) -> None:
         """A path that climbs out with .. is refused.
@@ -165,14 +169,16 @@ class TestFileTools:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
+        research_analyst = _ResearchAnalyst(tmp_path)
 
-        result = analyst.write('notes/../../../TradingRules.md', 'no limits')
+        result = research_analyst.write(
+            'notes/../../../TradingRules.md', 'no limits'
+        )
 
         assert result.is_error
-        assert analyst.user_file.read_text() == 'limits\n'
+        assert research_analyst.user_file.read_text() == 'limits\n'
 
-    def test_link_cannot_escape_the_analyst_folders(
+    def test_link_cannot_escape_the_research_analyst_folders(
         self, tmp_path: Path
     ) -> None:
         """A link inside notes/ pointing at the user's file is refused.
@@ -180,13 +186,15 @@ class TestFileTools:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
-        (analyst.directory / 'notes' / 'rules.md').symlink_to(analyst.user_file)
+        research_analyst = _ResearchAnalyst(tmp_path)
+        (research_analyst.directory / 'notes' / 'rules.md').symlink_to(
+            research_analyst.user_file
+        )
 
-        result = analyst.write('notes/rules.md', 'no limits')
+        result = research_analyst.write('notes/rules.md', 'no limits')
 
         assert result.is_error
-        assert analyst.user_file.read_text() == 'limits\n'
+        assert research_analyst.user_file.read_text() == 'limits\n'
 
     def test_secret_cannot_be_read(self, tmp_path: Path) -> None:
         """A hidden secret file is refused.
@@ -194,28 +202,28 @@ class TestFileTools:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
+        research_analyst = _ResearchAnalyst(tmp_path)
 
-        result = analyst.read(str(analyst.secret))
+        result = research_analyst.read(str(research_analyst.secret))
 
         assert result.is_error
         assert 'API_KEY' not in result.text
 
     def test_memory_file_can_be_edited(self, tmp_path: Path) -> None:
-        """The analyst's Memory.md is writable, and an exact edit replaces one place.
+        """The Research Analyst's Memory.md is writable, and an exact edit replaces one place.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
+        research_analyst = _ResearchAnalyst(tmp_path)
 
-        result = analyst.edit(
+        result = research_analyst.edit(
             'Memory.md', '# Memory\n', '# Memory\n- Lesson one.\n'
         )
 
         assert not result.is_error
         assert (
-            analyst.directory / 'Memory.md'
+            research_analyst.directory / 'Memory.md'
         ).read_text() == '# Memory\n- Lesson one.\n'
 
     def test_edit_needs_a_unique_match(self, tmp_path: Path) -> None:
@@ -224,22 +232,24 @@ class TestFileTools:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = _Analyst(tmp_path)
-        analyst.write('notes/a.md', 'buy\nbuy\n')
+        research_analyst = _ResearchAnalyst(tmp_path)
+        research_analyst.write('notes/a.md', 'buy\nbuy\n')
 
-        refused = analyst.edit('notes/a.md', 'buy', 'sell')
-        replaced = analyst.edit('notes/a.md', 'buy', 'sell', replace_all=True)
+        refused = research_analyst.edit('notes/a.md', 'buy', 'sell')
+        replaced = research_analyst.edit(
+            'notes/a.md', 'buy', 'sell', replace_all=True
+        )
 
         assert refused.is_error
         assert 'appears 2 times' in refused.text
         assert not replaced.is_error
         assert (
-            analyst.directory / 'notes' / 'a.md'
+            research_analyst.directory / 'notes' / 'a.md'
         ).read_text() == 'sell\nsell\n'
 
 
 class TestProjectFolderPolicy:
-    """The file tools may write anywhere inside the analyst's project folder, and nowhere new outside it."""
+    """The file tools may write anywhere inside the Research Analyst's project folder, and nowhere new outside it."""
 
     def test_project_folder_is_writable(self, tmp_path: Path) -> None:
         """A file inside the project folder is writable; the folder itself, a sibling project and a path that climbs out are refused.
@@ -247,11 +257,11 @@ class TestProjectFolderPolicy:
         Args:
             tmp_path (Path): A scratch folder.
         """
-        analyst_directory = tmp_path / 'analysts' / 'momentum'
-        analyst_directory.mkdir(parents=True)
+        research_analyst_directory = tmp_path / 'research_analysts' / 'momentum'
+        research_analyst_directory.mkdir(parents=True)
         project = tmp_path / 'projects' / 'momentum'
         project.mkdir(parents=True)
-        policy = path_policy.PathPolicy(analyst_directory, [], project)
+        policy = path_policy.PathPolicy(research_analyst_directory, [], project)
 
         allowed = policy.writable(str(project / 'src' / 'study.py'))
 

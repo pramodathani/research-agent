@@ -1,4 +1,4 @@
-"""The Sessions page: an analyst's memory search, its sessions with their exchanges, its daily summaries and its notes.
+"""The Sessions page: a Research Analyst's memory search, its sessions with their exchanges, its daily summaries and its notes.
 
 It copies the web page's SessionsPage.tsx.
 
@@ -26,20 +26,20 @@ class SessionsScreen(page_screen.PageScreen):
 
     TITLE_TEXT = 'Sessions'
     REFRESH_SECONDS = 30.0
-    PER_ANALYST = True
+    PER_RESEARCH_ANALYST = True
 
     BINDINGS: ClassVar[list[binding.BindingType]] = [
-        binding.Binding('d', 'next_analyst', 'Next analyst'),
+        binding.Binding('d', 'next_research_analyst', 'Next Research Analyst'),
         binding.Binding('slash', 'focus_search', 'Search memory'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the page.
 
         Args:
-            analyst_name (str): The analyst the chat shows.
+            research_analyst_name (str): The Research Analyst the chat shows.
         """
-        super().__init__(analyst_name)
+        super().__init__(research_analyst_name)
         self._sessions: list[dict[str, Any]] = []
         self._formatter = formatter.Formatter()
         self._detail_shown = False
@@ -51,7 +51,7 @@ class SessionsScreen(page_screen.PageScreen):
             Widget: The page's parts.
         """
         yield widgets.Input(
-            placeholder="Search the analyst's memory, then press enter (/ to focus)",
+            placeholder="Search the Research Analyst's memory, then press enter (/ to focus)",
             id='sessions-search',
         )
         with containers.Horizontal(classes='page-columns'):
@@ -65,12 +65,12 @@ class SessionsScreen(page_screen.PageScreen):
 
     @work(exclusive=True, group='page')
     async def refresh_page(self) -> None:
-        """Reads the analyst's sessions, summaries and notes."""
+        """Reads the Research Analyst's sessions, summaries and notes."""
         gateway = self.app.gateway
         try:
-            sessions = await gateway.sessions(self.analyst_name)
-            summaries = await gateway.summaries(self.analyst_name)
-            notes = await gateway.notes(self.analyst_name)
+            sessions = await gateway.sessions(self.research_analyst_name)
+            summaries = await gateway.summaries(self.research_analyst_name)
+            notes = await gateway.notes(self.research_analyst_name)
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -102,10 +102,10 @@ class SessionsScreen(page_screen.PageScreen):
                 summaries.get('summaries') or [], notes.get('notes') or []
             )
 
-    def action_next_analyst(self) -> None:
-        """Shows the next analyst, starting again from its summaries and notes."""
+    def action_next_research_analyst(self) -> None:
+        """Shows the next Research Analyst, starting again from its summaries and notes."""
         self._detail_shown = False
-        super().action_next_analyst()
+        super().action_next_research_analyst()
 
     def action_focus_search(self) -> None:
         """Moves to the search box."""
@@ -125,7 +125,7 @@ class SessionsScreen(page_screen.PageScreen):
         )
 
     def on_input_submitted(self, event: widgets.Input.Submitted) -> None:
-        """Searches the analyst's memory.
+        """Searches the Research Analyst's memory.
 
         Args:
             event (widgets.Input.Submitted): The search words.
@@ -143,7 +143,7 @@ class SessionsScreen(page_screen.PageScreen):
         """
         try:
             session = await self.app.gateway.session(
-                self.analyst_name, session_id
+                self.research_analyst_name, session_id
             )
         except gateway_client.GatewayError as error:
             self.problem(error.message)
@@ -168,13 +168,15 @@ class SessionsScreen(page_screen.PageScreen):
 
     @work(exclusive=True, group='detail')
     async def _search(self, keywords: str) -> None:
-        """Searches the analyst's memory and shows the hits.
+        """Searches the Research Analyst's memory and shows the hits.
 
         Args:
             keywords (str): The words to look for.
         """
         try:
-            answer = await self.app.gateway.search(self.analyst_name, keywords)
+            answer = await self.app.gateway.search(
+                self.research_analyst_name, keywords
+            )
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return

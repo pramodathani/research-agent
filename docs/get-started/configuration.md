@@ -1,6 +1,6 @@
 # Configuration
 
-research-agent reads two files from the project folder. `research_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A third file, `mcp_servers.json`, names the MCP servers the analysts can use, as [the end of this page](#mcp_serversjson) describes. A typing mistake in any of them is reported by name when the program starts, because every value is checked against its type and range.
+research-agent reads two files from the project folder. `research_agent.toml` holds the settings and can be committed to git. `.env` holds the secrets and never leaves this machine. A third file, `mcp_servers.json`, names the MCP servers the Research Analysts can use, as [the end of this page](#mcp_serversjson) describes. A typing mistake in any of them is reported by name when the program starts, because every value is checked against its type and range.
 
 ## Secrets in .env
 
@@ -28,9 +28,9 @@ These settings stand at the top of the file, before any table.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `workspace_directory` | `"workspace"` | Your files and the analysts' memory, journals and sessions |
+| `workspace_directory` | `"workspace"` | Your files and the Research Analysts' memory, journals and sessions |
 | `tradingmachine_environment_file` | none | tradingmachine's `.env`, which holds UBI's address and credentials. The secrets in it are masked in the journal and the live stream like research-agent's own, and the export tools build their UBI client from it; without it, `export_instruments` and `export_prices` answer that market data is not available. This machine names `~/Projects/tradingmachine/.env`; a leading `~` stands for your home folder. |
-| `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every analyst can use, as [described below](#mcp_serversjson) |
+| `mcp_servers_file` | `"mcp_servers.json"` | The MCP servers every Research Analyst can use, as [described below](#mcp_serversjson) |
 
 ### [gateway]
 
@@ -43,46 +43,46 @@ These settings choose where the gateway listens and which pages may call it.
 | `frontend_directory` | `"frontend/dist"` | The built web page |
 | `allowed_origins` | `[]` | Other web origins whose pages may call the API; `["https://localhost"]` on this machine lets the [Android app](../using/android-app.md) call it |
 
-### [analysts]
+### [research_analysts]
 
-This table holds the defaults for analysts and the settings that decide how they run. The analysts themselves are not listed here: each one has its own record, `workspace/analysts/<name>/analyst.toml`, which the gateway writes when you create the analyst, as [Creating an analyst](../analysts/index.md#creating-an-analyst) describes. Changing a default therefore affects only analysts created afterwards.
+This table holds the defaults for Research Analysts and the settings that decide how they run. The Research Analysts themselves are not listed here: each one has its own record, `workspace/research_analysts/<name>/research_analyst.toml`, which the gateway writes when you create the Research Analyst, as [Creating a Research Analyst](../research_analysts/index.md#creating-a-research-analyst) describes. Changing a default therefore affects only Research Analysts created afterwards.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `backend_order` | `[]` | The models a new analyst may use, most preferred first; `["claude", "deepseek", "qwen", "gemma"]` on this machine |
-| `heartbeat_minutes` | none | A new analyst's minutes between heartbeats, from 1 to 240; each heartbeat is a model turn, so it is off unless set |
-| `rollover_time` | `"23:30"` | A new analyst's India time each day when its session is summarised and a new one starts |
-| `first_analyst` | `"general"` | The analyst created when the workspace has none |
-| `sleep_after_minutes` | `30` | How long an analyst may sit idle before it stops its model processes and shows as sleeping; its next message or scheduled job wakes it and resumes the same conversation. `0` keeps every analyst awake. |
-| `maximum_running` | none | The most analysts that may run a model turn at the same time; a turn beyond the limit waits, and its analyst shows as waiting. Unset means no limit |
-| `planning_model` | none | The model for a project's planning stages, given to each backend that offers it; unset keeps each backend's configured model, as [Projects and stages](../analysts/projects.md#models-per-stage) explains |
+| `backend_order` | `[]` | The models a new Research Analyst may use, most preferred first; `["claude", "deepseek", "qwen", "gemma"]` on this machine |
+| `heartbeat_minutes` | none | A new Research Analyst's minutes between heartbeats, from 1 to 240; each heartbeat is a model turn, so it is off unless set |
+| `rollover_time` | `"23:30"` | A new Research Analyst's India time each day when its session is summarised and a new one starts |
+| `first_research_analyst` | `"general"` | The Research Analyst created when the workspace has none |
+| `sleep_after_minutes` | `30` | How long a Research Analyst may sit idle before it stops its model processes and shows as sleeping; its next message or scheduled job wakes it and resumes the same conversation. `0` keeps every Research Analyst awake. |
+| `maximum_running` | none | The most Research Analysts that may run a model turn at the same time; a turn beyond the limit waits, and its Research Analyst shows as waiting. Unset means no limit |
+| `planning_model` | none | The model for a project's planning stages, given to each backend that offers it; unset keeps each backend's configured model, as [Projects and stages](../research_analysts/projects.md#models-per-stage) explains |
 | `coding_model` | none | The model for a project's coding stages; this machine sets `claude-sonnet-5-5` |
 | `upkeep_schedule` | `0 9 2 * *` | When the monthly upkeep job runs for a project in the Upkeep stage, as a cron expression in India time; the default is 09:00 on the 2nd of each month |
 
-### The analyst record, analyst.toml
+### The Research Analyst record, research_analyst.toml
 
-Each analyst's own settings live in `workspace/analysts/<name>/analyst.toml`. The gateway writes this file when the analyst is created, retired or restored, and you can also edit it by hand; the gateway reads it when it starts. The table below lists its keys.
+Each Research Analyst's own settings live in `workspace/research_analysts/<name>/research_analyst.toml`. The gateway writes this file when the Research Analyst is created, retired or restored, and you can also edit it by hand; the gateway reads it when it starts. The table below lists its keys.
 
 | Key | Meaning |
 |---|---|
-| `name` | The analyst's name, which must match its folder: lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
-| `project` | What the analyst works on, in a sentence or two |
+| `name` | The Research Analyst's name, which must match its folder: lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
+| `project` | What the Research Analyst works on, in a sentence or two |
 | `source` | The paper, link or title the project starts from, or an empty string |
-| `created_at` | When the analyst was created, in India time; empty for general, which existed before records did |
-| `retired` | Whether the analyst is retired; a retired analyst keeps its files but does not run |
-| `backend_order` | The models the analyst may use, most preferred first; empty means commands only |
+| `created_at` | When the Research Analyst was created, in India time; empty for general, which existed before records did |
+| `retired` | Whether the Research Analyst is retired; a retired Research Analyst keeps its files but does not run |
+| `backend_order` | The models the Research Analyst may use, most preferred first; empty means commands only |
 | `heartbeat_minutes` | Minutes between heartbeats, from 1 to 240, or left out for none |
 | `rollover_time` | The India time each day when the session is summarised and a new one starts |
-| `scheduled_checks` | India times each day when the analyst is woken to do what its Persona.md says for that time |
+| `scheduled_checks` | India times each day when the Research Analyst is woken to do what its Persona.md says for that time |
 | `stage` | The project's stage by its short name, such as `adapt`; left out for general, which has no project |
 | `stage_started_at` | When the project entered its stage, in India time |
-| `tradeable` | Whether the paper can become a trading or investment strategy, as the analyst decided at the Adapt to India stage; `false` makes the project skip Hand-off, and it is left out until the analyst decides |
+| `tradeable` | Whether the paper can become a trading or investment strategy, as the Research Analyst decided at the Adapt to India stage; `false` makes the project skip Hand-off, and it is left out until the Research Analyst decides |
 
 The record of general on this machine is shown below.
 
 ```toml
 name = "general"
-project = "None of its own. This is the general analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an analyst of its own."
+project = "None of its own. This is the general research_analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an research_analyst of its own."
 source = ""
 created_at = ""
 retired = false
@@ -93,7 +93,7 @@ scheduled_checks = []
 
 ### [backends.<name>]
 
-One table per model an analyst can use. [Models](../agent/models.md) shows the five on this machine.
+One table per model a Research Analyst can use. [Models](../agent/models.md) shows the five on this machine.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -120,12 +120,12 @@ These settings limit each turn and choose when a conversation is compressed.
 | `maximum_rounds` | `20` | The most model calls in one turn |
 | `maximum_identical_tool_calls` | `3` | How often one tool may be called with the same arguments in a turn |
 | `tool_timeout_seconds` | `60` | How long one tool call may run |
-| `compression_threshold` | `0.7` | The share of the context window at which, before the next turn, the analyst saves what matters and its conversation is summarised |
+| `compression_threshold` | `0.7` | The share of the context window at which, before the next turn, the Research Analyst saves what matters and its conversation is summarised |
 | `emergency_compression_threshold` | `0.85` | The share at which a conversation is compressed in the middle of a long turn |
 
 ### [sandbox]
 
-These settings shape the analysts' bash sandbox.
+These settings shape the Research Analysts' bash sandbox.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -136,11 +136,11 @@ These settings shape the analysts' bash sandbox.
 
 ### [workbench]
 
-These settings name the author of the commits analysts make in their project folders. Inside the sandbox `HOME` is the analyst's scratch folder, so git cannot read your own `~/.gitconfig`; the gateway passes these values into every sandbox and every long job as `GIT_AUTHOR_NAME`, `GIT_COMMITTER_NAME`, `GIT_AUTHOR_EMAIL` and `GIT_COMMITTER_EMAIL`. When both are set, the analysts' instructions also say that a plain `git commit` already uses them. [The workbench](../agent/workbench.md#the-git-author) explains more.
+These settings name the author of the commits Research Analysts make in their project folders. Inside the sandbox `HOME` is the Research Analyst's scratch folder, so git cannot read your own `~/.gitconfig`; the gateway passes these values into every sandbox and every long job as `GIT_AUTHOR_NAME`, `GIT_COMMITTER_NAME`, `GIT_AUTHOR_EMAIL` and `GIT_COMMITTER_EMAIL`. When both are set, the Research Analysts' instructions also say that a plain `git commit` already uses them. [The workbench](../agent/workbench.md#the-git-author) explains more.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `git_author_name` | `""` | The name on the analysts' commits; `"Pramod Athani"` on this machine. Empty sets nothing, and leaves the author to each repository |
+| `git_author_name` | `""` | The name on the Research Analysts' commits; `"Pramod Athani"` on this machine. Empty sets nothing, and leaves the author to each repository |
 | `git_author_email` | `""` | The email on those commits; `"pramod.athani@gmail.com"` on this machine |
 
 A variable of the same name listed in `[sandbox] passed_environment` takes precedence over these values.
@@ -155,11 +155,11 @@ These settings tune web search, the browser and the skill curator.
 | `web.search_result_limit` | `8` | The most results one search returns |
 | `web.fetch_timeout_seconds` | `20` | How long fetching one page may take |
 | `web.maximum_page_characters` | `15000` | How much of a page the model sees |
-| `browser.headless` | `true` | Turn it off to watch an analyst browse |
+| `browser.headless` | `true` | Turn it off to watch a Research Analyst browse |
 | `browser.navigation_timeout_seconds` | `30` | How long opening a page may take |
 | `browser.maximum_elements` | `150` | The most clickable elements in one snapshot |
 | `browser.maximum_text_characters` | `8000` | How much visible text one snapshot returns |
-| `skills.archive_after_days` | `30` | Days an analyst's own skill may go unused before the curator archives it |
+| `skills.archive_after_days` | `30` | Days a Research Analyst's own skill may go unused before the curator archives it |
 
 ### [telegram]
 
@@ -168,7 +168,7 @@ These settings control the Telegram channel, which is switched on on this machin
 | Setting | Default | Meaning |
 |---|---|---|
 | `enabled` | `false` | Whether the gateway talks to Telegram; it also needs `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN`. `true` on this machine, with research-agent's own bot |
-| `default_analyst` | `"general"` | The analyst a paired chat talks to until it chooses another with `/analyst`, or creates one with `/create` |
+| `default_research_analyst` | `"general"` | The Research Analyst a paired chat talks to until it chooses another with `/research_analyst`, or creates one with `/create` |
 | `notifications` | all six kinds | What is pushed to your phone; see [Telegram](../telegram_setup.md#7-choose-what-is-pushed-to-you) |
 | `poll_seconds` | `30` | How long one request to Telegram waits for a message |
 
@@ -183,7 +183,7 @@ These settings are for notifications to the [Android app](../using/android-app.m
 
 ### [publishing]
 
-These settings say where finished studies go, as [Publishing, hand-off and test orders](../analysts/publishing.md) explains.
+These settings say where finished studies go, as [Publishing, hand-off and test orders](../research_analysts/publishing.md) explains.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -193,7 +193,7 @@ These settings say where finished studies go, as [Publishing, hand-off and test 
 
 ### [test_orders]
 
-These settings limit the real test orders the analysts may place, each only after you approve it.
+These settings limit the real test orders the Research Analysts may place, each only after you approve it.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -216,19 +216,19 @@ These settings say where the Research Analysts' own TimescaleDB, MongoDB and Chr
 
 ### [approvals]
 
-These settings choose which of the analysts' actions wait for your permission, as [Questions, plans and permissions](../using/questions-and-permissions.md#permission-prompts) explains.
+These settings choose which of the Research Analysts' actions wait for your permission, as [Questions, plans and permissions](../using/questions-and-permissions.md#permission-prompts) explains.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `tools` | `[]` | The tools whose every call by an analyst or a subagent waits for your permission; empty on this machine |
+| `tools` | `[]` | The tools whose every call by a Research Analyst or a subagent waits for your permission; empty on this machine |
 | `expiry_minutes` | `5` | How long a permission request stays open before it lapses and the action is not run, from 1 to 1440 |
 | `publishing_expiry_minutes` | `60` | How long a request from the GitHub tools or `install_into_trading_agent` stays open; a real test order keeps `expiry_minutes`, because its price goes stale |
 
-The house rules for research are not here. They live in `workspace/shared/ResearchRules.md`, described in [Your files](../analysts/your-files.md), so the analysts read them as part of their instructions.
+The house rules for research are not here. They live in `workspace/shared/ResearchRules.md`, described in [Your files](../research_analysts/your-files.md), so the Research Analysts read them as part of their instructions.
 
 ## mcp_servers.json
 
-This file names the MCP servers every analyst can use, in the `"mcpServers"` format of Claude Code and Claude Desktop, as [Extensions](../agent/extensions.md#mcp-servers) explains. The table below lists the keys of one server's entry.
+This file names the MCP servers every Research Analyst can use, in the `"mcpServers"` format of Claude Code and Claude Desktop, as [Extensions](../agent/extensions.md#mcp-servers) explains. The table below lists the keys of one server's entry.
 
 | Key | Meaning |
 |---|---|
@@ -236,6 +236,6 @@ This file names the MCP servers every analyst can use, in the `"mcpServers"` for
 | `command`, `args`, `cwd` | For stdio, the program, its arguments and the folder to start it in |
 | `env` | For stdio, the environment variables it gets besides a few safe ones such as `PATH` and `HOME`; `${NAME}` is replaced from the gateway's environment |
 | `url`, `headers` | For http, the endpoint and the headers sent with every request |
-| `disabled_tools` | Tools of the server that the analysts are not given, such as the tradingmachine server's `get_portfolio` and `get_order_book`; this key is research-agent's own and is not part of Claude Code's format |
+| `disabled_tools` | Tools of the server that the Research Analysts are not given, such as the tradingmachine server's `get_portfolio` and `get_order_book`; this key is research-agent's own and is not part of Claude Code's format |
 
 On this machine the file names one server, tradingmachine, whose entry [Extensions](../agent/extensions.md#the-tradingmachine-server) shows.

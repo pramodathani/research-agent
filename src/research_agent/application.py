@@ -13,17 +13,14 @@ from pathlib import Path
 
 import uvicorn
 
-from research_agent import analyst_builder
 from research_agent import command_line
-from research_agent.analysts import analyst_registry
-from research_agent.analysts import analyst_store
+from research_agent import research_analyst_builder
 from research_agent.channels import notification_formatter
 from research_agent.channels import pairing_store
 from research_agent.channels import telegram_api
 from research_agent.channels import telegram_channel
 from research_agent.channels import telegram_commands
 from research_agent.channels import telegram_requests
-from research_agent.client import analyst_commands
 from research_agent.client import app_commands
 from research_agent.client import checkpoint_commands
 from research_agent.client import mcp_commands
@@ -31,6 +28,7 @@ from research_agent.client import message_client
 from research_agent.client import package_commands
 from research_agent.client import pairing_commands
 from research_agent.client import proposal_commands
+from research_agent.client import research_analyst_commands
 from research_agent.client import skill_commands
 from research_agent.client import subagent_commands
 from research_agent.configuration import agent_configuration
@@ -50,7 +48,6 @@ from research_agent.extensions import systemd_user_units
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
 from research_agent.gateway import token_redacting_filter
-from research_agent.gateway.routes import analyst_routes
 from research_agent.gateway.routes import app_routes
 from research_agent.gateway.routes import attachment_routes
 from research_agent.gateway.routes import channel_routes
@@ -60,6 +57,7 @@ from research_agent.gateway.routes import file_routes
 from research_agent.gateway.routes import memory_routes
 from research_agent.gateway.routes import project_routes
 from research_agent.gateway.routes import request_routes
+from research_agent.gateway.routes import research_analyst_routes
 from research_agent.gateway.routes import roster_routes
 from research_agent.gateway.routes import route_group
 from research_agent.gateway.routes import schedule_routes
@@ -72,8 +70,10 @@ from research_agent.journal import usage_tracker as usage_tracker_module
 from research_agent.memory import checkpoints as checkpoints_module
 from research_agent.requests import request_expiry_watcher
 from research_agent.requests import user_request_responder
-from research_agent.runtime import analyst_runtime
+from research_agent.research_analysts import research_analyst_registry
+from research_agent.research_analysts import research_analyst_store
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.scheduling import cron_scheduler
 from research_agent.skills import skill_usage
 from research_agent.subagents import subagent_library
@@ -89,7 +89,7 @@ _LOG_FORMAT = '%(asctime)s %(levelname)s %(name)s: %(message)s'
 
 
 class Application:
-    """The whole of research-agent: its configuration, analysts and gateway."""
+    """The whole of research-agent: its configuration, Research Analysts and gateway."""
 
     def __init__(self, argument_list: Sequence[str] | None = None):
         """Creates the application without reading or starting anything.
@@ -121,37 +121,43 @@ class Application:
         layout = workspace_layout.WorkspaceLayout(
             configuration.workspace_directory
         )
-        store = analyst_store.AnalystStore(
+        store = research_analyst_store.ResearchAnalystStore(
             layout,
-            configuration.analysts,
+            configuration.research_analysts,
             tuple(configuration.backends),
         )
         try:
             store.ensure_first()
-            analyst_names = [record.name for record in store.active()]
-        except analyst_store.AnalystStoreError as error:
+            research_analyst_names = [record.name for record in store.active()]
+        except research_analyst_store.ResearchAnalystStoreError as error:
             print(error, file=sys.stderr)
             sys.exit(2)
-        for created in layout.create_missing(analyst_names):
+        for created in layout.create_missing(research_analyst_names):
             logging.getLogger(__name__).info(
                 'Created %s from its template', created
             )
         if arguments.command == 'doctor':
-            sys.exit(doctor.Doctor(configuration, secrets, analyst_names).run())
+            sys.exit(
+                doctor.Doctor(
+                    configuration, secrets, research_analyst_names
+                ).run()
+            )
         if arguments.command == 'send':
             client = message_client.MessageClient(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
                 secrets.gateway_access_token,
             )
             sys.exit(
-                asyncio.run(client.send(arguments.analyst, arguments.text))
+                asyncio.run(
+                    client.send(arguments.research_analyst, arguments.text)
+                )
             )
-        if arguments.command == 'analysts':
-            commands = analyst_commands.AnalystCommands(
+        if arguments.command == 'research-analysts':
+            commands = research_analyst_commands.ResearchAnalystCommands(
                 f'http://{configuration.gateway.host}:{configuration.gateway.port}',
                 secrets.gateway_access_token,
             )
-            if arguments.analyst_action == 'new':
+            if arguments.research_analyst_action == 'new':
                 sys.exit(
                     asyncio.run(
                         commands.create(
@@ -162,11 +168,11 @@ class Application:
                         )
                     )
                 )
-            if arguments.analyst_action == 'retire':
+            if arguments.research_analyst_action == 'retire':
                 sys.exit(asyncio.run(commands.retire(arguments.name)))
-            if arguments.analyst_action == 'restore':
+            if arguments.research_analyst_action == 'restore':
                 sys.exit(asyncio.run(commands.restore(arguments.name)))
-            if arguments.analyst_action == 'stage':
+            if arguments.research_analyst_action == 'stage':
                 sys.exit(
                     asyncio.run(
                         commands.set_stage(
@@ -190,7 +196,9 @@ class Application:
                     text = f'{piped}\n\n{text}'
             sys.exit(
                 asyncio.run(
-                    client.send(arguments.chosen_analyst or 'general', text)
+                    client.send(
+                        arguments.chosen_research_analyst or 'general', text
+                    )
                 )
             )
         if arguments.command == 'terminal':
@@ -198,7 +206,7 @@ class Application:
                 self._terminal(
                     f'http://{configuration.gateway.host}:{configuration.gateway.port}',
                     secrets.gateway_access_token,
-                    arguments.chosen_analyst,
+                    arguments.chosen_research_analyst,
                 )
             )
         if arguments.command == 'proposals':
@@ -212,15 +220,18 @@ class Application:
                 )
             )
         if arguments.command == 'checkpoints':
-            if arguments.analyst not in analyst_names:
+            if arguments.research_analyst not in research_analyst_names:
                 print(
-                    f'No analyst named {arguments.analyst!r}', file=sys.stderr
+                    f'No Research Analyst named {arguments.research_analyst!r}',
+                    file=sys.stderr,
                 )
                 sys.exit(1)
             commands = checkpoint_commands.CheckpointCommands(
                 checkpoints_module.Checkpoints(
-                    layout.checkpoint_repository(arguments.analyst),
-                    layout.analyst_directory(arguments.analyst),
+                    layout.checkpoint_repository(arguments.research_analyst),
+                    layout.research_analyst_directory(
+                        arguments.research_analyst
+                    ),
                 )
             )
             sys.exit(
@@ -243,7 +254,7 @@ class Application:
             )
             commands = skill_commands.SkillCommands(
                 layout,
-                analyst_names,
+                research_analyst_names,
                 sandbox.environment(),
             )
             sys.exit(
@@ -283,7 +294,7 @@ class Application:
         if arguments.command == 'pairing':
             commands = pairing_commands.PairingCommands(
                 pairing_store.PairingStore(layout.telegram_pairing_file),
-                configuration.telegram.default_analyst,
+                configuration.telegram.default_research_analyst,
             )
             if arguments.pairing_action == 'approve':
                 sys.exit(commands.approve(arguments.code))
@@ -312,14 +323,14 @@ class Application:
         self,
         base_url: str,
         access_token: str,
-        analyst_name: str | None,
+        research_analyst_name: str | None,
     ) -> int:
         """Runs the terminal program until the user leaves it.
 
         Args:
             base_url (str): The gateway's address.
             access_token (str): The gateway's access token.
-            analyst_name (str | None): The analyst to open on, or None for the one used last.
+            research_analyst_name (str | None): The Research Analyst to open on, or None for the one used last.
 
         Returns:
             int: 0 when the user left normally, 1 when the gateway refused the token.
@@ -332,7 +343,7 @@ class Application:
             gateway_client.GatewayClient(base_url, access_token),
             settings,
             history,
-            analyst_name,
+            research_analyst_name,
         )
         exit_code = program.run()
         if program.problem is not None:
@@ -346,21 +357,21 @@ class Application:
         manager: mcp_client_manager.McpClientManager,
         packages: installed_packages.InstalledPackages,
     ) -> None:
-        """Builds the analysts and the gateway and serves until stopped.
+        """Builds the Research Analysts and the gateway and serves until stopped.
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets read from the environment and .env.
-            manager (mcp_client_manager.McpClientManager): The MCP connections, run beside the analysts.
+            manager (mcp_client_manager.McpClientManager): The MCP connections, run beside the Research Analysts.
             packages (installed_packages.InstalledPackages): The installed packages, whose hooks run beside the user's.
         """
         event_bus = event_bus_module.EventBus()
         layout = workspace_layout.WorkspaceLayout(
             configuration.workspace_directory
         )
-        store = analyst_store.AnalystStore(
+        store = research_analyst_store.ResearchAnalystStore(
             layout,
-            configuration.analysts,
+            configuration.research_analysts,
             tuple(configuration.backends),
         )
         active_names = [record.name for record in store.active()]
@@ -370,23 +381,23 @@ class Application:
             active_names,
             configuration.backends,
         )
-        builder = analyst_builder.AnalystBuilder(
+        builder = research_analyst_builder.ResearchAnalystBuilder(
             configuration,
             secrets,
             event_bus,
             manager,
             model_usage,
         )
-        registry = analyst_registry.AnalystRegistry(
+        registry = research_analyst_registry.ResearchAnalystRegistry(
             store, builder, layout, event_bus
         )
         registry.load()
-        analysts = registry.analysts
+        research_analysts = registry.research_analysts
         guard = access_guard.AccessGuard(secrets.gateway_access_token)
         responder = user_request_responder.UserRequestResponder(
             builder.user_request_store,
             event_bus,
-            analysts,
+            research_analysts,
             registry.tool_registries,
             builder.permission_grants,
             builder.stage_keeper,
@@ -423,7 +434,7 @@ class Application:
             configuration,
             secrets,
             builder,
-            analysts,
+            research_analysts,
             event_bus,
             pairing,
             responder,
@@ -440,7 +451,7 @@ class Application:
                 builder.user_request_store,
                 responder,
             ),
-            job_watcher.JobWatcher(analysts, builder.job_runners()),
+            job_watcher.JobWatcher(research_analysts, builder.job_runners()),
         ]
         if telegram is not None:
             workers.append(telegram)
@@ -453,7 +464,7 @@ class Application:
         route_groups = self._route_groups(
             configuration,
             builder,
-            analysts,
+            research_analysts,
             guard,
             scheduler,
             model_usage,
@@ -482,7 +493,7 @@ class Application:
         )
         gateway = gateway_application.GatewayApplication(
             event_bus,
-            analysts,
+            research_analysts,
             guard,
             workers,
             redactor,
@@ -506,8 +517,10 @@ class Application:
     def _route_groups(
         self,
         configuration: agent_configuration.AgentConfiguration,
-        builder: analyst_builder.AnalystBuilder,
-        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
+        builder: research_analyst_builder.ResearchAnalystBuilder,
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
         guard: access_guard.AccessGuard,
         scheduler: cron_scheduler.CronScheduler,
         model_usage: usage_tracker_module.UsageTracker,
@@ -522,8 +535,8 @@ class Application:
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
-            builder (analyst_builder.AnalystBuilder): The builder that made the analysts, holding their parts.
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
+            builder (research_analyst_builder.ResearchAnalystBuilder): The builder that made the Research Analysts, holding their parts.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts.
             guard (access_guard.AccessGuard): Checks the access token.
             scheduler (cron_scheduler.CronScheduler): The cron scheduler.
             model_usage (usage_tracker_module.UsageTracker): Today's model usage.
@@ -532,17 +545,17 @@ class Application:
             pairing (pairing_store.PairingStore): The Telegram pairing file.
             telegram_token_present (bool): Whether a Telegram bot token is set.
             telegram (telegram_channel.TelegramChannel | None): The running Telegram channel, or None.
-            responder (user_request_responder.UserRequestResponder): Records the user's responses to the analysts' requests.
+            responder (user_request_responder.UserRequestResponder): Records the user's responses to the Research Analysts' requests.
 
         Returns:
             list[route_group.RouteGroup]: The route groups.
         """
-        parts = builder.analyst_parts()
+        parts = builder.research_analyst_parts()
         shared = builder.shared_parts()
-        analyst_names = list(analysts)
+        research_analyst_names = list(research_analysts)
         return [
-            analyst_routes.AnalystRoutes(
-                analysts,
+            research_analyst_routes.ResearchAnalystRoutes(
+                research_analysts,
                 guard,
                 parts,
                 shared.layout,
@@ -550,7 +563,7 @@ class Application:
                 configuration.backends,
             ),
             attachment_routes.AttachmentRoutes(
-                analysts,
+                research_analysts,
                 shared.attachments,
                 shared.layout,
                 guard,
@@ -569,7 +582,7 @@ class Application:
                 configuration,
                 model_usage,
                 redactor,
-                analyst_names,
+                research_analyst_names,
             ),
             channel_routes.ChannelRoutes(
                 guard,
@@ -644,24 +657,26 @@ class Application:
         self,
         configuration: agent_configuration.AgentConfiguration,
         secrets: secrets_module.Secrets,
-        builder: analyst_builder.AnalystBuilder,
-        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
+        builder: research_analyst_builder.ResearchAnalystBuilder,
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
         event_bus: event_bus_module.EventBus,
         pairing: pairing_store.PairingStore,
         responder: user_request_responder.UserRequestResponder,
-        registry: analyst_registry.AnalystRegistry,
+        registry: research_analyst_registry.ResearchAnalystRegistry,
     ) -> telegram_channel.TelegramChannel | None:
         """Builds the Telegram channel, when it is switched on and has a token.
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets, holding the bot token.
-            builder (analyst_builder.AnalystBuilder): The builder, for the shared and analyst parts.
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
+            builder (research_analyst_builder.ResearchAnalystBuilder): The builder, for the shared and Research Analyst parts.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts.
             event_bus (event_bus_module.EventBus): The event bus.
             pairing (pairing_store.PairingStore): The pairing file.
             responder (user_request_responder.UserRequestResponder): Records answers given with Telegram's buttons.
-            registry (analyst_registry.AnalystRegistry): Creates, retires and restores analysts for /new, /retire and /restore.
+            registry (research_analyst_registry.ResearchAnalystRegistry): Creates, retires and restores Research Analysts for /new, /retire and /restore.
 
         Returns:
             telegram_channel.TelegramChannel | None: The channel, or None when Telegram is off or has no token.
@@ -681,7 +696,7 @@ class Application:
             api,
             pairing,
             telegram_commands.TelegramCommands(
-                analysts,
+                research_analysts,
                 pairing,
                 request_store=builder.user_request_store,
                 responder=responder,
@@ -690,10 +705,10 @@ class Application:
             notification_formatter.NotificationFormatter(
                 settings.notifications
             ),
-            analysts,
-            builder.analyst_parts(),
+            research_analysts,
+            builder.research_analyst_parts(),
             event_bus,
-            settings.default_analyst,
+            settings.default_research_analyst,
             builder.shared_parts().attachments,
             telegram_requests.TelegramRequests(
                 api,

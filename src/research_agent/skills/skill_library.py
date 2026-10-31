@@ -1,14 +1,14 @@
-"""The skills one analyst can use: the user's installed skills and the analyst's own.
+"""The skills one Research Analyst can use: the user's installed skills and the Research Analyst's own.
 
 There are two homes, plus the skills of installed packages:
 
-  workspace/shared/skills/installed/<name>/SKILL.md   imported by the user, read-only to every analyst
+  workspace/shared/skills/installed/<name>/SKILL.md   imported by the user, read-only to every Research Analyst
   workspace/shared/packages/<package>/skills/<name>/  from packages, treated like installed skills
-  workspace/analysts/<analyst>/skills/agent/<name>/SKILL.md  written by the analyst itself
+  workspace/research_analysts/<research_analyst>/skills/agent/<name>/SKILL.md  written by the Research Analyst itself
 
-Only each skill's name and description go into the system prompt, as an index; load_skill reads a skill in full when the analyst needs it. A skill whose required programs or environment variables are missing is hidden. When two skills share a name, the user's installed skill wins over a package's, and both win over the analyst's own.
+Only each skill's name and description go into the system prompt, as an index; load_skill reads a skill in full when the Research Analyst needs it. A skill whose required programs or environment variables are missing is hidden. When two skills share a name, the user's installed skill wins over a package's, and both win over the Research Analyst's own.
 
-The library reads the folders afresh every time it is asked, so a newly imported or newly written skill shows up on the analyst's next turn.
+The library reads the folders afresh every time it is asked, so a newly imported or newly written skill shows up on the Research Analyst's next turn.
 
 Typical usage example:
 
@@ -45,7 +45,7 @@ class HiddenSkill:
 
 
 class SkillLibrary:
-    """Finds and checks one analyst's skills."""
+    """Finds and checks one Research Analyst's skills."""
 
     def __init__(
         self,
@@ -59,7 +59,7 @@ class SkillLibrary:
 
         Args:
             installed_directory (Path): The user's installed skills.
-            agent_directory (Path): The analyst's own skills.
+            agent_directory (Path): The Research Analyst's own skills.
             program_finder (Callable[[str], str | None]): Returns a program's path, or None when it is not installed; replaceable in tests.
             environment (Mapping[str, str] | None): The environment to check variables in; None uses os.environ.
             package_skill_roots (Callable[[], Sequence[Path]] | None): Returns the skills/ folders of installed packages, asked afresh each time, or None for no packages.
@@ -72,7 +72,7 @@ class SkillLibrary:
         self._parser = skill_module.SkillParser()
 
     def available(self) -> list[skill_module.Skill]:
-        """The skills the analyst can use, installed ones first, each sorted by name.
+        """The skills the Research Analyst can use, installed ones first, each sorted by name.
 
         Returns:
             list[skill_module.Skill]: The usable skills.
@@ -111,13 +111,13 @@ class SkillLibrary:
         return None
 
     def find_agent_skill(self, name: str) -> skill_module.Skill | None:
-        """Finds one of the analyst's own skills by name, usable or not.
+        """Finds one of the Research Analyst's own skills by name, usable or not.
 
         Args:
             name (str): The skill's name.
 
         Returns:
-            skill_module.Skill | None: The skill, or None when the analyst wrote no skill of that name.
+            skill_module.Skill | None: The skill, or None when the Research Analyst wrote no skill of that name.
         """
         for skill in self._read_folder(self.agent_directory, AGENT):
             if skill.name == name:
@@ -171,7 +171,7 @@ class SkillLibrary:
         for skill in self._read_folder(self.agent_directory, AGENT):
             if skill.name in installed_names:
                 _LOGGER.warning(
-                    'Analyst skill %s is shadowed by an installed skill',
+                    'Research Analyst skill %s is shadowed by an installed skill',
                     skill.name,
                 )
                 continue

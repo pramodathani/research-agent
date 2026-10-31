@@ -1,20 +1,20 @@
 # Questions, plans and permissions
 
-An analyst works on its own, but sometimes a decision is genuinely yours: how to adapt a paper's method to Indian markets, a choice between two data sources, or an action you asked to be consulted about. Analysts have three ways to involve you, borrowed from Claude Code. None of them makes the analyst wait.
+A Research Analyst works on its own, but sometimes a decision is genuinely yours: how to adapt a paper's method to Indian markets, a choice between two data sources, or an action you asked to be consulted about. Research Analysts have three ways to involve you, borrowed from Claude Code. None of them makes the Research Analyst wait.
 
 | Kind | Started by | What you see | What you can answer |
 |---|---|---|---|
-| A question | The analyst, with `ask_user` | One to four multiple-choice questions, each with a short header and options with descriptions | Pick one option, or several when the question allows it, or type your own answer under **Other** |
-| A plan | The analyst, with `present_plan` | A plan written in Markdown | **Approve**, or **Keep planning** with what should change |
-| A permission request | research-agent itself, when an analyst calls a tool listed in `[approvals]` | The exact call the analyst wants to make | **Allow once**, **Always allow**, or **Deny** |
+| A question | The Research Analyst, with `ask_user` | One to four multiple-choice questions, each with a short header and options with descriptions | Pick one option, or several when the question allows it, or type your own answer under **Other** |
+| A plan | The Research Analyst, with `present_plan` | A plan written in Markdown | **Approve**, or **Keep planning** with what should change |
+| A permission request | research-agent itself, when a Research Analyst calls a tool listed in `[approvals]` | The exact call the Research Analyst wants to make | **Allow once**, **Always allow**, or **Deny** |
 
-## The analyst never waits
+## The Research Analyst never waits
 
-When an analyst asks, the request is saved, the analyst's turn ends, and the analyst carries on with the rest of its work: its scheduled jobs, background commands and subagent reports keep arriving as usual. Your answer reaches it later as a new message that names the request. An unanswered request therefore holds nothing up, and an analyst is never stuck waiting for you while a long download or backtest could be running.
+When a Research Analyst asks, the request is saved, the Research Analyst's turn ends, and the Research Analyst carries on with the rest of its work: its scheduled jobs, background commands and subagent reports keep arriving as usual. Your answer reaches it later as a new message that names the request. An unanswered request therefore holds nothing up, and a Research Analyst is never stuck waiting for you while a long download or backtest could be running.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/user-requests.svg"
-<figcaption>The orange dots are a request being saved and shown in the web chat and on Telegram. The blue dot is your answer, recorded once and handed to the analyst as a new message. The expiry watcher tells the analyst when a permission request lapses.</figcaption>
+<figcaption>The orange dots are a request being saved and shown in the web chat and on Telegram. The blue dot is your answer, recorded once and handed to the Research Analyst as a new message. The expiry watcher tells the Research Analyst when a permission request lapses.</figcaption>
 </figure>
 
 ## Where requests appear
@@ -29,7 +29,7 @@ A request answered in one place loses its buttons in the other, so it can never 
 
 ## Permission prompts
 
-A permission prompt is not something an analyst chooses to ask for. The tools named in `[approvals]` in `research_agent.toml` are held by research-agent every time an analyst or one of its subagents calls them, and the model has no way around that. Six more tools are always held, whatever the list says, and their prompts offer no **Always allow**: the four GitHub tools, `install_into_trading_agent` and `place_test_order`, as [Publishing, hand-off and test orders](../analysts/publishing.md) explains. Their prompts also show details the gateway worked out, such as the commits a push sends. The list itself is empty on this machine. To see every scheduled job before an analyst creates it, for example, the setting would be:
+A permission prompt is not something a Research Analyst chooses to ask for. The tools named in `[approvals]` in `research_agent.toml` are held by research-agent every time a Research Analyst or one of its subagents calls them, and the model has no way around that. Six more tools are always held, whatever the list says, and their prompts offer no **Always allow**: the four GitHub tools, `install_into_trading_agent` and `place_test_order`, as [Publishing, hand-off and test orders](../research_analysts/publishing.md) explains. Their prompts also show details the gateway worked out, such as the commits a push sends. The list itself is empty on this machine. To see every scheduled job before a Research Analyst creates it, for example, the setting would be:
 
 ```toml
 [approvals]
@@ -41,13 +41,13 @@ expiry_minutes = 5
 
 The steps below are what happens to a held call.
 
-1. The analyst calls `cron_create`. Instead of running, the call is saved as a permission request, and the analyst is told to end its turn.
+1. The Research Analyst calls `cron_create`. Instead of running, the call is saved as a permission request, and the Research Analyst is told to end its turn.
 2. You see the exact call, with its arguments, in Chat and on Telegram.
-3. If you allow it, research-agent runs exactly that call. If you deny it, the analyst is told, with your reason if you gave one.
-4. If nobody answers within `expiry_minutes`, the request lapses, the call is never run, and the analyst is told. A lapse protects you from an action approved much later, when the situation it was asked for has changed.
+3. If you allow it, research-agent runs exactly that call. If you deny it, the Research Analyst is told, with your reason if you gave one.
+4. If nobody answers within `expiry_minutes`, the request lapses, the call is never run, and the Research Analyst is told. A lapse protects you from an action approved much later, when the situation it was asked for has changed.
 
-**Always allow** lets that analyst use that tool without asking until you revoke it. The standing permissions are listed on the **Settings** page, where each can be revoked.
+**Always allow** lets that Research Analyst use that tool without asking until you revoke it. The standing permissions are listed on the **Settings** page, where each can be revoked.
 
 ## Where they are kept
 
-Requests are saved per analyst in `workspace/analysts/<analyst>/requests/`, and the standing permissions in `workspace/shared/permission_grants.json`. Both are working state, like the analysts' notes, so git ignores them. The routes that read and answer them are listed in the [gateway API](../architecture/gateway-api.md#questions-plans-and-permissions).
+Requests are saved per Research Analyst in `workspace/research_analysts/<research_analyst>/requests/`, and the standing permissions in `workspace/shared/permission_grants.json`. Both are working state, like the Research Analysts' notes, so git ignores them. The routes that read and answer them are listed in the [gateway API](../architecture/gateway-api.md#questions-plans-and-permissions).

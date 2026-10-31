@@ -1,8 +1,8 @@
-"""Starts an analyst's long-running jobs as systemd user units, so they outlive the gateway.
+"""Starts a Research Analyst's long-running jobs as systemd user units, so they outlive the gateway.
 
-A job is a shell command run in the analyst's sandbox, from its project folder, like a terminal command. Instead of being a child of the gateway, it is started with `systemd-run --user`, so systemd owns the process: when the gateway restarts, the job carries on, and the gateway finds it again from the job's record.
+A job is a shell command run in the Research Analyst's sandbox, from its project folder, like a terminal command. Instead of being a child of the gateway, it is started with `systemd-run --user`, so systemd owns the process: when the gateway restarts, the job carries on, and the gateway finds it again from the job's record.
 
-  scratch/jobs/<id>/command.sh   the command, as the analyst gave it
+  scratch/jobs/<id>/command.sh   the command, as the Research Analyst gave it
   scratch/jobs/<id>/output.log   everything it prints
   scratch/jobs/<id>/exit_status  its exit status, written when it ends
 
@@ -40,11 +40,11 @@ class JobError(RuntimeError):
 
 
 class JobRunner:
-    """Starts, checks and stops one analyst's jobs."""
+    """Starts, checks and stops one Research Analyst's jobs."""
 
     def __init__(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         sandbox: bash_sandbox_module.BashSandbox,
         store: job_store_module.JobStore,
         scratch_directory: Path,
@@ -52,12 +52,12 @@ class JobRunner:
         """Creates the runner.
 
         Args:
-            analyst_name (str): The analyst, named in each job's unit.
-            sandbox (bash_sandbox_module.BashSandbox): The analyst's sandbox, which each job runs in.
-            store (job_store_module.JobStore): The analyst's job records.
-            scratch_directory (Path): The analyst's scratch folder, where each job's command, output and exit status are kept.
+            research_analyst_name (str): The Research Analyst, named in each job's unit.
+            sandbox (bash_sandbox_module.BashSandbox): The Research Analyst's sandbox, which each job runs in.
+            store (job_store_module.JobStore): The Research Analyst's job records.
+            scratch_directory (Path): The Research Analyst's scratch folder, where each job's command, output and exit status are kept.
         """
-        self.analyst_name = analyst_name
+        self.research_analyst_name = research_analyst_name
         self.store = store
         self._sandbox = sandbox
         self._jobs_directory = scratch_directory.resolve() / 'jobs'
@@ -87,7 +87,7 @@ class JobRunner:
         script.write_text(command + '\n', encoding='utf-8')
         log = folder / 'output.log'
         log.touch()
-        unit = f'research-agent-job-{self.analyst_name}-{job_id}'
+        unit = f'research-agent-job-{self.research_analyst_name}-{job_id}'
         inside = self._sandbox.command(
             [
                 'bash',
@@ -213,7 +213,7 @@ class JobRunner:
         return stopped
 
     def mark_reported(self, record: job_store_module.JobRecord) -> None:
-        """Records that the analyst has been told the job ended.
+        """Records that the Research Analyst has been told the job ended.
 
         Args:
             record (job_store_module.JobRecord): The job.

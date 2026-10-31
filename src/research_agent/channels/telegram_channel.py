@@ -1,17 +1,17 @@
-"""The Telegram channel: talk to the analysts and hear from them on your phone.
+"""The Telegram channel: talk to the Research Analysts and hear from them on your phone.
 
-It runs two loops beside the analysts:
+It runs two loops beside the Research Analysts:
 
-1. The message loop asks Telegram for new messages. A chat that is not paired gets a pairing code and nothing else; every such message is logged as a channel event. A paired chat's code-only commands (/status, /positions, /pnl, /pause, /resume, /kill, /analyst, /help) are answered at once; anything else is sent to the chat's analyst as a user message.
-2. The event loop listens to the event bus. An analyst's answer to a message from Telegram goes back to the chat it came from. The notifications chosen in [telegram] notifications, such as fills and halts, go to every paired chat.
+1. The message loop asks Telegram for new messages. A chat that is not paired gets a pairing code and nothing else; every such message is logged as a channel event. A paired chat's code-only commands (/status, /positions, /pnl, /pause, /resume, /kill, /research_analyst, /help) are answered at once; anything else is sent to the chat's Research Analyst as a user message.
+2. The event loop listens to the event bus. A Research Analyst's answer to a message from Telegram goes back to the chat it came from. The notifications chosen in [telegram] notifications, such as fills and halts, go to every paired chat.
 
-A message sent while its analyst is working steers the running turn, as on the web page; the chat is told so, and the running turn's answer comes to it too.
+A message sent while its Research Analyst is working steers the running turn, as on the web page; the chat is told so, and the running turn's answer comes to it too.
 
-A photo or file from a paired chat is downloaded into the analyst's uploads, as an upload from the web page is, and goes to the analyst with the caption as the message. Files from chats that are not paired are never downloaded.
+A photo or file from a paired chat is downloaded into the Research Analyst's uploads, as an upload from the web page is, and goes to the Research Analyst with the caption as the message. Files from chats that are not paired are never downloaded.
 
 Typical usage example:
 
-  channel = TelegramChannel(api, pairing, commands, formatter, analysts, parts, event_bus, 'main')
+  channel = TelegramChannel(api, pairing, commands, formatter, research_analysts, parts, event_bus, 'main')
   await channel.run()
 """
 
@@ -20,7 +20,6 @@ import logging
 from collections.abc import Mapping
 from pathlib import Path
 
-from research_agent.analysts import analyst_registry
 from research_agent.attachments import attachment as attachment_module
 from research_agent.attachments import (
     attachment_store as attachment_store_module,
@@ -38,9 +37,10 @@ from research_agent.channels import (
 )
 from research_agent.gateway import gateway_parts
 from research_agent.requests import user_request as user_request_module
-from research_agent.runtime import analyst_runtime
+from research_agent.research_analysts import research_analyst_registry
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import trigger as trigger_module
 
 _LOGGER = logging.getLogger(__name__)
@@ -70,10 +70,12 @@ class TelegramChannel:
         pairing: pairing_store_module.PairingStore,
         commands: telegram_commands_module.TelegramCommands,
         formatter: notification_formatter_module.NotificationFormatter,
-        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
-        parts: Mapping[str, gateway_parts.AnalystParts],
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
+        parts: Mapping[str, gateway_parts.ResearchAnalystParts],
         event_bus: event_bus_module.EventBus,
-        default_analyst: str,
+        default_research_analyst: str,
         attachments: attachment_store_module.AttachmentStore | None = None,
         requests: telegram_requests_module.TelegramRequests | None = None,
     ):
@@ -84,21 +86,21 @@ class TelegramChannel:
             pairing (pairing_store_module.PairingStore): The paired chats and codes.
             commands (telegram_commands_module.TelegramCommands): The code-only commands.
             formatter (notification_formatter_module.NotificationFormatter): Decides what is pushed.
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
-            parts (Mapping[str, gateway_parts.AnalystParts]): Each analyst's session store, for the daily summaries.
-            event_bus (event_bus_module.EventBus): Where the analysts' events arrive.
-            default_analyst (str): The analyst a newly paired chat talks to.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts.
+            parts (Mapping[str, gateway_parts.ResearchAnalystParts]): Each Research Analyst's session store, for the daily summaries.
+            event_bus (event_bus_module.EventBus): Where the Research Analysts' events arrive.
+            default_research_analyst (str): The Research Analyst a newly paired chat talks to.
             attachments (attachment_store_module.AttachmentStore | None): Where photos and files sent to the bot are kept, or None to refuse them.
-            requests (telegram_requests_module.TelegramRequests | None): Shows the analysts' questions and plans with buttons, or None to leave them to the web page.
+            requests (telegram_requests_module.TelegramRequests | None): Shows the Research Analysts' questions and plans with buttons, or None to leave them to the web page.
         """
         self._api = api
         self._pairing = pairing
         self._commands = commands
         self._formatter = formatter
-        self._analysts = analysts
+        self._research_analysts = research_analysts
         self._parts = parts
         self._event_bus = event_bus
-        self._default_analyst = default_analyst
+        self._default_research_analyst = default_research_analyst
         self._attachments = attachments
         self._requests = requests
         self._subscription = event_bus.subscribe(maximum_queued=_QUEUE_SIZE)
@@ -136,11 +138,11 @@ class TelegramChannel:
         Raises:
             pairing_store_module.PairingError: No valid code matches.
         """
-        chat = self._pairing.approve(code, self._default_analyst)
+        chat = self._pairing.approve(code, self._default_research_analyst)
         self._publish_channel('paired', chat.chat_id, chat.name, '')
         await self._send(
             chat.chat_id,
-            f'Paired. You are talking to the {chat.analyst} analyst. Send /help to see what you can do.',
+            f'Paired. You are talking to the {chat.research_analyst} Research Analyst. Send /help to see what you can do.',
         )
         return chat
 
@@ -203,7 +205,7 @@ class TelegramChannel:
         message: telegram_api_module.IncomingMessage
         | telegram_api_module.IncomingButton,
     ) -> None:
-        """Handles one message or button press: pairing for strangers; commands, replies to requests and analyst messages for paired chats.
+        """Handles one message or button press: pairing for strangers; commands, replies to requests and Research Analyst messages for paired chats.
 
         Args:
             message (telegram_api_module.IncomingMessage | telegram_api_module.IncomingButton): The message or press.
@@ -226,54 +228,61 @@ class TelegramChannel:
         if not message.files and self._commands.handles(message.text):
             reply = await self._commands.answer(chat, message.text)
             await self._send(chat.chat_id, reply)
-            self._introduce_new_analysts()
+            self._introduce_new_research_analysts()
             return
-        analyst = self._analysts.get(chat.analyst)
-        if analyst is None:
+        research_analyst = self._research_analysts.get(chat.research_analyst)
+        if research_analyst is None:
             await self._send(
                 chat.chat_id,
-                f'The analyst {chat.analyst!r} is not running. Choose another with /analyst.',
+                f'The Research Analyst {chat.research_analyst!r} is not running. Choose another with /research_analyst.',
             )
             return
-        attachments = await self._download(chat.chat_id, chat.analyst, message)
+        attachments = await self._download(
+            chat.chat_id, chat.research_analyst, message
+        )
         if not message.text.strip() and not attachments:
             return
         trigger = trigger_module.Trigger.now(
             trigger_module.TriggerSource.USER_MESSAGE,
-            chat.analyst,
+            chat.research_analyst,
             message.text.strip(),
             attachments,
         )
         self._reply_chats.setdefault(trigger.trigger_id, set()).add(
             chat.chat_id
         )
-        analyst.submit(trigger)
+        research_analyst.submit(trigger)
 
-    def _introduce_new_analysts(self) -> None:
-        """Sends each analyst /create made its introduction, as the asking chat's message so the answer comes back to that chat."""
-        for chat_id, analyst_name in self._commands.take_introductions():
-            analyst = self._analysts.get(analyst_name)
-            if analyst is None:
+    def _introduce_new_research_analysts(self) -> None:
+        """Sends each Research Analyst /create made its introduction, as the asking chat's message so the answer comes back to that chat."""
+        for (
+            chat_id,
+            research_analyst_name,
+        ) in self._commands.take_introductions():
+            research_analyst = self._research_analysts.get(
+                research_analyst_name
+            )
+            if research_analyst is None:
                 continue
             trigger = trigger_module.Trigger.now(
                 trigger_module.TriggerSource.USER_MESSAGE,
-                analyst_name,
-                analyst_registry.INTRODUCTION,
+                research_analyst_name,
+                research_analyst_registry.INTRODUCTION,
             )
             self._reply_chats.setdefault(trigger.trigger_id, set()).add(chat_id)
-            analyst.submit(trigger)
+            research_analyst.submit(trigger)
 
     async def _download(
         self,
         chat_id: int,
-        analyst_name: str,
+        research_analyst_name: str,
         message: telegram_api_module.IncomingMessage,
     ) -> tuple[attachment_module.Attachment, ...]:
-        """Downloads a message's photo or file into the analyst's uploads, telling the chat when one is refused.
+        """Downloads a message's photo or file into the Research Analyst's uploads, telling the chat when one is refused.
 
         Args:
             chat_id (int): The chat, for any refusal.
-            analyst_name (str): The analyst the files are for.
+            research_analyst_name (str): The Research Analyst the files are for.
             message (telegram_api_module.IncomingMessage): The message.
 
         Returns:
@@ -283,11 +292,13 @@ class TelegramChannel:
         for incoming_file in message.files:
             refusal = None
             if self._attachments is None:
-                refusal = 'Files cannot be sent to the analysts from here.'
+                refusal = (
+                    'Files cannot be sent to the Research Analysts from here.'
+                )
             elif (
                 incoming_file.size_bytes > attachment_store_module.MAXIMUM_BYTES
             ):
-                refusal = f'{incoming_file.file_name} is larger than 20 MB, the most an analyst takes.'
+                refusal = f'{incoming_file.file_name} is larger than 20 MB, the most a Research Analyst takes.'
             if refusal is not None:
                 await self._send(chat_id, refusal)
                 continue
@@ -295,7 +306,7 @@ class TelegramChannel:
                 data = await self._api.download(incoming_file.file_id)
                 attachment = await asyncio.to_thread(
                     self._attachments.save,
-                    analyst_name,
+                    research_analyst_name,
                     incoming_file.file_name,
                     data,
                 )
@@ -366,11 +377,15 @@ class TelegramChannel:
             await self._forward_steering(payload)
             return
         if kind == event_module.EventKind.TURN_STARTED:
-            self._running_triggers[published_event.analyst or ''] = trigger_id
+            self._running_triggers[published_event.research_analyst or ''] = (
+                trigger_id
+            )
             return
         if kind == event_module.EventKind.TURN_FINISHED:
             self._reply_chats.pop(trigger_id, None)
-            self._running_triggers.pop(published_event.analyst or '', None)
+            self._running_triggers.pop(
+                published_event.research_analyst or '', None
+            )
             return
         if kind == event_module.EventKind.MESSAGE and payload.get(
             'attachments'
@@ -394,7 +409,7 @@ class TelegramChannel:
             kind == event_module.EventKind.SESSION_STARTED
             and payload.get('reason') == 'daily_rollover'
         ):
-            await self._send_daily_summary(published_event.analyst)
+            await self._send_daily_summary(published_event.research_analyst)
             return
         source, trigger_text = self._trigger_sources.get(
             trigger_id, (None, None)
@@ -409,15 +424,17 @@ class TelegramChannel:
         self,
         published_event: event_module.Event,
     ) -> None:
-        """Sends the pictures an analyst showed with send_image.
+        """Sends the pictures a Research Analyst showed with send_image.
 
-        They go to the chats waiting for the analyst's running turn, so a picture asked for on Telegram comes back there. A picture sent while no chat is waiting, such as from a scheduled job, is pushed to every paired chat when messages are pushed.
+        They go to the chats waiting for the Research Analyst's running turn, so a picture asked for on Telegram comes back there. A picture sent while no chat is waiting, such as from a scheduled job, is pushed to every paired chat when messages are pushed.
 
         Args:
             published_event (event_module.Event): The message event carrying the pictures.
         """
         payload = published_event.payload
-        running = self._running_triggers.get(published_event.analyst or '')
+        running = self._running_triggers.get(
+            published_event.research_analyst or ''
+        )
         chats = set(self._reply_chats.get(running, set()))
         caption = str(payload.get('text', ''))
         if not chats:
@@ -468,7 +485,7 @@ class TelegramChannel:
         for chat_id in chats:
             await self._send(
                 chat_id,
-                'The analyst was working, so your message was handed to the running turn. Its answer will come here.',
+                'The Research Analyst was working, so your message was handed to the running turn. Its answer will come here.',
             )
 
     def _remember_trigger(self, payload: dict) -> None:
@@ -485,23 +502,25 @@ class TelegramChannel:
             str(payload.get('text', '')),
         )
 
-    async def _send_daily_summary(self, analyst_name: str | None) -> None:
-        """Pushes the summary an analyst wrote for the day just ended.
+    async def _send_daily_summary(
+        self, research_analyst_name: str | None
+    ) -> None:
+        """Pushes the summary a Research Analyst wrote for the day just ended.
 
         Args:
-            analyst_name (str | None): The analyst that rolled over.
+            research_analyst_name (str | None): The Research Analyst that rolled over.
         """
         if (
             not self._formatter.wants_daily_summaries()
-            or analyst_name not in self._parts
+            or research_analyst_name not in self._parts
         ):
             return
-        summaries = self._parts[analyst_name].sessions.summaries()
+        summaries = self._parts[research_analyst_name].sessions.summaries()
         if not summaries:
             return
         latest = summaries[0]
         await self._broadcast(
-            f'{analyst_name}: summary of {latest.trading_date.isoformat()}\n\n{latest.text}'
+            f'{research_analyst_name}: summary of {latest.trading_date.isoformat()}\n\n{latest.text}'
         )
 
     async def _broadcast(self, text: str) -> None:

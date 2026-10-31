@@ -3,7 +3,7 @@
 Typical usage example:
 
   card = ModelCard()
-  card.show(analyst_summary, context_usage)
+  card.show(research_analyst_summary, context_usage)
 """
 
 import re
@@ -29,24 +29,24 @@ class ModelCard(side_card.SideCard):
 
     def show(
         self,
-        analyst: dict[str, Any] | None,
+        research_analyst: dict[str, Any] | None,
         usage: dict[str, Any] | None,
     ) -> None:
-        """Shows the analyst's models.
+        """Shows the Research Analyst's models.
 
         Args:
-            analyst (dict[str, Any] | None): The analyst summary, or None while loading.
+            research_analyst (dict[str, Any] | None): The Research Analyst summary, or None while loading.
             usage (dict[str, Any] | None): The context usage snapshot, which names the actual model, or None.
         """
-        if analyst is None:
+        if research_analyst is None:
             self.show_body(self.note('Loading…'))
             return
         rows = [
             (
                 'Answered last',
                 str(
-                    analyst.get('last_model')
-                    or analyst.get('preferred_model')
+                    research_analyst.get('last_model')
+                    or research_analyst.get('preferred_model')
                     or '—'
                 ),
             ),
@@ -61,13 +61,18 @@ class ModelCard(side_card.SideCard):
         rows.append(
             (
                 'Preferred',
-                str(analyst.get('preferred_model') or 'configured order'),
+                str(
+                    research_analyst.get('preferred_model')
+                    or 'configured order'
+                ),
             )
         )
         parts = [
             self.rows(rows),
         ]
-        for number, line in enumerate(analyst.get('models') or [], start=1):
+        for number, line in enumerate(
+            research_analyst.get('models') or [], start=1
+        ):
             parts.append(
                 Content.from_markup(
                     '[dim]$number.[/dim] $line',

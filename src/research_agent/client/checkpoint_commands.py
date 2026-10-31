@@ -1,4 +1,4 @@
-"""The `research-agent checkpoints` commands: list and restore an analyst's snapshots.
+"""The `research-agent checkpoints` commands: list and restore a Research Analyst's snapshots.
 
 Typical usage example:
 
@@ -12,7 +12,7 @@ from research_agent.memory import checkpoints as checkpoints_module
 
 
 class CheckpointCommands:
-    """Prints and restores one analyst's checkpoints for the user."""
+    """Prints and restores one Research Analyst's checkpoints for the user."""
 
     def __init__(
         self,
@@ -22,7 +22,7 @@ class CheckpointCommands:
         """Creates the commands.
 
         Args:
-            checkpoints (checkpoints_module.Checkpoints): The analyst's checkpoint repository.
+            checkpoints (checkpoints_module.Checkpoints): The Research Analyst's checkpoint repository.
             output (TextIO): Where to print.
         """
         self._checkpoints = checkpoints
@@ -50,7 +50,7 @@ class CheckpointCommands:
             elif action == 'restore':
                 before = self._checkpoints.restore(checkpoint_id)
                 self._print(
-                    f'Restored the analyst files to checkpoint {checkpoint_id}. The files as they were just before are checkpoint {before}; restore that to undo this.'
+                    f'Restored the Research Analyst files to checkpoint {checkpoint_id}. The files as they were just before are checkpoint {before}; restore that to undo this.'
                 )
         except checkpoints_module.CheckpointError as error:
             self._print(str(error))

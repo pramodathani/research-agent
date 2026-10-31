@@ -1,4 +1,4 @@
-"""The Schedule page: an analyst's scheduled jobs with their next runs, the latest runs, and a form for a new job.
+"""The Schedule page: a Research Analyst's scheduled jobs with their next runs, the latest runs, and a form for a new job.
 
 It copies the web page's CronPage.tsx.
 
@@ -26,22 +26,22 @@ class ScheduleScreen(page_screen.PageScreen):
 
     TITLE_TEXT = 'Schedule'
     REFRESH_SECONDS = 30.0
-    PER_ANALYST = True
+    PER_RESEARCH_ANALYST = True
 
     BINDINGS: ClassVar[list[binding.BindingType]] = [
-        binding.Binding('d', 'next_analyst', 'Next analyst'),
+        binding.Binding('d', 'next_research_analyst', 'Next Research Analyst'),
         binding.Binding('n', 'new_job', 'New job'),
         binding.Binding('g', 'run_job', 'Run job now'),
         binding.Binding('delete', 'delete_job', 'Delete job'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the page.
 
         Args:
-            analyst_name (str): The analyst the chat shows.
+            research_analyst_name (str): The Research Analyst the chat shows.
         """
-        super().__init__(analyst_name)
+        super().__init__(research_analyst_name)
         self._formatter = formatter.Formatter()
 
     def compose_page(self):
@@ -71,9 +71,9 @@ class ScheduleScreen(page_screen.PageScreen):
 
     @work(exclusive=True, group='page')
     async def refresh_page(self) -> None:
-        """Reads the analyst's jobs and runs."""
+        """Reads the Research Analyst's jobs and runs."""
         try:
-            jobs = await self.app.gateway.jobs(self.analyst_name)
+            jobs = await self.app.gateway.jobs(self.research_analyst_name)
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -120,7 +120,7 @@ class ScheduleScreen(page_screen.PageScreen):
             if job is not None:
                 self._create(job)
 
-        self.app.push_screen(NewJobForm(self.analyst_name), create)
+        self.app.push_screen(NewJobForm(self.research_analyst_name), create)
 
     def action_run_job(self) -> None:
         """Runs the highlighted job now."""
@@ -142,7 +142,7 @@ class ScheduleScreen(page_screen.PageScreen):
             job (dict[str, Any]): The job.
         """
         try:
-            await self.app.gateway.create_job(self.analyst_name, job)
+            await self.app.gateway.create_job(self.research_analyst_name, job)
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -157,7 +157,7 @@ class ScheduleScreen(page_screen.PageScreen):
             job_id (str): The job.
         """
         try:
-            await self.app.gateway.run_job(self.analyst_name, job_id)
+            await self.app.gateway.run_job(self.research_analyst_name, job_id)
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -172,7 +172,9 @@ class ScheduleScreen(page_screen.PageScreen):
             job_id (str): The job.
         """
         try:
-            await self.app.gateway.delete_job(self.analyst_name, job_id)
+            await self.app.gateway.delete_job(
+                self.research_analyst_name, job_id
+            )
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
@@ -188,14 +190,14 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
         binding.Binding('ctrl+s', 'submit', 'Schedule'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the form.
 
         Args:
-            analyst_name (str): The analyst the job is for.
+            research_analyst_name (str): The Research Analyst the job is for.
         """
         super().__init__(classes='picker-screen')
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     def compose(self):
         """Builds the form.
@@ -206,7 +208,8 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
         with containers.VerticalScroll(classes='picker'):
             yield widgets.Static(
                 Content.from_markup(
-                    '[b]New job for $analyst[/b]', analyst=self._analyst_name
+                    '[b]New job for $research_analyst[/b]',
+                    research_analyst=self._research_analyst_name,
                 ),
                 classes='picker-title',
             )
@@ -219,7 +222,7 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
             )
             yield widgets.RadioSet(
                 widgets.RadioButton(
-                    'Wake the analyst with instructions',
+                    'Wake the Research Analyst with instructions',
                     value=True,
                     id='job-kind-agent',
                 ),
@@ -232,7 +235,7 @@ class NewJobForm(screen.ModalScreen[dict[str, Any] | None]):
                 '',
                 id='job-text',
                 compact=True,
-                placeholder='Instructions for the analyst, or the shell command to run',
+                placeholder='Instructions for the Research Analyst, or the shell command to run',
             )
             yield widgets.Static('', id='job-error')
             yield widgets.Static(

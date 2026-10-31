@@ -1,12 +1,12 @@
 """Delivers every published event to every subscriber.
 
-Each subscriber gets its own bounded queue. A subscriber that falls behind loses its oldest events rather than slowing the analysts down, and the number lost is counted.
+Each subscriber gets its own bounded queue. A subscriber that falls behind loses its oldest events rather than slowing the Research Analysts down, and the number lost is counted.
 
 Typical usage example:
 
   event_bus = EventBus()
   with event_bus.subscribe() as subscription:
-      event_bus.publish(Event.now(EventKind.TEXT, analyst='main'))
+      event_bus.publish(Event.now(EventKind.TEXT, research_analyst='main'))
       event = await subscription.next_event()
 """
 

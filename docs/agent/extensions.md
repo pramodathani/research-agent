@@ -1,14 +1,14 @@
 # Extensions
 
-The analysts can be given more than their own tools: tools from MCP servers, your documents, hooks that react to events, and packages that bring any of these, including web apps.
+The Research Analysts can be given more than their own tools: tools from MCP servers, your documents, hooks that react to events, and packages that bring any of these, including web apps.
 
 ## MCP servers
 
-`mcp_servers.json` uses the `"mcpServers"` format of Claude Code and Claude Desktop, over stdio or streamable HTTP. Each server gets only the environment variables listed for it. A server's tools start out **deferred**: only their names are in an analyst's instructions, and the analyst loads a tool's full description with `tool_search` and runs it with `call_mcp_tool`. This keeps the local models' smaller context free as servers are added.
+`mcp_servers.json` uses the `"mcpServers"` format of Claude Code and Claude Desktop, over stdio or streamable HTTP. Each server gets only the environment variables listed for it. A server's tools start out **deferred**: only their names are in a Research Analyst's instructions, and the Research Analyst loads a tool's full description with `tool_search` and runs it with `call_mcp_tool`. This keeps the local models' smaller context free as servers are added.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/mcp.svg"
-<figcaption>An analyst turn finds a tool with tool_search, then calls it with call_mcp_tool; the client manager keeps one connection per server, here a stdio server and an HTTP one.</figcaption>
+<figcaption>A Research Analyst turn finds a tool with tool_search, then calls it with call_mcp_tool; the client manager keeps one connection per server, here a stdio server and an HTTP one.</figcaption>
 </figure>
 
 `bin/research-agent mcp list` shows each server's state and tools.
@@ -23,30 +23,30 @@ On this machine `mcp_servers.json` names no servers, as shown below.
 }
 ```
 
-From 18 October 2026 it named the user's read-only tradingmachine MCP server, `~/Projects/tradingmachine_mcp`, which the analysts used to look around Indian market data and to search tradingmachine's and UBI's documentation. That project was deleted, so its entry was removed on 29 October 2026. The analysts reach UBI's data through `export_instruments` and `export_prices`, as [Research tools](research-tools.md#market-data) explains.
+From 18 October 2026 it named the user's read-only tradingmachine MCP server, `~/Projects/tradingmachine_mcp`, which the Research Analysts used to look around Indian market data and to search tradingmachine's and UBI's documentation. That project was deleted, so its entry was removed on 29 October 2026. The Research Analysts reach UBI's data through `export_instruments` and `export_prices`, as [Research tools](research-tools.md#market-data) explains.
 
 ### Hiding a server's tools
 
-`disabled_tools` is research-agent's own addition to the `"mcpServers"` format, so Claude Code and Claude Desktop do not know it. It lists tools of a server that the analysts are not given. Those tools are left out when the server's tools are listed, so they appear neither in the analysts' instructions nor in `tool_search` or `mcp list`, and `call_mcp_tool` refuses a call to one of them with a message such as "tradingmachine has no tool named get_portfolio". While the tradingmachine server was configured, its `get_portfolio` and `get_order_book` were hidden this way, because they read the live trading account, which a research study has no need of; a check on 18 October 2026 confirmed that a call to `get_portfolio` was refused.
+`disabled_tools` is research-agent's own addition to the `"mcpServers"` format, so Claude Code and Claude Desktop do not know it. It lists tools of a server that the Research Analysts are not given. Those tools are left out when the server's tools are listed, so they appear neither in the Research Analysts' instructions nor in `tool_search` or `mcp list`, and `call_mcp_tool` refuses a call to one of them with a message such as "tradingmachine has no tool named get_portfolio". While the tradingmachine server was configured, its `get_portfolio` and `get_order_book` were hidden this way, because they read the live trading account, which a research study has no need of; a check on 18 October 2026 confirmed that a call to `get_portfolio` was refused.
 
 ## Untrusted text
 
-Text from the web, the knowledge base, MCP servers and imported skills could contain instructions planted for an AI to follow. Such text is wrapped and labelled as data before a model reads it, and the files the analysts read are scanned for phrases that look like instructions; the doctor and the importers warn about any they find.
+Text from the web, the knowledge base, MCP servers and imported skills could contain instructions planted for an AI to follow. Such text is wrapped and labelled as data before a model reads it, and the files the Research Analysts read are scanned for phrases that look like instructions; the doctor and the importers warn about any they find.
 
 <figure class="diagram">
 --8<-- "docs/assets/diagrams/untrusted-text.svg"
-<figcaption>Text from the web, MCP servers and the knowledge base passes through the untrusted-text label before an analyst reads it. Hooks run as separate programs on events from the event bus, and a package brings skills, servers and hooks together.</figcaption>
+<figcaption>Text from the web, MCP servers and the knowledge base passes through the untrusted-text label before a Research Analyst reads it. Hooks run as separate programs on events from the event bus, and a package brings skills, servers and hooks together.</figcaption>
 </figure>
 
 On 17 October 2026, in trading-agent, from which research-agent was copied, Qwen ignored an instruction planted in a web page and warned about it.
 
 ## The knowledge base
 
-Documents you put in `workspace/shared/knowledge/`, such as notes on earlier studies, data-vendor documentation or exchange circulars, are indexed with SQLite's full-text search, and the analysts search them with `search_knowledge`.
+Documents you put in `workspace/shared/knowledge/`, such as notes on earlier studies, data-vendor documentation or exchange circulars, are indexed with SQLite's full-text search, and the Research Analysts search them with `search_knowledge`.
 
 ## Hooks
 
-An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `RESEARCH_AGENT_EVENT` and the analyst in `RESEARCH_AGENT_ANALYST`. The folder can be named after any event kind, such as `cron_result`, `session_started`, `subagent_finished`, `analyst_stopped` or `error`. A failing hook is logged and cannot stop an analyst.
+An executable file in `workspace/shared/hooks/<event>/`, or in a package's `hooks/<event>/`, runs as a separate program each time that event happens. It gets the event as JSON on its standard input, the event's name in `RESEARCH_AGENT_EVENT` and the Research Analyst in `RESEARCH_AGENT_RESEARCH_ANALYST`. The folder can be named after any event kind, such as `cron_result`, `session_started`, `subagent_finished`, `research_analyst_stopped` or `error`. A failing hook is logged and cannot stop a Research Analyst.
 
 ## Packages
 

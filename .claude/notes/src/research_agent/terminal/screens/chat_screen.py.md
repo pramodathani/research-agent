@@ -2,15 +2,15 @@
 
 ## Keys
 
-The keys follow Claude Code where the meaning carries over: Enter sends, Esc stops the running turn (it sends `/stop`, which the analyst handles at once), Ctrl+C clears, then stops, then exits on a second press, Ctrl+D exits on a second press when the box is empty, Ctrl+O opens every tool call, Ctrl+R searches history and `?` in the empty box lists the keys. The analyst picker is Alt+D, not Ctrl+K as first planned, because Ctrl+K is the text area's delete-to-end-of-line. Ctrl+C and Ctrl+D are priority bindings so they work while the text area has the focus; Ctrl+D falls back to deleting forward when the box has text.
+The keys follow Claude Code where the meaning carries over: Enter sends, Esc stops the running turn (it sends `/stop`, which the Research Analyst handles at once), Ctrl+C clears, then stops, then exits on a second press, Ctrl+D exits on a second press when the box is empty, Ctrl+O opens every tool call, Ctrl+R searches history and `?` in the empty box lists the keys. The Research Analyst picker is Alt+D, not Ctrl+K as first planned, because Ctrl+K is the text area's delete-to-end-of-line. Ctrl+C and Ctrl+D are priority bindings so they work while the text area has the focus; Ctrl+D falls back to deleting forward when the box has text.
 
-## Terminal commands and analyst commands
+## Terminal commands and Research Analyst commands
 
-Only `/analyst`, `/model` with no argument, `/theme`, `/keys`, `/exit` and `/quit` are handled by the terminal. Everything else, including `/model qwen`, goes to the analyst, so the terminal never needs to know an analyst command to support it. The menu lists the terminal's own commands first, then `GET /api/analysts/{analyst}/commands`, leaving out analyst entries that a terminal command shadows.
+Only `/research_analyst`, `/model` with no argument, `/theme`, `/keys`, `/exit` and `/quit` are handled by the terminal. Everything else, including `/model qwen`, goes to the Research Analyst, so the terminal never needs to know a Research Analyst command to support it. The menu lists the terminal's own commands first, then `GET /api/research-analysts/{research_analyst}/commands`, leaving out Research Analyst entries that a terminal command shadows.
 
 ## Loading and live events
 
-`load_analyst` reads the analyst's journal of today while live events are held, then adds both; `ChatTranscript` drops duplicates. After a reconnect the chat is loaded again, because the stream never replays what was missed.
+`load_research_analyst` reads the Research Analyst's journal of today while live events are held, then adds both; `ChatTranscript` drops duplicates. After a reconnect the chat is loaded again, because the stream never replays what was missed.
 
 ## Scrolling
 
@@ -18,7 +18,7 @@ The transcript uses Textual's `anchor()`, which keeps a scroll area at its botto
 
 ## Shutdown
 
-`_show_status` looks its widgets up with `query()` and returns when they are gone, because an analyst poll can finish after the screen's widgets have been removed at exit; `query_one` raised there and failed the worker.
+`_show_status` looks its widgets up with `query()` and returns when they are gone, because a Research Analyst poll can finish after the screen's widgets have been removed at exit; `query_one` raised there and failed the worker.
 
 ## Attaching files
 

@@ -1,4 +1,4 @@
-"""One test order an analyst wants to send: its arguments, its value and the limits it must stay within.
+"""One test order a Research Analyst wants to send: its arguments, its value and the limits it must stay within.
 
 Test orders are for checking that a study's portfolio can really be traded, not for trading. They are limited to cash equities, valued at the limit price or else the last price, and kept within the per-order and per-day limits of [test_orders] in research_agent.toml.
 
@@ -171,7 +171,7 @@ class TestOrder:
         self,
         arguments: TestOrderArguments,
         valuation: Valuation,
-        analyst_name: str,
+        research_analyst_name: str,
         answer: Any,
     ) -> None:
         """Adds a real order to the ledger.
@@ -179,12 +179,12 @@ class TestOrder:
         Args:
             arguments (TestOrderArguments): The order.
             valuation (Valuation): Its value.
-            analyst_name (str): The analyst that placed it.
+            research_analyst_name (str): The Research Analyst that placed it.
             answer (Any): UBI's answer.
         """
         self._ledger.record(
             {
-                'analyst': analyst_name,
+                'research_analyst': research_analyst_name,
                 'order': self.describe(arguments),
                 'value': valuation.value,
                 'reason': arguments.reason,
