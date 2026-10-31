@@ -22,6 +22,7 @@ from research_agent.publishing import stage_requirement
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.scheduling import cron_job_store
 from research_agent.tools import check_handoff_package_tool
+from research_agent.tools import github_create_repository_tool
 from research_agent.tools import github_push_tool
 from research_agent.tools import install_into_trading_agent_tool
 from research_agent.tools import path_policy
@@ -163,6 +164,74 @@ class TestSecretScanner:
         )
 
         assert findings == []
+
+
+class TestStudyRepositoryNames:
+    """Every study repository's name and description carry the Research Paper prefix."""
+
+    def test_prefix_is_added_once(self) -> None:
+        """A bare name gets the prefix, and a name that has it in another letter case gets it written the standard way."""
+        client = github_client.GitHubClient('pramodathani')
+        assert (
+            client.study_repository_name('Betting-Against-Beta-India')
+            == 'Research-Paper-Betting-Against-Beta-India'
+        )
+        assert (
+            client.study_repository_name(
+                'research-paper-Betting-Against-Beta-India'
+            )
+            == 'Research-Paper-Betting-Against-Beta-India'
+        )
+        assert (
+            client.study_description('Betting against beta for India')
+            == 'Research Paper - Betting against beta for India'
+        )
+        assert (
+            client.study_description(
+                'Research Paper - Betting against beta for India'
+            )
+            == 'Research Paper - Betting against beta for India'
+        )
+
+    def test_approval_card_shows_the_prefixed_name(
+        self, tmp_path: Path
+    ) -> None:
+        """The approval card names the repository and description with their prefixes.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        study = _Study(tmp_path)
+        study.commit('README.md', 'A study\n', 'Start the study')
+        subprocess.run(
+            [
+                'git',
+                'remote',
+                'remove',
+                'origin',
+            ],
+            cwd=study.folder,
+            check=False,
+            capture_output=True,
+        )
+        create = github_create_repository_tool.GitHubCreateRepositoryTool(
+            _LocalGitHubClient('pramodathani'), study.folder
+        )
+        arguments = (
+            github_create_repository_tool.GitHubCreateRepositoryArguments(
+                name='Betting-Against-Beta-India',
+                description='Betting against beta for Indian shares',
+            )
+        )
+        details = asyncio.run(create.approval_details(arguments))
+        assert (
+            'https://github.com/pramodathani/Research-Paper-Betting-Against-Beta-India'
+            in details
+        )
+        assert (
+            '"Research Paper - Betting against beta for Indian shares"'
+            in details
+        )
 
 
 class TestGitHubPush:

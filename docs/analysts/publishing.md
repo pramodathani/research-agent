@@ -14,6 +14,8 @@ A finished study leaves the machine in three ways: its code and companion page g
 | `preview_test_order` | Has UBI build a cash-equity order without sending it | None, nothing is sent |
 | `place_test_order` | Sends one real cash-equity order, within rupee limits | Every time |
 
+Every study repository's name starts with `Research-Paper-`, such as `Research-Paper-Betting-Against-Beta-India`, so that research repositories stand out among the other repositories on GitHub. GitHub does not allow spaces in a repository's name, so the prefix uses hyphens; the description, which may contain spaces, starts with `Research Paper - `. `github_create_repository` adds either prefix when the analyst leaves it out, and the approval card shows the final name.
+
 "Every time" means more than the usual permission prompt. These six tools are held whatever `[approvals]` says and even if an "Always allow" grant exists, and their cards on the web page, the terminal and Telegram have no "Always allow" choice. The list is fixed in the code, so a mistake in the settings cannot remove it.
 
 ## How an approved action runs
