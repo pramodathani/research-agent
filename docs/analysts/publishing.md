@@ -14,6 +14,8 @@ A finished study leaves the machine in three ways: its code and companion page g
 | `preview_test_order` | Has UBI build a cash-equity order without sending it | None, nothing is sent |
 | `place_test_order` | Sends one real cash-equity order, within rupee limits | Every time |
 
+Every study repository's name starts with `Research-Paper-`, such as `Research-Paper-Betting-Against-Beta-India`, so that research repositories stand out among the other repositories on GitHub. GitHub does not allow spaces in a repository's name, so the prefix uses hyphens; the description, which may contain spaces, starts with `Research Paper - `. `github_create_repository` adds either prefix when the analyst leaves it out, and the approval card shows the final name.
+
 "Every time" means more than the usual permission prompt. These six tools are held whatever `[approvals]` says and even if an "Always allow" grant exists, and their cards on the web page, the terminal and Telegram have no "Always allow" choice. The list is fixed in the code, so a mistake in the settings cannot remove it.
 
 ## How an approved action runs
@@ -56,7 +58,24 @@ A finished strategy reaches trading-agent as a package that trading-agent's own 
 | Capital minimum | The smallest capital at which the portfolio works, with the reasoning |
 | Backtest summary | Results after Indian costs from the shared backtesting engine, with the reviewer's verdict and caveats |
 
-The target script only builds targets; a script that calls an order method is refused, because trading-agent's desks trade under your own rules and risk engine. The checker also scans every file for secrets and every Markdown file for prompt injection, since trading-agent's models read the skill. Installing replaces an earlier version of the same package.
+Each strategy skill also carries a **strategy brief**, which trading-agent's agent reads to turn the study into a trading strategy of its own. The brief comes in two forms in the skill's `references/` folder: `strategy_brief.md`, and `strategy_brief.html`, the same brief as a web page built from the Markdown. `SKILL.md` must point to the Markdown brief, and the brief must have the eight sections in the table below.
+
+| Brief section | What it holds |
+|---|---|
+| Summary | The strategy in one paragraph and its headline number |
+| Universe | Which instruments are eligible and how the list is built each month |
+| Signal | Exactly how each instrument is scored, with the formula and look-back |
+| Portfolio construction | How scores become holdings and weights, with any caps |
+| Rebalancing | When and at which price the portfolio is rebuilt |
+| Backtest results | The after-cost results table from the backtesting engine |
+| Risks and caveats | When and how badly it has lost, and the study's caveats |
+| Sources | The paper, the study's repository and site, and the data sources |
+
+The HTML page must start with `<!doctype html>` and must not load scripts from other sites, so it opens anywhere and runs nothing from outside.
+
+The target script only builds targets; a script that calls an order method is refused, because trading-agent's desks trade under your own rules and risk engine. The checker also scans every file for secrets, and every Markdown and HTML file for prompt injection, since trading-agent's models read them. Installing replaces an earlier version of the same package.
+
+Only a project whose paper can become a trading or investment strategy builds a package. The analyst decides this when it finishes the Adapt to India stage, as [Projects and stages](projects.md) describes, and a project that is not tradeable skips the Hand-off stage.
 
 ## Test orders
 

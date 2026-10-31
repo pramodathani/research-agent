@@ -118,6 +118,7 @@ export interface ProjectSummary {
   position: number | null;
   gate: boolean;
   stage_started_at: string;
+  tradeable: boolean | null;
   waiting_gate_request: string | null;
   history: StageChange[];
   preview_path: string | null;

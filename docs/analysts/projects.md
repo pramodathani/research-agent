@@ -21,7 +21,7 @@ The table below says what each stage produces and which model does the work.
 | 6. Results | `results/summary.md`, each table next to the paper's, before and after costs, checked by `backtest_reviewer` | Planning |
 | 7. Companion site | The paper-styled web page, built with the `companion-site` skill | Coding |
 | 8. Publish, a gate | A secret scan and a list of exactly what will become public | Planning |
-| 9. Hand-off, a gate | The trading-agent package: strategy skill, monthly target command, risk limits, capital minimum and backtest summary | Coding |
+| 9. Hand-off, a gate | The trading-agent package: strategy skill, strategy brief in Markdown and HTML, monthly target command, risk limits, capital minimum and backtest summary; skipped when the paper is not tradeable | Coding |
 | 10. Upkeep | A monthly refresh of the data, results, site and target portfolios | Coding |
 
 The tools that act once you pass the Publish and Hand-off gates, and the monthly upkeep job, are described in [Publishing, hand-off and test orders](publishing.md).
@@ -34,6 +34,12 @@ A new project analyst starts at Intake, and the general analyst has no stages. T
 2. **A gate stage sends you a gate card instead.** The card is a plan card titled, for example, "Adapt to India gate", holding the analyst's summary. It appears in the web chat, on Telegram with buttons, and as a phone notification. The analyst ends its turn and uses nothing while it waits. Calling `complete_stage` again while the card waits is refused, so you never get the same gate twice.
 3. **Approving the card moves the project on.** The analyst gets a message naming its new stage and that stage's instructions, with any note you added.
 4. **Asking for changes keeps the project at the gate.** The analyst gets your reasons, reworks the stage and calls `complete_stage` again, which sends a new card.
+
+## Papers that cannot be traded
+
+Not every paper can become a trading or investment strategy. A paper that only tests a theory, measures a feature of the market or builds a dataset has nothing for trading-agent to run. When the analyst finishes the Adapt to India stage, `complete_stage` therefore requires a `tradeable` verdict, true or false, which is saved as `tradeable` in the analyst's `analyst.toml` and shown at the end of the gate card. A project whose verdict is false goes from Publish straight to Upkeep, and the Projects page crosses out its Hand-off stage. The analyst may revise the verdict at any later stage by passing `tradeable` to `complete_stage` again, and you can still put the project in Hand-off by hand.
+
+## Moving a project by hand
 
 You can also put a project in any stage at any time, forwards or back. This works from the Projects page, from `bin/research-agent analysts stage <name> <stage> --reason "..."`, or with `POST /api/projects/<name>/stage`. Moving a project past a gate this way counts as approving it. If you move a project while its gate card is waiting, approving the card later does not move it again.
 
@@ -70,7 +76,7 @@ The terminal's `bin/research-agent analysts list` also prints each project's sta
 
 ## Starter skills
 
-Five starter skills give the analysts what you decided during the Jegadeesh and Titman study. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
+Six starter skills give the analysts what you decided during the Jegadeesh and Titman study, and how to use their own databases. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
 
 | Skill | What it holds | Used at |
 |---|---|---|
@@ -78,4 +84,5 @@ Five starter skills give the analysts what you decided during the Jegadeesh and 
 | `nse-market-data` | UBI through tradingmachine first, with its known gaps, then NSE's bhavcopy, corporate action and index archives, with the J&T study's recipe | Adapt to India and Data |
 | `companion-site` | The paper-styled static page, its typography and charts, how it is checked, and the publishing steps that worked | Companion site and Publish |
 | `author-identity` | Your name, email, ORCID, SSRN ID, LinkedIn and GitHub, and how to show them in `CITATION.cff`, `pyproject.toml` and the page | Whenever writing anything that names you |
-| `trading-agent-handoff` | The hand-off package's layout, its five required sections and the rules for the target script, added in Phase 6 | Hand-off |
+| `trading-agent-handoff` | The hand-off package's layout, its five required sections, the strategy brief in Markdown and HTML, and the rules for the target script, added in Phase 6 | Hand-off |
+| `research-analyst-databases` | Which of the Research Analysts' own TimescaleDB, MongoDB and ChromaDB to use for what, the shared strategy-returns table and findings collections every study writes to, and how to connect; shown only when the sandbox has the databases' addresses | Data, Build and test, Results and Upkeep |

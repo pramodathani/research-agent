@@ -35,6 +35,7 @@ from research_agent.client import skill_commands
 from research_agent.client import subagent_commands
 from research_agent.configuration import agent_configuration
 from research_agent.configuration import configuration_loader
+from research_agent.configuration import research_analyst_database_addresses
 from research_agent.configuration import secrets as secrets_module
 from research_agent.devices import device_store
 from research_agent.devices import firebase_sender
@@ -230,15 +231,20 @@ class Application:
                 )
             )
         if arguments.command == 'skills':
+            addresses = research_analyst_database_addresses.ResearchAnalystDatabaseAddresses(
+                configuration.research_analyst_databases,
+                secrets,
+            )
             sandbox = bash_sandbox.BashSandbox(
                 layout.root,
                 [],
                 configuration.sandbox.passed_environment,
+                fixed_environment=addresses.sandbox_environment(),
             )
             commands = skill_commands.SkillCommands(
                 layout,
                 analyst_names,
-                sandbox.passed_environment(),
+                sandbox.environment(),
             )
             sys.exit(
                 commands.run(
@@ -388,6 +394,9 @@ class Application:
         redactor = secret_redactor.SecretRedactor.from_files(
             secrets,
             configuration.tradingmachine_environment_file,
+            [
+                Path('.env'),
+            ],
         )
         journal = trade_journal.TradeJournal(
             event_bus,

@@ -11,3 +11,9 @@ The plan's safety rule: "GitHub access uses a token kept in the gateway, not in 
 ## Pages address
 
 `pages_url` lower-cases the owner, because GitHub Pages addresses are lower case (pramodathani.github.io).
+
+## The Research Paper prefix
+
+On 31 October 2026 the user asked that every study repository start with "Research Paper - ", so that research repositories stand out among their other GitHub repositories. GitHub allows only letters, digits, `.`, `-` and `_` in a repository name and turns spaces into hyphens, so the literal text would become `Research-Paper---<title>`. The user chose `Research-Paper-<Title>` for the name, with the description carrying the literal `Research Paper - ` text.
+
+`study_repository_name` and `study_description` add the prefixes in the gateway rather than relying on the skill alone, because an analyst that forgets would otherwise create a repository the user then has to rename. A prefix already present in another letter case is replaced rather than doubled. The two repositories made before this rule, `jegadeesh-titman-winners-losers-india` and `frazzini-pedersen-betting-against-beta-india`, were left as they were.

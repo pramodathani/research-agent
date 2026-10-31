@@ -1,0 +1,60 @@
+<svg class="ta-svg" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="research-analyst-databases-title research-analyst-databases-description">
+  <title id="research-analyst-databases-title">The Research Analysts' databases</title>
+  <desc id="research-analyst-databases-description">The gateway reads the writer's passwords from .env, which every sandbox hides, and starts each sandbox with three addresses. The project's code inside the sandbox writes to and reads from TimescaleDB, MongoDB and ChromaDB with them. UBI's databases are not among them.</desc>
+  <rect class="container" x="210" y="165" width="340" height="215" rx="10"/>
+  <text class="small" x="230" y="368">A Research Analyst's sandbox, or a long job's</text>
+
+  <path class="wire" d="M200,90 L290,90"/>
+  <path class="wire" d="M380,120 L380,230"/>
+  <path class="wire" d="M520,285 C610,285 610,185 690,185"/>
+  <path class="wire" d="M520,285 L690,285"/>
+  <path class="wire" d="M520,285 C610,285 610,385 690,385"/>
+  <text class="small" x="390" y="140">three addresses,</text>
+  <text class="small" x="390" y="154">set when it starts</text>
+
+  <path id="research-analyst-databases-passwords-path" class="hidden-path" d="M115,90 L380,90 L380,240"/>
+  <path id="research-analyst-databases-timescaledb-path" class="hidden-path" d="M440,285 L520,285 C610,285 610,185 690,185 L800,185"/>
+  <path id="research-analyst-databases-timescaledb-answer-path" class="hidden-path" d="M800,190 L690,190 C615,190 615,290 520,290 L440,290"/>
+  <path id="research-analyst-databases-mongodb-path" class="hidden-path" d="M440,285 L800,285"/>
+  <path id="research-analyst-databases-chromadb-path" class="hidden-path" d="M440,285 L520,285 C610,285 610,385 690,385 L800,385"/>
+
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.15;1" keyPoints="0;1;1"><mpath href="#research-analyst-databases-passwords-path"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.2;0.35;1" keyPoints="0;0;1;1"><mpath href="#research-analyst-databases-timescaledb-path"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.38;0.53;1" keyPoints="0;0;1;1"><mpath href="#research-analyst-databases-timescaledb-answer-path"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.56;0.7;1" keyPoints="0;0;1;1"><mpath href="#research-analyst-databases-mongodb-path"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.74;0.9;1" keyPoints="0;0;1;1"><mpath href="#research-analyst-databases-chromadb-path"/></animateMotion></circle>
+
+  <rect class="store" x="30" y="55" width="170" height="70" rx="8"/>
+  <text class="title" x="115" y="83" text-anchor="middle">.env</text>
+  <text class="small" x="115" y="103" text-anchor="middle">the writer's passwords,</text>
+  <text class="small" x="115" y="117" text-anchor="middle">hidden from every sandbox</text>
+
+  <rect class="box" x="290" y="55" width="260" height="65" rx="6"/>
+  <text class="title" x="420" y="82" text-anchor="middle">The gateway</text>
+  <text class="small" x="420" y="102" text-anchor="middle">builds the addresses from .env</text>
+  <text class="small" x="420" y="116" text-anchor="middle">and [research_analyst_databases]</text>
+
+  <rect class="accent-box" x="240" y="230" width="280" height="110" rx="8"/>
+  <text class="title" x="380" y="262" text-anchor="middle">The project's code</text>
+  <text class="mono" x="380" y="284" text-anchor="middle">RESEARCH_ANALYST_TIMESCALEDB_URL</text>
+  <text class="mono" x="380" y="302" text-anchor="middle">RESEARCH_ANALYST_MONGODB_URL</text>
+  <text class="mono" x="380" y="320" text-anchor="middle">RESEARCH_ANALYST_CHROMADB_URL</text>
+
+  <rect class="store" x="690" y="150" width="280" height="70" rx="8"/>
+  <text class="title" x="830" y="178" text-anchor="middle">TimescaleDB</text>
+  <text class="small" x="830" y="198" text-anchor="middle">strategy returns and results tables</text>
+  <text class="mono" x="830" y="213" text-anchor="middle">127.0.0.1:5005</text>
+
+  <rect class="store" x="690" y="250" width="280" height="70" rx="8"/>
+  <text class="title" x="830" y="278" text-anchor="middle">MongoDB</text>
+  <text class="small" x="830" y="298" text-anchor="middle">findings and study records</text>
+  <text class="mono" x="830" y="313" text-anchor="middle">127.0.0.1:5003</text>
+
+  <rect class="store" x="690" y="350" width="280" height="70" rx="8"/>
+  <text class="title" x="830" y="378" text-anchor="middle">ChromaDB</text>
+  <text class="small" x="830" y="398" text-anchor="middle">findings and papers, by meaning</text>
+  <text class="mono" x="830" y="413" text-anchor="middle">127.0.0.1:5004</text>
+
+  <text class="small" x="30" y="405">UBI's databases are not given to the sandbox;</text>
+  <text class="small" x="30" y="420">UBI is reached only through the export tools.</text>
+</svg>

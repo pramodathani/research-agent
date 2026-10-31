@@ -61,3 +61,13 @@ git's credential cache helper (`credential.helper cache`, set on this machine) k
 ## A leading ~ in the two outside paths
 
 `tradingmachine_environment_file` and `[publishing] trading_agent_command` expand a leading `~`, so the tracked research_agent.toml can name `~/Projects/...` instead of one user's home folder before research-agent is published. The systemd user service has HOME set, so the expansion gives the same path there as in a terminal. mcp_servers.json needs no code change for the same purpose, because its reader already replaces `${HOME}` in a server's command and cwd.
+
+## [research_analyst_databases]
+
+The section names where the Research Analysts' databases listen; the writer's passwords stay in `.env`. `database_name` and `writer_username` are restricted to lower-case identifiers because they are written into addresses and must match `docker-compose.yml`. Switching `enabled` off gives the sandboxes no addresses and hides the skill.
+
+## The projects' key folders under ~/.config (2026-10-31)
+
+The sandbox binds the whole filesystem read-only and hides only what `_DEFAULT_HIDDEN_PATHS` names. Until 31 October 2026 that list did not include the folders where the user's projects keep keys outside their repositories: research-agent's own Firebase service-account key at `~/.config/research-agent/firebase-service-account.json`, the matching keys of data-and-analytics and trading-agent, Google client secrets and tokens in `~/.config/moksha`, and a token in `~/.config/moksha-linux`. A test from a real bwrap sandbox built with `configuration.sandbox.hidden_paths` showed a Research Analyst could read all of them; research-agent's key read as 2,397 bytes starting `{ "type": "service_account"`. A Firebase service-account key lets its holder send notifications as the project and act on the Firebase project with the account's roles.
+
+The data-and-analytics session found the same gap in its own sandbox, fixed it in its commit e8d9271, and asked for the same five folders to be hidden here. After the change, the same sandbox test showed each folder empty and `cat ~/.config/research-agent/firebase-service-account.json` failing with "No such file or directory". The gateway reads the key outside the sandbox, so phone notifications are unaffected. A new project that keeps a key under `~/.config` must be added to this list too.

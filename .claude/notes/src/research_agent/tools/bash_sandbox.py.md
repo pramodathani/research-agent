@@ -31,3 +31,7 @@ The sandbox still starts with an empty environment. `[sandbox] passed_environmen
 Each analyst's project folder, `workspace/projects/<name>`, is bound writable into the sandbox beside the scratch folder, and the terminal starts there, so `git`, `pytest` and `python3 -m venv .venv` work on the study without a `cd`. HOME stays in scratch, so pip's cache and other tools' settings stay out of the study's repository. The sandbox's paths are the real paths, so a file the terminal writes has the same absolute path for the file tools.
 
 `fixed_environment` carries variables that must be set whatever the gateway's environment holds, unlike `passed_environment`, which copies the gateway's own. It is used for git's author and committer from `[workbench]`, because HOME is the scratch folder and the user's `~/.gitconfig` is therefore not read. A real-bwrap test commits in a project folder and checks the author.
+
+## environment()
+
+`environment()` returns the fixed variables with the passed ones laid over them, which is what the bwrap command line sets. It exists so the skill library can check a skill's required variables against exactly what the sandbox will have, including the database addresses, which are fixed rather than passed.

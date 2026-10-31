@@ -24,6 +24,7 @@ research-agent has finished Phase 6 of the plan, outputs, and the next phase, Ph
 | Starter skills | `study-template`, `nse-market-data`, `companion-site`, `author-identity` and `trading-agent-handoff` |
 | Outputs | Site previews, GitHub repositories private until the Publish gate, trading-agent hand-off packages and test orders, each sent only on your approval |
 | Web search | research-agent's own SearXNG on port 5001, from this repository's `docker-compose.yml` |
+| The Research Analysts' databases | Their own TimescaleDB, MongoDB and ChromaDB on ports 5005, 5003 and 5004, from this repository's `docker-compose.yml`, for each study's data, findings and results; every sandbox gets their addresses, logging in as `research_analyst_writer`, and the `research-analyst-databases` skill says which to use for what (`docs/agent/databases.md`) |
 | Telegram and phone notifications | Switched on: Telegram uses research-agent's own bot, @pramod_research_agent_bot (`docs/telegram_setup.md`), and notifications reach the Android app through research-agent's own entry in the existing Firebase project (`docs/using/android-app.md`) |
 
 ## Using it

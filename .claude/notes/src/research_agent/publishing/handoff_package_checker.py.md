@@ -11,3 +11,9 @@ The script must only build the target portfolio. trading-agent's desks trade und
 ## Scans
 
 Every text file is scanned for secrets, and every Markdown file with the injection scanner, because the skill is read by trading-agent's models.
+
+## The strategy brief
+
+On 31 October 2026 the user asked for a Markdown and an HTML file that trading-agent's agent can read to turn a study into its own trading strategy. The brief lives at `skills/<strategy>/references/strategy_brief.md` and `.html` rather than at the package's top level, because trading-agent's `packages install` copies the whole folder and its desks find a strategy through the skill, which must point to the brief.
+
+The eight required sections are the parts a trader needs to rebuild the strategy without the paper or the code. The HTML page must not load scripts from other sites, so it opens offline and runs nothing from outside when the user or a desk opens it; inline styles and inline SVG charts are allowed. HTML files are scanned for prompt injection like Markdown, because trading-agent's models read them too. The two pilot packages built before this rule have no brief, so `check_handoff_package` now reports problems for them until they are rebuilt.

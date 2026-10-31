@@ -111,3 +111,7 @@ Each analyst gets a `JobRunner` over its sandbox, its `jobs/` records and its sc
 `export_instruments` and `export_prices` join the analyst's tools since 2026-10-18 (Phase 3), sharing one `MarketDataReader`, and so one UBI lock, across every analyst.
 
 One `GapRegister` is shared by every analyst's `record_gap` tool since 2026-10-18 (Phase 3); building it writes the register from its template on first start.
+
+## Database addresses in every sandbox
+
+`_sandbox_fixed_environment` adds the Research Analysts' three database addresses to git's author variables, so every sandbox, including each long job's, which reuses the analyst's sandbox, starts with them. The addresses are fixed variables rather than passed ones because the gateway's own environment does not hold them; they are built from `.env`, which the sandbox hides. The skill library is given `sandbox.environment()`, the fixed and passed variables together, so the `research-analyst-databases` skill, which requires the three variables, is shown only when they are set.

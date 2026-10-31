@@ -156,7 +156,7 @@ class ProjectRoutes(route_group.RouteGroup):
             waiting (dict[str, str]): Waiting gate cards' request ids, keyed by analyst.
 
         Returns:
-            dict[str, Any]: analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, waiting_gate_request (a request id or None), history, and preview_path (the site preview's address or None).
+            dict[str, Any]: analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, tradeable (True, False or None before the analyst decided), waiting_gate_request (a request id or None), history, and preview_path (the site preview's address or None).
         """
         stage = self._keeper.stage(record.name)
         return {
@@ -172,6 +172,7 @@ class ProjectRoutes(route_group.RouteGroup):
             else self._stages.position(stage.name),
             'gate': False if stage is None else stage.gate,
             'stage_started_at': record.stage_started_at,
+            'tradeable': record.tradeable,
             'waiting_gate_request': waiting.get(record.name),
             'history': self._keeper.history(record.name),
             'preview_path': self._preview_path(record.name),

@@ -57,3 +57,7 @@ On 2026-10-18, when trading-agent was turned into research-agent, the `preflight
 Every command now reads the analysts from the `AnalystStore` instead of research_agent.toml, and calls `ensure_first()` before anything else, so a fresh workspace, or one from before analyst records, gets its `general` analyst. `serve` builds an `AnalystRegistry`, loads the active analysts and hands the registry's own dictionaries to every part, and the registry to the gateway as its analyst runner; see the registry's note for why copies were replaced by shared dictionaries.
 
 The job watcher runs among the background workers since 2026-10-18 (Phase 2), over the registry's analysts and the builder's job runners.
+
+## Database addresses for the skills command and the journal
+
+The `skills` command builds its sandbox with the database addresses too, so `skills list` shows the same skills an analyst would see. The redactor is given `.env` so the database passwords, which live only there, are masked in the journal.

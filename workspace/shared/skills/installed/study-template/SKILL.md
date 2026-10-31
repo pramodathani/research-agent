@@ -9,8 +9,8 @@ Every study is its own git repository and installable Python package in your pro
 
 ## Names
 
-- **Repository:** a searchable name of the form `<first-author>-<second-author>-<topic>-india`, such as `jegadeesh-titman-momentum-india`.
-- **Package:** the same name in snake case, ending in `_india`, such as `jegadeesh_titman_india`.
+- **Repository:** `Research-Paper-` followed by a searchable title of the form `<First-Author>-<Second-Author>-<Topic>-India`, such as `Research-Paper-Jegadeesh-Titman-Momentum-India`. The prefix makes the user's research repositories stand out on GitHub, and `github_create_repository` adds it if you leave it out. The repository's description starts with `Research Paper - `, such as `Research Paper - Jegadeesh and Titman (1993) momentum for Indian shares`.
+- **Package:** the title without the prefix, in lower-case snake case and ending in `_india`, such as `jegadeesh_titman_momentum_india`.
 
 ## Layout
 

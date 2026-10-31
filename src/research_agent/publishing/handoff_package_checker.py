@@ -2,6 +2,8 @@
 
 The package is a trading-agent package folder: a package.toml, and one skill per strategy whose SKILL.md explains the strategy and has a section for each thing the plan says trading-agent receives: the monthly target command, suggested risk limits, a capital minimum and the backtest summary. The monthly target command is a script in the skill's scripts/ folder that builds the month's target portfolio; it must not place orders itself, because trading-agent places orders under its own rules.
 
+Each strategy skill also carries a strategy brief in two forms, references/strategy_brief.md and references/strategy_brief.html, which trading-agent's agent reads to turn the study into a trading strategy of its own. The Markdown has a section for each part of the strategy, the HTML is a complete page that loads no scripts from other sites, and SKILL.md points to the brief.
+
 Typical usage example:
 
   report = HandoffPackageChecker(scanner).check(Path('handoff/jt-momentum'))
@@ -25,6 +27,22 @@ REQUIRED_SECTIONS = (
     'Capital minimum',
     'Backtest summary',
 )
+BRIEF_FOLDER = 'references'
+BRIEF_MARKDOWN = 'strategy_brief.md'
+BRIEF_HTML = 'strategy_brief.html'
+BRIEF_SECTIONS = (
+    'Summary',
+    'Universe',
+    'Signal',
+    'Portfolio construction',
+    'Rebalancing',
+    'Backtest results',
+    'Risks and caveats',
+    'Sources',
+)
+_REMOTE_SCRIPT_PATTERN = re.compile(
+    r'<script[^>]*\bsrc\s*=\s*["\']?(?:https?:)?//', re.IGNORECASE
+)
 _PACKAGE_NAME_PATTERN = re.compile(r'^[a-z0-9][a-z0-9-]{0,63}$')
 _ORDER_CALLS = (
     'place_order(',
@@ -42,6 +60,11 @@ _SCANNED_SUFFIXES = (
     '.yaml',
     '.yml',
     '.csv',
+    '.html',
+)
+_INJECTION_SCANNED_SUFFIXES = (
+    '.md',
+    '.html',
 )
 
 
@@ -79,7 +102,7 @@ class HandoffReport:
                 lines.append(f'- {problem}')
         else:
             lines.append(
-                'Every required section is present, the target scripts place no orders, and the scans found nothing.'
+                'Every required section and strategy brief is present, the target scripts place no orders, and the scans found nothing.'
             )
         return '\n'.join(lines)
 
@@ -124,7 +147,7 @@ class HandoffPackageChecker:
                 problems.extend(
                     self._scanner.scan_text(text, str(path.relative_to(folder)))
                 )
-                if path.suffix == '.md':
+                if path.suffix in _INJECTION_SCANNED_SUFFIXES:
                     for finding in self._injection_scanner.scan(text):
                         problems.append(
                             f'{path.relative_to(folder)} line {finding.line_number} {finding.rule}: "{finding.excerpt}"'
@@ -197,6 +220,7 @@ class HandoffPackageChecker:
             names.append(parsed.name)
             self._check_sections(parsed, problems)
             self._check_scripts(parsed, problems)
+            self._check_brief(parsed, problems)
         if not names:
             problems.append('skills/ holds no strategy skill')
         return names
@@ -253,6 +277,56 @@ class HandoffPackageChecker:
         if not mentioned:
             problems.append(
                 f'skill {parsed.name}\'s "## Monthly target command" section names none of its scripts'
+            )
+
+    def _check_brief(
+        self, parsed: skill_module.Skill, problems: list[str]
+    ) -> None:
+        """Checks the strategy brief that trading-agent's agent reads, in Markdown and HTML.
+
+        Args:
+            parsed (skill_module.Skill): The skill.
+            problems (list[str]): Where problems are added.
+        """
+        brief_folder = parsed.directory / BRIEF_FOLDER
+        markdown_file = brief_folder / BRIEF_MARKDOWN
+        html_file = brief_folder / BRIEF_HTML
+        markdown_path = f'{BRIEF_FOLDER}/{BRIEF_MARKDOWN}'
+        html_path = f'{BRIEF_FOLDER}/{BRIEF_HTML}'
+        if markdown_path not in parsed.body:
+            problems.append(
+                f"skill {parsed.name}'s SKILL.md does not point to {markdown_path}"
+            )
+        if not markdown_file.is_file():
+            problems.append(
+                f"skill {parsed.name} has no {markdown_path}, the strategy brief for trading-agent's agent"
+            )
+        else:
+            text = markdown_file.read_text(encoding='utf-8', errors='replace')
+            sections = self._sections(text)
+            for required in BRIEF_SECTIONS:
+                section_text = sections.get(required.lower())
+                if section_text is None:
+                    problems.append(
+                        f'skill {parsed.name}\'s {markdown_path} has no "## {required}" section'
+                    )
+                elif len(section_text.strip()) < 20:
+                    problems.append(
+                        f'skill {parsed.name}\'s {markdown_path} "## {required}" section is nearly empty'
+                    )
+        if not html_file.is_file():
+            problems.append(
+                f'skill {parsed.name} has no {html_path}, the strategy brief as a web page'
+            )
+            return
+        page = html_file.read_text(encoding='utf-8', errors='replace')
+        if not page.lstrip().lower().startswith('<!doctype html'):
+            problems.append(
+                f"skill {parsed.name}'s {html_path} must be a complete page starting with <!doctype html>"
+            )
+        if _REMOTE_SCRIPT_PATTERN.search(page):
+            problems.append(
+                f"skill {parsed.name}'s {html_path} loads a script from another site; put everything the page needs inside it"
             )
 
     def _sections(self, body: str) -> dict[str, str]:

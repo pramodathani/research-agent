@@ -13,6 +13,8 @@ import dataclasses
 import re
 from pathlib import Path
 
+REPOSITORY_NAME_PREFIX = 'Research-Paper-'
+DESCRIPTION_PREFIX = 'Research Paper - '
 _TIMEOUT_SECONDS = 600.0
 _REPOSITORY_NAME_PATTERN = re.compile(r'^[A-Za-z0-9._-]{1,100}$')
 _REMOTE_PATTERN = re.compile(
@@ -67,6 +69,36 @@ class GitHubClient:
             raise GitHubError(
                 f'{name!r} is not a valid repository name; use letters, digits, ".", "-" and "_"'
             )
+
+    def study_repository_name(self, name: str) -> str:
+        """Gives a study repository's name the prefix every study repository carries.
+
+        A name that already starts with the prefix, in any letter case, has it written the standard way instead of getting a second one.
+
+        Args:
+            name (str): The name the analyst chose, with or without the prefix.
+
+        Returns:
+            str: The name starting with REPOSITORY_NAME_PREFIX.
+        """
+        prefix_length = len(REPOSITORY_NAME_PREFIX)
+        if name[:prefix_length].lower() == REPOSITORY_NAME_PREFIX.lower():
+            name = name[prefix_length:]
+        return f'{REPOSITORY_NAME_PREFIX}{name}'
+
+    def study_description(self, description: str) -> str:
+        """Gives a study repository's description the prefix every study repository carries.
+
+        Args:
+            description (str): The description the analyst wrote, with or without the prefix.
+
+        Returns:
+            str: The description starting with DESCRIPTION_PREFIX.
+        """
+        prefix_length = len(DESCRIPTION_PREFIX)
+        if description[:prefix_length].lower() == DESCRIPTION_PREFIX.lower():
+            description = description[prefix_length:]
+        return f'{DESCRIPTION_PREFIX}{description}'
 
     def repository_url(self, name: str) -> str:
         """The web address of one of the owner's repositories.

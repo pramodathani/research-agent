@@ -214,18 +214,21 @@ class _Setup:
             stage_keeper=self.keeper,
         )
 
-    def complete(self, summary: str) -> str:
+    def complete(self, summary: str, tradeable: bool | None = None) -> str:
         """Calls complete_stage.
 
         Args:
             summary (str): The summary.
+            tradeable (bool | None): The tradeable verdict, or None to give none.
 
         Returns:
             str: The tool's answer.
         """
         result = asyncio.run(
             self.tool.run(
-                complete_stage_tool.CompleteStageArguments(summary=summary)
+                complete_stage_tool.CompleteStageArguments(
+                    summary=summary, tradeable=tradeable
+                )
             )
         )
         return result.text
@@ -299,9 +302,11 @@ class TestStageKeeper:
         setup = _Setup(tmp_path)
         setup.keeper.set_stage('momentum', 'adapt', 'test')
 
-        answer = setup.complete('Use NSE bhavcopies from 2005 and Indian costs')
+        answer = setup.complete(
+            'Use NSE bhavcopies from 2005 and Indian costs', tradeable=True
+        )
         repeated = setup.complete(
-            'Use NSE bhavcopies from 2005 and Indian costs'
+            'Use NSE bhavcopies from 2005 and Indian costs', tradeable=True
         )
         card = setup.requests.pending()[0]
 
@@ -328,7 +333,7 @@ class TestStageKeeper:
         """
         setup = _Setup(tmp_path)
         setup.keeper.set_stage('momentum', 'adapt', '')
-        setup.complete('A first India plan')
+        setup.complete('A first India plan', tradeable=True)
         card = setup.requests.pending()[0]
 
         setup.responder.decide_plan(
@@ -337,6 +342,68 @@ class TestStageKeeper:
 
         assert setup.keeper.stage('momentum').name == 'adapt'
         assert 'call complete_stage again' in setup.analyst.triggers[-1].text
+
+    def test_adapt_needs_a_tradeable_verdict(self, tmp_path: Path) -> None:
+        """Finishing Adapt to India without saying whether the paper is tradeable is refused, and no gate card is sent.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        setup = _Setup(tmp_path)
+        setup.keeper.set_stage('momentum', 'adapt', '')
+
+        answer = setup.complete('An India plan without a verdict')
+
+        assert 'needs the tradeable argument' in answer
+        assert setup.requests.pending() == []
+        assert setup.store.find('momentum').tradeable is None
+
+    def test_untradeable_project_skips_handoff(self, tmp_path: Path) -> None:
+        """A paper that cannot be traded shows its verdict on the gate card and goes from Publish straight to Upkeep.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        setup = _Setup(tmp_path)
+        setup.keeper.set_stage('momentum', 'adapt', '')
+        setup.complete(
+            'A plan for a study of a market feature', tradeable=False
+        )
+        adapt_card = setup.requests.pending()[0]
+        setup.responder.decide_plan(adapt_card.request_id, 'approve', '', 'web')
+        setup.keeper.set_stage('momentum', 'publish', '')
+
+        prompt = setup.keeper.prompt_text('momentum')
+        setup.complete('Ready to publish')
+        publish_card = setup.requests.pending()[0]
+        setup.responder.decide_plan(
+            publish_card.request_id, 'approve', '', 'web'
+        )
+
+        assert 'will skip Hand-off' in adapt_card.content['plan']
+        assert setup.store.find('momentum').tradeable is False
+        assert 'Hand-off: trading-agent package, a gate (skipped' in prompt
+        assert setup.keeper.stage('momentum').name == 'upkeep'
+        assert setup.keeper.history('momentum')[-1]['from_stage'] == 'publish'
+
+    def test_tradeable_project_goes_through_handoff(
+        self, tmp_path: Path
+    ) -> None:
+        """A paper that can be traded goes from Publish to Hand-off.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        setup = _Setup(tmp_path)
+        setup.keeper.set_stage('momentum', 'results', '')
+        setup.complete('Results are in results/summary.md', tradeable=True)
+        setup.keeper.set_stage('momentum', 'publish', '')
+
+        setup.complete('Ready to publish')
+        card = setup.requests.pending()[0]
+        setup.responder.decide_plan(card.request_id, 'approve', '', 'web')
+
+        assert setup.keeper.stage('momentum').name == 'handoff'
 
     def test_user_model_choice_outranks_the_stage(self, tmp_path: Path) -> None:
         """A model chosen with /model stays through a stage change, and returning to auto brings the stage's model back.
@@ -389,7 +456,7 @@ class TestProjectRoutes:
         """
         setup = _Setup(tmp_path)
         setup.keeper.set_stage('momentum', 'adapt', '')
-        setup.complete('The India plan')
+        setup.complete('The India plan', tradeable=True)
         application = fastapi.FastAPI()
         application.include_router(
             project_routes.ProjectRoutes(
@@ -426,6 +493,7 @@ class TestProjectRoutes:
             'momentum',
         ]
         assert listed['projects'][0]['waiting_gate_request'] is not None
+        assert listed['projects'][0]['tradeable'] is True
         assert moved.json()['stage_title'] == 'Results'
         assert moved.json()['position'] == 6
         assert unknown.status_code == 400

@@ -94,6 +94,46 @@ class TestSecretRedactor:
             redactor.redact('http://127.0.0.1:8080') == 'http://127.0.0.1:8080'
         )
 
+    def test_from_files_masks_a_password_inside_a_database_address(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        """A password with characters a URL must escape is masked both as written and as it appears inside an address.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        environment_file = tmp_path / '.env'
+        environment_file.write_text(
+            'RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD=p@ss/word:1\n',
+            encoding='utf-8',
+        )
+
+        class _Secrets:
+            """Stands in for the agent's secrets, all empty."""
+
+            gateway_access_token = ''
+            claude_code_oauth_token = ''
+            openai_api_key = ''
+            webhook_token = ''
+            telegram_bot_token = ''
+
+        redactor = secret_redactor.SecretRedactor.from_files(
+            _Secrets(),
+            None,
+            [
+                environment_file,
+            ],
+        )
+
+        assert redactor.redact('p@ss/word:1') == '[redacted]'
+        assert (
+            redactor.redact(
+                'postgresql://research_analyst_writer:p%40ss%2Fword%3A1@127.0.0.1:5005/research_analysts'
+            )
+            == 'postgresql://research_analyst_writer:[redacted]@127.0.0.1:5005/research_analysts'
+        )
+
 
 class TestTradeJournal:
     """Tests for writing the journal."""

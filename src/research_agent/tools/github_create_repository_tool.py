@@ -19,8 +19,8 @@ class GitHubCreateRepositoryArguments(pydantic.BaseModel):
     """The arguments of github_create_repository.
 
     Attributes:
-        name: The repository's name, as the study-template skill describes, such as "jegadeesh-titman-momentum-india".
-        description: One line saying what the study is.
+        name: The repository's name, as the study-template skill describes, such as "Research-Paper-Jegadeesh-Titman-Momentum-India"; the "Research-Paper-" prefix is added when it is missing.
+        description: One line saying what the study is; the "Research Paper - " prefix is added when it is missing.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -33,7 +33,7 @@ class GitHubCreateRepositoryTool(tool.Tool):
     """Creates the study's private repository."""
 
     name = 'github_create_repository'
-    description = "Creates a private repository for your study under the user's GitHub account and makes it your project's origin remote, without pushing anything. The user approves every call on an approval card. Use it once per study, when the user wants the study on GitHub; push with github_push afterwards."
+    description = 'Creates a private repository for your study under the user\'s GitHub account and makes it your project\'s origin remote, without pushing anything. Every study repository\'s name starts with "Research-Paper-" and its description with "Research Paper - "; the tool adds either prefix when it is missing. The user approves every call on an approval card. Use it once per study, when the user wants the study on GitHub; push with github_push afterwards.'
     arguments_model = GitHubCreateRepositoryArguments
 
     def __init__(
@@ -64,8 +64,10 @@ class GitHubCreateRepositoryTool(tool.Tool):
         Raises:
             tool.ApprovalRefusedError: The name is invalid, the folder is not a git repository, or it already has an origin.
         """
+        name = self._client.study_repository_name(arguments.name)
+        description = self._client.study_description(arguments.description)
         try:
-            self._client.check_name(arguments.name)
+            self._client.check_name(name)
             origin = await self._client.origin_repository(
                 self._project_directory
             )
@@ -75,7 +77,7 @@ class GitHubCreateRepositoryTool(tool.Tool):
             raise tool.ApprovalRefusedError(
                 f'Your study already has a repository, {self._client.repository_url(origin)}; push to it with github_push.'
             )
-        return f'Create the **private** repository {self._client.repository_url(arguments.name)}, described as "{arguments.description}", and set it as the origin of `{self._project_directory}`. Nothing is pushed yet.'
+        return f'Create the **private** repository {self._client.repository_url(name)}, described as "{description}", and set it as the origin of `{self._project_directory}`. Nothing is pushed yet.'
 
     async def run(
         self, arguments: GitHubCreateRepositoryArguments
@@ -90,8 +92,8 @@ class GitHubCreateRepositoryTool(tool.Tool):
         """
         try:
             address = await self._client.create_repository(
-                arguments.name,
-                arguments.description,
+                self._client.study_repository_name(arguments.name),
+                self._client.study_description(arguments.description),
                 self._project_directory,
             )
         except github_client_module.GitHubError as error:
