@@ -13,8 +13,8 @@ import { eventDescriber } from '../utilities/eventDescriber';
 import { formatter } from '../utilities/formatter';
 
 const RECORDS_REFRESH_MILLISECONDS = 30000;
-const RESEARCH_ANALYST_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,39}$/;
-const RESEARCH_ANALYST_NAME_RULE = 'A name uses lower-case letters, digits, hyphens and underscores, starts with a letter, and is at most 40 characters long, such as momentum or pead-2.';
+const RESEARCH_ANALYST_NAME_PATTERN = /^[a-z][a-z0-9_-]{0,199}$/;
+const RESEARCH_ANALYST_NAME_RULE = 'A name uses lower-case letters, digits, hyphens and underscores, starts with a letter, and is at most 200 characters long, such as momentum or pead-2.';
 const HIDDEN_KINDS = new Set([
   'model_usage',
   'rate_limit',
@@ -400,7 +400,7 @@ function NewResearchAnalystForm(properties: NewResearchAnalystFormProperties) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            maxLength={40}
+            maxLength={200}
             autoFocus
           />
           {nameProblem !== null && <span className="error-text">{nameProblem}</span>}

@@ -65,7 +65,7 @@ Each Research Analyst's own settings live in `workspace/research_analysts/<name>
 
 | Key | Meaning |
 |---|---|
-| `name` | The Research Analyst's name, which must match its folder: lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
+| `name` | The Research Analyst's name, which must match its folder: lower-case letters, digits, hyphens and underscores, starting with a letter, at most 200 characters |
 | `project` | What the Research Analyst works on, in a sentence or two |
 | `source` | The paper, link or title the project starts from, or an empty string |
 | `created_at` | When the Research Analyst was created, in India time; empty for general, which existed before records did |

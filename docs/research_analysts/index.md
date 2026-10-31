@@ -30,7 +30,7 @@ You create a Research Analyst while the gateway runs, without editing any file o
 2. It starts the Research Analyst at once, alongside the others, and publishes an `research_analyst_created` event so every open page shows it.
 3. It sends the Research Analyst a first message asking it to restate the project in its own words, say whether it can get the source, and propose its first steps. The Research Analyst then waits for you to say go before it starts the work.
 
-A name uses lower-case letters, digits, hyphens and underscores, starts with a letter, and is at most 40 characters long, such as `momentum`. The table below shows the four ways to create a Research Analyst.
+A name uses lower-case letters, digits, hyphens and underscores, starts with a letter, and is at most 200 characters long, such as `momentum`. The table below shows the four ways to create a Research Analyst.
 
 | Where | How |
 |---|---|

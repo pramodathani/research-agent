@@ -181,6 +181,36 @@ class TestResearchAnalystStore:
                 )
             )
 
+    def test_name_may_have_up_to_200_characters(self, tmp_path: Path) -> None:
+        """A 200-character name is accepted and gets its folder, and a 201-character name is refused.
+
+        Args:
+            tmp_path (Path): A scratch folder.
+        """
+        workspace = _Workspace(tmp_path)
+        longest_name = 'a' * 200
+        too_long_name = 'a' * 201
+
+        created = workspace.store.create(
+            research_analyst_store.NewResearchAnalyst(
+                name=longest_name,
+                project='Jegadeesh and Titman (1993) on NSE shares',
+            )
+        )
+
+        assert created.name == longest_name
+        assert workspace.store.find(longest_name) == created
+        assert workspace.layout.research_analyst_file(longest_name).exists()
+        with pytest.raises(
+            research_analyst_store.ResearchAnalystStoreError, match='valid'
+        ):
+            workspace.store.create(
+                research_analyst_store.NewResearchAnalyst(
+                    name=too_long_name,
+                    project='x',
+                )
+            )
+
 
 class TestResearchAnalystRegistry:
     """Research Analysts can be created and retired while the gateway runs."""
