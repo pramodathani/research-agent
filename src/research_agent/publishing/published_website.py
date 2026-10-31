@@ -314,7 +314,7 @@ class PublishedWebsite:
             str: The list's HTML.
         """
         if not entries:
-            return '<p class="empty">No study has been published yet.</p>'
+            return '<p class="empty-state">No study has been published yet.</p>'
         items = []
         for entry in entries:
             title = html.escape(entry['title'] or entry['name'])
@@ -323,19 +323,25 @@ class PublishedWebsite:
             last = self._day(entry['last_published'])
             dates = f'Published {first}'
             if last != first:
-                dates = f'{dates}, updated {last}'
+                dates = f'{dates} · Updated {last}'
             repository = html.escape(entry['repository'])
             item = [
-                '<li class="paper">',
-                f'<p class="paper-title"><a href="{address}">{title}</a></p>',
+                '<li class="paper-card">',
+                f'<h3 class="paper-title">{title}</h3>',
             ]
             if entry['description']:
                 item.append(
                     f'<p class="paper-summary">{html.escape(entry["description"])}</p>'
                 )
+            item.append(f'<p class="paper-dates">{dates}</p>')
+            item.append('<div class="paper-actions">')
             item.append(
-                f'<p class="paper-dates">{dates}. <a href="{repository}">Code and data sources</a>.</p>'
+                f'<a class="button button-filled" href="{address}">Read the paper</a>'
             )
+            item.append(
+                f'<a class="button button-text" href="{repository}">Code and data sources</a>'
+            )
+            item.append('</div>')
             item.append('</li>')
             items.append('\n'.join(item))
         return '<ul class="paper-list">\n' + '\n'.join(items) + '\n</ul>'

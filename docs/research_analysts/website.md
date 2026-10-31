@@ -6,7 +6,7 @@ The pages look exactly as before, because their design lives in the `companion-s
 
 | Address | What is there |
 |---|---|
-| `https://tradingmachine.co.in/` | The home page, listing every published study, newest first |
+| `https://tradingmachine.co.in/` | The home page, listing every published study as a card, newest first, in Google's Material Design 3 style with a deep orange accent and light and dark modes |
 | `https://tradingmachine.co.in/papers/<study>/` | One study's companion page; `<study>` is its repository's name without `Research-Paper-`, in lower case |
 | `https://www.tradingmachine.co.in/...` | Redirects to the same address without `www.` |
 
