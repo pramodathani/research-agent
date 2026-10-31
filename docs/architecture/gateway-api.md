@@ -51,7 +51,7 @@ The body of `POST /api/research-analysts` holds the fields in the table below. T
 
 | Field | Needed | Meaning |
 |---|---|---|
-| `name` | yes | Lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters |
+| `name` | yes | Lower-case letters, digits, hyphens and underscores, starting with a letter, at most 200 characters |
 | `project` | yes | What the Research Analyst will work on, up to 4,000 characters |
 | `source` | no | The paper, link or title the project starts from |
 | `instructions` | no | Anything else the Research Analyst should know or do; it goes into the Research Analyst's `Persona.md` |

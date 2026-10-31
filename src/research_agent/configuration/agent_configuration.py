@@ -33,7 +33,7 @@ class GatewayConfiguration(pydantic.BaseModel):
 
 
 _CLOCK_PATTERN = r'^([01][0-9]|2[0-3]):[0-5][0-9]$'
-RESEARCH_ANALYST_NAME_PATTERN = r'^[a-z][a-z0-9_-]{0,39}$'
+RESEARCH_ANALYST_NAME_PATTERN = r'^[a-z][a-z0-9_-]{0,199}$'
 
 
 class ResearchAnalystConfiguration(pydantic.BaseModel):

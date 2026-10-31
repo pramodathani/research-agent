@@ -147,7 +147,7 @@ class ResearchAnalystStore:
             agent_configuration.RESEARCH_ANALYST_NAME_PATTERN, request.name
         ):
             raise ResearchAnalystStoreError(
-                f'{request.name!r} is not a valid Research Analyst name; use lower-case letters, digits, hyphens and underscores, starting with a letter, at most 40 characters'
+                f'{request.name!r} is not a valid Research Analyst name; use lower-case letters, digits, hyphens and underscores, starting with a letter, at most 200 characters'
             )
         if self._layout.research_analyst_directory(request.name).exists():
             raise ResearchAnalystStoreError(

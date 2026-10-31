@@ -40,7 +40,7 @@ class NewResearchAnalystRequest(pydantic.BaseModel):
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
-    name: str = pydantic.Field(min_length=1, max_length=40)
+    name: str = pydantic.Field(min_length=1, max_length=200)
     project: str = pydantic.Field(min_length=1, max_length=4000)
     source: str = pydantic.Field(default='', max_length=2000)
     instructions: str = pydantic.Field(default='', max_length=4000)
