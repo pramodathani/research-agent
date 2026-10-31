@@ -1,6 +1,6 @@
 # Publishing, hand-off and test orders
 
-A finished study leaves the machine in three ways: its code and companion page go to GitHub, its strategy goes to trading-agent, and now and then it may need a real order to check a portfolio can be traded. Each of these acts outside research-agent, with your accounts, so the plan's safety rule applies: anything that leaves the machine, costs money or touches a real account goes through an approval card first. Phase 6 of the [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc) added the tools for these, and the table below lists them.
+A finished study leaves the machine in three ways: its code goes to GitHub and its companion page to [your own website](website.md), its strategy goes to trading-agent, and now and then it may need a real order to check a portfolio can be traded. Each of these acts outside research-agent, with your accounts, so the plan's safety rule applies: anything that leaves the machine, costs money or touches a real account goes through an approval card first. Phase 6 of the [plan](https://claude.ai/code/artifact/696bd95f-6d96-40f4-91ea-48f2ac1f6fbc) added the tools for these, and the table below lists them.
 
 | Tool | What it does | Approval |
 |---|---|---|
@@ -8,7 +8,7 @@ A finished study leaves the machine in three ways: its code and companion page g
 | `github_create_repository` | Creates a private repository under `pramodathani` and sets it as the study's origin | Every time |
 | `github_push` | Pushes exactly one named commit of a branch | Every time |
 | `github_make_public` | Makes the repository public, after the Publish gate | Every time |
-| `github_enable_pages` | Turns on GitHub Pages and starts the first build, after the Publish gate | Every time |
+| `publish_site` | Publishes the companion page on your website, after the Publish gate | Every time |
 | `check_handoff_package` | Checks the trading-agent package | None |
 | `install_into_trading_agent` | Installs the package with trading-agent's own `packages install`, after the Hand-off gate | Every time |
 | `preview_test_order` | Has UBI build a cash-equity order without sending it | None, nothing is sent |
@@ -95,4 +95,4 @@ The limits are set in `[test_orders]`: Rs 2,000 per order and Rs 5,000 per India
 
 ## Monthly upkeep
 
-When a project enters the Upkeep stage, its Research Analyst gets a scheduled job called "Monthly upkeep", at `[research_analysts] upkeep_schedule`: 09:00 India time on the 2nd of each month by default. Each run asks the Research Analyst to fetch the new month of data, rerun the tests and results, rebuild the site snapshot and target portfolios, push on your approval, reinstall the hand-off package if its targets changed, and tell you what changed. The job appears on the Schedule page like any other, where you can run it at once or delete it.
+When a project enters the Upkeep stage, its Research Analyst gets a scheduled job called "Monthly upkeep", at `[research_analysts] upkeep_schedule`: 09:00 India time on the 2nd of each month by default. Each run asks the Research Analyst to fetch the new month of data, rerun the tests and results, rebuild the site snapshot and target portfolios, push and republish the site on your approval, reinstall the hand-off package if its targets changed, and tell you what changed. The job appears on the Schedule page like any other, where you can run it at once or delete it.

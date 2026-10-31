@@ -1,0 +1,82 @@
+<svg class="ta-svg" viewBox="0 0 900 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="website-title website-description">
+  <title id="website-title">Your website</title>
+  <desc id="website-description">A visitor's request passes the home router to the Caddy web server, which answers from the published website folder. A Research Analyst writes that folder only through publish_site. Each visit becomes a line in the access log, which GoAccess turns into a private visitor report every ten minutes, using a monthly location database, and the gateway serves the report to you over Tailscale.</desc>
+
+  <path id="website-visit-1" class="wire" d="M150,58 L230,58"/>
+  <path id="website-visit-2" class="wire" d="M360,58 L440,58"/>
+  <path id="website-visit-3" class="wire" d="M590,58 L670,58"/>
+  <path id="website-answer-3" class="wire" d="M670,80 L590,80"/>
+  <path id="website-answer-2" class="wire" d="M440,80 L360,80"/>
+  <path id="website-answer-1" class="wire" d="M230,80 L150,80"/>
+  <path id="website-publish" class="wire" d="M775,160 L775,98"/>
+  <path id="website-log-line" class="wire" d="M515,98 L515,160"/>
+  <path id="website-log-read" class="wire" d="M515,216 L515,270"/>
+  <path id="website-locations" class="wire" d="M670,298 L590,298"/>
+  <path id="website-report-write" class="wire" d="M440,298 L360,298"/>
+  <path id="website-report-serve" class="wire" d="M230,298 L150,298"/>
+  <path id="website-report-phone" class="wire" d="M85,326 L85,360"/>
+
+  <circle class="dot" r="6"><animateMotion dur="2s" repeatCount="indefinite"><mpath href="#website-visit-1"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="2s" begin="-1.4s" repeatCount="indefinite"><mpath href="#website-visit-2"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="2s" begin="-0.8s" repeatCount="indefinite"><mpath href="#website-visit-3"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-0.2s" repeatCount="indefinite"><mpath href="#website-answer-3"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-1.6s" repeatCount="indefinite"><mpath href="#website-answer-2"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-1.0s" repeatCount="indefinite"><mpath href="#website-answer-1"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#website-publish"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="2s" begin="-0.5s" repeatCount="indefinite"><mpath href="#website-log-line"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="2s" begin="-1.5s" repeatCount="indefinite"><mpath href="#website-log-read"/></animateMotion></circle>
+  <circle class="dot" r="6"><animateMotion dur="4s" begin="-2s" repeatCount="indefinite"><mpath href="#website-locations"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-0.3s" repeatCount="indefinite"><mpath href="#website-report-write"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-1.3s" repeatCount="indefinite"><mpath href="#website-report-serve"/></animateMotion></circle>
+  <circle class="dot alt" r="6"><animateMotion dur="2s" begin="-0.7s" repeatCount="indefinite"><mpath href="#website-report-phone"/></animateMotion></circle>
+
+  <rect class="box" x="20" y="40" width="130" height="58" rx="6"/>
+  <text class="title" x="85" y="64" text-anchor="middle">A visitor</text>
+  <text class="small" x="85" y="82" text-anchor="middle">anywhere online</text>
+
+  <rect class="box" x="230" y="40" width="130" height="58" rx="6"/>
+  <text class="title" x="295" y="64" text-anchor="middle">Home router</text>
+  <text class="small" x="295" y="82" text-anchor="middle">forwards 80 and 443</text>
+
+  <rect class="accent-box" x="440" y="40" width="150" height="58" rx="6"/>
+  <text class="title" x="515" y="64" text-anchor="middle">Caddy web server</text>
+  <text class="mono" x="515" y="82" text-anchor="middle">192.168.1.2, HTTPS</text>
+
+  <rect class="store" x="670" y="40" width="210" height="58" rx="8"/>
+  <text class="title" x="775" y="64" text-anchor="middle">Published website</text>
+  <text class="mono" x="775" y="82" text-anchor="middle">workspace/website/public</text>
+
+  <rect class="box" x="670" y="160" width="210" height="56" rx="6"/>
+  <text class="title" x="775" y="184" text-anchor="middle">Research Analyst</text>
+  <text class="mono" x="775" y="202" text-anchor="middle">publish_site, you approve</text>
+
+  <rect class="store" x="440" y="160" width="150" height="56" rx="8"/>
+  <text class="title" x="515" y="184" text-anchor="middle">Access log</text>
+  <text class="small" x="515" y="202" text-anchor="middle">one line per request</text>
+
+  <rect class="box" x="440" y="270" width="150" height="56" rx="6"/>
+  <text class="title" x="515" y="294" text-anchor="middle">GoAccess</text>
+  <text class="small" x="515" y="312" text-anchor="middle">every 10 minutes</text>
+
+  <rect class="store" x="670" y="270" width="210" height="56" rx="8"/>
+  <text class="title" x="775" y="294" text-anchor="middle">Location database</text>
+  <text class="small" x="775" y="312" text-anchor="middle">DB-IP Lite, refreshed monthly</text>
+
+  <rect class="store" x="230" y="270" width="130" height="56" rx="8"/>
+  <text class="title" x="295" y="294" text-anchor="middle">Visitor report</text>
+  <text class="small" x="295" y="312" text-anchor="middle">private</text>
+
+  <rect class="box" x="20" y="270" width="130" height="56" rx="6"/>
+  <text class="title" x="85" y="294" text-anchor="middle">Gateway</text>
+  <text class="mono" x="85" y="312" text-anchor="middle">/visitors/&lt;key&gt;/</text>
+
+  <rect class="box" x="20" y="360" width="130" height="50" rx="6"/>
+  <text class="title" x="85" y="382" text-anchor="middle">You</text>
+  <text class="small" x="85" y="399" text-anchor="middle">over Tailscale</text>
+
+  <text class="small" x="20" y="200">Everything except the visitor and the router runs on this machine.</text>
+  <circle class="dot" cx="236" cy="384" r="6"/>
+  <text class="small" x="250" y="388">a visit, a log line, a location lookup, or a study being published</text>
+  <circle class="dot alt" cx="236" cy="410" r="6"/>
+  <text class="small" x="250" y="414">a page going back to a visitor, and the visitor report coming to you</text>
+</svg>

@@ -35,3 +35,5 @@ The "Writable" box said "the Research Analyst's scratch folder and /tmp"; since 
 ## research-tools.svg, Phase 3, 2026-10-18
 
 Drawn for the Research tools page in the style of `mcp.svg`: a Research Analyst turn on the left, the gateway's paper tools, call_mcp_tool with the MCP client manager, and the export tools with the market data reader in the middle, and SearXNG, the tradingmachine MCP server and UBI on the right, with the study's data folder below the export tools. Rows two and three are 80 units tall so that the hidden tool names fit on their own lines.
+
+`website.svg`, added on 31 October 2026, was drawn for the conversation in the user's dark style and then converted the same way: its style block, background and fixed size were removed and its path ids prefixed with `website-`.

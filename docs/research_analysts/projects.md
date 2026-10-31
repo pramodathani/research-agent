@@ -82,7 +82,7 @@ Six starter skills give the Research Analysts what you decided during the Jegade
 |---|---|---|
 | `study-template` | The repository and package layout, names, `pyproject.toml`, environment, tests, README order and your code style | Intake, and whenever adding files |
 | `nse-market-data` | UBI through tradingmachine first, with its known gaps, then NSE's bhavcopy, corporate action and index archives, with the full recipe for downloading them and building total returns | Adapt to India and Data |
-| `companion-site` | The paper-styled static page, its files, typography and charts, how it is checked, its Pages workflow and the publishing tools | Companion site and Publish |
+| `companion-site` | The paper-styled static page, its files, typography and charts, how it is checked, and how it is published on your website | Companion site and Publish |
 | `author-identity` | Your name, email, ORCID, SSRN ID, LinkedIn and GitHub, and how to show them in `CITATION.cff`, `pyproject.toml` and the page | Whenever writing anything that names you |
 | `trading-agent-handoff` | The hand-off package's layout, its five required sections, the strategy brief in Markdown and HTML, and the rules for the target script, added in Phase 6 | Hand-off |
 | `research-analyst-databases` | Which of the Research Analysts' own TimescaleDB, MongoDB and ChromaDB to use for what, the shared strategy-returns table and findings collections every study writes to, and how to connect; shown only when the sandbox has the databases' addresses | Data, Build and test, Results and Upkeep |

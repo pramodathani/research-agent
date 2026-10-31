@@ -191,6 +191,20 @@ These settings say where finished studies go, as [Publishing, hand-off and test 
 | `github_command` | `gh` | The gh program, run by the gateway with your own login |
 | `trading_agent_command` | none | trading-agent's program, whose `packages install` installs a hand-off package; this machine names `~/Projects/trading-agent/bin/trading-agent`; a leading `~` stands for your home folder |
 
+### [website]
+
+These settings describe your own website, where published studies are served from this machine, as [Your website](../research_analysts/website.md) explains.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `domain` | `tradingmachine.co.in` | The domain the website answers on; each study is at `https://<domain>/papers/<study>/` |
+| `title` | `Research papers` | The heading of the home page that lists every study |
+| `author` | `Pramod Athani` | The name under that heading |
+| `state_directory` | `~/.local/state/research-agent/website` | The web server's certificates, the visitor log and the visitor report, hidden from the sandbox |
+| `local_address` | `192.168.1.2` | The home network address the web server listens on, and that the router forwards ports 80 and 443 to |
+
+`docker-compose.yml` reads the domain and the address from `RESEARCH_AGENT_WEBSITE_DOMAIN` and `RESEARCH_AGENT_WEBSITE_ADDRESS` in `.env` when they are set, and otherwise uses the same defaults, so change both places together.
+
 ### [test_orders]
 
 These settings limit the real test orders the Research Analysts may place, each only after you approve it.
