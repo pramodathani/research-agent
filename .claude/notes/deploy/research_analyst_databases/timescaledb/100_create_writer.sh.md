@@ -1,0 +1,11 @@
+# deploy/research_analyst_databases/timescaledb/100_create_writer.sh
+
+Added on 2026-10-31. The TimescaleDB image runs every script in `/docker-entrypoint-initdb.d` once, when the volume is empty, after creating `POSTGRES_DB` as `POSTGRES_USER`. The image already brings `000_install_timescaledb.sh` and `001_timescaledb_tune.sh`, so this script is mounted as a single file named `100_...` to run after them without hiding them.
+
+It creates `research_analyst_writer` as an ordinary login with no superuser, database or role rights. The writer gets CONNECT, CREATE and TEMPORARY on the `research_analysts` database, so each project can make its own schema, and USAGE and CREATE on `public`, which PostgreSQL 15 and later no longer grant to everyone. Everything is revoked from PUBLIC on the database, so no other login that might be added later gets in by default. `CREATE EXTENSION IF NOT EXISTS timescaledb` is repeated here, although the image's own script installs it, so that the writer's hypertables never depend on that script's behaviour; the writer itself cannot create untrusted extensions.
+
+A sandbox test on 31 October 2026 found that the writer can create `pgcrypto`. Since PostgreSQL 13, an extension marked `trusted` in its control file can be installed by any login with CREATE on the database, which the writer needs for its schemas, so this is PostgreSQL's design rather than a gap in this script. Untrusted extensions such as `file_fdw` and `dblink`, which can read server files or reach other servers, are refused with "permission denied to create extension". The same test confirmed that CREATE ROLE, CREATE DATABASE and ALTER ROLE ... SUPERUSER are refused, and that writing to another MongoDB database and creating a user in `admin` are refused. The note copied from data-and-analytics had said all extensions are refused; that project's writer behaves the same way.
+
+The values reach psql as variables (`:"writer"`, `:'password'`), which psql quotes as an identifier and a literal, and the heredoc is quoted so the shell does not expand anything inside the SQL.
+
+On 2026-10-31 a sandbox test confirmed that the writer can create a schema, a table and a hypertable and write and read rows, and that CREATE ROLE, CREATE DATABASE, CREATE EXTENSION and ALTER ROLE ... SUPERUSER are refused.

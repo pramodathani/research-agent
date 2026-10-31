@@ -11,3 +11,79 @@ services:
       SEARXNG_SECRET: ${RESEARCH_AGENT_SEARXNG_SECRET:?set RESEARCH_AGENT_SEARXNG_SECRET in .env}
     volumes:
       - ./deploy/searxng/settings.yml:/etc/searxng/settings.yml:ro
+
+  research_analyst_timescaledb:
+    image: timescale/timescaledb:2.30.0-pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: research_analysts_admin
+      POSTGRES_PASSWORD: ${RESEARCH_ANALYST_TIMESCALEDB_ADMIN_PASSWORD:?set RESEARCH_ANALYST_TIMESCALEDB_ADMIN_PASSWORD in .env}
+      POSTGRES_DB: research_analysts
+      RESEARCH_ANALYST_WRITER_USERNAME: research_analyst_writer
+      RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD: ${RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD:?set RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD in .env}
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - 127.0.0.1:5005:5432
+    volumes:
+      - research_analyst_timescaledb:/var/lib/postgresql
+      - ./deploy/research_analyst_databases/timescaledb/100_create_writer.sh:/docker-entrypoint-initdb.d/100_create_writer.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready --username research_analysts_admin --dbname research_analysts"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - research_analysts
+
+  research_analyst_mongodb:
+    image: mongo:8.0.4
+    restart: unless-stopped
+    command:
+      - --wiredTigerCacheSizeGB
+      - "2"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: research_analysts_admin
+      MONGO_INITDB_ROOT_PASSWORD: ${RESEARCH_ANALYST_MONGODB_ADMIN_PASSWORD:?set RESEARCH_ANALYST_MONGODB_ADMIN_PASSWORD in .env}
+      RESEARCH_ANALYST_DATABASE_NAME: research_analysts
+      RESEARCH_ANALYST_WRITER_USERNAME: research_analyst_writer
+      RESEARCH_ANALYST_MONGODB_WRITER_PASSWORD: ${RESEARCH_ANALYST_MONGODB_WRITER_PASSWORD:?set RESEARCH_ANALYST_MONGODB_WRITER_PASSWORD in .env}
+    ports:
+      - 127.0.0.1:5003:27017
+    volumes:
+      - research_analyst_mongodb:/data/db
+      - ./deploy/research_analyst_databases/mongodb/create_writer.js:/docker-entrypoint-initdb.d/create_writer.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --username \"$${MONGO_INITDB_ROOT_USERNAME}\" --password \"$${MONGO_INITDB_ROOT_PASSWORD}\" --authenticationDatabase admin --eval 'db.runCommand({ping:1})' --quiet"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - research_analysts
+
+  research_analyst_chromadb:
+    image: chromadb/chroma:1.5.9
+    restart: unless-stopped
+    environment:
+      IS_PERSISTENT: "TRUE"
+      ANONYMIZED_TELEMETRY: "FALSE"
+    ports:
+      - 127.0.0.1:5004:8000
+    volumes:
+      - research_analyst_chromadb:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8000 && printf \"GET /api/v2/heartbeat HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q 200 <&3'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - research_analysts
+
+volumes:
+  research_analyst_timescaledb:
+  research_analyst_mongodb:
+  research_analyst_chromadb:
+
+networks:
+  research_analysts:
+    name: research_agent_research_analysts_network
+    driver: bridge
