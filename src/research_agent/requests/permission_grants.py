@@ -1,12 +1,12 @@
-"""The user's standing permissions: an analyst may use a tool that normally needs permission, until the user revokes it.
+"""The user's standing permissions: a Research Analyst may use a tool that normally needs permission, until the user revokes it.
 
 A grant is made by "Always allow" on a permission request, and is kept in workspace/shared/permission_grants.json.
 
 Typical usage example:
 
   grants = PermissionGrants(layout)
-  grants.grant('main', 'flatten_analyst')
-  grants.allows('main', 'flatten_analyst')
+  grants.grant('main', 'flatten_research_analyst')
+  grants.allows('main', 'flatten_research_analyst')
 """
 
 import dataclasses
@@ -22,12 +22,12 @@ class PermissionGrant:
     """One standing permission.
 
     Attributes:
-        analyst: The analyst allowed.
+        research_analyst: The Research Analyst allowed.
         tool_name: The tool it may use without asking.
         granted_at: When the user granted it, as ISO 8601 text in UTC.
     """
 
-    analyst: str
+    research_analyst: str
     tool_name: str
     granted_at: str
 
@@ -56,26 +56,29 @@ class PermissionGrants:
             grants.append(PermissionGrant(**entry))
         return grants
 
-    def allows(self, analyst: str, tool_name: str) -> bool:
-        """Says whether an analyst may use a tool without asking.
+    def allows(self, research_analyst: str, tool_name: str) -> bool:
+        """Says whether a Research Analyst may use a tool without asking.
 
         Args:
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
             tool_name (str): The tool.
 
         Returns:
             bool: True when the user granted it.
         """
         for grant in self.all():
-            if grant.analyst == analyst and grant.tool_name == tool_name:
+            if (
+                grant.research_analyst == research_analyst
+                and grant.tool_name == tool_name
+            ):
                 return True
         return False
 
-    def grant(self, analyst: str, tool_name: str) -> PermissionGrant:
-        """Lets an analyst use a tool without asking from now on.
+    def grant(self, research_analyst: str, tool_name: str) -> PermissionGrant:
+        """Lets a Research Analyst use a tool without asking from now on.
 
         Args:
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
             tool_name (str): The tool.
 
         Returns:
@@ -83,10 +86,13 @@ class PermissionGrants:
         """
         grants = self.all()
         for existing in grants:
-            if existing.analyst == analyst and existing.tool_name == tool_name:
+            if (
+                existing.research_analyst == research_analyst
+                and existing.tool_name == tool_name
+            ):
                 return existing
         grant = PermissionGrant(
-            analyst=analyst,
+            research_analyst=research_analyst,
             tool_name=tool_name,
             granted_at=datetime.datetime.now(datetime.UTC).isoformat(),
         )
@@ -94,11 +100,11 @@ class PermissionGrants:
         self._write(grants)
         return grant
 
-    def revoke(self, analyst: str, tool_name: str) -> bool:
-        """Makes an analyst ask again before using a tool.
+    def revoke(self, research_analyst: str, tool_name: str) -> bool:
+        """Makes a Research Analyst ask again before using a tool.
 
         Args:
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
             tool_name (str): The tool.
 
         Returns:
@@ -107,7 +113,10 @@ class PermissionGrants:
         grants = self.all()
         kept = []
         for grant in grants:
-            if grant.analyst != analyst or grant.tool_name != tool_name:
+            if (
+                grant.research_analyst != research_analyst
+                or grant.tool_name != tool_name
+            ):
                 kept.append(grant)
         if len(kept) == len(grants):
             return False

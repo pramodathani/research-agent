@@ -21,15 +21,15 @@ from research_agent.terminal.widgets import tool_call_view
 class ToolRunView(containers.Vertical):
     """A run of tool calls, with their pictures."""
 
-    def __init__(self, analyst_name: str, run: chat_items.ToolRun):
+    def __init__(self, research_analyst_name: str, run: chat_items.ToolRun):
         """Creates the run's view.
 
         Args:
-            analyst_name (str): The analyst, whose folder the pictures are in.
+            research_analyst_name (str): The Research Analyst, whose folder the pictures are in.
             run (chat_items.ToolRun): The tool calls.
         """
         super().__init__(classes='tool-run')
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._run = run
         self._calls: list[tool_call_view.ToolCallView] = []
         self._fold = widgets.Collapsible(
@@ -73,7 +73,8 @@ class ToolRunView(containers.Vertical):
                 self._shown_pictures.add(step.picture_path)
                 self._pictures.mount(
                     picture_view.PictureView(
-                        self._analyst_name, picture_path=step.picture_path
+                        self._research_analyst_name,
+                        picture_path=step.picture_path,
                     )
                 )
 

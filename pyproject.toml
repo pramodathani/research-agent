@@ -7,7 +7,7 @@ build-backend = "hatchling.build"
 [project]
 name = "research-agent"
 version = "0.1.0"
-description = "An always-on harness of AI research analysts that study published quantitative-finance research and recreate it for Indian markets with tested code."
+description = "An always-on harness of AI Research Analysts that study published quantitative-finance research and recreate it for Indian markets with tested code."
 license = "MIT"
 requires-python = ">=3.14"
 dependencies = [

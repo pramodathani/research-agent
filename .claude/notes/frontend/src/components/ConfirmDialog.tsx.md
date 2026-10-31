@@ -4,4 +4,4 @@ Risky buttons, such as restoring a checkpoint, open this dialog. It always asks 
 
 The optional typed confirmation word was removed on 2026-10-18 together with the kill switch, which was its only user.
 
-Since 2026-10-18 the reason box can be left out with `askReason={false}`, for actions whose route takes no reason, such as retiring an analyst. The dialog still needs a deliberate click on its confirm button.
+Since 2026-10-18 the reason box can be left out with `askReason={false}`, for actions whose route takes no reason, such as retiring a Research Analyst. The dialog still needs a deliberate click on its confirm button.

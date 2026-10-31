@@ -1,6 +1,6 @@
-"""The trade journal: a permanent, append-only record of everything each analyst does.
+"""The trade journal: a permanent, append-only record of everything each Research Analyst does.
 
-The journal listens to the event bus and writes each event as one JSON line in the analyst's file for that India date, `workspace/analysts/<analyst>/journal/YYYY-MM-DD.jsonl`; events that belong to no analyst go to `workspace/journal/`. Lines are only ever added. Secrets are masked first. The stream of individual text pieces is left out, because the final text event of the turn holds the whole reply.
+The journal listens to the event bus and writes each event as one JSON line in the Research Analyst's file for that India date, `workspace/research_analysts/<research_analyst>/journal/YYYY-MM-DD.jsonl`; events that belong to no Research Analyst go to `workspace/journal/`. Lines are only ever added. Secrets are masked first. The stream of individual text pieces is left out, because the final text event of the turn holds the whole reply.
 
 Typical usage example:
 
@@ -25,7 +25,7 @@ _SKIPPED_KINDS = (event_module.EventKind.TEXT_DELTA,)
 
 
 class TradeJournal:
-    """Writes every event to the analysts' journal files."""
+    """Writes every event to the Research Analysts' journal files."""
 
     def __init__(
         self,
@@ -90,13 +90,15 @@ class TradeJournal:
             published_event (event_module.Event): The event.
 
         Returns:
-            Path: The analyst's file for the event's India date, or the gateway's file for an event without an analyst.
+            Path: The Research Analyst's file for the event's India date, or the gateway's file for an event without a Research Analyst.
         """
         day = published_event.created_at.astimezone(_INDIA).date().isoformat()
-        if published_event.analyst is None:
+        if published_event.research_analyst is None:
             return self._layout.root / 'journal' / f'{day}.jsonl'
         return (
-            self._layout.analyst_directory(published_event.analyst)
+            self._layout.research_analyst_directory(
+                published_event.research_analyst
+            )
             / 'journal'
             / f'{day}.jsonl'
         )

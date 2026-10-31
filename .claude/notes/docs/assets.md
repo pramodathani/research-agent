@@ -2,7 +2,7 @@
 
 The site's diagrams are the milestone diagrams from the build, converted on 2026-10-17: their embedded colours, backgrounds and fixed sizes were removed so the site's stylesheet colours them for both themes; every id was prefixed with the diagram's name so two diagrams on one page do not share animation paths; the "Tested on ..." footers became figure captions; and text that described an unfinished build (such as "milestone 2 connects Gemma 4") was rewritten for the finished system.
 
-`attachments.svg` and `analyst-pictures.svg` are the diagrams of attachments parts 1 and 2, converted the same way. Their wires double as the dots' motion paths, so their wire ids carry the prefix too.
+`attachments.svg` and `research-analyst-pictures.svg` are the diagrams of attachments parts 1 and 2, converted the same way. Their wires double as the dots' motion paths, so their wire ids carry the prefix too.
 
 ## research-agent's copy, since 2026-10-18
 
@@ -10,7 +10,7 @@ research-agent started as a copy of trading-agent, so its diagrams described tra
 
 - `order-path.svg`, `risk-checks.svg` and `market-watcher.svg` were deleted with the features they showed, the order tools, the risk engine and the market watcher, and with the pages that used them.
 - `read-and-journal.svg` was deleted, because half of it showed the broker reader, and replaced by `journal.svg`, which shows only how events are masked and recorded.
-- `analysts.svg`, the home page's diagram, was redrawn from scratch. It used to show four trading analysts sending orders through one risk engine; it now shows you, the general analyst, its three starter subagents, its sandbox and the web.
+- `research_analysts.svg`, the home page's diagram, was redrawn from scratch. It used to show four trading Research Analysts sending orders through one risk engine; it now shows you, the general Research Analyst, its three starter subagents, its sandbox and the web.
 - `gateway-api.svg` was redrawn with the current route groups and the count of 53 routes under `/api`, counted from the route modules on 2026-10-18, and without the account routes, the kill switch and UBI.
 - `service.svg` lost its going-live checklist, which listed what `preflight` reported; the panel now lists what `doctor` checked on 2026-10-18. The crash test it shows was done in trading-agent on 2026-10-17, and the diagram says so.
 - `subagents.svg` shows `literature_scout` and `data_scout` instead of `news_reader` and `market_researcher`. The old boxes gave measured times from a real run; the new ones give no times, because research-agent's subagents have not been timed.
@@ -26,12 +26,12 @@ The three terminal screenshots in `assets/screenshots/` were deleted. They were 
 
 ## model-router.svg, 2026-10-18
 
-The caption under the diagram said each analyst sets `backend_order` in research_agent.toml; since Phase 1 it is set in the analyst's own `analyst.toml`, so the text now says that.
+The caption under the diagram said each Research Analyst sets `backend_order` in research_agent.toml; since Phase 1 it is set in the Research Analyst's own `research_analyst.toml`, so the text now says that.
 
 ## bash-sandbox.svg, Phase 2, 2026-10-18
 
-The "Writable" box said "the analyst's scratch folder and /tmp"; since Phase 2 the sandbox also writes the project folder, so it now says "its project folder, scratch and /tmp", kept short enough to fit the 260-pixel box.
+The "Writable" box said "the Research Analyst's scratch folder and /tmp"; since Phase 2 the sandbox also writes the project folder, so it now says "its project folder, scratch and /tmp", kept short enough to fit the 260-pixel box.
 
 ## research-tools.svg, Phase 3, 2026-10-18
 
-Drawn for the Research tools page in the style of `mcp.svg`: an analyst turn on the left, the gateway's paper tools, call_mcp_tool with the MCP client manager, and the export tools with the market data reader in the middle, and SearXNG, the tradingmachine MCP server and UBI on the right, with the study's data folder below the export tools. Rows two and three are 80 units tall so that the hidden tool names fit on their own lines.
+Drawn for the Research tools page in the style of `mcp.svg`: a Research Analyst turn on the left, the gateway's paper tools, call_mcp_tool with the MCP client manager, and the export tools with the market data reader in the middle, and SearXNG, the tradingmachine MCP server and UBI on the right, with the study's data folder below the export tools. Rows two and three are 80 units tall so that the hidden tool names fit on their own lines.

@@ -11,9 +11,9 @@ import pydantic
 import pytest
 
 from research_agent.configuration import agent_configuration
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
 from research_agent.scheduling import built_in_jobs
@@ -95,20 +95,20 @@ class TestCronJob:
             )
 
 
-class _FakeAnalyst:
-    """Stands in for a running analyst.
+class _FakeResearchAnalyst:
+    """Stands in for a running Research Analyst.
 
     Attributes:
-        name: The analyst's name.
+        name: The Research Analyst's name.
         state: Its state.
         queued_count: How many triggers wait.
         submitted: The triggers it received.
     """
 
     def __init__(self):
-        """Creates an idle analyst."""
+        """Creates an idle Research Analyst."""
         self.name = 'main'
-        self.state = analyst_runtime.AnalystState.IDLE
+        self.state = research_analyst_runtime.ResearchAnalystState.IDLE
         self.queued_count = 0
         self.submitted = []
 
@@ -194,12 +194,12 @@ class _Clock:
 
 
 class _Setup:
-    """A scheduler over one fake analyst.
+    """A scheduler over one fake Research Analyst.
 
     Attributes:
         clock: The scheduler's clock.
-        analyst: The fake analyst.
-        store: The analyst's job store.
+        research_analyst: The fake Research Analyst.
+        store: The Research Analyst's job store.
         commands: The fake command runner.
         event_bus: The bus.
         scheduler: The scheduler.
@@ -219,12 +219,12 @@ class _Setup:
             heartbeat_minutes (int | None): The heartbeat setting.
         """
         self.clock = _Clock(start)
-        self.analyst = _FakeAnalyst()
+        self.research_analyst = _FakeResearchAnalyst()
         self.store = cron_job_store.CronJobStore(tmp_path / 'cron')
         self.commands = _FakeCommandRunner()
         self.event_bus = event_bus_module.EventBus()
-        schedule = cron_scheduler.AnalystSchedule(
-            analyst=self.analyst,
+        schedule = cron_scheduler.ResearchAnalystSchedule(
+            research_analyst=self.research_analyst,
             store=self.store,
             built_in_jobs=built_in_jobs.BuiltInJobs().jobs(
                 heartbeat_minutes, '15:45'
@@ -264,7 +264,7 @@ class TestCronScheduler:
     """The scheduler starts jobs on time, catches up once, and skips a busy heartbeat."""
 
     def test_agent_job_runs_on_time_once(self, tmp_path: Path) -> None:
-        """A 09:30 job reaches the analyst at 09:30, labelled, and not again at 09:31.
+        """A 09:30 job reaches the Research Analyst at 09:30, labelled, and not again at 09:31.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -285,8 +285,8 @@ class TestCronScheduler:
                 await setup.scheduler.tick()
 
         asyncio.run(scenario())
-        assert len(setup.analyst.submitted) == 1
-        trigger = setup.analyst.submitted[0]
+        assert len(setup.research_analyst.submitted) == 1
+        trigger = setup.research_analyst.submitted[0]
         assert trigger.source == trigger_module.TriggerSource.CRON
         assert (
             trigger.text
@@ -325,30 +325,36 @@ class TestCronScheduler:
             'Daily rollover',
             'Open check',
         ]
-        assert 'running late' in setup.analyst.submitted[1].text
-        assert len(setup.analyst.submitted) == 2
+        assert 'running late' in setup.research_analyst.submitted[1].text
+        assert len(setup.research_analyst.submitted) == 2
 
-    def test_heartbeat_waits_for_an_idle_analyst(self, tmp_path: Path) -> None:
-        """A heartbeat on a busy analyst is skipped and recorded; the next one on an idle analyst runs.
+    def test_heartbeat_waits_for_an_idle_research_analyst(
+        self, tmp_path: Path
+    ) -> None:
+        """A heartbeat on a busy Research Analyst is skipped and recorded; the next one on an idle Research Analyst runs.
 
         Args:
             tmp_path (Path): A scratch folder.
         """
         setup = _Setup(tmp_path, _moment(19, 10, 1), heartbeat_minutes=15)
-        setup.analyst.state = analyst_runtime.AnalystState.BUSY
+        setup.research_analyst.state = (
+            research_analyst_runtime.ResearchAnalystState.BUSY
+        )
 
         async def scenario() -> None:
             """Ticks at 10:15 busy and 10:30 idle."""
             setup.clock.now = _moment(19, 10, 15)
             await setup.scheduler.tick()
-            setup.analyst.state = analyst_runtime.AnalystState.IDLE
+            setup.research_analyst.state = (
+                research_analyst_runtime.ResearchAnalystState.IDLE
+            )
             setup.clock.now = _moment(19, 10, 30)
             await setup.scheduler.tick()
 
         asyncio.run(scenario())
-        assert len(setup.analyst.submitted) == 1
+        assert len(setup.research_analyst.submitted) == 1
         assert (
-            setup.analyst.submitted[0].source
+            setup.research_analyst.submitted[0].source
             == trigger_module.TriggerSource.HEARTBEAT
         )
         runs = (
@@ -445,7 +451,7 @@ class TestCronScheduler:
             'scan',
             'news',
         ]
-        assert setup.analyst.submitted[0].text.endswith('Wake up.')
+        assert setup.research_analyst.submitted[0].text.endswith('Wake up.')
         assert setup.commands.commands == [
             'python3 scan.py',
         ]
@@ -482,25 +488,27 @@ class TestHeartbeatAnswers:
     def test_silent_flag(self) -> None:
         """A heartbeat answered NOTHING_TO_DO is silent; the same answer to the user is not."""
         event_bus = event_bus_module.EventBus()
-        analyst = analyst_runtime.AnalystRuntime(
-            agent_configuration.AnalystConfiguration(name='main'),
+        research_analyst = research_analyst_runtime.ResearchAnalystRuntime(
+            agent_configuration.ResearchAnalystConfiguration(name='main'),
             event_bus,
             _ReplyRunner(),
         )
         subscription = event_bus.subscribe()
 
         async def scenario() -> list[bool]:
-            """Runs a heartbeat and a user message through the analyst.
+            """Runs a heartbeat and a user message through the Research Analyst.
 
             Returns:
                 list[bool]: The silent flag of each text event.
             """
-            task = asyncio.create_task(analyst.run())
+            task = asyncio.create_task(research_analyst.run())
             for source in (
                 trigger_module.TriggerSource.HEARTBEAT,
                 trigger_module.TriggerSource.USER_MESSAGE,
             ):
-                analyst.submit(trigger_module.Trigger.now(source, 'main', 'go'))
+                research_analyst.submit(
+                    trigger_module.Trigger.now(source, 'main', 'go')
+                )
             flags = []
             while len(flags) < 2:
                 published = await subscription.next_event()
@@ -516,7 +524,7 @@ class TestHeartbeatAnswers:
 
 
 class TestSchedulingTools:
-    """The analyst's scheduling tools check what they are given."""
+    """The Research Analyst's scheduling tools check what they are given."""
 
     def test_create_wakeup_and_delete(self, tmp_path: Path) -> None:
         """A bad schedule is refused, a good one shows its runs, a wake-up needs one time, and built-ins cannot be deleted.

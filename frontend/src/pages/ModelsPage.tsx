@@ -1,7 +1,7 @@
 import { apiClient } from '../api/apiClient';
 import { Loadable } from '../components/Loadable';
 import { usePolled } from '../hooks/usePolled';
-import { useAnalysts } from '../layout/analystsContext';
+import { useResearchAnalysts } from '../layout/researchAnalystsContext';
 
 const REFRESH_MILLISECONDS = 20000;
 const DOLLARS = new Intl.NumberFormat('en-US', {
@@ -10,31 +10,31 @@ const DOLLARS = new Intl.NumberFormat('en-US', {
 });
 
 /**
- * Which models each analyst tries, in order, and how much each was used today.
+ * Which models each Research Analyst tries, in order, and how much each was used today.
  * @returns The page.
  */
 export function ModelsPage() {
-  const analysts = useAnalysts();
+  const research_analysts = useResearchAnalysts();
   const usage = usePolled(() => apiClient.usage(), REFRESH_MILLISECONDS);
   return (
     <div className="page">
       <div className="page-header">
         <h1>Models and usage</h1>
-        <p className="muted">Each analyst tries its models in order and falls back when one is unavailable, waiting longer after each failure. Change an analyst&apos;s first choice with /model in the chat.</p>
+        <p className="muted">Each research_analyst tries its models in order and falls back when one is unavailable, waiting longer after each failure. Change an research_analyst&apos;s first choice with /model in the chat.</p>
       </div>
       <section className="panel">
         <h2>Model order</h2>
         <div className="card-grid">
-          {(analysts.document?.analysts ?? []).map((analyst) => (
-            <article key={analyst.name} className="mini-card">
-              <h3>{analyst.name}</h3>
-              {analyst.models.length === 0 && <p className="muted small">No model: commands only.</p>}
-              {analyst.models.map((line) => (
+          {(research_analysts.document?.research_analysts ?? []).map((research_analyst) => (
+            <article key={research_analyst.name} className="mini-card">
+              <h3>{research_analyst.name}</h3>
+              {research_analyst.models.length === 0 && <p className="muted small">No model: commands only.</p>}
+              {research_analyst.models.map((line) => (
                 <div key={line} className="mono small">
                   {line}
                 </div>
               ))}
-              {analyst.preferred_model !== null && <p className="muted small">Chosen first with /model: {analyst.preferred_model}</p>}
+              {research_analyst.preferred_model !== null && <p className="muted small">Chosen first with /model: {research_analyst.preferred_model}</p>}
             </article>
           ))}
         </div>
@@ -49,7 +49,7 @@ export function ModelsPage() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Analyst</th>
+                      <th>Research Analyst</th>
                       <th>Model</th>
                       <th className="number">Calls</th>
                       <th className="number">Prompt tokens</th>
@@ -60,10 +60,10 @@ export function ModelsPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {Object.entries(document.analysts).flatMap(([analystName, backends]) =>
+                    {Object.entries(document.research_analysts).flatMap(([researchAnalystName, backends]) =>
                       Object.entries(backends).map(([backendName, counts]) => (
-                        <tr key={`${analystName}-${backendName}`}>
-                          <td>{analystName}</td>
+                        <tr key={`${researchAnalystName}-${backendName}`}>
+                          <td>{researchAnalystName}</td>
                           <td>{backendName}</td>
                           <td className="number">{counts.calls.toLocaleString('en-IN')}</td>
                           <td className="number">{counts.prompt_tokens.toLocaleString('en-IN')}</td>

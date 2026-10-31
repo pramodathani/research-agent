@@ -1,6 +1,6 @@
 """The ask_user tool: puts one to four multiple-choice questions to the user, as Claude Code's question card does.
 
-The analyst does not wait. The questions are saved and shown in the web chat and on Telegram, and the user's answers arrive later as a new message.
+The Research Analyst does not wait. The questions are saved and shown in the web chat and on Telegram, and the user's answers arrive later as a new message.
 
 Typical usage example:
 
@@ -91,7 +91,7 @@ class AskUserArguments(pydantic.BaseModel):
 
 
 class AskUserTool(tool.Tool):
-    """Saves and shows the analyst's questions to the user."""
+    """Saves and shows the Research Analyst's questions to the user."""
 
     name = 'ask_user'
     description = 'Asks the user one to four multiple-choice questions, shown as a question card in the web chat and with buttons on Telegram. Use it only for a decision that is genuinely the user\'s and that you cannot settle from the rules, your memory or a sensible default, such as a missing strategy detail or a choice between two approaches. Never use it to ask permission for something the rules already allow; act instead. Each question needs a short header and two to four options with descriptions; an "Other" box is added automatically, so never add one. If you recommend an option, put it first and end its label with "(Recommended)". The call does not wait: end your turn after it, and carry on with other work meanwhile. The answers arrive later as a new message from the user naming the request.'
@@ -101,18 +101,18 @@ class AskUserTool(tool.Tool):
         self,
         store: user_request_store_module.UserRequestStore,
         event_bus: event_bus_module.EventBus,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
         Args:
             store (user_request_store_module.UserRequestStore): Where the request is saved.
             event_bus (event_bus_module.EventBus): Where it is published for the web page and Telegram.
-            analyst_name (str): The analyst asking.
+            research_analyst_name (str): The Research Analyst asking.
         """
         self._store = store
         self._event_bus = event_bus
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def run(self, arguments: AskUserArguments) -> tool.ToolResult:
         """Saves the questions and publishes them.
@@ -124,7 +124,7 @@ class AskUserTool(tool.Tool):
             tool.ToolResult: The request's identifier and what happens next.
         """
         request = user_request_module.UserRequest.new(
-            self._analyst_name,
+            self._research_analyst_name,
             user_request_module.QUESTION,
             arguments.model_dump(),
         )
@@ -132,7 +132,7 @@ class AskUserTool(tool.Tool):
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.USER_REQUEST,
-                self._analyst_name,
+                self._research_analyst_name,
                 request.to_json_dictionary(),
             )
         )

@@ -2,7 +2,7 @@
 
 Typical usage example:
 
-  event = Event.now(EventKind.TURN_STARTED, analyst='main', payload={'trigger_id': trigger_id})
+  event = Event.now(EventKind.TURN_STARTED, research_analyst='main', payload={'trigger_id': trigger_id})
 """
 
 import dataclasses
@@ -14,11 +14,11 @@ from typing import Any, Self
 class EventKind(enum.StrEnum):
     """The kinds of event the agent publishes."""
 
-    ANALYST_STARTED = 'analyst_started'
-    ANALYST_STOPPED = 'analyst_stopped'
-    ANALYST_CREATED = 'analyst_created'
-    ANALYST_RETIRED = 'analyst_retired'
-    ANALYST_SLEEPING = 'analyst_sleeping'
+    RESEARCH_ANALYST_STARTED = 'research_analyst_started'
+    RESEARCH_ANALYST_STOPPED = 'research_analyst_stopped'
+    RESEARCH_ANALYST_CREATED = 'research_analyst_created'
+    RESEARCH_ANALYST_RETIRED = 'research_analyst_retired'
+    RESEARCH_ANALYST_SLEEPING = 'research_analyst_sleeping'
     PROJECT_STAGE = 'project_stage'
     TRIGGER_RECEIVED = 'trigger_received'
     TURN_STARTED = 'turn_started'
@@ -52,13 +52,13 @@ class Event:
 
     Attributes:
         kind: What happened.
-        analyst: The analyst it happened on, or None for the whole gateway.
+        research_analyst: The Research Analyst it happened on, or None for the whole gateway.
         payload: Details that depend on the kind, kept JSON-serialisable.
         created_at: When it happened, in UTC.
     """
 
     kind: EventKind
-    analyst: str | None
+    research_analyst: str | None
     payload: dict[str, Any]
     created_at: datetime.datetime
 
@@ -66,14 +66,14 @@ class Event:
     def now(
         cls,
         kind: EventKind,
-        analyst: str | None,
+        research_analyst: str | None,
         payload: dict[str, Any] | None = None,
     ) -> Self:
         """Creates an event stamped with the current time.
 
         Args:
             kind (EventKind): What happened.
-            analyst (str | None): The analyst it happened on, or None for the whole gateway.
+            research_analyst (str | None): The Research Analyst it happened on, or None for the whole gateway.
             payload (dict[str, Any] | None): Details of the event, or None for no details.
 
         Returns:
@@ -83,7 +83,7 @@ class Event:
             payload = {}
         return cls(
             kind=kind,
-            analyst=analyst,
+            research_analyst=research_analyst,
             payload=payload,
             created_at=datetime.datetime.now(datetime.UTC),
         )
@@ -96,7 +96,7 @@ class Event:
         """
         return {
             'kind': str(self.kind),
-            'analyst': self.analyst,
+            'research_analyst': self.research_analyst,
             'payload': self.payload,
             'created_at': self.created_at.isoformat(),
         }

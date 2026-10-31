@@ -117,7 +117,7 @@ class _StandInReader:
 
 
 class _Study:
-    """An analyst folder, a project folder and the rules over them.
+    """A Research Analyst folder, a project folder and the rules over them.
 
     Attributes:
         project: The project folder.
@@ -130,11 +130,11 @@ class _Study:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        analyst = tmp_path / 'analysts' / 'momentum'
-        analyst.mkdir(parents=True)
+        research_analyst = tmp_path / 'research_analysts' / 'momentum'
+        research_analyst.mkdir(parents=True)
         self.project = tmp_path / 'projects' / 'momentum'
         self.project.mkdir(parents=True)
-        self.policy = path_policy.PathPolicy(analyst, [], self.project)
+        self.policy = path_policy.PathPolicy(research_analyst, [], self.project)
 
 
 class TestExportPrices:
@@ -228,7 +228,7 @@ class TestExportPrices:
     def test_files_outside_the_project_are_refused(
         self, tmp_path: Path
     ) -> None:
-        """A file outside the analyst's writable places, or with an unknown ending, is refused before UBI is asked.
+        """A file outside the Research Analyst's writable places, or with an unknown ending, is refused before UBI is asked.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -275,7 +275,7 @@ class TestExportInstruments:
     """export_instruments saves the segment's master."""
 
     def test_master_is_saved(self, tmp_path: Path) -> None:
-        """Every master row is saved, the test symbol included, since the analyst decides what to leave out.
+        """Every master row is saved, the test symbol included, since the Research Analyst decides what to leave out.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.

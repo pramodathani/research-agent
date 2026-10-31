@@ -36,7 +36,7 @@ class JobLogTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            runner (job_runner_module.JobRunner): The analyst's job runner.
+            runner (job_runner_module.JobRunner): The Research Analyst's job runner.
         """
         self._runner = runner
 

@@ -1,15 +1,15 @@
-"""Keeps one analyst's scheduled jobs and the record of their runs.
+"""Keeps one Research Analyst's scheduled jobs and the record of their runs.
 
-  analysts/<analyst>/cron/
-    jobs.json     the jobs the user or the analyst created
+  research_analysts/<research_analyst>/cron/
+    jobs.json     the jobs the user or the Research Analyst created
     state.json    when each job, built-in ones included, last ran
     runs.jsonl    one line per run: when, which job, and how it went
 
-jobs.json is JSON rather than the plan's TOML, because the analyst's tools write it and Python's standard library reads TOML but cannot write it. The user can still edit it by hand.
+jobs.json is JSON rather than the plan's TOML, because the Research Analyst's tools write it and Python's standard library reads TOML but cannot write it. The user can still edit it by hand.
 
 Typical usage example:
 
-  store = CronJobStore(Path('workspace/analysts/main/cron'))
+  store = CronJobStore(Path('workspace/research_analysts/main/cron'))
   store.add(job)
   store.record_run(job, moment, 'started', '')
 """
@@ -27,13 +27,13 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class CronJobStore:
-    """One analyst's cron folder."""
+    """One Research Analyst's cron folder."""
 
     def __init__(self, directory: Path):
         """Describes the folder without touching the disk.
 
         Args:
-            directory (Path): The analyst's cron folder.
+            directory (Path): The Research Analyst's cron folder.
         """
         self.directory = directory
         self._jobs_file = directory / 'jobs.json'

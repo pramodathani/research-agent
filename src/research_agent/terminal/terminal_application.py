@@ -1,6 +1,6 @@
-"""The terminal program: a full-screen chat with the analysts of a running gateway, like Claude Code.
+"""The terminal program: a full-screen chat with the Research Analysts of a running gateway, like Claude Code.
 
-It is a client of the gateway, as the web page is. One event stream connection carries every live event; the analysts' states are read every 5 seconds and again after events that change them.
+It is a client of the gateway, as the web page is. One event stream connection carries every live event; the Research Analysts' states are read every 5 seconds and again after events that change them.
 
 Typical usage example:
 
@@ -25,8 +25,8 @@ from research_agent.terminal.screens import chat_screen
 from research_agent.terminal.screens import page_catalogue
 from research_agent.terminal.widgets import page_picker
 
-_ANALYSTS_REFRESH_SECONDS = 5.0
-_ANALYST_CHANGING_KINDS = (
+_RESEARCH_ANALYSTS_REFRESH_SECONDS = 5.0
+_RESEARCH_ANALYST_CHANGING_KINDS = (
     'trigger_received',
     'turn_started',
     'turn_finished',
@@ -34,7 +34,7 @@ _ANALYST_CHANGING_KINDS = (
     'backend_switch',
     'stopped',
 )
-_DEFAULT_ANALYST = 'general'
+_DEFAULT_RESEARCH_ANALYST = 'general'
 
 
 class TerminalApplication(app.App[int]):
@@ -54,7 +54,7 @@ class TerminalApplication(app.App[int]):
         gateway: gateway_client.GatewayClient,
         settings: terminal_settings.TerminalSettings,
         history: prompt_history_module.PromptHistory,
-        analyst_name: str | None = None,
+        research_analyst_name: str | None = None,
     ):
         """Creates the program without connecting.
 
@@ -62,7 +62,7 @@ class TerminalApplication(app.App[int]):
             gateway (gateway_client.GatewayClient): The gateway's routes.
             settings (terminal_settings.TerminalSettings): The remembered choices.
             history (prompt_history_module.PromptHistory): The earlier prompts.
-            analyst_name (str | None): The analyst to open on, or None for the one used last.
+            research_analyst_name (str | None): The Research Analyst to open on, or None for the one used last.
         """
         super().__init__()
         self._gateway = gateway
@@ -70,55 +70,59 @@ class TerminalApplication(app.App[int]):
         self._settings = settings
         self._history = history
         self._theme_set = terminal_themes.TerminalThemes()
-        self._first_analyst = (
-            analyst_name or settings.analyst or _DEFAULT_ANALYST
+        self._first_research_analyst = (
+            research_analyst_name
+            or settings.research_analyst
+            or _DEFAULT_RESEARCH_ANALYST
         )
         self.chat: chat_screen.ChatScreen | None = None
         self.opener = attachment_opener.AttachmentOpener(gateway)
-        self.analysts_document: dict[str, Any] = {}
+        self.research_analysts_document: dict[str, Any] = {}
         self.problem: str | None = None
 
     def on_mount(self) -> None:
-        """Applies the theme, opens the chat, and starts the event stream and the analyst polling."""
+        """Applies the theme, opens the chat, and starts the event stream and the Research Analyst polling."""
         for theme in self._theme_set.all():
             self.register_theme(theme)
         self.theme = self._settings.theme
         self.chat = chat_screen.ChatScreen(
             self._gateway,
             self._history,
-            self._first_analyst,
+            self._first_research_analyst,
             self._settings,
             self.opener,
         )
         self.push_screen(self.chat)
         self._follow_events()
-        self.refresh_analysts()
-        self.set_interval(_ANALYSTS_REFRESH_SECONDS, self.refresh_analysts)
+        self.refresh_research_analysts()
+        self.set_interval(
+            _RESEARCH_ANALYSTS_REFRESH_SECONDS, self.refresh_research_analysts
+        )
 
     async def on_unmount(self) -> None:
         """Closes the gateway client's connections."""
         await self._gateway.close()
 
-    @work(exclusive=True, group='analysts')
-    async def refresh_analysts(self) -> None:
-        """Reads the analysts' states and passes them to the chat."""
+    @work(exclusive=True, group='research_analysts')
+    async def refresh_research_analysts(self) -> None:
+        """Reads the Research Analysts' states and passes them to the chat."""
         try:
-            document = await self._gateway.analysts()
+            document = await self._gateway.research_analysts()
         except gateway_client.GatewayError as error:
             if error.status_code == 401:
                 self._refuse()
             return
-        self.analysts_document = document
+        self.research_analysts_document = document
         if self.chat is not None:
-            self.chat.take_analysts(document)
+            self.chat.take_research_analysts(document)
 
-    def remember_analyst(self, analyst_name: str) -> None:
-        """Remembers the analyst the chat shows, for the next run.
+    def remember_research_analyst(self, research_analyst_name: str) -> None:
+        """Remembers the Research Analyst the chat shows, for the next run.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
-        self._settings.analyst = analyst_name
+        self._settings.research_analyst = research_analyst_name
         self._settings.save()
 
     def open_page(self, command: str) -> bool:
@@ -135,10 +139,10 @@ class TerminalApplication(app.App[int]):
             return False
         while len(self.screen_stack) > 2:
             self.pop_screen()
-        analyst_name = self._first_analyst
+        research_analyst_name = self._first_research_analyst
         if self.chat is not None:
-            analyst_name = self.chat.analyst_name
-        self.push_screen(page.screen_class(analyst_name))
+            research_analyst_name = self.chat.research_analyst_name
+        self.push_screen(page.screen_class(research_analyst_name))
         return True
 
     def action_pick_page(self) -> None:
@@ -184,8 +188,8 @@ class TerminalApplication(app.App[int]):
             self.chat.take_event(event)
         if self.screen is not self.chat and hasattr(self.screen, 'take_event'):
             self.screen.take_event(event)
-        if event.get('kind') in _ANALYST_CHANGING_KINDS:
-            self.refresh_analysts()
+        if event.get('kind') in _RESEARCH_ANALYST_CHANGING_KINDS:
+            self.refresh_research_analysts()
 
     def _take_connection(self, state: str) -> None:
         """Passes the event stream's state to the chat.
@@ -196,7 +200,7 @@ class TerminalApplication(app.App[int]):
         if self.chat is not None:
             self.chat.take_connection(state)
         if state == event_stream.LIVE:
-            self.refresh_analysts()
+            self.refresh_research_analysts()
 
     def _refuse(self) -> None:
         """Ends the program because the gateway refused the access token."""

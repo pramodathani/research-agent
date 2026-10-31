@@ -1,4 +1,4 @@
-"""The Models page: each analyst's model order and preference, today's usage by analyst and model, and Claude's subscription limits.
+"""The Models page: each Research Analyst's model order and preference, today's usage by Research Analyst and model, and Claude's subscription limits.
 
 It copies the web page's ModelsPage.tsx.
 
@@ -30,7 +30,7 @@ class ModelsScreen(page_screen.PageScreen):
         """
         with containers.VerticalScroll(classes='page-body'):
             yield widgets.Static(
-                "[b]Model order[/b] [dim]choose an analyst's model in the chat with alt+p[/dim]",
+                "[b]Model order[/b] [dim]choose a Research Analyst's model in the chat with alt+p[/dim]",
                 classes='page-heading',
             )
             yield widgets.DataTable(id='models-order', cursor_type='row')
@@ -43,9 +43,11 @@ class ModelsScreen(page_screen.PageScreen):
 
     def on_mount(self) -> None:
         """Sets up the tables, then reads the usage."""
-        self.table('models-order').add_columns('Analyst', 'Order', 'Preferred')
+        self.table('models-order').add_columns(
+            'Research Analyst', 'Order', 'Preferred'
+        )
         self.table('models-usage').add_columns(
-            'Analyst',
+            'Research Analyst',
             'Model',
             'Calls',
             'Prompt',
@@ -61,10 +63,10 @@ class ModelsScreen(page_screen.PageScreen):
 
     @work(exclusive=True, group='page')
     async def refresh_page(self) -> None:
-        """Reads the analysts and the usage."""
+        """Reads the Research Analysts and the usage."""
         gateway = self.app.gateway
         try:
-            analysts = await gateway.analysts()
+            research_analysts = await gateway.research_analysts()
             usage = await gateway.usage()
         except gateway_client.GatewayError as error:
             self.problem(error.message)
@@ -72,18 +74,27 @@ class ModelsScreen(page_screen.PageScreen):
         numbers = formatter.Formatter()
         order = self.table('models-order')
         order.clear()
-        for analyst in analysts.get('analysts') or []:
+        for research_analyst in (
+            research_analysts.get('research_analysts') or []
+        ):
             order.add_row(
-                str(analyst.get('name', '')),
-                '; '.join(str(line) for line in analyst.get('models') or []),
-                str(analyst.get('preferred_model') or 'configured order'),
+                str(research_analyst.get('name', '')),
+                '; '.join(
+                    str(line) for line in research_analyst.get('models') or []
+                ),
+                str(
+                    research_analyst.get('preferred_model')
+                    or 'configured order'
+                ),
             )
         table = self.table('models-usage')
         table.clear()
-        for analyst_name, backends in (usage.get('analysts') or {}).items():
+        for research_analyst_name, backends in (
+            usage.get('research_analysts') or {}
+        ).items():
             for backend_name, counts in (backends or {}).items():
                 table.add_row(
-                    analyst_name,
+                    research_analyst_name,
                     backend_name,
                     numbers.number(counts.get('calls')),
                     numbers.token_count(

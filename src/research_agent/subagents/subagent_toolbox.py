@@ -1,15 +1,15 @@
 """Chooses and builds the tools one subagent task may use.
 
-A subagent gets tools from its analyst:
+A subagent gets tools from its Research Analyst:
 
 - Without a `tools` list, a safe read-only set: the time, reading files, the web, the knowledge base, past sessions, skills and MCP tools.
-- With a list, exactly the tools named. Tools that change things, such as the bash and file-writing tools, are given only this way, and a tool that needs the user's permission still asks for it under the analyst's name.
-- The bash tools get a fresh bash session for each task, in the analyst's sandbox, so tasks running side by side never type into the same shell.
-- delegate_task is never given, so a subagent cannot start subagents. The browser tools are never given, because each analyst has one Chrome profile, which two tasks cannot drive at once.
+- With a list, exactly the tools named. Tools that change things, such as the bash and file-writing tools, are given only this way, and a tool that needs the user's permission still asks for it under the Research Analyst's name.
+- The bash tools get a fresh bash session for each task, in the Research Analyst's sandbox, so tasks running side by side never type into the same shell.
+- delegate_task is never given, so a subagent cannot start subagents. The browser tools are never given, because each Research Analyst has one Chrome profile, which two tasks cannot drive at once.
 
 Typical usage example:
 
-  toolbox = SubagentToolbox(analyst_tools, bash_session_factory, 60.0)
+  toolbox = SubagentToolbox(research_analyst_tools, bash_session_factory, 60.0)
   prepared = toolbox.prepare(definition)
 """
 
@@ -54,7 +54,7 @@ class PreparedTools:
         registry: The task's tool registry.
         bash_session: The fresh bash session made for the task, to close afterwards, or None.
         refused: Tools the definition asked for that subagents may never have.
-        unknown: Tools the definition asked for that the analyst does not have.
+        unknown: Tools the definition asked for that the Research Analyst does not have.
     """
 
     registry: tool_registry.ToolRegistry
@@ -64,24 +64,26 @@ class PreparedTools:
 
 
 class SubagentToolbox:
-    """Builds subagent tool registries from an analyst's tools."""
+    """Builds subagent tool registries from a Research Analyst's tools."""
 
     def __init__(
         self,
-        analyst_tools: Sequence[tool_module.Tool],
+        research_analyst_tools: Sequence[tool_module.Tool],
         bash_session_factory: Callable[[], bash_session_module.BashSession],
         tool_timeout_seconds: float,
     ):
         """Creates the toolbox.
 
         Args:
-            analyst_tools (Sequence[tool_module.Tool]): The analyst's tools, shared with its subagents.
-            bash_session_factory (Callable[[], bash_session_module.BashSession]): Makes a new bash session in the analyst's sandbox.
+            research_analyst_tools (Sequence[tool_module.Tool]): The Research Analyst's tools, shared with its subagents.
+            bash_session_factory (Callable[[], bash_session_module.BashSession]): Makes a new bash session in the Research Analyst's sandbox.
             tool_timeout_seconds (float): The default time limit of one tool call.
         """
-        self._analyst_tools = {}
-        for analyst_tool in analyst_tools:
-            self._analyst_tools[analyst_tool.name] = analyst_tool
+        self._research_analyst_tools = {}
+        for research_analyst_tool in research_analyst_tools:
+            self._research_analyst_tools[research_analyst_tool.name] = (
+                research_analyst_tool
+            )
         self._bash_session_factory = bash_session_factory
         self._tool_timeout_seconds = tool_timeout_seconds
 
@@ -113,12 +115,12 @@ class SubagentToolbox:
                     bash_session = self._bash_session_factory()
                 tools.append(self._bash_tool(name, bash_session))
                 continue
-            analyst_tool = self._analyst_tools.get(name)
-            if analyst_tool is None:
+            research_analyst_tool = self._research_analyst_tools.get(name)
+            if research_analyst_tool is None:
                 if definition.tool_names is not None:
                     unknown.append(name)
                 continue
-            tools.append(analyst_tool)
+            tools.append(research_analyst_tool)
         return PreparedTools(
             registry=tool_registry.ToolRegistry(
                 tools,

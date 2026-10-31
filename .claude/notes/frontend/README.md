@@ -10,21 +10,21 @@ React 19, TypeScript and Vite 8, laid out like sridhara's frontend, with the sam
 
 ## How it is organised
 
-Logic lives in classes, one instance each: `ApiClient` (every API call), `TokenStore` (the access token), `EventSocket` (the one live connection), `EventDescriber` (an event in words), `ChatTurnBuilder` (events grouped into chat turns), `EventMerger` (journal and live events without duplicates), `Formatter` (sizes, token counts and India times), `ThemeController` and `SelectedAnalystStore`. React components are function components that read these through small hooks.
+Logic lives in classes, one instance each: `ApiClient` (every API call), `TokenStore` (the access token), `EventSocket` (the one live connection), `EventDescriber` (an event in words), `ChatTurnBuilder` (events grouped into chat turns), `EventMerger` (journal and live events without duplicates), `Formatter` (sizes, token counts and India times), `ThemeController` and `SelectedResearchAnalystStore`. React components are function components that read these through small hooks.
 
 ## Pages
 
 | Section | Pages |
 |---|---|
-| Work | Analysts (the home page), Chat, Activity |
+| Work | Research Analysts (the home page), Chat, Activity |
 | Memory | Sessions, Files, Checkpoints |
 | Automation | Schedule, Skills, Extensions |
 | System | Models, Settings |
 
-Analyst-specific pages follow the analyst chosen in the header. The plan's Terminal and Browser, Channels and Apps pages belong to later milestones (Telegram in 19, apps in 20). Logs are covered by the Activity page for now.
+Research Analyst-specific pages follow the Research Analyst chosen in the header. The plan's Terminal and Browser, Channels and Apps pages belong to later milestones (Telegram in 19, apps in 20). Logs are covered by the Activity page for now.
 
 ## Things that are easy to get wrong
 
 - Times are always shown in India time, whatever the browser's time zone, because the user works on India time.
-- The analyst switcher in the header chooses the analyst for analyst-specific pages. It is remembered in the browser.
+- The Research Analyst switcher in the header chooses the Research Analyst for research-analyst-specific pages. It is remembered in the browser.
 - Browser checks during development use a throwaway token passed in `RESEARCH_AGENT_GATEWAY_ACCESS_TOKEN` when starting the gateway (environment variables take precedence over .env), so the real token is never typed into a page by an automated check.

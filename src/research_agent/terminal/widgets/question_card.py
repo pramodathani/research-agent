@@ -1,4 +1,4 @@
-"""The card for an analyst's questions (ask_user), as the web page's QuestionCard.tsx shows them.
+"""The card for a Research Analyst's questions (ask_user), as the web page's QuestionCard.tsx shows them.
 
 One to four questions, each with two to four options and an "Other" answer. With several questions there is one tab per question and a final tab to review and submit. A single question with a single choice is sent as soon as an option is picked.
 
@@ -24,7 +24,7 @@ from research_agent.terminal import gateway_client
 
 
 class QuestionCard(containers.Vertical):
-    """A card for answering the analyst's questions."""
+    """A card for answering the Research Analyst's questions."""
 
     can_focus = True
 
@@ -207,7 +207,7 @@ class QuestionCard(containers.Vertical):
         self._send_answers()
 
     def action_dismiss_request(self) -> None:
-        """Dismisses the questions without answering; the analyst uses its own judgment."""
+        """Dismisses the questions without answering; the Research Analyst uses its own judgment."""
         self._dismiss()
 
     def _choose(self, label: str) -> None:
@@ -277,8 +277,8 @@ class QuestionCard(containers.Vertical):
             count = f'{len(self._questions)} questions'
         self.query_one('.request-heading', widgets.Static).update(
             Content.from_markup(
-                '[b]$analyst[/b] asks you $count',
-                analyst=self._request.get('analyst', ''),
+                '[b]$research_analyst[/b] asks you $count',
+                research_analyst=self._request.get('research_analyst', ''),
                 count=count,
             )
         )

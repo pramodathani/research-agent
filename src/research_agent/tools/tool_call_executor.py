@@ -42,15 +42,15 @@ class CompletedCall:
 
 
 class ToolCallExecutor:
-    """Runs an analyst's tool calls through the loop guard and the registry.
+    """Runs a Research Analyst's tool calls through the loop guard and the registry.
 
     Attributes:
-        tool_registry: The analyst's tools.
+        tool_registry: The Research Analyst's tools.
     """
 
     def __init__(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         tool_registry: tool_registry_module.ToolRegistry,
         event_bus: event_bus_module.EventBus,
         loop_guard: loop_guard_module.LoopGuard,
@@ -59,13 +59,13 @@ class ToolCallExecutor:
         """Creates the executor.
 
         Args:
-            analyst_name (str): The analyst the calls belong to, used to tag events.
-            tool_registry (tool_registry_module.ToolRegistry): The analyst's tools.
+            research_analyst_name (str): The Research Analyst the calls belong to, used to tag events.
+            tool_registry (tool_registry_module.ToolRegistry): The Research Analyst's tools.
             event_bus (event_bus_module.EventBus): Where calls and results are published.
             loop_guard (loop_guard_module.LoopGuard): The guard against repeated identical calls.
             permission_gate (permission_gate_module.PermissionGate | None): Holds calls that need the user's permission, or None when none do.
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._permission_gate = permission_gate
         self._completed: dict[str, list[CompletedCall]] = {}
         self.tool_registry = tool_registry
@@ -105,14 +105,14 @@ class ToolCallExecutor:
                 self._loop_guard.refusal_text(call)
             )
         elif gate is not None and gate.needs_permission(
-            self._analyst_name, call.name
+            self._research_analyst_name, call.name
         ):
             try:
                 details = await self.tool_registry.approval_details(call)
             except tool_module.ApprovalRefusedError as error:
                 result = tool_module.ToolResult.error(str(error))
             else:
-                result = gate.hold(self._analyst_name, call, details)
+                result = gate.hold(self._research_analyst_name, call, details)
         else:
             result = await self.tool_registry.run(call)
         self._remember(trigger.trigger_id, call, result)
@@ -123,8 +123,8 @@ class ToolCallExecutor:
             'is_error': result.is_error,
             'text': result.text,
         }
-        if result.picture_analyst_path is not None:
-            payload['picture_path'] = result.picture_analyst_path
+        if result.picture_research_analyst_path is not None:
+            payload['picture_path'] = result.picture_research_analyst_path
         self._publish(event_module.EventKind.TOOL_RESULT, payload)
         return result
 
@@ -170,12 +170,12 @@ class ToolCallExecutor:
         )
 
     def _publish(self, kind: event_module.EventKind, payload: dict) -> None:
-        """Publishes an event from this analyst.
+        """Publishes an event from this Research Analyst.
 
         Args:
             kind (event_module.EventKind): What happened.
             payload (dict): The event's details.
         """
         self._event_bus.publish(
-            event_module.Event.now(kind, self._analyst_name, payload)
+            event_module.Event.now(kind, self._research_analyst_name, payload)
         )

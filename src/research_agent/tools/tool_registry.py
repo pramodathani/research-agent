@@ -1,6 +1,6 @@
-"""Holds an analyst's tools and runs them by name.
+"""Holds a Research Analyst's tools and runs them by name.
 
-The registry is the one place where a tool call from the model meets real code. It checks the arguments, applies a time limit, catches failures and caps the size of the output, so a misbehaving tool cannot crash the analyst or flood the model's context.
+The registry is the one place where a tool call from the model meets real code. It checks the arguments, applies a time limit, catches failures and caps the size of the output, so a misbehaving tool cannot crash the Research Analyst or flood the model's context.
 
 Typical usage example:
 
@@ -24,7 +24,7 @@ _MAXIMUM_OUTPUT_CHARACTERS = 20000
 
 
 class ToolRegistry:
-    """The tools available to one analyst."""
+    """The tools available to one Research Analyst."""
 
     def __init__(
         self,
@@ -174,5 +174,5 @@ class ToolRegistry:
             text=text,
             is_error=result.is_error,
             image=result.image,
-            picture_analyst_path=result.picture_analyst_path,
+            picture_research_analyst_path=result.picture_research_analyst_path,
         )

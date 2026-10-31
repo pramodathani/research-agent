@@ -1,4 +1,4 @@
-"""Tests for answering the analysts' questions and plans with Telegram's buttons, on a stand-in for Telegram."""
+"""Tests for answering the Research Analysts' questions and plans with Telegram's buttons, on a stand-in for Telegram."""
 
 import asyncio
 from pathlib import Path
@@ -81,7 +81,7 @@ class _Telegram:
     """The request setup from the web tests, plus a paired chat and the Telegram handler.
 
     Attributes:
-        setup: The store, responder, tools and stand-in analyst.
+        setup: The store, responder, tools and stand-in Research Analyst.
         api: The stand-in Telegram.
         handler: The Telegram request handler.
     """
@@ -168,7 +168,7 @@ class TestTelegramRequests:
         chat_id, _, text, rows = telegram.api.sent[0]
         labels = [label for row in rows for label, _ in row]
         assert chat_id == _OWNER
-        assert 'Which stop loss should the analyst use?' in text
+        assert 'Which stop loss should the Research Analyst use?' in text
         assert 'Preview of 2:' in text
         assert labels == [
             '1. 1% (Recommended)',
@@ -180,7 +180,7 @@ class TestTelegramRequests:
     def test_one_press_answers_a_single_choice_question(
         self, tmp_path: Path
     ) -> None:
-        """Pressing an option answers the request, tells the analyst, and the buttons go once it is closed."""
+        """Pressing an option answers the request, tells the Research Analyst, and the buttons go once it is closed."""
         telegram = _Telegram(tmp_path)
         request = telegram.setup.ask()
         asyncio.run(telegram.handler.show(request))
@@ -198,7 +198,7 @@ class TestTelegramRequests:
         assert answered.response['answers'][0]['selected'] == [
             '2%',
         ]
-        assert '"2%"' in telegram.setup.analyst.triggers[-1].text
+        assert '"2%"' in telegram.setup.research_analyst.triggers[-1].text
         assert telegram.api.edits[-1][3] is None
         assert 'Answered on Telegram' in telegram.api.edits[-1][2]
 
@@ -239,7 +239,7 @@ class TestTelegramRequests:
         )
 
     def test_other_takes_the_next_typed_message(self, tmp_path: Path) -> None:
-        """After Other, the chat's next message is the answer, not a message to the analyst."""
+        """After Other, the chat's next message is the answer, not a message to the Research Analyst."""
         telegram = _Telegram(tmp_path)
         request = telegram.setup.ask()
         asyncio.run(telegram.handler.show(request))
@@ -292,4 +292,4 @@ class TestTelegramRequests:
         telegram.press(0, '1.')
 
         assert 'already dismissed' in telegram.api.acknowledged[-1]
-        assert len(telegram.setup.analyst.triggers) == 1
+        assert len(telegram.setup.research_analyst.triggers) == 1

@@ -12,16 +12,16 @@ _OWNER = 111
 
 
 class _Approvals:
-    """An analyst whose echo tool needs permission, and the Telegram commands that decide it.
+    """A Research Analyst whose echo tool needs permission, and the Telegram commands that decide it.
 
     Attributes:
-        permissions: The analyst, its gate, store, grants and responder.
+        permissions: The Research Analyst, its gate, store, grants and responder.
         commands: The Telegram commands.
         chat: The owner's paired chat.
     """
 
     def __init__(self, directory: Path):
-        """Builds everything with the owner paired to the main analyst.
+        """Builds everything with the owner paired to the main Research Analyst.
 
         Args:
             directory (Path): A scratch folder.
@@ -68,17 +68,19 @@ class TestTelegramApprovals:
     """Tests for /approve and /deny."""
 
     def test_approve_the_only_waiting_action(self, tmp_path: Path) -> None:
-        """With one action waiting, /approve needs no id, runs the action once, and tells the analyst."""
+        """With one action waiting, /approve needs no id, runs the action once, and tells the Research Analyst."""
         approvals = _Approvals(tmp_path)
         approvals.permissions.call()
 
         reply = approvals.say('/approve')
 
         request = approvals.permissions.store.all()[0]
-        assert reply.startswith('Allowed echo for the main analyst, this once.')
+        assert reply.startswith(
+            'Allowed echo for the main Research Analyst, this once.'
+        )
         assert request.status == user_request_module.ANSWERED
         assert request.responded_via == 'telegram'
-        assert len(approvals.permissions.analyst.triggers) == 1
+        assert len(approvals.permissions.research_analyst.triggers) == 1
         assert not approvals.permissions.grants.allows('main', 'echo')
 
     def test_approve_always_by_short_id(self, tmp_path: Path) -> None:
@@ -99,7 +101,7 @@ class TestTelegramApprovals:
         reply = approvals.say('/deny too risky today')
 
         request = approvals.permissions.store.all()[0]
-        assert reply.startswith('Denied echo for the main analyst.')
+        assert reply.startswith('Denied echo for the main Research Analyst.')
         assert request.response['reason'] == 'too risky today'
 
     def test_several_waiting_actions_need_an_id(self, tmp_path: Path) -> None:

@@ -1,6 +1,6 @@
 # Gaps in tradingmachine
 
-This register records what research studies needed from `tradingmachine` and its Unified Broker Interface (UBI) but could not get, so that the gaps can be considered as changes to the library. Every analyst reads it before working around a missing feature, and adds a gap with the `record_gap` tool. The first 22 gaps come from the Jegadeesh and Titman momentum study of 7 October 2026, gaps 17 to 22 from building its live portfolios.
+This register records what research studies needed from `tradingmachine` and its Unified Broker Interface (UBI) but could not get, so that the gaps can be considered as changes to the library. Every Research Analyst reads it before working around a missing feature, and adds a gap with the `record_gap` tool. The first 22 gaps come from the Jegadeesh and Titman momentum study of 7 October 2026, gaps 17 to 22 from building its live portfolios.
 
 | # | Gap | Found by | How it was worked around | Possible fix |
 |---|---|---|---|---|

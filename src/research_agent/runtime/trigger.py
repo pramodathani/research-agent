@@ -1,8 +1,8 @@
-"""A reason to wake an analyst and run one turn.
+"""A reason to wake a Research Analyst and run one turn.
 
 Typical usage example:
 
-  trigger = Trigger.now(TriggerSource.USER_MESSAGE, analyst='main', text='How far has the download got?')
+  trigger = Trigger.now(TriggerSource.USER_MESSAGE, research_analyst='main', text='How far has the download got?')
 """
 
 import dataclasses
@@ -34,16 +34,16 @@ class Trigger:
     Attributes:
         trigger_id: A unique identifier, used to match events to the trigger that caused them.
         source: Where the trigger came from.
-        analyst: The analyst that should handle it.
-        text: What the analyst is asked or told.
+        research_analyst: The Research Analyst that should handle it.
+        text: What the Research Analyst is asked or told.
         created_at: When the trigger was created, in UTC.
         attachments: The pictures and documents the user sent with a message.
-        request_id: The analyst's question, plan or permission request this message answers, or None.
+        request_id: The Research Analyst's question, plan or permission request this message answers, or None.
     """
 
     trigger_id: str
     source: TriggerSource
-    analyst: str
+    research_analyst: str
     text: str
     created_at: datetime.datetime
     attachments: tuple[attachment_module.Attachment, ...] = ()
@@ -53,7 +53,7 @@ class Trigger:
     def now(
         cls,
         source: TriggerSource,
-        analyst: str,
+        research_analyst: str,
         text: str,
         attachments: tuple[attachment_module.Attachment, ...] = (),
         request_id: str | None = None,
@@ -62,8 +62,8 @@ class Trigger:
 
         Args:
             source (TriggerSource): Where the trigger came from.
-            analyst (str): The analyst that should handle it.
-            text (str): What the analyst is asked or told.
+            research_analyst (str): The Research Analyst that should handle it.
+            text (str): What the Research Analyst is asked or told.
             attachments (tuple[attachment_module.Attachment, ...]): The pictures and documents sent with it.
             request_id (str | None): The request this message answers, or None.
 
@@ -73,7 +73,7 @@ class Trigger:
         return cls(
             trigger_id=uuid.uuid4().hex,
             source=source,
-            analyst=analyst,
+            research_analyst=research_analyst,
             text=text,
             created_at=datetime.datetime.now(datetime.UTC),
             attachments=attachments,
@@ -89,7 +89,7 @@ class Trigger:
         dictionary = {
             'trigger_id': self.trigger_id,
             'source': str(self.source),
-            'analyst': self.analyst,
+            'research_analyst': self.research_analyst,
             'text': self.text,
             'created_at': self.created_at.isoformat(),
         }

@@ -1,8 +1,8 @@
-"""The complete_stage tool: the analyst says its project's current stage is done.
+"""The complete_stage tool: the Research Analyst says its project's current stage is done.
 
-When the analyst finishes the Adapt to India stage it must also say whether the paper can become a trading or investment strategy; a project that cannot skips the Hand-off stage. The verdict is shown on the gate card, and the analyst may revise it at any later stage.
+When the Research Analyst finishes the Adapt to India stage it must also say whether the paper can become a trading or investment strategy; a project that cannot skips the Hand-off stage. The verdict is shown on the gate card, and the Research Analyst may revise it at any later stage.
 
-A stage without a gate moves on at once, and the tool answers with the next stage's instructions. A gate stage instead sends the user a gate card, a plan card naming the gate, with the analyst's summary; the project waits there until the user approves, and their decision reaches the analyst as a message.
+A stage without a gate moves on at once, and the tool answers with the next stage's instructions. A gate stage instead sends the user a gate card, a plan card naming the gate, with the Research Analyst's summary; the project waits there until the user approves, and their decision reaches the Research Analyst as a message.
 
 Typical usage example:
 
@@ -11,10 +11,12 @@ Typical usage example:
 
 import pydantic
 
-from research_agent.analysts import project_stage_keeper as keeper_module
 from research_agent.requests import user_request as user_request_module
 from research_agent.requests import (
     user_request_store as user_request_store_module,
+)
+from research_agent.research_analysts import (
+    project_stage_keeper as keeper_module,
 )
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
@@ -42,7 +44,7 @@ class CompleteStageTool(tool.Tool):
     """Finishes the current project stage, or asks the user to pass a gate."""
 
     name = 'complete_stage'
-    description = "Says your project's current stage is finished. In a stage without a gate the project moves to the next stage at once and you get its instructions; carry on with it. In a gate stage (Adapt to India, Publish, Hand-off) the summary goes to the user as a gate card to approve: end your turn, and do not start the next stage's work until their approval arrives as a message. Give a summary of what the stage produced, naming its files. When finishing Adapt to India, also set tradeable: true when the paper can become a trading or investment strategy for trading-agent, false when it cannot, in which case the project skips Hand-off. Only for an analyst with a project."
+    description = "Says your project's current stage is finished. In a stage without a gate the project moves to the next stage at once and you get its instructions; carry on with it. In a gate stage (Adapt to India, Publish, Hand-off) the summary goes to the user as a gate card to approve: end your turn, and do not start the next stage's work until their approval arrives as a message. Give a summary of what the stage produced, naming its files. When finishing Adapt to India, also set tradeable: true when the paper can become a trading or investment strategy for trading-agent, false when it cannot, in which case the project skips Hand-off. Only for a Research Analyst with a project."
     arguments_model = CompleteStageArguments
 
     def __init__(
@@ -50,7 +52,7 @@ class CompleteStageTool(tool.Tool):
         keeper: keeper_module.ProjectStageKeeper,
         store: user_request_store_module.UserRequestStore,
         event_bus: event_bus_module.EventBus,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
@@ -58,12 +60,12 @@ class CompleteStageTool(tool.Tool):
             keeper (keeper_module.ProjectStageKeeper): Keeps the project's stage.
             store (user_request_store_module.UserRequestStore): Where a gate card is saved.
             event_bus (event_bus_module.EventBus): Where a gate card is published for the web page and Telegram.
-            analyst_name (str): The analyst finishing the stage.
+            research_analyst_name (str): The Research Analyst finishing the stage.
         """
         self._keeper = keeper
         self._store = store
         self._event_bus = event_bus
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def run(self, arguments: CompleteStageArguments) -> tool.ToolResult:
         """Moves the project on, or sends the gate card.
@@ -74,10 +76,10 @@ class CompleteStageTool(tool.Tool):
         Returns:
             tool.ToolResult: The next stage's instructions, the gate card's identifier, or why the stage cannot finish.
         """
-        stage = self._keeper.stage(self._analyst_name)
+        stage = self._keeper.stage(self._research_analyst_name)
         if stage is None:
             return tool.ToolResult.error(
-                'You have no project stages; only an analyst made for a project has them.'
+                'You have no project stages; only a Research Analyst made for a project has them.'
             )
         if stage.name == ADAPT_STAGE and arguments.tradeable is None:
             return tool.ToolResult.error(
@@ -86,14 +88,14 @@ class CompleteStageTool(tool.Tool):
         if arguments.tradeable is not None:
             try:
                 self._keeper.record_tradeable(
-                    self._analyst_name, arguments.tradeable
+                    self._research_analyst_name, arguments.tradeable
                 )
             except keeper_module.StageError as error:
                 return tool.ToolResult.error(str(error))
         if not stage.gate:
             try:
                 following = self._keeper.advance(
-                    self._analyst_name, arguments.summary
+                    self._research_analyst_name, arguments.summary
                 )
             except keeper_module.StageError as error:
                 return tool.ToolResult.error(str(error))
@@ -106,7 +108,7 @@ class CompleteStageTool(tool.Tool):
                 f'The gate card for {stage.title} is already waiting for the user (request {waiting.request_id}). End your turn and wait for their decision.'
             )
         request = user_request_module.UserRequest.new(
-            self._analyst_name,
+            self._research_analyst_name,
             user_request_module.PLAN,
             {
                 'title': f'{stage.title} gate',
@@ -118,7 +120,7 @@ class CompleteStageTool(tool.Tool):
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.USER_REQUEST,
-                self._analyst_name,
+                self._research_analyst_name,
                 request.to_json_dictionary(),
             )
         )
@@ -156,7 +158,7 @@ class CompleteStageTool(tool.Tool):
         """
         for request in self._store.pending():
             if (
-                request.analyst == self._analyst_name
+                request.research_analyst == self._research_analyst_name
                 and request.content.get(GATE_KEY) == stage_name
             ):
                 return request

@@ -1,6 +1,6 @@
 # Get started
 
-This section takes research-agent from a fresh checkout to a running service. It assumes the machine already runs UBI on `127.0.0.1:8080` and has the `tradingmachine` project next to this one, as described in their own documentation, because the analysts read Indian market data through them.
+This section takes research-agent from a fresh checkout to a running service. It assumes the machine already runs UBI on `127.0.0.1:8080` and has the `tradingmachine` project next to this one, as described in their own documentation, because the Research Analysts read Indian market data through them.
 
 The steps below are in the order you follow them.
 

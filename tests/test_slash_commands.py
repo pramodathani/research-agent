@@ -1,4 +1,4 @@
-"""Tests for slash commands and the context line, run through a real analyst loop."""
+"""Tests for slash commands and the context line, run through a real Research Analyst loop."""
 
 import asyncio
 import datetime
@@ -11,9 +11,9 @@ from research_agent.backends import backend
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
 from research_agent.journal import journal_reader
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import slash_commands
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -117,13 +117,13 @@ class _RecordingRunner(turn_runner.TurnRunner):
         return self.snapshot
 
 
-class _Analyst:
-    """An analyst with a two-backend router, driven one message at a time.
+class _ResearchAnalyst:
+    """A Research Analyst with a two-backend router, driven one message at a time.
 
     Attributes:
         claude: The first backend's runner.
         gemma: The second backend's runner.
-        analyst: The analyst.
+        research_analyst: The Research Analyst.
     """
 
     def __init__(
@@ -132,11 +132,11 @@ class _Analyst:
         skills: skill_library.SkillLibrary | None = None,
         parts: slash_commands.CommandParts | None = None,
     ):
-        """Builds the analyst.
+        """Builds the Research Analyst.
 
         Args:
-            tools (tool_registry.ToolRegistry | None): The analyst's tools, or None.
-            skills (skill_library.SkillLibrary | None): The analyst's skills, or None.
+            tools (tool_registry.ToolRegistry | None): The Research Analyst's tools, or None.
+            skills (skill_library.SkillLibrary | None): The Research Analyst's skills, or None.
             parts (slash_commands.CommandParts | None): The subagents and journal, or None.
         """
         self.claude = _RecordingRunner('claude')
@@ -150,8 +150,8 @@ class _Analyst:
             ],
             self._event_bus,
         )
-        self.analyst = analyst_runtime.AnalystRuntime(
-            agent_configuration.AnalystConfiguration(name='main'),
+        self.research_analyst = research_analyst_runtime.ResearchAnalystRuntime(
+            agent_configuration.ResearchAnalystConfiguration(name='main'),
             self._event_bus,
             router,
             tools,
@@ -170,16 +170,16 @@ class _Analyst:
         """
 
         async def scenario() -> list[str]:
-            """Runs the analyst loop until every message is answered.
+            """Runs the Research Analyst loop until every message is answered.
 
             Returns:
                 list[str]: The replies.
             """
             replies = []
             with self._event_bus.subscribe() as subscription:
-                task = asyncio.create_task(self.analyst.run())
+                task = asyncio.create_task(self.research_analyst.run())
                 for text in texts:
-                    self.analyst.submit(
+                    self.research_analyst.submit(
                         trigger_module.Trigger.now(
                             trigger_module.TriggerSource.USER_MESSAGE,
                             'main',
@@ -204,19 +204,19 @@ class TestSlashCommands:
     """Tests for the commands and the context line."""
 
     def test_status_lists_the_models_without_asking_one(self) -> None:
-        """/status describes the analyst and its backends, and no model is asked."""
-        setup = _Analyst()
+        """/status describes the Research Analyst and its backends, and no model is asked."""
+        setup = _ResearchAnalyst()
 
         reply = setup.send(['/status'])[0]
 
-        assert 'Analyst: main' in reply
+        assert 'Research Analyst: main' in reply
         assert 'Mode:' not in reply
         assert '1. claude: ready' in reply
         assert setup.claude.received_texts == []
 
     def test_model_command_changes_the_order_and_auto_restores_it(self) -> None:
         """/model gemma puts gemma first; /model auto goes back to the configured order."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         replies = setup.send(
             [
@@ -233,14 +233,14 @@ class TestSlashCommands:
         assert replies[3] == 'claude answered'
 
     def test_unknown_model_name_is_refused(self) -> None:
-        """/model with a name the analyst does not have lists the real ones."""
-        reply = _Analyst().send(['/model gpt'])[0]
+        """/model with a name the Research Analyst does not have lists the real ones."""
+        reply = _ResearchAnalyst().send(['/model gpt'])[0]
 
         assert "No backend named 'gpt'" in reply
 
-    def test_paused_analyst_does_not_ask_any_model(self) -> None:
+    def test_paused_research_analyst_does_not_ask_any_model(self) -> None:
         """While paused, messages get a fixed reply; after /resume the model answers again."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         replies = setup.send(
             [
@@ -257,7 +257,7 @@ class TestSlashCommands:
 
     def test_new_resets_every_backend(self) -> None:
         """/new resets each backend's conversation."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         setup.send(['/new'])
 
@@ -266,7 +266,7 @@ class TestSlashCommands:
 
     def test_bot_name_suffix_is_ignored(self) -> None:
         """A command with the @botname Telegram adds in groups works like the plain command."""
-        replies = _Analyst().send(
+        replies = _ResearchAnalyst().send(
             [
                 '/usage@test_bot',
                 '/model@test_bot gemma',
@@ -277,14 +277,14 @@ class TestSlashCommands:
         assert any('1. gemma' in reply for reply in replies)
 
     def test_unknown_command_points_to_help(self) -> None:
-        """A command the analyst does not know points to /help."""
-        reply = _Analyst().send(['/frobnicate'])[0]
+        """A command the Research Analyst does not know points to /help."""
+        reply = _ResearchAnalyst().send(['/frobnicate'])[0]
 
         assert reply == 'Unknown command /frobnicate. Type /help for the list.'
 
     def test_think_shows_sets_and_restores_each_backends_level(self) -> None:
         """/think lists each backend's level, /think high sets every backend, /think default restores them, and a wrong level is refused."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         replies = setup.send(
             [
@@ -305,7 +305,7 @@ class TestSlashCommands:
 
     def test_model_sees_the_india_time_and_trigger_source(self) -> None:
         """The message the model receives starts with the context line."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         setup.send(['What is the time?'])
 
@@ -342,7 +342,7 @@ def _journal_line(
     return json.dumps(
         {
             'kind': kind,
-            'analyst': 'main',
+            'research_analyst': 'main',
             'payload': payload,
             'created_at': created_at.isoformat(),
         }
@@ -354,13 +354,13 @@ class TestInformationCommands:
 
     def test_context_before_any_turn(self) -> None:
         """/context says so when no model has reported its window yet."""
-        reply = _Analyst().send(['/context'])[0]
+        reply = _ResearchAnalyst().send(['/context'])[0]
 
         assert 'No model has reported its context window' in reply
 
     def test_context_shows_the_window_and_its_parts(self) -> None:
         """/context gives the tokens used, the percentage and each part, marking deferred ones."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
         setup.claude.snapshot = context_usage_module.ContextUsage(
             backend='claude',
             model='opus',
@@ -393,36 +393,36 @@ class TestInformationCommands:
             5,
         )
 
-        replies = _Analyst(tools=registry).send(['/tools'])
-        bare = _Analyst().send(['/tools'])
+        replies = _ResearchAnalyst(tools=registry).send(['/tools'])
+        bare = _ResearchAnalyst().send(['/tools'])
 
         assert '1 tools:' in replies[0]
         assert '- echo: Returns the word in capitals.' in replies[0]
         assert bare == [
-            'This analyst has no tools.',
+            'This Research Analyst has no tools.',
         ]
 
     def test_skills_are_grouped_by_who_wrote_them(self, tmp_path: Path) -> None:
-        """/skills separates the user's skills from the ones the analyst wrote."""
+        """/skills separates the user's skills from the ones the Research Analyst wrote."""
         _write_file(
             tmp_path / 'installed' / 'opening-range' / 'SKILL.md',
             '---\nname: opening-range\ndescription: Trade the opening range. More detail.\n---\nSteps.\n',
         )
         _write_file(
             tmp_path / 'agent' / 'my-own' / 'SKILL.md',
-            '---\nname: my-own\ndescription: A habit the analyst learned.\n---\nSteps.\n',
+            '---\nname: my-own\ndescription: A habit the Research Analyst learned.\n---\nSteps.\n',
         )
         library = skill_library.SkillLibrary(
             tmp_path / 'installed', tmp_path / 'agent'
         )
 
-        reply = _Analyst(skills=library).send(['/skills'])[0]
+        reply = _ResearchAnalyst(skills=library).send(['/skills'])[0]
 
         assert (
             'Your skills:\n- /opening-range: Trade the opening range.' in reply
         )
         assert (
-            "The analyst's own skills:\n- /my-own: A habit the analyst learned."
+            "The Research Analyst's own skills:\n- /my-own: A habit the Research Analyst learned."
             in reply
         )
 
@@ -477,17 +477,20 @@ class TestInformationCommands:
             ),
         )
 
-        reply = _Analyst(parts=parts).send(['/subagents'])[0]
+        reply = _ResearchAnalyst(parts=parts).send(['/subagents'])[0]
 
         assert 'Subagents:\n- market_researcher: Researches markets.' in reply
         assert '- 09:30 market_researcher: done on claude in 42.0 s' in reply
         assert '- 10:00 news_reader: running' in reply
 
     def test_subagents_with_nothing_to_show(self) -> None:
-        """/subagents on an analyst without subagents or a journal says so."""
-        reply = _Analyst().send(['/subagents'])[0]
+        """/subagents on a Research Analyst without subagents or a journal says so."""
+        reply = _ResearchAnalyst().send(['/subagents'])[0]
 
-        assert reply == 'This analyst has no subagents and ran none today.'
+        assert (
+            reply
+            == 'This Research Analyst has no subagents and ran none today.'
+        )
 
 
 class TestSideQuestions:
@@ -495,20 +498,20 @@ class TestSideQuestions:
 
     def test_side_answer_is_not_kept(self) -> None:
         """/btw answers from a backend, runs no turn and adds no exchange to the session."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
 
         reply = setup.send(['/btw why did you sell INFY?'])[0]
 
         assert reply == (
-            "Side answer from claude, not kept in the analyst's conversation:\n"
+            "Side answer from claude, not kept in the Research Analyst's conversation:\n"
             'claude side: why did you sell INFY?'
         )
         assert setup.claude.received_texts == []
-        assert len(setup.analyst.turn_runner.exchanges) == 0
+        assert len(setup.research_analyst.turn_runner.exchanges) == 0
 
     def test_next_backend_answers_when_the_first_fails(self) -> None:
         """When the first backend cannot answer, the next one does, and the first is not made to wait."""
-        setup = _Analyst()
+        setup = _ResearchAnalyst()
         setup.claude.side_fails = True
 
         replies = setup.send(
@@ -524,10 +527,10 @@ class TestSideQuestions:
         assert any('1. claude: ready' in reply for reply in replies)
 
     def test_empty_or_paused_side_questions_ask_no_model(self) -> None:
-        """/btw without a question explains itself, and a paused analyst asks no model."""
-        empty = _Analyst().send(['/btw'])[0]
-        setup = _Analyst()
-        setup.analyst.paused = True
+        """/btw without a question explains itself, and a paused Research Analyst asks no model."""
+        empty = _ResearchAnalyst().send(['/btw'])[0]
+        setup = _ResearchAnalyst()
+        setup.research_analyst.paused = True
 
         paused = setup.send(['/btw anything'])[0]
 

@@ -14,11 +14,11 @@ At start, a job with `catch_up` whose previous scheduled run was within 24 hours
 
 ## What each job does
 
-- Agent job for the analyst: a trigger in the analyst's queue (source `cron`, or `heartbeat`), prefixed with the job's name and id, so it never runs beside one of the analyst's turns. The built-in rollover's text is `/rollover`, a command, so it runs without a model.
-- Heartbeat: skipped and recorded as skipped when the analyst is busy or has triggers waiting, so heartbeats never pile up behind a long turn.
+- Agent job for the Research Analyst: a trigger in the Research Analyst's queue (source `cron`, or `heartbeat`), prefixed with the job's name and id, so it never runs beside one of the Research Analyst's turns. The built-in rollover's text is `/rollover`, a command, so it runs without a model.
+- Heartbeat: skipped and recorded as skipped when the Research Analyst is busy or has triggers waiting, so heartbeats never pile up behind a long turn.
 - Subagent job (`target: subagent:<name>`) and command job: run as background tasks; the result is published as `cron_result`.
 - One-off job: deleted from jobs.json when it starts.
-- `deliver_url`: the result (the analyst's answer for an agent job, read from its `text` event; the report or output otherwise) is POSTed as JSON with secrets masked; a failure is logged.
+- `deliver_url`: the result (the Research Analyst's answer for an agent job, read from its `text` event; the report or output otherwise) is POSTed as JSON with secrets masked; a failure is logged.
 
 ## Events
 
@@ -32,4 +32,4 @@ At start, a job with `catch_up` whose previous scheduled run was within 24 hours
 
 On 2026-10-18, when trading-agent was turned into research-agent, the scheduler stopped taking the market calendar and exchange hours, because jobs no longer skip holidays or closed market hours. The 2026-10-17 catch-up of Friday's 15:45 rollover above happened under the old trading-day schedule; the rollover now runs daily at 23:30 by default.
 
-Since 2026-10-18 (Phase 1) a heartbeat is skipped only while the analyst is busy or waiting for a turn slot. It had been skipped whenever the analyst was not idle, which would have skipped every heartbeat of a sleeping analyst; a heartbeat now wakes a sleeping one, as any trigger does.
+Since 2026-10-18 (Phase 1) a heartbeat is skipped only while the Research Analyst is busy or waiting for a turn slot. It had been skipped whenever the Research Analyst was not idle, which would have skipped every heartbeat of a sleeping Research Analyst; a heartbeat now wakes a sleeping one, as any trigger does.

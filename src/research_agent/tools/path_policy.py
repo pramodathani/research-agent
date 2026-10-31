@@ -1,13 +1,13 @@
-"""Decides which files an analyst's file tools may read and write.
+"""Decides which files a Research Analyst's file tools may read and write.
 
-A relative path is taken from the analyst's own folder, so "Memory.md" and "notes/today.md" mean the analyst's files. Every path is resolved to where it really is before it is checked, so neither "../" nor a link can lead outside the allowed places.
+A relative path is taken from the Research Analyst's own folder, so "Memory.md" and "notes/today.md" mean the Research Analyst's files. Every path is resolved to where it really is before it is checked, so neither "../" nor a link can lead outside the allowed places.
 
 - Reading is allowed anywhere except the hidden secret files and folders that the bash sandbox also hides.
-- Writing is allowed only in the analyst's memory, notes and scratch folders, its Memory.md, and its project folder, where its study lives. The user's files can only be changed through propose_file_change.
+- Writing is allowed only in the Research Analyst's memory, notes and scratch folders, its Memory.md, and its project folder, where its study lives. The user's files can only be changed through propose_file_change.
 
 Typical usage example:
 
-  policy = PathPolicy(analyst_directory, hidden_paths)
+  policy = PathPolicy(research_analyst_directory, hidden_paths)
   path = policy.readable('Memory.md')
 """
 
@@ -27,34 +27,34 @@ class PathRefusedError(ValueError):
 
 
 class PathPolicy:
-    """The read and write rules for one analyst's file tools.
+    """The read and write rules for one Research Analyst's file tools.
 
     Attributes:
-        analyst_directory: The analyst's own folder, where relative paths start.
-        project_directory: The analyst's project folder, where it may also write, or None.
+        research_analyst_directory: The Research Analyst's own folder, where relative paths start.
+        project_directory: The Research Analyst's project folder, where it may also write, or None.
     """
 
     def __init__(
         self,
-        analyst_directory: Path,
+        research_analyst_directory: Path,
         hidden_paths: Sequence[Path],
         project_directory: Path | None = None,
     ):
         """Creates the policy.
 
         Args:
-            analyst_directory (Path): The analyst's own folder.
+            research_analyst_directory (Path): The Research Analyst's own folder.
             hidden_paths (Sequence[Path]): Resolved secret files and folders that may not be read.
-            project_directory (Path | None): The analyst's project folder, or None.
+            project_directory (Path | None): The Research Analyst's project folder, or None.
         """
-        self.analyst_directory = analyst_directory.resolve()
+        self.research_analyst_directory = research_analyst_directory.resolve()
         self.project_directory = None
         if project_directory is not None:
             self.project_directory = project_directory.resolve()
         self._hidden_paths = [Path(path).resolve() for path in hidden_paths]
 
     def readable(self, requested: str) -> Path:
-        """Resolves a path the analyst wants to read.
+        """Resolves a path the Research Analyst wants to read.
 
         Args:
             requested (str): The path as the model wrote it.
@@ -74,7 +74,7 @@ class PathPolicy:
         return path
 
     def writable(self, requested: str) -> Path:
-        """Resolves a path the analyst wants to write.
+        """Resolves a path the Research Analyst wants to write.
 
         Args:
             requested (str): The path as the model wrote it.
@@ -83,14 +83,14 @@ class PathPolicy:
             Path: The resolved path.
 
         Raises:
-            PathRefusedError: The path is outside the analyst's own writable places.
+            PathRefusedError: The path is outside the Research Analyst's own writable places.
         """
         path = self._resolve(requested)
         for file_name in _WRITABLE_FILE_NAMES:
-            if path == self.analyst_directory / file_name:
+            if path == self.research_analyst_directory / file_name:
                 return path
         for folder_name in _WRITABLE_FOLDER_NAMES:
-            folder = self.analyst_directory / folder_name
+            folder = self.research_analyst_directory / folder_name
             if path != folder and path.is_relative_to(folder):
                 return path
         if (
@@ -100,7 +100,7 @@ class PathPolicy:
         ):
             return path
         raise PathRefusedError(
-            f"{requested} cannot be written. You may write only inside your project folder, inside memory/, notes/ and scratch/ of your analyst folder, and your Memory.md. Propose changes to the user's files with propose_file_change."
+            f"{requested} cannot be written. You may write only inside your project folder, inside memory/, notes/ and scratch/ of your Research Analyst folder, and your Memory.md. Propose changes to the user's files with propose_file_change."
         )
 
     def _resolve(self, requested: str) -> Path:
@@ -114,5 +114,5 @@ class PathPolicy:
         """
         path = Path(requested).expanduser()
         if not path.is_absolute():
-            path = self.analyst_directory / path
+            path = self.research_analyst_directory / path
         return path.resolve()

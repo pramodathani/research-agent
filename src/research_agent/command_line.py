@@ -10,7 +10,7 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from research_agent.analysts import project_stages
+from research_agent.research_analysts import project_stages
 
 
 class CommandLine:
@@ -29,7 +29,7 @@ class CommandLine:
         """
         parser = argparse.ArgumentParser(
             prog='research-agent',
-            description='An always-on, multi-analyst AI research agent.',
+            description='An always-on, multi-research-analyst AI research agent.',
         )
         parser.add_argument(
             '--configuration',
@@ -45,10 +45,10 @@ class CommandLine:
             help='Send one message or /command to the running gateway, print the reply and exit; text piped on standard input is put before it.',
         )
         parser.add_argument(
-            '--analyst',
-            dest='chosen_analyst',
+            '--research-analyst',
+            dest='chosen_research_analyst',
             default=None,
-            help='The analyst that -p talks to, or that the terminal program opens on (default: general, or for the terminal program the analyst used last).',
+            help='The Research Analyst that -p talks to, or that the terminal program opens on (default: general, or for the terminal program the Research Analyst used last).',
         )
         parser.add_argument(
             '--output-format',
@@ -63,7 +63,7 @@ class CommandLine:
         subparsers = parser.add_subparsers(dest='command')
         subparsers.add_parser(
             'serve',
-            help='Run the gateway and its analysts. With no subcommand, research-agent opens the terminal program instead.',
+            help='Run the gateway and its Research Analysts. With no subcommand, research-agent opens the terminal program instead.',
         )
         subparsers.add_parser(
             'doctor',
@@ -71,41 +71,41 @@ class CommandLine:
         )
         send_parser = subparsers.add_parser(
             'send',
-            help='Send a message to an analyst of the running gateway and print the reply.',
+            help='Send a message to a Research Analyst of the running gateway and print the reply.',
         )
         send_parser.add_argument(
             'text',
             help='The message, or a /command such as /status.',
         )
         send_parser.add_argument(
-            '--analyst',
+            '--research-analyst',
             default='general',
-            help='The analyst to send it to (default: general).',
+            help='The Research Analyst to send it to (default: general).',
         )
-        analysts_parser = subparsers.add_parser(
-            'analysts',
-            help='List, create, retire and restore analysts of the running gateway.',
+        research_analysts_parser = subparsers.add_parser(
+            'research-analysts',
+            help='List, create, retire and restore Research Analysts of the running gateway.',
         )
-        analyst_actions = analysts_parser.add_subparsers(
-            dest='analyst_action',
+        research_analyst_actions = research_analysts_parser.add_subparsers(
+            dest='research_analyst_action',
             required=True,
         )
-        analyst_actions.add_parser(
+        research_analyst_actions.add_parser(
             'list',
-            help='List every analyst with its state and project.',
+            help='List every Research Analyst with its state and project.',
         )
-        new_parser = analyst_actions.add_parser(
+        new_parser = research_analyst_actions.add_parser(
             'new',
-            help='Create an analyst for a project and start it.',
+            help='Create a Research Analyst for a project and start it.',
         )
         new_parser.add_argument(
             'name',
-            help="The analyst's name: lower-case letters, digits, hyphens and underscores.",
+            help="The Research Analyst's name: lower-case letters, digits, hyphens and underscores.",
         )
         new_parser.add_argument(
             '--project',
             required=True,
-            help='What the analyst will work on.',
+            help='What the Research Analyst will work on.',
         )
         new_parser.add_argument(
             '--source',
@@ -115,31 +115,31 @@ class CommandLine:
         new_parser.add_argument(
             '--instructions',
             default='',
-            help='Anything else the analyst should know or do.',
+            help='Anything else the Research Analyst should know or do.',
         )
-        retire_parser = analyst_actions.add_parser(
+        retire_parser = research_analyst_actions.add_parser(
             'retire',
-            help='Stop an analyst and mark it retired; its files stay.',
+            help='Stop a Research Analyst and mark it retired; its files stay.',
         )
         retire_parser.add_argument(
             'name',
-            help='The analyst.',
+            help='The Research Analyst.',
         )
-        restore_parser = analyst_actions.add_parser(
+        restore_parser = research_analyst_actions.add_parser(
             'restore',
-            help='Bring a retired analyst back.',
+            help='Bring a retired Research Analyst back.',
         )
         restore_parser.add_argument(
             'name',
-            help='The analyst.',
+            help='The Research Analyst.',
         )
-        stage_parser = analyst_actions.add_parser(
+        stage_parser = research_analyst_actions.add_parser(
             'stage',
-            help="Put an analyst's project in a stage, forwards or back.",
+            help="Put a Research Analyst's project in a stage, forwards or back.",
         )
         stage_parser.add_argument(
             'name',
-            help='The analyst.',
+            help='The Research Analyst.',
         )
         stage_parser.add_argument(
             'stage',
@@ -153,7 +153,7 @@ class CommandLine:
         )
         proposals_parser = subparsers.add_parser(
             'proposals',
-            help='Review the changes analysts propose to your files.',
+            help='Review the changes Research Analysts propose to your files.',
         )
         proposal_actions = proposals_parser.add_subparsers(
             dest='proposal_action',
@@ -176,7 +176,7 @@ class CommandLine:
             )
         checkpoints_parser = subparsers.add_parser(
             'checkpoints',
-            help="List or restore snapshots of an analyst's own files.",
+            help="List or restore snapshots of a Research Analyst's own files.",
         )
         checkpoint_actions = checkpoints_parser.add_subparsers(
             dest='checkpoint_action',
@@ -187,9 +187,9 @@ class CommandLine:
             help='List the most recent checkpoints, newest first.',
         )
         list_parser.add_argument(
-            '--analyst',
+            '--research-analyst',
             default='general',
-            help='The analyst (default: general).',
+            help='The Research Analyst (default: general).',
         )
         list_parser.add_argument(
             '--limit',
@@ -199,16 +199,16 @@ class CommandLine:
         )
         restore_parser = checkpoint_actions.add_parser(
             'restore',
-            help="Put the analyst's Memory.md, memory/ and notes/ back as they were at a checkpoint.",
+            help="Put the Research Analyst's Memory.md, memory/ and notes/ back as they were at a checkpoint.",
         )
         restore_parser.add_argument(
             'checkpoint_id',
             help='The checkpoint id from the list.',
         )
         restore_parser.add_argument(
-            '--analyst',
+            '--research-analyst',
             default='general',
-            help='The analyst (default: general).',
+            help='The Research Analyst (default: general).',
         )
         skills_parser = subparsers.add_parser(
             'skills',
@@ -220,7 +220,7 @@ class CommandLine:
         )
         skill_actions.add_parser(
             'list',
-            help="List each analyst's usable and hidden skills.",
+            help="List each Research Analyst's usable and hidden skills.",
         )
         import_parser = skill_actions.add_parser(
             'import',
@@ -317,7 +317,7 @@ class CommandLine:
         )
         pairing_parser = subparsers.add_parser(
             'pairing',
-            help='Manage the Telegram chats allowed to command the analysts.',
+            help='Manage the Telegram chats allowed to command the Research Analysts.',
         )
         pairing_actions = pairing_parser.add_subparsers(
             dest='pairing_action',

@@ -5,9 +5,9 @@ A hook is any executable file in a folder named after an event, under workspace/
   workspace/shared/hooks/cron_result/notify.sh
   workspace/shared/hooks/error/page-me.py
 
-Each matching hook runs as its own process with the event as JSON on its standard input, the event's name in RESEARCH_AGENT_EVENT and the analyst in RESEARCH_AGENT_ANALYST. The folder name can be any event kind, such as cron_result, session_started, analyst_stopped or error.
+Each matching hook runs as its own process with the event as JSON on its standard input, the event's name in RESEARCH_AGENT_EVENT and the Research Analyst in RESEARCH_AGENT_RESEARCH_ANALYST. The folder name can be any event kind, such as cron_result, session_started, research_analyst_stopped or error.
 
-Hooks run outside the gateway's process, at most four at a time, each for at most 30 seconds. A hook that fails, hangs or is missing is logged and has no effect on any analyst. Secrets are masked in the JSON a hook receives, and a hook gets only a few safe environment variables, as MCP servers do.
+Hooks run outside the gateway's process, at most four at a time, each for at most 30 seconds. A hook that fails, hangs or is missing is logged and has no effect on any Research Analyst. Secrets are masked in the JSON a hook receives, and a hook gets only a few safe environment variables, as MCP servers do.
 
 Typical usage example:
 
@@ -202,7 +202,7 @@ class HookRunner:
             published_event (event_module.Event): The event.
 
         Returns:
-            dict[str, str]: A few safe variables from the gateway, plus the event and analyst names.
+            dict[str, str]: A few safe variables from the gateway, plus the event and Research Analyst names.
         """
         environment = {}
         for variable in _INHERITED_VARIABLES:
@@ -210,5 +210,7 @@ class HookRunner:
             if value is not None:
                 environment[variable] = value
         environment['RESEARCH_AGENT_EVENT'] = name
-        environment['RESEARCH_AGENT_ANALYST'] = published_event.analyst or ''
+        environment['RESEARCH_AGENT_RESEARCH_ANALYST'] = (
+            published_event.research_analyst or ''
+        )
         return environment

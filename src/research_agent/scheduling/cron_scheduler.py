@@ -1,17 +1,17 @@
-"""Runs every analyst's scheduled jobs: the user's, the analyst's own, the heartbeat and the daily rollover.
+"""Runs every Research Analyst's scheduled jobs: the user's, the Research Analyst's own, the heartbeat and the daily rollover.
 
 The scheduler is a loop with no model. When it starts, it makes up once for each run missed while the gateway was down, if the missed run was within the last 24 hours and the job allows it. Then, every 30 seconds or sooner, it starts each job whose next run has come:
 
-- an agent job for the analyst joins the analyst's queue as a trigger, so it never runs beside one of the analyst's turns; the heartbeat is skipped when the analyst is busy or has triggers waiting, so heartbeats cannot pile up;
+- an agent job for the Research Analyst joins the Research Analyst's queue as a trigger, so it never runs beside one of the Research Analyst's turns; the heartbeat is skipped when the Research Analyst is busy or has triggers waiting, so heartbeats cannot pile up;
 - an agent job for a subagent and a command job run on their own, and their result is published as a cron_result event;
 - a job with a delivery address has its result POSTed there, with secrets masked;
 - a one-off job is deleted after it starts.
 
-Each run is recorded in the analyst's runs.jsonl before it starts, so a crash cannot make a job run twice.
+Each run is recorded in the Research Analyst's runs.jsonl before it starts, so a crash cannot make a job run twice.
 
 Typical usage example:
 
-  scheduler = CronScheduler(analyst_schedules, event_bus, redactor)
+  scheduler = CronScheduler(research_analyst_schedules, event_bus, redactor)
   task = asyncio.create_task(scheduler.run())
 """
 
@@ -26,9 +26,11 @@ from typing import Any
 import httpx
 
 from research_agent.journal import secret_redactor as secret_redactor_module
-from research_agent.runtime import analyst_runtime as analyst_runtime_module
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import (
+    research_analyst_runtime as research_analyst_runtime_module,
+)
 from research_agent.runtime import trigger as trigger_module
 from research_agent.scheduling import (
     command_job_runner as command_job_runner_module,
@@ -47,18 +49,18 @@ ROLLOVER_JOB_ID = 'rollover'
 
 
 @dataclasses.dataclass
-class AnalystSchedule:
-    """What the scheduler needs for one analyst.
+class ResearchAnalystSchedule:
+    """What the scheduler needs for one Research Analyst.
 
     Attributes:
-        analyst: The running analyst.
+        research_analyst: The running Research Analyst.
         store: Its jobs and run record.
         built_in_jobs: The heartbeat and rollover jobs from research_agent.toml.
         command_runner: Runs its command jobs.
         subagent_runner: Runs its subagent jobs.
     """
 
-    analyst: analyst_runtime_module.AnalystRuntime
+    research_analyst: research_analyst_runtime_module.ResearchAnalystRuntime
     store: cron_job_store_module.CronJobStore
     built_in_jobs: list[cron_job_module.CronJob]
     command_runner: command_job_runner_module.CommandJobRunner
@@ -68,7 +70,7 @@ class AnalystSchedule:
         """The built-in jobs, then the stored ones.
 
         Returns:
-            list[cron_job_module.CronJob]: Every job of the analyst.
+            list[cron_job_module.CronJob]: Every job of the Research Analyst.
         """
         return [*self.built_in_jobs, *self.store.jobs()]
 
@@ -78,7 +80,7 @@ class CronScheduler:
 
     def __init__(
         self,
-        schedules: Mapping[str, AnalystSchedule],
+        schedules: Mapping[str, ResearchAnalystSchedule],
         event_bus: event_bus_module.EventBus,
         redactor: secret_redactor_module.SecretRedactor | None = None,
         clock: Callable[[], datetime.datetime] | None = None,
@@ -86,8 +88,8 @@ class CronScheduler:
         """Subscribes to the bus at once, so no result to deliver is missed.
 
         Args:
-            schedules (Mapping[str, AnalystSchedule]): Each analyst's schedule, keyed by analyst name.
-            event_bus (event_bus_module.EventBus): Where runs and results are published, and analyst answers are read for delivery.
+            schedules (Mapping[str, ResearchAnalystSchedule]): Each Research Analyst's schedule, keyed by Research Analyst name.
+            event_bus (event_bus_module.EventBus): Where runs and results are published, and Research Analyst answers are read for delivery.
             redactor (secret_redactor_module.SecretRedactor | None): Masks secrets in delivered results, or None.
             clock (Callable[[], datetime.datetime] | None): Returns the current time; None uses the system clock. Tests replace it.
         """
@@ -114,7 +116,7 @@ class CronScheduler:
 
     async def run(self) -> None:
         """Catches up, then starts due jobs until cancelled."""
-        delivery = asyncio.create_task(self._deliver_analyst_answers())
+        delivery = asyncio.create_task(self._deliver_research_analyst_answers())
         try:
             await self.catch_up()
             while True:
@@ -162,17 +164,17 @@ class CronScheduler:
                     soonest = due
         return soonest
 
-    async def run_now(self, analyst_name: str, job_id: str) -> bool:
+    async def run_now(self, research_analyst_name: str, job_id: str) -> bool:
         """Starts one job at once, as if its time had come.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             job_id (str): The job.
 
         Returns:
-            bool: True when the job was found and started, False when the analyst or job is unknown.
+            bool: True when the job was found and started, False when the Research Analyst or job is unknown.
         """
-        schedule = self._schedules.get(analyst_name)
+        schedule = self._schedules.get(research_analyst_name)
         if schedule is None:
             return False
         for job in schedule.all_jobs():
@@ -206,13 +208,13 @@ class CronScheduler:
 
     def _next_run(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
     ) -> datetime.datetime | None:
         """A job's next run, counted from its last run, its creation, or when the scheduler started.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
 
         Returns:
@@ -229,13 +231,13 @@ class CronScheduler:
 
     def _missed_run(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
     ) -> datetime.datetime | None:
         """The run a job missed while the gateway was down, if it should be made up.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
 
         Returns:
@@ -256,7 +258,7 @@ class CronScheduler:
 
     async def _start(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
         moment: datetime.datetime,
         catching_up: bool,
@@ -264,21 +266,22 @@ class CronScheduler:
         """Starts one run of a job.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
             moment (datetime.datetime): The scheduled moment.
             catching_up (bool): Whether this run makes up for a missed one.
         """
-        analyst = schedule.analyst
+        research_analyst = schedule.research_analyst
         busy_states = (
-            analyst_runtime_module.AnalystState.BUSY,
-            analyst_runtime_module.AnalystState.WAITING,
+            research_analyst_runtime_module.ResearchAnalystState.BUSY,
+            research_analyst_runtime_module.ResearchAnalystState.WAITING,
         )
         if job.job_id == HEARTBEAT_JOB_ID and (
-            analyst.state in busy_states or analyst.queued_count
+            research_analyst.state in busy_states
+            or research_analyst.queued_count
         ):
             schedule.store.record_run(
-                job, moment, 'skipped', 'the analyst was busy'
+                job, moment, 'skipped', 'the Research Analyst was busy'
             )
             return
         detail = 'catching up a missed run' if catching_up else ''
@@ -287,7 +290,7 @@ class CronScheduler:
             schedule.store.delete(job.job_id)
         self._publish(
             event_module.EventKind.CRON_FIRED,
-            analyst.name,
+            research_analyst.name,
             {
                 'job_id': job.job_id,
                 'name': job.name,
@@ -299,21 +302,21 @@ class CronScheduler:
         )
         if job.kind == cron_job_module.COMMAND:
             self._in_background(self._run_command(schedule, job))
-        elif job.target == cron_job_module.ANALYST_TARGET:
-            self._submit_to_analyst(schedule, job, catching_up)
+        elif job.target == cron_job_module.RESEARCH_ANALYST_TARGET:
+            self._submit_to_research_analyst(schedule, job, catching_up)
         else:
             self._in_background(self._run_subagent(schedule, job))
 
-    def _submit_to_analyst(
+    def _submit_to_research_analyst(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
         catching_up: bool,
     ) -> None:
-        """Puts an agent job's message in the analyst's queue.
+        """Puts an agent job's message in the Research Analyst's queue.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
             catching_up (bool): Whether this run makes up for a missed one, mentioned in the message.
         """
@@ -329,40 +332,43 @@ class CronScheduler:
             )
             text = f'[Scheduled job "{job.name}" ({job.job_id}).{late}]\n{job.text}'
         trigger = trigger_module.Trigger.now(
-            source, schedule.analyst.name, text
+            source, schedule.research_analyst.name, text
         )
         if job.deliver_url:
             self._pending_deliveries[trigger.trigger_id] = (
                 job,
                 job.deliver_url,
             )
-        schedule.analyst.submit(trigger)
+        schedule.research_analyst.submit(trigger)
 
     async def _run_command(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
     ) -> None:
         """Runs a command job and publishes its output.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
         """
         exit_code, output = await schedule.command_runner.run(job.text)
         await self._finish(
-            schedule.analyst.name, job, f'exit code {exit_code}', output
+            schedule.research_analyst.name,
+            job,
+            f'exit code {exit_code}',
+            output,
         )
 
     async def _run_subagent(
         self,
-        schedule: AnalystSchedule,
+        schedule: ResearchAnalystSchedule,
         job: cron_job_module.CronJob,
     ) -> None:
         """Runs a subagent job and publishes its report.
 
         Args:
-            schedule (AnalystSchedule): The analyst's schedule.
+            schedule (ResearchAnalystSchedule): The Research Analyst's schedule.
             job (cron_job_module.CronJob): The job.
         """
         name = job.target.removeprefix(cron_job_module.SUBAGENT_TARGET_PREFIX)
@@ -370,12 +376,12 @@ class CronScheduler:
             subagent_runner_module.SubagentTask(subagent=name, task=job.text)
         )
         await self._finish(
-            schedule.analyst.name, job, report.outcome, report.text
+            schedule.research_analyst.name, job, report.outcome, report.text
         )
 
     async def _finish(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         job: cron_job_module.CronJob,
         outcome: str,
         text: str,
@@ -383,14 +389,14 @@ class CronScheduler:
         """Publishes a job's result and delivers it when asked to.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             job (cron_job_module.CronJob): The job.
             outcome (str): How it ended.
             text (str): Its output or report.
         """
         self._publish(
             event_module.EventKind.CRON_RESULT,
-            analyst_name,
+            research_analyst_name,
             {
                 'job_id': job.job_id,
                 'name': job.name,
@@ -399,10 +405,12 @@ class CronScheduler:
             },
         )
         if job.deliver_url:
-            await self._deliver(analyst_name, job, job.deliver_url, text)
+            await self._deliver(
+                research_analyst_name, job, job.deliver_url, text
+            )
 
-    async def _deliver_analyst_answers(self) -> None:
-        """Delivers the analyst's answers to agent jobs that have a delivery address."""
+    async def _deliver_research_analyst_answers(self) -> None:
+        """Delivers the Research Analyst's answers to agent jobs that have a delivery address."""
         while True:
             published = await self._subscription.next_event()
             if published.kind != event_module.EventKind.TEXT:
@@ -415,12 +423,15 @@ class CronScheduler:
                 continue
             job, url = pending
             await self._deliver(
-                published.analyst, job, url, published.payload.get('text', '')
+                published.research_analyst,
+                job,
+                url,
+                published.payload.get('text', ''),
             )
 
     async def _deliver(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         job: cron_job_module.CronJob,
         url: str,
         text: str,
@@ -428,13 +439,13 @@ class CronScheduler:
         """POSTs a result as JSON, with secrets masked; a failure is logged.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             job (cron_job_module.CronJob): The job.
             url (str): The address.
             text (str): The result.
         """
         body = {
-            'analyst': analyst_name,
+            'research_analyst': research_analyst_name,
             'job_id': job.job_id,
             'job': job.name,
             'text': text,
@@ -487,16 +498,16 @@ class CronScheduler:
     def _publish(
         self,
         kind: event_module.EventKind,
-        analyst_name: str,
+        research_analyst_name: str,
         payload: dict,
     ) -> None:
-        """Publishes an event for an analyst.
+        """Publishes an event for a Research Analyst.
 
         Args:
             kind (event_module.EventKind): What happened.
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             payload (dict): The details.
         """
         self._event_bus.publish(
-            event_module.Event.now(kind, analyst_name, payload)
+            event_module.Event.now(kind, research_analyst_name, payload)
         )

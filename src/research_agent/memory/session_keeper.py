@@ -1,6 +1,6 @@
-"""Starts, resumes and rolls over an analyst's sessions.
+"""Starts, resumes and rolls over a Research Analyst's sessions.
 
-When the analyst starts, the keeper asks the model router to pick up the session saved before a restart. Before each turn it checks the India date: on the first turn of a new day it asks the analyst to summarise the old session and fold the day's notes into Memory.md, saves that summary, and starts a fresh session. The first message of every new session carries the most recent summary, so the analyst knows what happened last.
+When the Research Analyst starts, the keeper asks the model router to pick up the session saved before a restart. Before each turn it checks the India date: on the first turn of a new day it asks the Research Analyst to summarise the old session and fold the day's notes into Memory.md, saves that summary, and starts a fresh session. The first message of every new session carries the most recent summary, so the Research Analyst knows what happened last.
 
 Typical usage example:
 
@@ -28,11 +28,11 @@ _FALLBACK_ANSWER_CHARACTERS = 600
 
 
 class SessionKeeper:
-    """Looks after one analyst's sessions."""
+    """Looks after one Research Analyst's sessions."""
 
     def __init__(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         router: model_router_module.ModelRouter,
         store: session_store_module.SessionStore,
         event_bus: event_bus_module.EventBus,
@@ -41,20 +41,20 @@ class SessionKeeper:
         """Creates the keeper.
 
         Args:
-            analyst_name (str): The analyst.
-            router (model_router_module.ModelRouter): The analyst's router, built with the same store.
-            store (session_store_module.SessionStore): The analyst's sessions folder.
+            research_analyst_name (str): The Research Analyst.
+            router (model_router_module.ModelRouter): The Research Analyst's router, built with the same store.
+            store (session_store_module.SessionStore): The Research Analyst's sessions folder.
             event_bus (event_bus_module.EventBus): Where new sessions are announced.
-            curator (skill_curator_module.SkillCurator | None): Reviews the analyst's own skills after the day's summary, or None to skip the review.
+            curator (skill_curator_module.SkillCurator | None): Reviews the Research Analyst's own skills after the day's summary, or None to skip the review.
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._router = router
         self._store = store
         self._event_bus = event_bus
         self._curator = curator
 
     async def start(self) -> None:
-        """Picks up the saved session, or starts the first one, when the analyst starts."""
+        """Picks up the saved session, or starts the first one, when the Research Analyst starts."""
         resumed = await self._router.restore_session()
         reason = 'first'
         if resumed:
@@ -113,7 +113,7 @@ class SessionKeeper:
         return self._router.session_id
 
     async def _summary(self, trading_date: datetime.date) -> str:
-        """Asks the analyst to summarise its session, or lists the exchanges when no model can.
+        """Asks the Research Analyst to summarise its session, or lists the exchanges when no model can.
 
         Args:
             trading_date (datetime.date): The day the session belongs to.
@@ -123,7 +123,7 @@ class SessionKeeper:
         """
         request = trigger_module.Trigger.now(
             trigger_module.TriggerSource.ROLLOVER,
-            self._analyst_name,
+            self._research_analyst_name,
             '\n'.join(
                 [
                     f'[Your session for {trading_date.isoformat()} is ending, and a fresh session starts next. Two jobs before it does:]',
@@ -136,8 +136,8 @@ class SessionKeeper:
             result = await self._router.run_turn(request)
         except backend_module.BackendUnavailableError:
             _LOGGER.exception(
-                'No model could summarise the session of analyst %s',
-                self._analyst_name,
+                'No model could summarise the session of Research Analyst %s',
+                self._research_analyst_name,
             )
             return self._fallback_summary()
         if not result.text.strip():
@@ -145,9 +145,9 @@ class SessionKeeper:
         return result.text
 
     async def _review_skills(self, trading_date: datetime.date) -> None:
-        """Archives unused skills and gives the analyst its daily skill review turn.
+        """Archives unused skills and gives the Research Analyst its daily skill review turn.
 
-        The review runs in the old session, right after the summary, while the whole day is still in the analyst's context. A review that fails is logged and the rollover carries on.
+        The review runs in the old session, right after the summary, while the whole day is still in the Research Analyst's context. A review that fails is logged and the rollover carries on.
 
         Args:
             trading_date (datetime.date): The day being closed.
@@ -157,15 +157,15 @@ class SessionKeeper:
         archived = self._curator.archive_unused(self._store.today())
         request = trigger_module.Trigger.now(
             trigger_module.TriggerSource.ROLLOVER,
-            self._analyst_name,
+            self._research_analyst_name,
             self._curator.review_request(trading_date, archived),
         )
         try:
             await self._router.run_turn(request)
         except backend_module.BackendUnavailableError:
             _LOGGER.exception(
-                'No model could review the skills of analyst %s',
-                self._analyst_name,
+                'No model could review the skills of Research Analyst %s',
+                self._research_analyst_name,
             )
 
     def _fallback_summary(self) -> str:
@@ -190,7 +190,7 @@ class SessionKeeper:
         previous_session_id: str | None,
         summary_path: Path | None,
     ) -> None:
-        """Announces which session the analyst is now in.
+        """Announces which session the Research Analyst is now in.
 
         Args:
             reason (str): "first", "resumed" or "daily_rollover".
@@ -209,7 +209,7 @@ class SessionKeeper:
         self._event_bus.publish(
             event_module.Event.now(
                 event_module.EventKind.SESSION_STARTED,
-                self._analyst_name,
+                self._research_analyst_name,
                 payload,
             )
         )

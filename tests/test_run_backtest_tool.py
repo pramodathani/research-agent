@@ -22,12 +22,12 @@ pytestmark = pytest.mark.skipif(
 
 
 class BacktestFolders:
-    """An analyst folder with a project holding a small returns and weights table.
+    """A Research Analyst folder with a project holding a small returns and weights table.
 
     Attributes:
-        analyst_directory: The analyst's folder.
+        research_analyst_directory: The Research Analyst's folder.
         project_directory: The project folder.
-        tool: The run_backtest tool for this analyst.
+        tool: The run_backtest tool for this Research Analyst.
     """
 
     def __init__(self, root: Path):
@@ -36,7 +36,7 @@ class BacktestFolders:
         Args:
             root (Path): A temporary folder.
         """
-        self.analyst_directory = root / 'analyst'
+        self.research_analyst_directory = root / 'research_analyst'
         self.project_directory = root / 'project'
         (self.project_directory / 'data').mkdir(parents=True)
         months = pd.period_range('2024-01', periods=6, freq='M')
@@ -57,12 +57,12 @@ class BacktestFolders:
         returns.to_csv(self.project_directory / 'data' / 'returns.csv')
         weights.to_csv(self.project_directory / 'data' / 'weights.csv')
         sandbox = bash_sandbox.BashSandbox(
-            self.analyst_directory / 'scratch',
+            self.research_analyst_directory / 'scratch',
             [],
             project_directory=self.project_directory,
         )
         policy = path_policy.PathPolicy(
-            self.analyst_directory,
+            self.research_analyst_directory,
             [],
             self.project_directory,
         )
@@ -116,7 +116,7 @@ class TestRunBacktestTool:
         self,
         tmp_path: Path,
     ) -> None:
-        """An output folder in the analyst's notes, which the sandbox cannot write, is refused before anything runs.
+        """An output folder in the Research Analyst's notes, which the sandbox cannot write, is refused before anything runs.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -126,7 +126,7 @@ class TestRunBacktestTool:
         result = asyncio.run(
             folders.tool.run(
                 folders.arguments(
-                    folders.analyst_directory / 'notes' / 'backtest'
+                    folders.research_analyst_directory / 'notes' / 'backtest'
                 )
             )
         )

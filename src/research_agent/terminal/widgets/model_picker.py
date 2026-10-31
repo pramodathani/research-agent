@@ -1,12 +1,12 @@
-"""A dialog for choosing which model an analyst tries first, as the web page's model menu does.
+"""A dialog for choosing which model a Research Analyst tries first, as the web page's model menu does.
 
-It lists the analyst's backends in their configured order, then each provider's other models, then "Auto" for the configured order with fallback. The web page shows the other models in submenus; here they follow under their provider's heading. Keys 1 to 9 pick a backend directly.
+It lists the Research Analyst's backends in their configured order, then each provider's other models, then "Auto" for the configured order with fallback. The web page shows the other models in submenus; here they follow under their provider's heading. Keys 1 to 9 pick a backend directly.
 
 It returns a (backend, model) pair, with (None, None) for Auto, or None when the user presses Escape.
 
 Typical usage example:
 
-  app.push_screen(ModelPicker(analyst_summary), on_chosen)
+  app.push_screen(ModelPicker(research_analyst_summary), on_chosen)
 """
 
 from typing import Any, ClassVar
@@ -31,14 +31,14 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
         binding.Binding('escape', 'cancel', 'Close'),
     ]
 
-    def __init__(self, analyst: dict[str, Any]):
+    def __init__(self, research_analyst: dict[str, Any]):
         """Creates the dialog.
 
         Args:
-            analyst (dict[str, Any]): The analyst's summary from GET /api/analysts, with its backends.
+            research_analyst (dict[str, Any]): The Research Analyst's summary from GET /api/research-analysts, with its backends.
         """
         super().__init__(classes='picker-screen')
-        self._analyst = analyst
+        self._research_analyst = research_analyst
         self._names = model_names.ModelNames()
         self._choices: list[ModelChoice | None] = []
         self._rows: list[option_list.Option] = []
@@ -54,7 +54,8 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
         with containers.Vertical(classes='picker'):
             yield widgets.Static(
                 Content.from_markup(
-                    '[b]Model for $analyst[/b]', analyst=self._analyst['name']
+                    '[b]Model for $research_analyst[/b]',
+                    research_analyst=self._research_analyst['name'],
                 ),
                 classes='picker-title',
             )
@@ -79,7 +80,7 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
         if not event.character or not event.character.isdigit():
             return
         number = int(event.character)
-        backends = self._analyst.get('backends') or []
+        backends = self._research_analyst.get('backends') or []
         if 1 <= number <= len(backends):
             event.stop()
             self.dismiss(
@@ -108,7 +109,7 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
 
     def _build(self) -> None:
         """Builds the rows: the backends, each provider's other models, then Auto."""
-        backends = self._analyst.get('backends') or []
+        backends = self._research_analyst.get('backends') or []
         for number, backend in enumerate(backends, start=1):
             self._add(
                 Content.from_markup(
@@ -146,7 +147,7 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
                     ),
                 )
         auto_tick = ''
-        if not self._analyst.get('preferred_model'):
+        if not self._research_analyst.get('preferred_model'):
             auto_tick = '  ✓'
         self._add(
             Content.from_markup(
@@ -183,7 +184,7 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
         """Groups the backends' other models by provider, each run by the first backend that offers it.
 
         Args:
-            backends (list[dict[str, Any]]): The analyst's backends, in order.
+            backends (list[dict[str, Any]]): The Research Analyst's backends, in order.
 
         Returns:
             list[tuple[str, list[tuple[str, str]]]]: Each provider kind with its (model, backend name) pairs, in the order they first appear.
@@ -229,11 +230,11 @@ class ModelPicker(screen.ModalScreen[ModelChoice | None]):
         Returns:
             str: Two spaces and "✓" for the current choice, otherwise an empty string.
         """
-        if self._analyst.get('preferred_model') != backend_name:
+        if self._research_analyst.get('preferred_model') != backend_name:
             return ''
         active = None
         configured = None
-        for backend in self._analyst.get('backends') or []:
+        for backend in self._research_analyst.get('backends') or []:
             if backend['name'] == backend_name:
                 active = backend.get('active_model')
                 configured = backend.get('model')

@@ -9,31 +9,31 @@ import pytest
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
+from research_agent.runtime import research_analyst_runtime
 from research_agent.terminal import gateway_client
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 
 
 def _gateway_transport() -> httpx.ASGITransport:
-    """Builds a gateway with one analyst, reached without the network.
+    """Builds a gateway with one Research Analyst, reached without the network.
 
     Returns:
         httpx.ASGITransport: A transport that calls the gateway in this process.
     """
     event_bus = event_bus_module.EventBus()
-    analysts = {
-        'general': analyst_runtime.AnalystRuntime(
-            agent_configuration.AnalystConfiguration(name='general'),
+    research_analysts = {
+        'general': research_analyst_runtime.ResearchAnalystRuntime(
+            agent_configuration.ResearchAnalystConfiguration(name='general'),
             event_bus,
             no_model_turn_runner.NoModelTurnRunner(),
         ),
     }
     application = gateway_application.GatewayApplication(
         event_bus,
-        analysts,
+        research_analysts,
         access_guard.AccessGuard(_TOKEN),
     ).build()
     return httpx.ASGITransport(app=application)
@@ -70,15 +70,15 @@ def _call(token: str, method_name: str, *arguments: Any) -> Any:
 class TestGatewayClient:
     """Tests for answers and errors."""
 
-    def test_analysts(self) -> None:
-        """The analysts route lists the analyst."""
-        answer = _call(_TOKEN, 'analysts')
+    def test_research_analysts(self) -> None:
+        """The Research Analysts route lists the Research Analyst."""
+        answer = _call(_TOKEN, 'research_analysts')
 
-        assert answer['analysts'][0]['name'] == 'general'
+        assert answer['research_analysts'][0]['name'] == 'general'
 
-    def test_analyst_commands(self) -> None:
+    def test_research_analyst_commands(self) -> None:
         """The commands route lists the built-in commands with how they run."""
-        answer = _call(_TOKEN, 'analyst_commands', 'general')
+        answer = _call(_TOKEN, 'research_analyst_commands', 'general')
 
         commands = {}
         for entry in answer['commands']:
@@ -92,24 +92,24 @@ class TestGatewayClient:
     def test_a_wrong_token_raises(self) -> None:
         """A wrong token is reported with the gateway's explanation."""
         with pytest.raises(gateway_client.GatewayError) as raised:
-            _call('wrong', 'analysts')
+            _call('wrong', 'research_analysts')
 
         assert raised.value.status_code == 401
         assert 'access token' in raised.value.message
 
-    def test_an_unknown_analyst_raises(self) -> None:
-        """An unknown analyst is a 404."""
+    def test_an_unknown_research_analyst_raises(self) -> None:
+        """An unknown Research Analyst is a 404."""
         with pytest.raises(gateway_client.GatewayError) as raised:
-            _call(_TOKEN, 'analyst_context', 'nobody')
+            _call(_TOKEN, 'research_analyst_context', 'nobody')
 
         assert raised.value.status_code == 404
 
     def test_events_address(self) -> None:
-        """The event stream's address carries the token and the analyst."""
+        """The event stream's address carries the token and the Research Analyst."""
         client = gateway_client.GatewayClient('http://127.0.0.1:8140', 'a b')
 
         assert (
             client.events_address('general')
-            == 'ws://127.0.0.1:8140/ws/events?token=a+b&analyst=general'
+            == 'ws://127.0.0.1:8140/ws/events?token=a+b&research_analyst=general'
         )
         asyncio.run(client.close())

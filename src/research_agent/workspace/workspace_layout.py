@@ -1,6 +1,6 @@
 """Where every file in the agent's workspace lives, and creating the missing ones from templates.
 
-The workspace has a shared part that belongs to the user, and one folder per analyst:
+The workspace has a shared part that belongs to the user, and one folder per Research Analyst:
 
   workspace/
     shared/   Agents.md  User.md  ResearchRules.md
@@ -9,8 +9,8 @@ The workspace has a shared part that belongs to the user, and one folder per ana
     shared/agents/   the user's subagent definitions, starting with three starters
     shared/hooks/<event>/   the user's hook scripts
     shared/packages/<package>/   installed packages
-    analysts/<analyst>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/
-    .checkpoints/<analyst>.git   snapshots of each analyst's own files
+    research_analysts/<research_analyst>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/
+    .checkpoints/<research_analyst>.git   snapshots of each Research Analyst's own files
 
 Typical usage example:
 
@@ -29,7 +29,7 @@ SHARED_FILE_NAMES = (
     'User.md',
     'ResearchRules.md',
 )
-ANALYST_FILE_NAMES = (
+RESEARCH_ANALYST_FILE_NAMES = (
     'Persona.md',
     'Memory.md',
 )
@@ -47,8 +47,8 @@ class WorkspaceLayout:
 
     Attributes:
         root: The workspace folder.
-        shared_directory: The folder of the files every analyst shares.
-        agents_file: The operating manual every analyst follows.
+        shared_directory: The folder of the files every Research Analyst shares.
+        agents_file: The operating manual every Research Analyst follows.
         user_file: What the agent knows about the user.
         research_rules_file: The house rules for data, costs, statistics and publishing.
     """
@@ -65,75 +65,83 @@ class WorkspaceLayout:
         self.user_file = self.shared_directory / 'User.md'
         self.research_rules_file = self.shared_directory / 'ResearchRules.md'
 
-    def analyst_directory(self, analyst_name: str) -> Path:
-        """The folder that belongs to one analyst.
+    def research_analyst_directory(self, research_analyst_name: str) -> Path:
+        """The folder that belongs to one Research Analyst.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's folder.
+            Path: The Research Analyst's folder.
         """
-        return self.root / 'analysts' / analyst_name
+        return self.root / 'research_analysts' / research_analyst_name
 
     @property
-    def analysts_directory(self) -> Path:
-        """The folder holding one folder per analyst."""
-        return self.root / 'analysts'
+    def research_analysts_directory(self) -> Path:
+        """The folder holding one folder per Research Analyst."""
+        return self.root / 'research_analysts'
 
     @property
     def gaps_file(self) -> Path:
-        """The shared register of what tradingmachine lacks, which analysts add to with record_gap."""
+        """The shared register of what tradingmachine lacks, which Research Analysts add to with record_gap."""
         return self.shared_directory / 'tradingmachine_gaps.md'
 
     @property
     def projects_directory(self) -> Path:
-        """The folder holding one project folder per analyst, where each study's own repository lives."""
+        """The folder holding one project folder per Research Analyst, where each study's own repository lives."""
         return self.root / 'projects'
 
-    def project_directory(self, analyst_name: str) -> Path:
-        """The analyst's project folder: the study's code, tests, data and results.
+    def project_directory(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's project folder: the study's code, tests, data and results.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
             Path: The folder, workspace/projects/<name>.
         """
-        return self.projects_directory / analyst_name
+        return self.projects_directory / research_analyst_name
 
-    def analyst_file(self, analyst_name: str) -> Path:
-        """The analyst's record: its project, source, models, schedule and whether it is retired.
-
-        Args:
-            analyst_name (str): The analyst's name.
-
-        Returns:
-            Path: The analyst's analyst.toml.
-        """
-        return self.analyst_directory(analyst_name) / 'analyst.toml'
-
-    def persona_file(self, analyst_name: str) -> Path:
-        """The analyst's persona, which belongs to the user.
+    def research_analyst_file(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's record: its project, source, models, schedule and whether it is retired.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's Persona.md.
+            Path: The Research Analyst's research_analyst.toml.
         """
-        return self.analyst_directory(analyst_name) / 'Persona.md'
+        return (
+            self.research_analyst_directory(research_analyst_name)
+            / 'research_analyst.toml'
+        )
 
-    def memory_file(self, analyst_name: str) -> Path:
-        """The analyst's lasting lessons, which the analyst itself maintains.
+    def persona_file(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's persona, which belongs to the user.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's Memory.md.
+            Path: The Research Analyst's Persona.md.
         """
-        return self.analyst_directory(analyst_name) / 'Memory.md'
+        return (
+            self.research_analyst_directory(research_analyst_name)
+            / 'Persona.md'
+        )
+
+    def memory_file(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's lasting lessons, which the Research Analyst itself maintains.
+
+        Args:
+            research_analyst_name (str): The Research Analyst's name.
+
+        Returns:
+            Path: The Research Analyst's Memory.md.
+        """
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'Memory.md'
+        )
 
     @property
     def agents_directory(self) -> Path:
@@ -152,7 +160,7 @@ class WorkspaceLayout:
 
     @property
     def knowledge_directory(self) -> Path:
-        """The user's documents that every analyst can search."""
+        """The user's documents that every Research Analyst can search."""
         return self.shared_directory / 'knowledge'
 
     @property
@@ -162,56 +170,68 @@ class WorkspaceLayout:
 
     @property
     def installed_skills_directory(self) -> Path:
-        """The user's imported skills, shared by every analyst and read-only to them."""
+        """The user's imported skills, shared by every Research Analyst and read-only to them."""
         return self.shared_directory / 'skills' / 'installed'
 
-    def agent_skills_directory(self, analyst_name: str) -> Path:
-        """The skills the analyst wrote for itself.
+    def agent_skills_directory(self, research_analyst_name: str) -> Path:
+        """The skills the Research Analyst wrote for itself.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's skills/agent folder.
+            Path: The Research Analyst's skills/agent folder.
         """
-        return self.analyst_directory(analyst_name) / 'skills' / 'agent'
+        return (
+            self.research_analyst_directory(research_analyst_name)
+            / 'skills'
+            / 'agent'
+        )
 
-    def skill_usage_file(self, analyst_name: str) -> Path:
-        """The record of each time the analyst loaded a skill.
+    def skill_usage_file(self, research_analyst_name: str) -> Path:
+        """The record of each time the Research Analyst loaded a skill.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's skills/usage.jsonl.
+            Path: The Research Analyst's skills/usage.jsonl.
         """
-        return self.analyst_directory(analyst_name) / 'skills' / 'usage.jsonl'
+        return (
+            self.research_analyst_directory(research_analyst_name)
+            / 'skills'
+            / 'usage.jsonl'
+        )
 
-    def skill_ledger_file(self, analyst_name: str) -> Path:
-        """The record of every change to the analyst's own skills.
+    def skill_ledger_file(self, research_analyst_name: str) -> Path:
+        """The record of every change to the Research Analyst's own skills.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's skills/ledger.jsonl.
+            Path: The Research Analyst's skills/ledger.jsonl.
         """
-        return self.analyst_directory(analyst_name) / 'skills' / 'ledger.jsonl'
+        return (
+            self.research_analyst_directory(research_analyst_name)
+            / 'skills'
+            / 'ledger.jsonl'
+        )
 
-    def notes_directory(self, analyst_name: str) -> Path:
-        """Where the analyst records its daily improvement notes.
+    def notes_directory(self, research_analyst_name: str) -> Path:
+        """Where the Research Analyst records its daily improvement notes.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's notes folder.
+            Path: The Research Analyst's notes folder.
         """
-        return self.analyst_directory(analyst_name) / 'notes'
+        return self.research_analyst_directory(research_analyst_name) / 'notes'
 
     @property
     def telegram_pairing_file(self) -> Path:
-        """The Telegram chats allowed to command the analysts, and the pairing codes waiting for approval."""
+        """The Telegram chats allowed to command the Research Analysts, and the pairing codes waiting for approval."""
         return self.shared_directory / 'telegram_pairing.json'
 
     @property
@@ -219,88 +239,100 @@ class WorkspaceLayout:
         """The phones running the Android app that receive push notifications."""
         return self.shared_directory / 'phone_devices.json'
 
-    def cron_directory(self, analyst_name: str) -> Path:
-        """Where the analyst's scheduled jobs and their run record are kept.
+    def cron_directory(self, research_analyst_name: str) -> Path:
+        """Where the Research Analyst's scheduled jobs and their run record are kept.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's cron folder.
+            Path: The Research Analyst's cron folder.
         """
-        return self.analyst_directory(analyst_name) / 'cron'
+        return self.research_analyst_directory(research_analyst_name) / 'cron'
 
-    def sessions_directory(self, analyst_name: str) -> Path:
-        """Where the analyst's session logs, session state and daily summaries are kept.
+    def sessions_directory(self, research_analyst_name: str) -> Path:
+        """Where the Research Analyst's session logs, session state and daily summaries are kept.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's sessions folder.
+            Path: The Research Analyst's sessions folder.
         """
-        return self.analyst_directory(analyst_name) / 'sessions'
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'sessions'
+        )
 
-    def checkpoint_repository(self, analyst_name: str) -> Path:
-        """The git directory holding snapshots of the analyst's own files.
+    def checkpoint_repository(self, research_analyst_name: str) -> Path:
+        """The git directory holding snapshots of the Research Analyst's own files.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
             Path: The repository, such as workspace/.checkpoints/main.git.
         """
-        return self.root / '.checkpoints' / f'{analyst_name}.git'
+        return self.root / '.checkpoints' / f'{research_analyst_name}.git'
 
-    def proposals_directory(self, analyst_name: str) -> Path:
-        """Where the analyst's proposed changes to the user's files wait.
-
-        Args:
-            analyst_name (str): The analyst's name.
-
-        Returns:
-            Path: The analyst's proposals folder.
-        """
-        return self.analyst_directory(analyst_name) / 'proposals'
-
-    def requests_directory(self, analyst_name: str) -> Path:
-        """Where the analyst's questions, plans and permission requests to the user are kept.
+    def proposals_directory(self, research_analyst_name: str) -> Path:
+        """Where the Research Analyst's proposed changes to the user's files wait.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's requests folder.
+            Path: The Research Analyst's proposals folder.
         """
-        return self.analyst_directory(analyst_name) / 'requests'
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'proposals'
+        )
 
-    def scratch_directory(self, analyst_name: str) -> Path:
-        """The analyst's working folder for temporary files.
+    def requests_directory(self, research_analyst_name: str) -> Path:
+        """Where the Research Analyst's questions, plans and permission requests to the user are kept.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's scratch folder.
+            Path: The Research Analyst's requests folder.
         """
-        return self.analyst_directory(analyst_name) / 'scratch'
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'requests'
+        )
 
-    def uploads_directory(self, analyst_name: str) -> Path:
-        """The analyst's folder of files the user sent with messages.
+    def scratch_directory(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's working folder for temporary files.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            Path: The analyst's uploads folder.
+            Path: The Research Analyst's scratch folder.
         """
-        return self.analyst_directory(analyst_name) / 'uploads'
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'scratch'
+        )
 
-    def user_owned_file(self, analyst_name: str, file_name: str) -> Path:
+    def uploads_directory(self, research_analyst_name: str) -> Path:
+        """The Research Analyst's folder of files the user sent with messages.
+
+        Args:
+            research_analyst_name (str): The Research Analyst's name.
+
+        Returns:
+            Path: The Research Analyst's uploads folder.
+        """
+        return (
+            self.research_analyst_directory(research_analyst_name) / 'uploads'
+        )
+
+    def user_owned_file(
+        self, research_analyst_name: str, file_name: str
+    ) -> Path:
         """Finds one of the user's files by name.
 
         Args:
-            analyst_name (str): The analyst whose Persona.md is meant, for that file name.
+            research_analyst_name (str): The Research Analyst whose Persona.md is meant, for that file name.
             file_name (str): One of USER_OWNED_FILE_NAMES.
 
         Returns:
@@ -310,18 +342,20 @@ class WorkspaceLayout:
             ValueError: The name is not one of the user's files.
         """
         if file_name == 'Persona.md':
-            return self.persona_file(analyst_name)
+            return self.persona_file(research_analyst_name)
         if file_name in SHARED_FILE_NAMES:
             return self.shared_directory / file_name
         raise ValueError(f'Not one of the user files: {file_name!r}')
 
-    def create_missing(self, analyst_names: Sequence[str]) -> list[Path]:
+    def create_missing(
+        self, research_analyst_names: Sequence[str]
+    ) -> list[Path]:
         """Creates the folders, and writes each missing file from its template.
 
-        Existing files are never overwritten. An analyst with its own persona template under templates/personas gets that as its starter Persona.md; other analysts get the general template. The starter subagents are written only when the agents folder does not exist yet, and the starter skills only when the installed skills folder does not, so one the user deleted stays deleted.
+        Existing files are never overwritten. A Research Analyst with its own persona template under templates/personas gets that as its starter Persona.md; other Research Analysts get the general template. The starter subagents are written only when the agents folder does not exist yet, and the starter skills only when the installed skills folder does not, so one the user deleted stays deleted.
 
         Args:
-            analyst_names (Sequence[str]): The analysts to prepare.
+            research_analyst_names (Sequence[str]): The Research Analysts to prepare.
 
         Returns:
             list[Path]: The files that were created.
@@ -337,40 +371,45 @@ class WorkspaceLayout:
             created.extend(self._write_starter_agents())
         if not self.installed_skills_directory.exists():
             created.extend(self._write_starter_skills())
-        for analyst_name in analyst_names:
-            self.proposals_directory(analyst_name).mkdir(
+        for research_analyst_name in research_analyst_names:
+            self.proposals_directory(research_analyst_name).mkdir(
                 parents=True, exist_ok=True
             )
-            self.scratch_directory(analyst_name).mkdir(
+            self.scratch_directory(research_analyst_name).mkdir(
                 parents=True, exist_ok=True
             )
-            self.notes_directory(analyst_name).mkdir(
+            self.notes_directory(research_analyst_name).mkdir(
                 parents=True, exist_ok=True
             )
-            for file_name in ANALYST_FILE_NAMES:
-                target = self.analyst_directory(analyst_name) / file_name
+            for file_name in RESEARCH_ANALYST_FILE_NAMES:
+                target = (
+                    self.research_analyst_directory(research_analyst_name)
+                    / file_name
+                )
                 template_name = file_name
                 if file_name == 'Persona.md' and self._has_persona_template(
-                    analyst_name
+                    research_analyst_name
                 ):
-                    template_name = f'personas/{analyst_name}.md'
+                    template_name = f'personas/{research_analyst_name}.md'
                 if self._write_template_if_missing(target, template_name):
                     created.append(target)
         return created
 
-    def _has_persona_template(self, analyst_name: str) -> bool:
-        """Says whether a starter analyst has its own persona template.
+    def _has_persona_template(self, research_analyst_name: str) -> bool:
+        """Says whether a starter Research Analyst has its own persona template.
 
         Args:
-            analyst_name (str): The analyst's name.
+            research_analyst_name (str): The Research Analyst's name.
 
         Returns:
-            bool: True when templates/personas holds a file named after the analyst.
+            bool: True when templates/personas holds a file named after the Research Analyst.
         """
         templates = (
             importlib.resources.files('research_agent.workspace') / 'templates'
         )
-        return (templates / 'personas' / f'{analyst_name}.md').is_file()
+        return (
+            templates / 'personas' / f'{research_analyst_name}.md'
+        ).is_file()
 
     def _write_starter_agents(self) -> list[Path]:
         """Copies the starter subagent definitions into the new agents folder.

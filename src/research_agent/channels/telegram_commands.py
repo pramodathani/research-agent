@@ -1,32 +1,34 @@
 """The Telegram commands answered by code, with no model.
 
-These work even when every model is unavailable or an analyst is paused, which is exactly when the user most needs them: what is happening, which analyst to talk to, create, retire or restore an analyst, pause or resume one, and answer a held request.
+These work even when every model is unavailable or a Research Analyst is paused, which is exactly when the user most needs them: what is happening, which Research Analyst to talk to, create, retire or restore a Research Analyst, pause or resume one, and answer a held request.
 
-/create creates the analyst without the registry's own introduction and remembers which chat asked. The channel takes those with take_introductions() and sends each introduction as that chat's own message, because the channel sends an answer only to the chat whose message started the turn. Any other message, including the analysts' own slash commands such as /usage or /stop, goes to the chat's analyst.
+/create creates the Research Analyst without the registry's own introduction and remembers which chat asked. The channel takes those with take_introductions() and sends each introduction as that chat's own message, because the channel sends an answer only to the chat whose message started the turn. Any other message, including the Research Analysts' own slash commands such as /usage or /stop, goes to the chat's Research Analyst.
 
 Typical usage example:
 
-  commands = TelegramCommands(analysts, pairing)
+  commands = TelegramCommands(research_analysts, pairing)
   if commands.handles('/status'):
       reply = await commands.answer(chat, '/status')
 """
 
 from collections.abc import Mapping
 
-from research_agent.analysts import analyst_registry as analyst_registry_module
-from research_agent.analysts import analyst_store
 from research_agent.channels import pairing_store as pairing_store_module
 from research_agent.requests import user_request as user_request_module
 from research_agent.requests import user_request_responder
 from research_agent.requests import user_request_store
-from research_agent.runtime import analyst_runtime
+from research_agent.research_analysts import (
+    research_analyst_registry as research_analyst_registry_module,
+)
+from research_agent.research_analysts import research_analyst_store
+from research_agent.runtime import research_analyst_runtime
 
-_ALL_ANALYSTS = 'all'
+_ALL_RESEARCH_ANALYSTS = 'all'
 _COMMANDS = (
     '/start',
     '/help',
-    '/analyst',
-    '/analysts',
+    '/research_analyst',
+    '/research_analysts',
     '/create',
     '/retire',
     '/restore',
@@ -40,31 +42,31 @@ _ALWAYS = 'always'
 _MENU = (
     (
         'status',
-        'Every analyst and what it is doing',
+        'Every Research Analyst and what it is doing',
     ),
     (
-        'analyst',
-        'Talk to another analyst: /analyst <name>',
+        'research_analyst',
+        'Talk to another Research Analyst: /research_analyst <name>',
     ),
     (
-        'analysts',
-        'Every analyst with its project, retired ones too',
+        'research_analysts',
+        'Every Research Analyst with its project, retired ones too',
     ),
     (
         'create',
-        'Create an analyst: /create <name> <project>',
+        'Create a Research Analyst: /create <name> <project>',
     ),
     (
         'retire',
-        'Retire an analyst; its files stay: /retire <name>',
+        'Retire a Research Analyst; its files stay: /retire <name>',
     ),
     (
         'restore',
-        'Bring a retired analyst back: /restore <name>',
+        'Bring a retired Research Analyst back: /restore <name>',
     ),
     (
         'stop',
-        "Stop the analyst's running turn",
+        "Stop the Research Analyst's running turn",
     ),
     (
         'usage',
@@ -72,23 +74,23 @@ _MENU = (
     ),
     (
         'btw',
-        "Ask a side question, not kept in the analyst's conversation",
+        "Ask a side question, not kept in the Research Analyst's conversation",
     ),
     (
         'context',
-        "How full the analyst's context window is",
+        "How full the Research Analyst's context window is",
     ),
     (
         'tools',
-        'The tools the analyst can call',
+        'The tools the Research Analyst can call',
     ),
     (
         'skills',
-        'The skills the analyst can follow',
+        'The skills the Research Analyst can follow',
     ),
     (
         'subagents',
-        "The analyst's subagents and today's runs",
+        "The Research Analyst's subagents and today's runs",
     ),
     (
         'model',
@@ -100,19 +102,19 @@ _MENU = (
     ),
     (
         'compact',
-        "Compress the analyst's conversation",
+        "Compress the Research Analyst's conversation",
     ),
     (
         'new',
-        'Start a fresh conversation with the analyst',
+        'Start a fresh conversation with the Research Analyst',
     ),
     (
         'pause',
-        'Stop an analyst asking its models: /pause [analyst|all]',
+        'Stop a Research Analyst asking its models: /pause [research_analyst|all]',
     ),
     (
         'resume',
-        'Start it again: /resume [analyst|all]',
+        'Start it again: /resume [research_analyst|all]',
     ),
     (
         'approve',
@@ -134,22 +136,25 @@ class TelegramCommands:
 
     def __init__(
         self,
-        analysts: Mapping[str, analyst_runtime.AnalystRuntime],
+        research_analysts: Mapping[
+            str, research_analyst_runtime.ResearchAnalystRuntime
+        ],
         pairing: pairing_store_module.PairingStore,
         request_store: user_request_store.UserRequestStore | None = None,
         responder: user_request_responder.UserRequestResponder | None = None,
-        registry: analyst_registry_module.AnalystRegistry | None = None,
+        registry: research_analyst_registry_module.ResearchAnalystRegistry
+        | None = None,
     ):
         """Creates the commands.
 
         Args:
-            analysts (Mapping[str, analyst_runtime.AnalystRuntime]): The running analysts.
-            pairing (pairing_store_module.PairingStore): Where each chat's analyst is kept.
-            request_store (user_request_store.UserRequestStore | None): The analysts' requests, searched by /approve and /deny, or None.
+            research_analysts (Mapping[str, research_analyst_runtime.ResearchAnalystRuntime]): The running Research Analysts.
+            pairing (pairing_store_module.PairingStore): Where each chat's Research Analyst is kept.
+            request_store (user_request_store.UserRequestStore | None): The Research Analysts' requests, searched by /approve and /deny, or None.
             responder (user_request_responder.UserRequestResponder | None): Decides permission requests for /approve and /deny, or None.
-            registry (analyst_registry_module.AnalystRegistry | None): Creates, retires and restores analysts for /create, /retire and /restore, and lists them for /analysts, or None when those are not offered.
+            registry (research_analyst_registry_module.ResearchAnalystRegistry | None): Creates, retires and restores Research Analysts for /create, /retire and /restore, and lists them for /research_analysts, or None when those are not offered.
         """
-        self._analysts = analysts
+        self._research_analysts = research_analysts
         self._pairing = pairing
         self._request_store = request_store
         self._responder = responder
@@ -163,7 +168,7 @@ class TelegramCommands:
             text (str): The message.
 
         Returns:
-            bool: True for /start, /help, /analyst, /analysts, /create, /retire, /restore, /status, /pause, /resume, /approve and /deny.
+            bool: True for /start, /help, /research_analyst, /research_analysts, /create, /retire, /restore, /status, /pause, /resume, /approve and /deny.
         """
         return self._command_name(text) in _COMMANDS
 
@@ -189,10 +194,10 @@ class TelegramCommands:
         """
         name = self._command_name(text)
         argument = text.strip()[len(text.strip().split()[0]) :].strip()
-        if name == '/analyst':
-            return self._analyst(chat, argument)
-        if name == '/analysts':
-            return self._list_analysts()
+        if name == '/research_analyst':
+            return self._research_analyst(chat, argument)
+        if name == '/research_analysts':
+            return self._list_research_analysts()
         if name == '/create':
             return await self._create(chat, argument)
         if name == '/retire':
@@ -212,36 +217,36 @@ class TelegramCommands:
         return self._help(chat)
 
     def take_introductions(self) -> list[tuple[int, str]]:
-        """Hands over the analysts /create made that still need their introduction sent.
+        """Hands over the Research Analysts /create made that still need their introduction sent.
 
         Returns:
-            list[tuple[int, str]]: Each as (the chat that asked, the analyst's name), oldest first; the list is emptied.
+            list[tuple[int, str]]: Each as (the chat that asked, the Research Analyst's name), oldest first; the list is emptied.
         """
         introductions = self._introductions
         self._introductions = []
         return introductions
 
-    def _list_analysts(self) -> str:
-        """Lists every analyst with its state and project.
+    def _list_research_analysts(self) -> str:
+        """Lists every Research Analyst with its state and project.
 
         Returns:
             str: The reply.
         """
         if self._registry is None:
-            return 'Analysts cannot be listed here.'
+            return 'Research Analysts cannot be listed here.'
         lines = []
         for record in self._registry.records():
             state = 'retired'
-            analyst = self._analysts.get(record.name)
-            if analyst is not None:
-                state = str(analyst.state)
+            research_analyst = self._research_analysts.get(record.name)
+            if research_analyst is not None:
+                state = str(research_analyst.state)
             lines.append(f'{record.name} ({state}): {record.project}')
         return '\n'.join(lines)
 
     async def _create(
         self, chat: pairing_store_module.PairedChat, argument: str
     ) -> str:
-        """Creates an analyst, switches the chat to it, and queues its introduction for the chat.
+        """Creates a Research Analyst, switches the chat to it, and queues its introduction for the chat.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
@@ -251,19 +256,21 @@ class TelegramCommands:
             str: The reply.
         """
         if self._registry is None:
-            return 'Analysts cannot be created here.'
+            return 'Research Analysts cannot be created here.'
         words = argument.split(maxsplit=1)
         if len(words) < 2:
             return 'Send /create <name> <project>, for example: /create momentum Recreate Jegadeesh and Titman (1993) momentum for NSE shares.'
         name, project = words
         try:
             await self._registry.create(
-                analyst_store.NewAnalyst(name=name, project=project),
+                research_analyst_store.NewResearchAnalyst(
+                    name=name, project=project
+                ),
                 introduce=False,
             )
-        except analyst_store.AnalystStoreError as error:
+        except research_analyst_store.ResearchAnalystStoreError as error:
             return f'Not created: {error}.'
-        self._pairing.choose_analyst(chat.chat_id, name)
+        self._pairing.choose_research_analyst(chat.chat_id, name)
         self._introductions.append(
             (
                 chat.chat_id,
@@ -273,49 +280,49 @@ class TelegramCommands:
         return f'Created {name}. You are now talking to it; it will introduce itself and wait for you to say go.'
 
     async def _retire(self, argument: str) -> str:
-        """Retires an analyst.
+        """Retires a Research Analyst.
 
         Args:
-            argument (str): The analyst's name.
+            argument (str): The Research Analyst's name.
 
         Returns:
             str: The reply.
         """
         if self._registry is None:
-            return 'Analysts cannot be retired here.'
+            return 'Research Analysts cannot be retired here.'
         if not argument:
             return 'Send /retire <name>.'
         try:
             await self._registry.retire(argument)
-        except analyst_store.AnalystStoreError as error:
+        except research_analyst_store.ResearchAnalystStoreError as error:
             return f'Not retired: {error}.'
         return f'Retired {argument}. Its files stay; bring it back with /restore {argument}.'
 
     async def _restore(
         self, chat: pairing_store_module.PairedChat, argument: str
     ) -> str:
-        """Brings a retired analyst back and switches the chat to it.
+        """Brings a retired Research Analyst back and switches the chat to it.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
-            argument (str): The analyst's name.
+            argument (str): The Research Analyst's name.
 
         Returns:
             str: The reply.
         """
         if self._registry is None:
-            return 'Analysts cannot be restored here.'
+            return 'Research Analysts cannot be restored here.'
         if not argument:
             return 'Send /restore <name>.'
         try:
             await self._registry.restore(argument)
-        except analyst_store.AnalystStoreError as error:
+        except research_analyst_store.ResearchAnalystStoreError as error:
             return f'Not restored: {error}.'
-        self._pairing.choose_analyst(chat.chat_id, argument)
+        self._pairing.choose_research_analyst(chat.chat_id, argument)
         return f'{argument} is running again, with its memory, and you are talking to it.'
 
     async def _decide(self, argument: str, allow: bool) -> str:
-        """Allows or refuses an action an analyst is holding for permission.
+        """Allows or refuses an action a Research Analyst is holding for permission.
 
         The request id may be left out when only one permission request is waiting, and may be shortened to its last six characters.
 
@@ -360,10 +367,10 @@ class TelegramCommands:
             return f'Could not decide request {request.request_id}: {error}'
         tool_name = request.content.get('tool_name')
         if decision == 'deny':
-            return f'Denied {tool_name} for the {request.analyst} analyst. The analyst is told.'
+            return f'Denied {tool_name} for the {request.research_analyst} Research Analyst. The Research Analyst is told.'
         if decision == 'always_allow':
-            return f'Allowed {tool_name} for the {request.analyst} analyst, now and from now on until you revoke it on Settings. The analyst is told the result.'
-        return f'Allowed {tool_name} for the {request.analyst} analyst, this once. The analyst is told the result.'
+            return f'Allowed {tool_name} for the {request.research_analyst} Research Analyst, now and from now on until you revoke it on Settings. The Research Analyst is told the result.'
+        return f'Allowed {tool_name} for the {request.research_analyst} Research Analyst, this once. The Research Analyst is told the result.'
 
     def _matching_request(
         self,
@@ -403,7 +410,7 @@ class TelegramCommands:
         for request in waiting:
             short_id = request.request_id.rsplit('-', 1)[-1]
             lines.append(
-                f'{short_id} - {request.analyst}: {request.content.get("tool_name")}'
+                f'{short_id} - {request.research_analyst}: {request.content.get("tool_name")}'
             )
         return '\n'.join(lines)
 
@@ -432,60 +439,56 @@ class TelegramCommands:
         """
         return '\n'.join(
             [
-                f'You are talking to the {chat.analyst} analyst. Anything that is not one of these commands goes to it.',
+                f'You are talking to the {chat.research_analyst} Research Analyst. Anything that is not one of these commands goes to it.',
                 '',
-                '/status - every analyst and what it is doing',
-                '/analyst <name> - talk to another analyst',
-                '/analysts - every analyst with its project, retired ones too',
-                '/create <name> <project> - create an analyst and talk to it',
-                '/retire <name> - retire an analyst; its files stay',
-                '/restore <name> - bring a retired analyst back',
-                '/pause [analyst|all] - stop an analyst asking its models',
-                '/resume [analyst|all] - start it again',
-                '/approve [id] [always] - allow an action an analyst is holding for your permission',
+                '/status - every Research Analyst and what it is doing',
+                '/research_analyst <name> - talk to another Research Analyst',
+                '/research_analysts - every Research Analyst with its project, retired ones too',
+                '/create <name> <project> - create a Research Analyst and talk to it',
+                '/retire <name> - retire a Research Analyst; its files stay',
+                '/restore <name> - bring a retired Research Analyst back',
+                '/pause [research_analyst|all] - stop a Research Analyst asking its models',
+                '/resume [research_analyst|all] - start it again',
+                '/approve [id] [always] - allow an action a Research Analyst is holding for your permission',
                 '/deny [id] [reason] - refuse it',
                 '',
-                'These go to your analyst:',
-                "/stop - stop the analyst's running turn",
-                "/btw <question> - a side question, answered beside the analyst's work and not kept",
+                'These go to your Research Analyst:',
+                "/stop - stop the Research Analyst's running turn",
+                "/btw <question> - a side question, answered beside the Research Analyst's work and not kept",
                 "/usage - today's model calls, tokens and costs",
-                "/context - how full the analyst's context window is",
-                '/tools, /skills, /subagents - what the analyst can use',
+                "/context - how full the Research Analyst's context window is",
+                '/tools, /skills, /subagents - what the Research Analyst can use',
                 '/model [name|auto] - show or change the model order',
                 '/think [off|low|medium|high|xhigh|max|default] - how hard the models think',
-                "/compact - compress the analyst's conversation",
+                "/compact - compress the Research Analyst's conversation",
                 '/new - start a fresh conversation',
                 '/rollover - summarise the day and start a fresh session',
-                '/<skill-name> - ask the analyst to follow one of its skills',
+                '/<skill-name> - ask the Research Analyst to follow one of its skills',
             ]
         )
 
-    def _analyst(
+    def _research_analyst(
         self, chat: pairing_store_module.PairedChat, argument: str
     ) -> str:
-        """Shows or changes the chat's analyst.
+        """Shows or changes the chat's Research Analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
-            argument (str): The analyst to talk to, or empty to show the current one.
+            argument (str): The Research Analyst to talk to, or empty to show the current one.
 
         Returns:
             str: The reply.
         """
-        names = ', '.join(self._analysts)
+        names = ', '.join(self._research_analysts)
         if not argument:
-            return (
-                f'You are talking to {chat.analyst}. The analysts are {names}.'
-            )
-        if argument not in self._analysts:
-            return (
-                f'There is no analyst {argument!r}. The analysts are {names}.'
-            )
-        self._pairing.choose_analyst(chat.chat_id, argument)
+            return f'You are talking to {chat.research_analyst}. The Research Analysts are {names}.'
+        if argument not in self._research_analysts:
+            return f'There is no Research Analyst {argument!r}. The Research Analysts are {names}.'
+        self._pairing.choose_research_analyst(chat.chat_id, argument)
         return f'You are now talking to {argument}.'
 
     def _status(self, chat: pairing_store_module.PairedChat) -> str:
-        """Describes every analyst.
+        """Describes every Research Analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
@@ -494,38 +497,38 @@ class TelegramCommands:
             str: The reply.
         """
         lines = []
-        for name, analyst in self._analysts.items():
-            marker = ' (yours)' if name == chat.analyst else ''
-            state = str(analyst.state)
-            if analyst.paused:
+        for name, research_analyst in self._research_analysts.items():
+            marker = ' (yours)' if name == chat.research_analyst else ''
+            state = str(research_analyst.state)
+            if research_analyst.paused:
                 state = f'{state}, paused'
-            if analyst.queued_count:
-                state = f'{state}, {analyst.queued_count} waiting'
+            if research_analyst.queued_count:
+                state = f'{state}, {research_analyst.queued_count} waiting'
             lines.append(f'{name}{marker}: {state}')
         return '\n'.join(lines)
 
     def _set_paused(
         self, chat: pairing_store_module.PairedChat, argument: str, paused: bool
     ) -> str:
-        """Pauses or resumes an analyst, or every analyst.
+        """Pauses or resumes a Research Analyst, or every Research Analyst.
 
         Args:
             chat (pairing_store_module.PairedChat): The chat.
-            argument (str): An analyst, "all", or empty for the chat's analyst.
+            argument (str): A Research Analyst, "all", or empty for the chat's Research Analyst.
             paused (bool): True to pause, False to resume.
 
         Returns:
             str: The reply.
         """
         names = [
-            argument or chat.analyst,
+            argument or chat.research_analyst,
         ]
-        if argument == _ALL_ANALYSTS:
-            names = list(self._analysts)
+        if argument == _ALL_RESEARCH_ANALYSTS:
+            names = list(self._research_analysts)
         for name in names:
-            if name not in self._analysts:
-                return f'There is no analyst {name!r}.'
+            if name not in self._research_analysts:
+                return f'There is no Research Analyst {name!r}.'
         for name in names:
-            self._analysts[name].paused = paused
+            self._research_analysts[name].paused = paused
         word = 'Paused' if paused else 'Resumed'
         return f'{word} {", ".join(names)}.'

@@ -1,12 +1,12 @@
-"""Keeps the record of one analyst's long-running jobs.
+"""Keeps the record of one Research Analyst's long-running jobs.
 
-  analysts/<analyst>/jobs/jobs.json   one record per job: its command, its systemd unit, when it started and how it ended
+  research_analysts/<research_analyst>/jobs/jobs.json   one record per job: its command, its systemd unit, when it started and how it ended
 
-The record lives outside the sandbox, so the analyst's own commands cannot change it; the job's output and exit status are written in the scratch folder, where the job itself can write them.
+The record lives outside the sandbox, so the Research Analyst's own commands cannot change it; the job's output and exit status are written in the scratch folder, where the job itself can write them.
 
 Typical usage example:
 
-  store = JobStore(Path('workspace/analysts/momentum/jobs'))
+  store = JobStore(Path('workspace/research_analysts/momentum/jobs'))
   store.add(record)
   for record in store.running():
       ...
@@ -31,13 +31,13 @@ class JobRecord:
     Attributes:
         job_id: A short identifier.
         name: A name for people, such as "Download bhavcopies".
-        command: The shell command, run in the analyst's sandbox from its project folder.
+        command: The shell command, run in the Research Analyst's sandbox from its project folder.
         unit: The systemd user unit that runs it.
         started_at: When it started, as an ISO 8601 string.
-        state: "running", "finished", "stopped" (by the analyst or user) or "lost" (it ended without leaving an exit status).
+        state: "running", "finished", "stopped" (by the Research Analyst or user) or "lost" (it ended without leaving an exit status).
         exit_status: The command's exit status once finished, or None.
         finished_at: When it was found to have ended, as an ISO 8601 string, or an empty string.
-        reported: Whether the analyst has been told that it ended.
+        reported: Whether the Research Analyst has been told that it ended.
     """
 
     job_id: str
@@ -87,13 +87,13 @@ class JobRecord:
 
 
 class JobStore:
-    """One analyst's job records."""
+    """One Research Analyst's job records."""
 
     def __init__(self, directory: Path):
         """Describes the store without touching the disk.
 
         Args:
-            directory (Path): The analyst's jobs folder.
+            directory (Path): The Research Analyst's jobs folder.
         """
         self.directory = directory
         self._file = directory / 'jobs.json'

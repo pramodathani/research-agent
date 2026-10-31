@@ -11,7 +11,7 @@ interface PlanCardProperties {
 }
 
 /**
- * An analyst's plan as Claude Code shows plan approval: the plan in Markdown, then Approve or Keep planning with feedback.
+ * A Research Analyst's plan as Claude Code shows plan approval: the plan in Markdown, then Approve or Keep planning with feedback.
  * @param properties The plan request, and what to call once it is decided or dismissed.
  * @returns The card.
  */
@@ -60,9 +60,9 @@ export function PlanCard(properties: PlanCardProperties) {
     <div className="request-card plan-card">
       <div className="request-card-top">
         <span className="request-card-from">
-          <strong>{request.analyst}</strong> presents a plan for your approval
+          <strong>{request.research_analyst}</strong> presents a plan for your approval
         </span>
-        <button type="button" className="icon-button" onClick={() => void dismiss()} disabled={sending} aria-label="Dismiss without deciding" title="Dismiss without deciding; the analyst will use its own judgment">
+        <button type="button" className="icon-button" onClick={() => void dismiss()} disabled={sending} aria-label="Dismiss without deciding" title="Dismiss without deciding; the Research Analyst will use its own judgment">
           <svg viewBox="0 0 16 16" aria-hidden="true">
             <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
           </svg>
@@ -72,10 +72,10 @@ export function PlanCard(properties: PlanCardProperties) {
       <div className="plan-body">
         <MarkdownText text={request.content.plan ?? ''} />
       </div>
-      <textarea className="plan-feedback" rows={2} value={feedback} placeholder="Feedback for the analyst: needed for Keep planning, optional with Approve" onChange={(change) => setFeedback(change.target.value)} />
+      <textarea className="plan-feedback" rows={2} value={feedback} placeholder="Feedback for the Research Analyst: needed for Keep planning, optional with Approve" onChange={(change) => setFeedback(change.target.value)} />
       {error !== null && <p className="error-text small">{error}</p>}
       <div className="request-card-actions">
-        <span className="request-card-hint">The analyst will not act on the plan until you approve it.</span>
+        <span className="request-card-hint">The Research Analyst will not act on the plan until you approve it.</span>
         <button type="button" onClick={() => void decide('revise')} disabled={sending}>
           Keep planning
         </button>

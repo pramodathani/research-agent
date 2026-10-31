@@ -42,7 +42,7 @@ class GitHubMakePublicTool(tool.Tool):
         scanner: secret_scanner_module.SecretScanner,
         requirement: requirement_module.StageRequirement,
         project_directory: Path,
-        analyst_name: str,
+        research_analyst_name: str,
     ):
         """Creates the tool.
 
@@ -50,14 +50,14 @@ class GitHubMakePublicTool(tool.Tool):
             client (github_client_module.GitHubClient): Runs gh and git with the user's login.
             scanner (secret_scanner_module.SecretScanner): Looks for secrets.
             requirement (requirement_module.StageRequirement): Holds the call until the Publish gate is passed.
-            project_directory (Path): The analyst's project folder.
-            analyst_name (str): The analyst.
+            project_directory (Path): The Research Analyst's project folder.
+            research_analyst_name (str): The Research Analyst.
         """
         self._client = client
         self._scanner = scanner
         self._requirement = requirement
         self._project_directory = project_directory
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
 
     async def approval_details(
         self, arguments: GitHubMakePublicArguments
@@ -114,7 +114,9 @@ class GitHubMakePublicTool(tool.Tool):
             tool.ApprovalRefusedError: The call cannot go ahead.
         """
         self._requirement.require_past(
-            self._analyst_name, 'publish', 'make your repository public'
+            self._research_analyst_name,
+            'publish',
+            'make your repository public',
         )
         try:
             repository = await self._client.origin_repository(

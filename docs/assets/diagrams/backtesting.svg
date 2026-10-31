@@ -1,8 +1,8 @@
 <svg class="ta-svg" viewBox="0 0 1000 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="backtesting-title backtesting-description">
   <title id="backtesting-title">How run_backtest works</title>
-  <desc id="backtesting-description">The analyst calls run_backtest, which checks the paths in the gateway and starts the backtesting engine inside the analyst's sandbox. The engine reads the returns and weights from the study's data folder, runs the backtest, applies the cost model, scores the result, writes result.json, periods.csv and report.md to the study's results folder, and the report comes back to the analyst.</desc>
+  <desc id="backtesting-description">The Research Analyst calls run_backtest, which checks the paths in the gateway and starts the backtesting engine inside the Research Analyst's sandbox. The engine reads the returns and weights from the study's data folder, runs the backtest, applies the cost model, scores the result, writes result.json, periods.csv and report.md to the study's results folder, and the report comes back to the Research Analyst.</desc>
   <rect class="container" x="450" y="60" width="520" height="340" rx="10"/>
-  <text class="small" x="470" y="82">The analyst's sandbox (bwrap): python -m data_and_analytics.backtesting run</text>
+  <text class="small" x="470" y="82">The Research Analyst's sandbox (bwrap): python -m data_and_analytics.backtesting run</text>
 
   <path class="wire" d="M200,225 L255,225"/>
   <path class="wire" d="M425,225 L440,225 L440,135 L475,135"/>
@@ -26,7 +26,7 @@
   <circle class="dot alt" r="6"><animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.66;0.92;1" keyPoints="0;0;1;1"><mpath href="#backtesting-answer-path"/></animateMotion></circle>
 
   <rect class="box" x="30" y="95" width="170" height="275" rx="8"/>
-  <text class="title" x="115" y="215" text-anchor="middle">An analyst turn</text>
+  <text class="title" x="115" y="215" text-anchor="middle">A Research Analyst turn</text>
   <text class="small" x="115" y="237" text-anchor="middle">or the backtest_reviewer</text>
   <text class="small" x="115" y="252" text-anchor="middle">subagent</text>
 

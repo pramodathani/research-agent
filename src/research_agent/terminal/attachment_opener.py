@@ -1,4 +1,4 @@
-"""Downloads a file the analyst sent, or a picture a tool showed it, and opens it with the desktop's default program.
+"""Downloads a file the Research Analyst sent, or a picture a tool showed it, and opens it with the desktop's default program.
 
 Files are saved under the state folder's "downloads" folder and opened with xdg-open, so a picture opens in the image viewer and a PDF in the PDF reader, as a new browser tab does on the web page.
 
@@ -21,7 +21,7 @@ _UNSAFE_CHARACTERS = re.compile(r'[^A-Za-z0-9._-]+')
 
 
 class AttachmentOpener:
-    """Saves analyst files locally and opens them."""
+    """Saves Research Analyst files locally and opens them."""
 
     def __init__(
         self,
@@ -43,12 +43,12 @@ class AttachmentOpener:
         self.folder = folder
 
     async def save_attachment(
-        self, analyst_name: str, attachment: dict[str, Any]
+        self, research_analyst_name: str, attachment: dict[str, Any]
     ) -> Path:
         """Downloads an attachment.
 
         Args:
-            analyst_name (str): The analyst it belongs to.
+            research_analyst_name (str): The Research Analyst it belongs to.
             attachment (dict[str, Any]): The attachment, with attachment_id and file_name.
 
         Returns:
@@ -59,17 +59,19 @@ class AttachmentOpener:
             OSError: The file could not be written.
         """
         data = await self._gateway.attachment_bytes(
-            analyst_name, attachment['attachment_id']
+            research_analyst_name, attachment['attachment_id']
         )
         name = f'{attachment["attachment_id"]}-{attachment.get("file_name", "file")}'
         return self._write(name, data)
 
-    async def save_picture(self, analyst_name: str, picture_path: str) -> Path:
-        """Downloads a picture from inside an analyst's folder.
+    async def save_picture(
+        self, research_analyst_name: str, picture_path: str
+    ) -> Path:
+        """Downloads a picture from inside a Research Analyst's folder.
 
         Args:
-            analyst_name (str): The analyst.
-            picture_path (str): The picture's path relative to the analyst folder.
+            research_analyst_name (str): The Research Analyst.
+            picture_path (str): The picture's path relative to the Research Analyst folder.
 
         Returns:
             Path: Where it was saved.
@@ -78,8 +80,10 @@ class AttachmentOpener:
             gateway_client.GatewayError: The gateway could not send it.
             OSError: The file could not be written.
         """
-        data = await self._gateway.picture_bytes(analyst_name, picture_path)
-        return self._write(f'{analyst_name}-{picture_path}', data)
+        data = await self._gateway.picture_bytes(
+            research_analyst_name, picture_path
+        )
+        return self._write(f'{research_analyst_name}-{picture_path}', data)
 
     def open(self, path: Path) -> bool:
         """Opens a saved file with the desktop's default program, without waiting for it.

@@ -9,9 +9,9 @@ import starlette.websockets
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway import gateway_application
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import no_model_turn_runner
+from research_agent.runtime import research_analyst_runtime
 
 _TOKEN = 'test-token-that-is-long-enough-1234567890'
 
@@ -19,25 +19,25 @@ _TOKEN = 'test-token-that-is-long-enough-1234567890'
 def _client(
     allowed_origins: tuple[str, ...] = (),
 ) -> fastapi.testclient.TestClient:
-    """Builds a gateway with one analyst and a test client for it.
+    """Builds a gateway with one Research Analyst and a test client for it.
 
     Args:
         allowed_origins (tuple[str, ...]): The other web origins the gateway lets call its API.
 
     Returns:
-        fastapi.testclient.TestClient: A client for the gateway; use it in a with statement so the analyst loop runs.
+        fastapi.testclient.TestClient: A client for the gateway; use it in a with statement so the Research Analyst loop runs.
     """
     event_bus = event_bus_module.EventBus()
-    analysts = {
-        'main': analyst_runtime.AnalystRuntime(
-            agent_configuration.AnalystConfiguration(name='main'),
+    research_analysts = {
+        'main': research_analyst_runtime.ResearchAnalystRuntime(
+            agent_configuration.ResearchAnalystConfiguration(name='main'),
             event_bus,
             no_model_turn_runner.NoModelTurnRunner(),
         ),
     }
     gateway = gateway_application.GatewayApplication(
         event_bus,
-        analysts,
+        research_analysts,
         access_guard.AccessGuard(_TOKEN),
         allowed_origins=allowed_origins,
     )
@@ -45,21 +45,21 @@ def _client(
 
 
 class TestGateway:
-    """Tests for the health, analyst and event routes."""
+    """Tests for the health, Research Analyst and event routes."""
 
     def test_health_needs_no_token(self) -> None:
-        """The health route answers without a token and lists the analyst."""
+        """The health route answers without a token and lists the Research Analyst."""
         with _client() as client:
             response = client.get('/api/health')
 
         assert response.status_code == 200
-        assert response.json()['analysts'][0]['name'] == 'main'
+        assert response.json()['research_analysts'][0]['name'] == 'main'
 
     def test_message_without_token_is_rejected(self) -> None:
         """Sending a message without the token gets HTTP 401."""
         with _client() as client:
             response = client.post(
-                '/api/analysts/main/messages',
+                '/api/research-analysts/main/messages',
                 json={
                     'text': 'hello',
                 },
@@ -67,11 +67,11 @@ class TestGateway:
 
         assert response.status_code == 401
 
-    def test_message_to_unknown_analyst_is_404(self) -> None:
-        """Sending a message to an analyst that does not exist gets HTTP 404."""
+    def test_message_to_unknown_research_analyst_is_404(self) -> None:
+        """Sending a message to a Research Analyst that does not exist gets HTTP 404."""
         with _client() as client:
             response = client.post(
-                '/api/analysts/nowhere/messages',
+                '/api/research-analysts/nowhere/messages',
                 headers={
                     'Authorization': f'Bearer {_TOKEN}',
                 },
@@ -90,12 +90,12 @@ class TestGateway:
             client.websocket_connect(events_address) as websocket,
         ):
             response = client.post(
-                '/api/analysts/main/messages',
+                '/api/research-analysts/main/messages',
                 headers={
                     'Authorization': f'Bearer {_TOKEN}',
                 },
                 json={
-                    'text': 'hello analyst',
+                    'text': 'hello Research Analyst',
                 },
             )
             trigger_id = response.json()['trigger_id']
@@ -115,7 +115,7 @@ class TestGateway:
             'text',
             'turn_finished',
         ]
-        assert 'hello analyst' in reply_text
+        assert 'hello Research Analyst' in reply_text
 
     def test_event_stream_with_wrong_token_is_closed(self) -> None:
         """A WebSocket with the wrong token is closed before any event is sent."""
@@ -162,7 +162,7 @@ class TestAllowedOrigins:
         """A preflight request from an allowed origin is approved for the Authorization header."""
         with _client(('https://localhost',)) as client:
             response = client.options(
-                '/api/analysts',
+                '/api/research-analysts',
                 headers={
                     'Origin': 'https://localhost',
                     'Access-Control-Request-Method': 'GET',

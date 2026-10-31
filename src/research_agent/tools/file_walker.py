@@ -1,6 +1,6 @@
-"""Lists the files under a folder that are worth searching and that the analyst may read.
+"""Lists the files under a folder that are worth searching and that the Research Analyst may read.
 
-find_files and search_text share it, so both skip the same folders (git's history, virtual environments, caches and installed JavaScript packages) and both keep to the analyst's read rules. The rules are checked for every file, not only the folder searched, because the tools run in the gateway, outside the sandbox that hides secret files: a folder may hold a hidden .env, and an analyst may have made a link to one. Each file is checked where it really is, after following links.
+find_files and search_text share it, so both skip the same folders (git's history, virtual environments, caches and installed JavaScript packages) and both keep to the Research Analyst's read rules. The rules are checked for every file, not only the folder searched, because the tools run in the gateway, outside the sandbox that hides secret files: a folder may hold a hidden .env, and a Research Analyst may have made a link to one. Each file is checked where it really is, after following links.
 
 Skipped folders are pruned before the walk enters them, so a study's large .venv costs nothing.
 
@@ -36,7 +36,7 @@ class FileWalker:
         """Creates the walker.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules, checked for every file.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules, checked for every file.
         """
         self._policy = policy
 
@@ -65,7 +65,7 @@ class FileWalker:
                     yield path
 
     def _readable(self, path: Path) -> bool:
-        """Says whether the analyst may read a file, wherever it really is.
+        """Says whether the Research Analyst may read a file, wherever it really is.
 
         Args:
             path (Path): The file as found, possibly a link.

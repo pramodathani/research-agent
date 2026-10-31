@@ -40,7 +40,7 @@ class CheckHandoffPackageTool(tool.Tool):
 
         Args:
             checker (checker_module.HandoffPackageChecker): Checks packages.
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
         """
         self._checker = checker
         self._policy = policy

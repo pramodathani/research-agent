@@ -1,11 +1,11 @@
-"""The right-hand panel of the chat: five cards about the analyst, as on the web page.
+"""The right-hand panel of the chat: five cards about the Research Analyst, as on the web page.
 
-The panel reads the gateway on the web page's timings: the context window every 20 seconds and after a turn, a compression, a new session or a model switch; the MCP servers every minute. The outputs come from the analyst's events of today, which the chat screen passes on. Which cards are folded is remembered between runs.
+The panel reads the gateway on the web page's timings: the context window every 20 seconds and after a turn, a compression, a new session or a model switch; the MCP servers every minute. The outputs come from the Research Analyst's events of today, which the chat screen passes on. Which cards are folded is remembered between runs.
 
 Typical usage example:
 
   panel = SidePanel(gateway, settings, opener)
-  panel.set_analyst('general')
+  panel.set_research_analyst('general')
   panel.take_events(events)
 """
 
@@ -18,10 +18,10 @@ from textual import work
 from research_agent.terminal import attachment_opener
 from research_agent.terminal import gateway_client
 from research_agent.terminal import terminal_settings
-from research_agent.terminal.widgets import analyst_card
 from research_agent.terminal.widgets import context_card
 from research_agent.terminal.widgets import model_card
 from research_agent.terminal.widgets import outputs_card
+from research_agent.terminal.widgets import research_analyst_card
 from research_agent.terminal.widgets import side_card
 from research_agent.terminal.widgets import tools_card
 
@@ -49,21 +49,23 @@ class SidePanel(containers.VerticalScroll):
         Args:
             gateway (gateway_client.GatewayClient): The gateway's routes.
             settings (terminal_settings.TerminalSettings): The remembered choices, holding the folded cards.
-            opener (attachment_opener.AttachmentOpener): Downloads and opens the analyst's files.
+            opener (attachment_opener.AttachmentOpener): Downloads and opens the Research Analyst's files.
         """
         super().__init__(id='side-panel')
         self._gateway = gateway
         self._settings = settings
         folded = set(settings.collapsed_cards)
-        self._analyst_card = analyst_card.AnalystCard('analyst' in folded)
+        self._research_analyst_card = research_analyst_card.ResearchAnalystCard(
+            'research_analyst' in folded
+        )
         self._model_card = model_card.ModelCard('model' in folded)
         self._context_card = context_card.ContextCard('context' in folded)
         self._tools_card = tools_card.ToolsCard('tools' in folded)
         self._outputs_card = outputs_card.OutputsCard(
             opener, 'outputs' in folded
         )
-        self._analyst_name = ''
-        self._analyst: dict[str, Any] | None = None
+        self._research_analyst_name = ''
+        self._research_analyst: dict[str, Any] | None = None
         self._events: list[dict[str, Any]] = []
         self._context_document: dict[str, Any] | None = None
         self._servers: list[dict[str, Any]] | None = None
@@ -74,7 +76,7 @@ class SidePanel(containers.VerticalScroll):
         Yields:
             Widget: The five cards.
         """
-        yield self._analyst_card
+        yield self._research_analyst_card
         yield self._model_card
         yield self._context_card
         yield self._tools_card
@@ -86,20 +88,20 @@ class SidePanel(containers.VerticalScroll):
         self.set_interval(_SERVERS_REFRESH_SECONDS, self.refresh_servers)
         self.refresh_servers()
 
-    def set_analyst(self, analyst_name: str) -> None:
-        """Shows another analyst, forgetting the previous analyst's events.
+    def set_research_analyst(self, research_analyst_name: str) -> None:
+        """Shows another Research Analyst, forgetting the previous Research Analyst's events.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._events = []
         self._context_document = None
         self._show_all()
         self.refresh_context()
 
     def take_events(self, events: list[dict[str, Any]]) -> None:
-        """Takes the analyst's new events and reads the gateway again when they change something.
+        """Takes the Research Analyst's new events and reads the gateway again when they change something.
 
         Args:
             events (list[dict[str, Any]]): The events, oldest first.
@@ -116,14 +118,16 @@ class SidePanel(containers.VerticalScroll):
             self.refresh_context()
         self._show_events()
 
-    def take_analyst(self, analyst: dict[str, Any] | None) -> None:
-        """Shows the analyst's state and models.
+    def take_research_analyst(
+        self, research_analyst: dict[str, Any] | None
+    ) -> None:
+        """Shows the Research Analyst's state and models.
 
         Args:
-            analyst (dict[str, Any] | None): The analyst summary, or None while loading.
+            research_analyst (dict[str, Any] | None): The Research Analyst summary, or None while loading.
         """
-        self._analyst = analyst
-        self._analyst_card.show(analyst)
+        self._research_analyst = research_analyst
+        self._research_analyst_card.show(research_analyst)
         self._show_model()
 
     def on_collapsible_collapsed(
@@ -148,16 +152,18 @@ class SidePanel(containers.VerticalScroll):
 
     @work(exclusive=True, group='side-context')
     async def refresh_context(self) -> None:
-        """Reads the analyst's context window and tools."""
-        if not self._analyst_name:
+        """Reads the Research Analyst's context window and tools."""
+        if not self._research_analyst_name:
             return
-        analyst_name = self._analyst_name
+        research_analyst_name = self._research_analyst_name
         try:
-            document = await self._gateway.analyst_context(analyst_name)
+            document = await self._gateway.research_analyst_context(
+                research_analyst_name
+            )
         except gateway_client.GatewayError as error:
             self._context_card.show(None, error.message)
             return
-        if analyst_name != self._analyst_name:
+        if research_analyst_name != self._research_analyst_name:
             return
         self._context_document = document
         self._context_card.show(document.get('usage'), None)
@@ -176,7 +182,7 @@ class SidePanel(containers.VerticalScroll):
 
     def _show_all(self) -> None:
         """Redraws every card from what is known."""
-        self._analyst_card.show(self._analyst)
+        self._research_analyst_card.show(self._research_analyst)
         self._show_model()
         self._context_card.show(None, None)
         self._show_tools()
@@ -187,7 +193,7 @@ class SidePanel(containers.VerticalScroll):
         usage = None
         if self._context_document is not None:
             usage = self._context_document.get('usage')
-        self._model_card.show(self._analyst, usage)
+        self._model_card.show(self._research_analyst, usage)
 
     def _show_tools(self) -> None:
         """Redraws the Tools card."""
@@ -198,7 +204,7 @@ class SidePanel(containers.VerticalScroll):
 
     def _show_events(self) -> None:
         """Redraws the card that lists today's outputs."""
-        self._outputs_card.show(self._analyst_name, self._events)
+        self._outputs_card.show(self._research_analyst_name, self._events)
 
     def _remember(self, collapsible: widgets.Collapsible, folded: bool) -> None:
         """Saves whether a card is folded.

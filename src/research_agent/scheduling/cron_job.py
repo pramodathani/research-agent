@@ -1,11 +1,11 @@
-"""One scheduled job of an analyst, and when it next runs.
+"""One scheduled job of a Research Analyst, and when it next runs.
 
 A job either repeats on a five-field cron schedule in India time ("45 15 * * 1-5" is 15:45 on weekdays) or runs once at a given moment.
 
 There are three kinds of job:
 
-- an agent job gives the analyst a message, as if the user had sent it; with a subagent target, a subagent does the task instead and its report is published;
-- a command job runs a shell command in the analyst's sandbox, with no model;
+- an agent job gives the Research Analyst a message, as if the user had sent it; with a subagent target, a subagent does the task instead and its report is published;
+- a command job runs a shell command in the Research Analyst's sandbox, with no model;
 - the built-in jobs, the heartbeat and the daily rollover, come from research_agent.toml rather than from the jobs file.
 
 Typical usage example:
@@ -25,7 +25,7 @@ import croniter
 _INDIA = zoneinfo.ZoneInfo('Asia/Kolkata')
 AGENT = 'agent'
 COMMAND = 'command'
-ANALYST_TARGET = 'analyst'
+RESEARCH_ANALYST_TARGET = 'research_analyst'
 SUBAGENT_TARGET_PREFIX = 'subagent:'
 
 
@@ -43,10 +43,10 @@ class CronJob:
         kind: "agent" or "command".
         schedule: The cron expression, or None for a one-off job.
         run_at: The moment of a one-off job, or None for a repeating one.
-        text: For an agent job, the message for the analyst or the subagent's task; for a command job, the command.
-        target: "analyst", or "subagent:<name>" for an agent job a subagent does.
+        text: For an agent job, the message for the Research Analyst or the subagent's task; for a command job, the command.
+        target: "Research Analyst", or "subagent:<name>" for an agent job a subagent does.
         deliver_url: An address to POST the result to, or None.
-        created_by: "user", "analyst" or "built-in".
+        created_by: "user", "Research Analyst" or "built-in".
         created_at: When the job was created, as an ISO 8601 string.
         catch_up: Whether a run missed while the gateway was down is made up once after a restart.
     """
@@ -57,7 +57,7 @@ class CronJob:
     schedule: str | None
     run_at: str | None
     text: str
-    target: str = ANALYST_TARGET
+    target: str = RESEARCH_ANALYST_TARGET
     deliver_url: str | None = None
     created_by: str = 'user'
     created_at: str = ''
@@ -87,11 +87,11 @@ class CronJob:
             )
         if not self.text.strip():
             raise CronJobError('A job needs a message, task or command')
-        is_analyst = self.target == ANALYST_TARGET
+        is_research_analyst = self.target == RESEARCH_ANALYST_TARGET
         is_subagent = self.target.startswith(SUBAGENT_TARGET_PREFIX)
-        if not is_analyst and not is_subagent:
+        if not is_research_analyst and not is_subagent:
             raise CronJobError(
-                f'target must be "analyst" or "subagent:<name>", not {self.target!r}'
+                f'target must be "Research Analyst" or "subagent:<name>", not {self.target!r}'
             )
 
     @classmethod
@@ -210,7 +210,7 @@ class CronJob:
             else f'once at {self.run_at}'
         )
         options = []
-        if self.target != ANALYST_TARGET:
+        if self.target != RESEARCH_ANALYST_TARGET:
             options.append(self.target)
         if self.deliver_url:
             options.append(f'delivered to {self.deliver_url}')

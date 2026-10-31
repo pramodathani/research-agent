@@ -1,6 +1,6 @@
-"""The Activity page: every event of today, from every analyst, newest first, with live events added as they arrive.
+"""The Activity page: every event of today, from every Research Analyst, newest first, with live events added as they arrive.
 
-It copies the web page's ActivityPage.tsx: a filter by analyst, a text search, and routine events hidden unless asked for. Up to 600 rows are shown.
+It copies the web page's ActivityPage.tsx: a filter by Research Analyst, a text search, and routine events hidden unless asked for. Up to 600 rows are shown.
 
 Typical usage example:
 
@@ -21,7 +21,7 @@ from research_agent.terminal.screens import page_screen
 
 _JOURNAL_LIMIT = 1000
 _MOST_ROWS = 600
-_ALL_ANALYSTS = 'all analysts'
+_ALL_RESEARCH_ANALYSTS = 'all Research Analysts'
 
 
 class ActivityScreen(page_screen.PageScreen):
@@ -30,21 +30,23 @@ class ActivityScreen(page_screen.PageScreen):
     TITLE_TEXT = 'Activity'
 
     BINDINGS: ClassVar[list[binding.BindingType]] = [
-        binding.Binding('d', 'next_filter_analyst', 'Analyst filter'),
+        binding.Binding(
+            'd', 'next_filter_research_analyst', 'Research Analyst filter'
+        ),
         binding.Binding('o', 'toggle_routine', 'Routine events'),
         binding.Binding('slash', 'focus_search', 'Search'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the page.
 
         Args:
-            analyst_name (str): The analyst the chat shows.
+            research_analyst_name (str): The Research Analyst the chat shows.
         """
-        super().__init__(analyst_name)
+        super().__init__(research_analyst_name)
         self._events: list[dict[str, Any]] = []
         self._keys: set[str] = set()
-        self._filter_analyst = _ALL_ANALYSTS
+        self._filter_research_analyst = _ALL_RESEARCH_ANALYSTS
         self._show_routine = False
         self._describer = event_describer.EventDescriber()
         self._formatter = formatter.Formatter()
@@ -65,7 +67,7 @@ class ActivityScreen(page_screen.PageScreen):
         """Sets up the table, then reads the journals."""
         table = self.table('activity')
         table.add_column('Time', width=8)
-        table.add_column('Analyst', width=10)
+        table.add_column('Research Analyst', width=10)
         table.add_column('What', width=46)
         table.add_column('Detail')
         self._show_filters()
@@ -73,13 +75,15 @@ class ActivityScreen(page_screen.PageScreen):
 
     @work(exclusive=True, group='page')
     async def refresh_page(self) -> None:
-        """Reads today's journal of every analyst and the events of no analyst."""
+        """Reads today's journal of every Research Analyst and the events of no Research Analyst."""
         gateway = self.app.gateway
         events = []
         try:
-            for analyst in self.app.analysts_document.get('analysts', []):
-                journal = await gateway.analyst_journal(
-                    analyst.get('name'), _JOURNAL_LIMIT
+            for research_analyst in self.app.research_analysts_document.get(
+                'research_analysts', []
+            ):
+                journal = await gateway.research_analyst_journal(
+                    research_analyst.get('name'), _JOURNAL_LIMIT
                 )
                 events.extend(journal.get('events', []))
             journal = await gateway.journal(_JOURNAL_LIMIT)
@@ -113,17 +117,21 @@ class ActivityScreen(page_screen.PageScreen):
         event.stop()
         self._show_rows()
 
-    def action_next_filter_analyst(self) -> None:
-        """Cycles the analyst filter through all analysts and each analyst."""
+    def action_next_filter_research_analyst(self) -> None:
+        """Cycles the Research Analyst filter through all Research Analysts and each Research Analyst."""
         choices = [
-            _ALL_ANALYSTS,
+            _ALL_RESEARCH_ANALYSTS,
         ]
-        for analyst in self.app.analysts_document.get('analysts', []):
-            choices.append(analyst.get('name'))
+        for research_analyst in self.app.research_analysts_document.get(
+            'research_analysts', []
+        ):
+            choices.append(research_analyst.get('name'))
         index = 0
-        if self._filter_analyst in choices:
-            index = (choices.index(self._filter_analyst) + 1) % len(choices)
-        self._filter_analyst = choices[index]
+        if self._filter_research_analyst in choices:
+            index = (choices.index(self._filter_research_analyst) + 1) % len(
+                choices
+            )
+        self._filter_research_analyst = choices[index]
         self._show_filters()
         self._show_rows()
 
@@ -147,7 +155,7 @@ class ActivityScreen(page_screen.PageScreen):
             bool: True when it was new.
         """
         payload = event.get('payload') or {}
-        key = f'{event.get("created_at")}|{event.get("kind")}|{event.get("analyst")}|{payload.get("trigger_id")}|{payload.get("call_id")}'
+        key = f'{event.get("created_at")}|{event.get("kind")}|{event.get("research_analyst")}|{payload.get("trigger_id")}|{payload.get("call_id")}'
         if key in self._keys:
             return False
         self._keys.add(key)
@@ -161,8 +169,8 @@ class ActivityScreen(page_screen.PageScreen):
             routine = 'shown'
         self.query_one('#activity-filters', widgets.Static).update(
             Content.from_markup(
-                'Analyst [b]$analyst[/b] [dim](d)[/dim]   Routine events [b]$routine[/b] [dim](o)[/dim]',
-                analyst=self._filter_analyst,
+                'Research Analyst [b]$research_analyst[/b] [dim](d)[/dim]   Routine events [b]$routine[/b] [dim](o)[/dim]',
+                research_analyst=self._filter_research_analyst,
                 routine=routine,
             )
         )
@@ -181,10 +189,10 @@ class ActivityScreen(page_screen.PageScreen):
                 break
             if event.get('kind') == 'text_delta':
                 continue
-            analyst = event.get('analyst') or ''
+            research_analyst = event.get('research_analyst') or ''
             if (
-                self._filter_analyst != _ALL_ANALYSTS
-                and analyst != self._filter_analyst
+                self._filter_research_analyst != _ALL_RESEARCH_ANALYSTS
+                and research_analyst != self._filter_research_analyst
             ):
                 continue
             description = self._describer.describe(event)
@@ -201,7 +209,7 @@ class ActivityScreen(page_screen.PageScreen):
             }.get(description.tone, '$foreground')
             table.add_row(
                 self._formatter.time(str(event.get('created_at', ''))),
-                analyst or '—',
+                research_analyst or '—',
                 Content.from_markup(
                     f'[{colour}]$title[/]', title=description.title
                 ),

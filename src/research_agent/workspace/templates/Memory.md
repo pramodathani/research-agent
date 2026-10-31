@@ -1,3 +1,3 @@
-# Memory.md: lessons this analyst has learned
+# Memory.md: lessons this Research Analyst has learned
 
-Nothing yet. This file grows from the analyst's own notes, once they are consolidated at the end of each day.
+Nothing yet. This file grows from the Research Analyst's own notes, once they are consolidated at the end of each day.

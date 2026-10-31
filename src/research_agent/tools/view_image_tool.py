@@ -1,6 +1,6 @@
 """The view_image tool: shows the model a picture file, such as a chart it made or one the user sent earlier.
 
-An SVG file, which many charts are, is first drawn as a PNG with rsvg-convert into the analyst's screenshots folder, because models are sent pixels, not drawings.
+An SVG file, which many charts are, is first drawn as a PNG with rsvg-convert into the Research Analyst's screenshots folder, because models are sent pixels, not drawings.
 
 Typical usage example:
 
@@ -22,7 +22,7 @@ class ViewImageArguments(pydantic.BaseModel):
     """The arguments of view_image.
 
     Attributes:
-        path: The picture; a relative path starts at your analyst folder.
+        path: The picture; a relative path starts at your Research Analyst folder.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -34,7 +34,7 @@ class ViewImageTool(tool.Tool):
     """Shows the model a PNG, JPEG, WebP, GIF or SVG file."""
 
     name = 'view_image'
-    description = 'Looks at a picture file (PNG, JPEG, WebP, GIF or SVG) and shows it to you, for example a chart you drew in scratch/, a screenshot you took earlier, or a picture the user sent in an earlier message. A relative path starts at your analyst folder. Models that cannot see pictures get nothing useful from it.'
+    description = 'Looks at a picture file (PNG, JPEG, WebP, GIF or SVG) and shows it to you, for example a chart you drew in scratch/, a screenshot you took earlier, or a picture the user sent in an earlier message. A relative path starts at your Research Analyst folder. Models that cannot see pictures get nothing useful from it.'
     arguments_model = ViewImageArguments
 
     def __init__(
@@ -46,7 +46,7 @@ class ViewImageTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            policy (path_policy_module.PathPolicy): The analyst's read rules.
+            policy (path_policy_module.PathPolicy): The Research Analyst's read rules.
             image_preparer (image_preparer_module.ImagePreparer | None): Checks and resizes pictures; None for a new one.
             conversion_directory (Path | None): Where SVG files are drawn as PNG, or None to refuse SVG files.
         """
@@ -86,7 +86,7 @@ class ViewImageTool(tool.Tool):
         return tool.ToolResult(
             text=f'This is the picture {arguments.path}.',
             image=image,
-            picture_analyst_path=self._analyst_path(path),
+            picture_research_analyst_path=self._research_analyst_path(path),
         )
 
     async def _drawn(self, path: Path) -> Path:
@@ -125,15 +125,17 @@ class ViewImageTool(tool.Tool):
             )
         return target
 
-    def _analyst_path(self, path: Path) -> str | None:
-        """The picture's path relative to the analyst folder, for the web page.
+    def _research_analyst_path(self, path: Path) -> str | None:
+        """The picture's path relative to the Research Analyst folder, for the web page.
 
         Args:
             path (Path): The resolved picture path.
 
         Returns:
-            str | None: The relative path, or None when the picture is outside the analyst folder.
+            str | None: The relative path, or None when the picture is outside the Research Analyst folder.
         """
-        if not path.is_relative_to(self._policy.analyst_directory):
+        if not path.is_relative_to(self._policy.research_analyst_directory):
             return None
-        return path.relative_to(self._policy.analyst_directory).as_posix()
+        return path.relative_to(
+            self._policy.research_analyst_directory
+        ).as_posix()

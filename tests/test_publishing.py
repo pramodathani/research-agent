@@ -8,8 +8,6 @@ import fastapi
 import fastapi.testclient
 import pytest
 
-from research_agent.analysts import analyst_store
-from research_agent.analysts import project_stage_keeper
 from research_agent.configuration import agent_configuration
 from research_agent.gateway.routes import site_preview_routes
 from research_agent.journal import secret_redactor
@@ -19,6 +17,8 @@ from research_agent.publishing import push_preview
 from research_agent.publishing import secret_scanner
 from research_agent.publishing import site_previews
 from research_agent.publishing import stage_requirement
+from research_agent.research_analysts import project_stage_keeper
+from research_agent.research_analysts import research_analyst_store
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.scheduling import cron_job_store
 from research_agent.tools import check_handoff_package_tool
@@ -310,7 +310,7 @@ class TestGitHubPush:
 
 
 class _ProjectSetup:
-    """A workspace with one project analyst and its stage keeper.
+    """A workspace with one project Research Analyst and its stage keeper.
 
     Attributes:
         layout: The workspace layout.
@@ -325,10 +325,14 @@ class _ProjectSetup:
             root (Path): A temporary folder.
         """
         self.layout = workspace_layout.WorkspaceLayout(root / 'workspace')
-        defaults = agent_configuration.AnalystsConfiguration()
-        store = analyst_store.AnalystStore(self.layout, defaults)
+        defaults = agent_configuration.ResearchAnalystsConfiguration()
+        store = research_analyst_store.ResearchAnalystStore(
+            self.layout, defaults
+        )
         store.create(
-            analyst_store.NewAnalyst(name='momentum', project='A study')
+            research_analyst_store.NewResearchAnalyst(
+                name='momentum', project='A study'
+            )
         )
         self.keeper = project_stage_keeper.ProjectStageKeeper(
             store,
@@ -387,7 +391,7 @@ class TestSitePreviews:
             tmp_path (Path): A temporary folder from pytest.
         """
         layout = workspace_layout.WorkspaceLayout(tmp_path / 'workspace')
-        layout.analyst_directory('momentum').mkdir(parents=True)
+        layout.research_analyst_directory('momentum').mkdir(parents=True)
         site = tmp_path / 'project' / 'site'
         (site / 'data').mkdir(parents=True)
         (site / 'index.html').write_text('<h1>Study</h1>', encoding='utf-8')
@@ -555,7 +559,7 @@ class TestHandoff:
         )
         program.chmod(0o755)
         policy = path_policy.PathPolicy(
-            setup.layout.analyst_directory('momentum'), []
+            setup.layout.research_analyst_directory('momentum'), []
         )
         install = install_into_trading_agent_tool.InstallIntoTradingAgentTool(
             handoff_package_checker.HandoffPackageChecker(

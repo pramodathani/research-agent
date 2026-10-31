@@ -13,7 +13,7 @@ class TestGapRegister:
     """The register starts from the study's gaps and numbers each new one."""
 
     def test_new_gap_follows_the_study_gaps(self, tmp_path: Path) -> None:
-        """A new workspace's register holds the study's 22 gaps, and a gap recorded through the tool becomes number 23 with its analyst.
+        """A new workspace's register holds the study's 22 gaps, and a gap recorded through the tool becomes number 23 with its Research Analyst.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -62,7 +62,7 @@ class TestGapRegister:
             """
             numbers.append(
                 register.add(
-                    f'analyst-{index}',
+                    f'Research Analyst-{index}',
                     f'Gap from thread {index}',
                     'none',
                     'none',

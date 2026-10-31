@@ -1,4 +1,4 @@
-"""The job_stop tool: stops one of the analyst's long-running jobs.
+"""The job_stop tool: stops one of the Research Analyst's long-running jobs.
 
 Typical usage example:
 
@@ -34,7 +34,7 @@ class JobStopTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            runner (job_runner_module.JobRunner): The analyst's job runner.
+            runner (job_runner_module.JobRunner): The Research Analyst's job runner.
         """
         self._runner = runner
 

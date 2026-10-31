@@ -1,8 +1,8 @@
-"""The search_sessions tool: finds what the analyst said and did before.
+"""The search_sessions tool: finds what the Research Analyst said and did before.
 
 Typical usage example:
 
-  tool = SearchSessionsTool(SessionSearch(analyst_directory))
+  tool = SearchSessionsTool(SessionSearch(research_analyst_directory))
 """
 
 import asyncio
@@ -28,7 +28,7 @@ class SearchSessionsArguments(pydantic.BaseModel):
 
 
 class SearchSessionsTool(tool.Tool):
-    """Searches the analyst's past sessions, summaries, notes and journal."""
+    """Searches the Research Analyst's past sessions, summaries, notes and journal."""
 
     name = 'search_sessions'
     description = 'Searches your past: earlier exchanges with the user and triggers, the daily summaries of your sessions, your notes, and the journal of your orders, risk decisions and tool calls. Give a few keywords, not a question, such as "NIFTY gap down" or "INFY bracket". A result contains every keyword, ignoring case; when none does, results with some of them are shown. Results are best and newest first, each with its date.'
@@ -38,7 +38,7 @@ class SearchSessionsTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            search (session_search_module.SessionSearch): The analyst's search.
+            search (session_search_module.SessionSearch): The Research Analyst's search.
         """
         self._search = search
 

@@ -9,11 +9,11 @@ import { usePolled } from '../hooks/usePolled';
 import { sidePanelStore, useSidePanelOpen } from '../sidePanel/sidePanelStore';
 import { pushRegistration } from '../utilities/pushRegistration';
 import { themeController } from '../utilities/themeController';
-import { AnalystMenu } from './AnalystMenu';
-import { AnalystsContext } from './analystsContext';
-import { selectedAnalystStore, useSelectedAnalyst } from './selectedAnalystStore';
+import { ResearchAnalystMenu } from './ResearchAnalystMenu';
+import { ResearchAnalystsContext } from './researchAnalystsContext';
+import { selectedResearchAnalystStore, useSelectedResearchAnalyst } from './selectedResearchAnalystStore';
 
-const ANALYSTS_REFRESH_MILLISECONDS = 5000;
+const RESEARCH_ANALYSTS_REFRESH_MILLISECONDS = 5000;
 const APPS_REFRESH_MILLISECONDS = 30000;
 const STATE_CHANGING_KINDS = new Set([
   'trigger_received',
@@ -21,9 +21,9 @@ const STATE_CHANGING_KINDS = new Set([
   'turn_finished',
   'session_started',
   'backend_switch',
-  'analyst_created',
-  'analyst_retired',
-  'analyst_sleeping',
+  'research_analyst_created',
+  'research_analyst_retired',
+  'research_analyst_sleeping',
 ]);
 const CONNECTION_WORDS = {
   open: 'Live',
@@ -32,15 +32,15 @@ const CONNECTION_WORDS = {
 };
 
 /**
- * The frame around every page: the sidebar, the header with the analyst switcher, and the page itself.
+ * The frame around every page: the sidebar, the header with the Research Analyst switcher, and the page itself.
  *
  * On a phone the sidebar becomes a drawer that slides in from the left when the menu button is pressed, as in the Claude app.
  * @returns The layout.
  */
 export function AppLayout() {
-  const analysts = usePolled(() => apiClient.analysts(), ANALYSTS_REFRESH_MILLISECONDS);
+  const research_analysts = usePolled(() => apiClient.research_analysts(), RESEARCH_ANALYSTS_REFRESH_MILLISECONDS);
   const apps = usePolled(() => apiClient.apps(), APPS_REFRESH_MILLISECONDS);
-  const selectedAnalyst = useSelectedAnalyst();
+  const selectedResearchAnalyst = useSelectedResearchAnalyst();
   const connection = useConnectionState();
   const events = useLiveEvents();
   const location = useLocation();
@@ -50,14 +50,14 @@ export function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const closeDrawer = useCallback(() => setDrawerOpen(false), []);
   const lastEvent = events.length > 0 ? events[events.length - 1] : null;
-  const refreshAnalysts = analysts.refresh;
+  const refreshResearchAnalysts = research_analysts.refresh;
 
   useCloseOnBack(drawerOpen, closeDrawer);
 
   useEffect(() => {
     void pushRegistration.register();
-    return pushRegistration.onOpen((analystName) => {
-      selectedAnalystStore.choose(analystName);
+    return pushRegistration.onOpen((researchAnalystName) => {
+      selectedResearchAnalystStore.choose(researchAnalystName);
       void navigate('/chat');
     });
   }, [
@@ -72,46 +72,46 @@ export function AppLayout() {
 
   useEffect(() => {
     if (lastEvent !== null && STATE_CHANGING_KINDS.has(lastEvent.kind)) {
-      void refreshAnalysts();
+      void refreshResearchAnalysts();
     }
   }, [
     lastEvent,
-    refreshAnalysts,
+    refreshResearchAnalysts,
   ]);
 
-  const analystNames = useMemo(() => {
+  const researchAnalystNames = useMemo(() => {
     const names = [];
-    for (const analyst of analysts.data?.analysts ?? []) {
-      names.push(analyst.name);
+    for (const research_analyst of research_analysts.data?.research_analysts ?? []) {
+      names.push(research_analyst.name);
     }
     return names;
   }, [
-    analysts.data,
+    research_analysts.data,
   ]);
 
   useEffect(() => {
-    if (analystNames.length > 0 && !analystNames.includes(selectedAnalystStore.current())) {
-      selectedAnalystStore.choose(analystNames[0]);
+    if (researchAnalystNames.length > 0 && !researchAnalystNames.includes(selectedResearchAnalystStore.current())) {
+      selectedResearchAnalystStore.choose(researchAnalystNames[0]);
     }
   }, [
-    analystNames,
+    researchAnalystNames,
   ]);
 
   const contextValue = useMemo(
     () => ({
-      document: analysts.data,
-      error: analysts.error,
-      refresh: refreshAnalysts,
+      document: research_analysts.data,
+      error: research_analysts.error,
+      refresh: refreshResearchAnalysts,
     }),
     [
-      analysts.data,
-      analysts.error,
-      refreshAnalysts,
+      research_analysts.data,
+      research_analysts.error,
+      refreshResearchAnalysts,
     ],
   );
 
   return (
-    <AnalystsContext.Provider value={contextValue}>
+    <ResearchAnalystsContext.Provider value={contextValue}>
       <div className={drawerOpen ? 'app drawer-open' : 'app'}>
         {drawerOpen && <div className="drawer-backdrop" onClick={closeDrawer} aria-hidden="true" />}
         <nav className="sidebar">
@@ -120,8 +120,8 @@ export function AppLayout() {
             research-agent
           </div>
           <div className="nav-section">Work</div>
-          <NavLink className="nav-link" to="/analysts">
-            Analysts
+          <NavLink className="nav-link" to="/research-analysts">
+            Research Analysts
           </NavLink>
           <NavLink className="nav-link" to="/projects">
             Projects
@@ -187,12 +187,12 @@ export function AppLayout() {
               <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
             </svg>
           </button>
-          <div className="analyst-switcher">
-            <span className="muted small">Analyst</span>
-            <AnalystMenu analysts={analysts.data?.analysts ?? []} selectedAnalyst={selectedAnalyst} />
+          <div className="research-analyst-switcher">
+            <span className="muted small">Research Analyst</span>
+            <ResearchAnalystMenu research_analysts={research_analysts.data?.research_analysts ?? []} selectedResearchAnalyst={selectedResearchAnalyst} />
           </div>
           <span className="spacer" />
-          {analysts.error !== null && <span className="error-text small gateway-error">Gateway: {analysts.error}</span>}
+          {research_analysts.error !== null && <span className="error-text small gateway-error">Gateway: {research_analysts.error}</span>}
           <span className="connection">
             <span className={`connection-dot ${connection}`} title={CONNECTION_WORDS[connection]} />
             <span className="connection-words">{CONNECTION_WORDS[connection]}</span>
@@ -217,6 +217,6 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
-    </AnalystsContext.Provider>
+    </ResearchAnalystsContext.Provider>
   );
 }

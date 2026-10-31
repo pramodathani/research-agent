@@ -1,4 +1,4 @@
-"""The load_skill tool: reads one skill in full, so the analyst can follow it.
+"""The load_skill tool: reads one skill in full, so the Research Analyst can follow it.
 
 Typical usage example:
 
@@ -35,7 +35,7 @@ class LoadSkillTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            library (skill_library_module.SkillLibrary): The analyst's skills.
+            library (skill_library_module.SkillLibrary): The Research Analyst's skills.
         """
         self._library = library
 

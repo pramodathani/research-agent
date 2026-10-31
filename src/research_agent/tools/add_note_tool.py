@@ -1,6 +1,6 @@
-"""The add_note tool: records one to three short lessons in the analyst's notes for today.
+"""The add_note tool: records one to three short lessons in the Research Analyst's notes for today.
 
-Notes go to `notes/YYYY-MM-DD.md` in the analyst folder, one bullet per note with the India time. When a session ends, the analyst folds the day's notes into Memory.md. The notes file is snapshotted before every change, so a note can be undone.
+Notes go to `notes/YYYY-MM-DD.md` in the Research Analyst folder, one bullet per note with the India time. When a session ends, the Research Analyst folds the day's notes into Memory.md. The notes file is snapshotted before every change, so a note can be undone.
 
 Typical usage example:
 
@@ -77,8 +77,8 @@ class AddNoteTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            notes_directory (Path): The analyst's notes folder.
-            checkpoints (checkpoints_module.Checkpoints | None): Snapshots the analyst's files before the note is written, or None to take none.
+            notes_directory (Path): The Research Analyst's notes folder.
+            checkpoints (checkpoints_module.Checkpoints | None): Snapshots the Research Analyst's files before the note is written, or None to take none.
             clock (Callable[[], datetime.datetime] | None): Returns the current India time; None uses the system clock. Tests replace it.
         """
         self._notes_directory = notes_directory

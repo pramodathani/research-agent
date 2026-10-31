@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { apiClient } from '../api/apiClient';
-import type { AnalystBackend, AnalystSummary } from '../api/types';
+import type { ResearchAnalystBackend, ResearchAnalystSummary } from '../api/types';
 import { modelNames } from '../utilities/modelNames';
 
 /** What the model menu shows. */
 interface ModelMenuProperties {
-  analyst: AnalystSummary;
+  research_analyst: ResearchAnalystSummary;
   onChanged: () => void;
 }
 
@@ -23,16 +23,16 @@ interface Provider {
 }
 
 /** One row of the main list. */
-type MenuRow = { type: 'backend'; backend: AnalystBackend } | { type: 'provider'; provider: Provider } | { type: 'auto' };
+type MenuRow = { type: 'backend'; backend: ResearchAnalystBackend } | { type: 'provider'; provider: Provider } | { type: 'auto' };
 
 /**
- * The chat's model chooser below the message box, as in Claude Code: the analyst's own models in their order, then "Claude (other models) ›" and "DeepSeek (other models) ›" opening submenus of the provider's other models, then Auto for the configured order.
- * @param properties The analyst, and what to call after a change so the page reloads the analyst.
+ * The chat's model chooser below the message box, as in Claude Code: the Research Analyst's own models in their order, then "Claude (other models) ›" and "DeepSeek (other models) ›" opening submenus of the provider's other models, then Auto for the configured order.
+ * @param properties The Research Analyst, and what to call after a change so the page reloads the Research Analyst.
  * @returns The menu.
  */
 export function ModelMenu(properties: ModelMenuProperties) {
-  const analyst = properties.analyst;
-  const backends = analyst.backends ?? [];
+  const research_analyst = properties.research_analyst;
+  const backends = research_analyst.backends ?? [];
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(0);
   const [submenu, setSubmenu] = useState<string | null>(null);
@@ -49,7 +49,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
     rows.push({ type: 'provider', provider });
   }
   rows.push({ type: 'auto' });
-  const preferredBackend = backends.find((backend) => backend.name === analyst.preferred_model) ?? null;
+  const preferredBackend = backends.find((backend) => backend.name === research_analyst.preferred_model) ?? null;
   const openProvider = providers.find((provider) => provider.kind === submenu) ?? null;
 
   useEffect(() => {
@@ -79,7 +79,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
   function openMenu(): void {
     setError(null);
     setSubmenu(null);
-    const index = rows.findIndex((row) => row.type === 'backend' && row.backend.name === analyst.preferred_model);
+    const index = rows.findIndex((row) => row.type === 'backend' && row.backend.name === research_analyst.preferred_model);
     setHighlighted(index >= 0 ? index : rows.length - 1);
     setOpen(true);
   }
@@ -108,7 +108,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
     closeMenu();
     buttonReference.current?.focus();
     try {
-      await apiClient.chooseModel(analyst.name, backendName, model);
+      await apiClient.chooseModel(research_analyst.name, backendName, model);
       properties.onChanged();
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : String(failure));
@@ -181,7 +181,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
   }
 
   let buttonLabel = 'Auto';
-  let buttonDetail = modelNames.label(backends.find((backend) => backend.name === analyst.last_model)?.active_model ?? analyst.last_model) || 'configured order';
+  let buttonDetail = modelNames.label(backends.find((backend) => backend.name === research_analyst.last_model)?.active_model ?? research_analyst.last_model) || 'configured order';
   if (preferredBackend !== null) {
     buttonLabel = modelNames.label(preferredBackend.active_model ?? preferredBackend.model);
     buttonDetail = preferredBackend.name;
@@ -196,7 +196,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
         className={open ? 'model-menu-button open' : 'model-menu-button'}
         aria-haspopup="listbox"
         aria-expanded={open}
-        title="Choose which model the analyst tries first"
+        title="Choose which model the Research Analyst tries first"
         onClick={() => (open ? closeMenu() : openMenu())}
       >
         <span>{buttonLabel}</span>
@@ -207,7 +207,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
           {rows.map((row, index) => {
             const className = index === highlighted ? 'model-menu-item highlighted' : 'model-menu-item';
             if (row.type === 'backend') {
-              const chosen = analyst.preferred_model === row.backend.name && (row.backend.active_model ?? row.backend.model) === row.backend.model;
+              const chosen = research_analyst.preferred_model === row.backend.name && (row.backend.active_model ?? row.backend.model) === row.backend.model;
               return (
                 <div
                   key={row.backend.name}
@@ -279,7 +279,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
                 <div className="model-menu-divider" />
                 <div
                   role="option"
-                  aria-selected={analyst.preferred_model === null}
+                  aria-selected={research_analyst.preferred_model === null}
                   className={className}
                   onMouseEnter={() => {
                     setHighlighted(index);
@@ -289,7 +289,7 @@ export function ModelMenu(properties: ModelMenuProperties) {
                 >
                   <span className="model-menu-name">Auto</span>
                   <span className="model-menu-muted">configured order, with fallback</span>
-                  {analyst.preferred_model === null ? <CheckIcon /> : <span className="model-menu-key" />}
+                  {research_analyst.preferred_model === null ? <CheckIcon /> : <span className="model-menu-key" />}
                 </div>
               </div>
             );
@@ -301,11 +301,11 @@ export function ModelMenu(properties: ModelMenuProperties) {
 }
 
 /**
- * Groups the other models of the analyst's backends by provider, each model run by the first backend of that provider that offers it.
- * @param backends The analyst's backends, in their order.
+ * Groups the other models of the Research Analyst's backends by provider, each model run by the first backend of that provider that offers it.
+ * @param backends The Research Analyst's backends, in their order.
  * @returns The providers that offer other models, in the order they first appear.
  */
-function providersOf(backends: AnalystBackend[]): Provider[] {
+function providersOf(backends: ResearchAnalystBackend[]): Provider[] {
   const providers: Provider[] = [];
   for (const backend of backends) {
     if ((backend.other_models ?? []).length === 0) {

@@ -1,6 +1,6 @@
 """The `research-agent mcp list` command: connects to every MCP server once and lists its tools.
 
-It runs on its own, without the gateway, so a new server can be checked before the analysts use it.
+It runs on its own, without the gateway, so a new server can be checked before the Research Analysts use it.
 
 Typical usage example:
 

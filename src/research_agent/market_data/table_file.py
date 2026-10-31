@@ -1,4 +1,4 @@
-"""Writes a table to the file an analyst named, as Parquet or CSV by the file's ending.
+"""Writes a table to the file a Research Analyst named, as Parquet or CSV by the file's ending.
 
 Parquet is the default for a study's market data, as in the Jegadeesh and Titman study, because it keeps column types and is a tenth of the size of CSV; CSV is offered for small tables a person may want to open.
 

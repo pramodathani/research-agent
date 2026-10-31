@@ -1,8 +1,8 @@
 """Sends one message to a running gateway and prints the reply as it streams in.
 
-It is what `research-agent send` and `research-agent -p` use, so an analyst can be talked to from a script, a pipe, or with `!` from Claude Code.
+It is what `research-agent send` and `research-agent -p` use, so a Research Analyst can be talked to from a script, a pipe, or with `!` from Claude Code.
 
-When the analyst is busy, the gateway hands a plain message to the running turn instead of queueing it. The client then follows that turn until it ends, as the Telegram channel does. Questions, plans and permission requests the analyst raises meanwhile are printed with their ids, to be answered in the terminal program or on the web page.
+When the Research Analyst is busy, the gateway hands a plain message to the running turn instead of queueing it. The client then follows that turn until it ends, as the Telegram channel does. Questions, plans and permission requests the Research Analyst raises meanwhile are printed with their ids, to be answered in the terminal program or on the web page.
 
 Three output formats are offered, as in `claude -p`:
 
@@ -62,11 +62,11 @@ class MessageClient:
         self._output = output
         self._output_format = output_format
 
-    async def send(self, analyst_name: str, text: str) -> int:
-        """Sends the message and prints everything the analyst does until its turn ends.
+    async def send(self, research_analyst_name: str, text: str) -> int:
+        """Sends the message and prints everything the Research Analyst does until its turn ends.
 
         Args:
-            analyst_name (str): The analyst to talk to.
+            research_analyst_name (str): The Research Analyst to talk to.
             text (str): The message, or a /command.
 
         Returns:
@@ -78,7 +78,7 @@ class MessageClient:
         async with gateway:
             try:
                 socket = await websockets.connect(
-                    gateway.events_address(analyst_name)
+                    gateway.events_address(research_analyst_name)
                 )
             except (OSError, websockets.InvalidStatus) as error:
                 self._problem(
@@ -87,12 +87,14 @@ class MessageClient:
                 return 1
             async with socket:
                 try:
-                    trigger_id = await gateway.send_message(analyst_name, text)
+                    trigger_id = await gateway.send_message(
+                        research_analyst_name, text
+                    )
                 except gateway_client.GatewayError as error:
                     self._problem(f'The gateway refused the message: {error}')
                     return 1
                 follower = TurnFollower(
-                    analyst_name,
+                    research_analyst_name,
                     trigger_id,
                     self._output,
                     self._output_format,
@@ -104,7 +106,7 @@ class MessageClient:
                     )
                 except TimeoutError:
                     self._problem(
-                        f'Stopped waiting after {_REPLY_TIMEOUT_SECONDS / 60:.0f} minutes. {analyst_name} is still working on the message and its reply will appear on the web page and in Telegram.'
+                        f'Stopped waiting after {_REPLY_TIMEOUT_SECONDS / 60:.0f} minutes. {research_analyst_name} is still working on the message and its reply will appear on the web page and in Telegram.'
                     )
                     return 1
 
@@ -136,7 +138,7 @@ class TurnFollower:
 
     def __init__(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         trigger_id: str,
         output: TextIO,
         output_format: str,
@@ -144,12 +146,12 @@ class TurnFollower:
         """Creates the follower.
 
         Args:
-            analyst_name (str): The analyst the message went to.
+            research_analyst_name (str): The Research Analyst the message went to.
             trigger_id (str): The message's trigger id.
             output (TextIO): Where to print.
             output_format (str): "text", "json" or "stream-json".
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._trigger_id = trigger_id
         self._followed_id = trigger_id
         self._output = output
@@ -189,7 +191,7 @@ class TurnFollower:
         payload = event.get('payload') or {}
         if (
             kind == 'user_request'
-            and event.get('analyst') == self._analyst_name
+            and event.get('research_analyst') == self._research_analyst_name
         ):
             self._stream(event)
             self._show_request(payload)
@@ -199,7 +201,7 @@ class TurnFollower:
             self._stream(event)
             if isinstance(payload.get('steering_into'), str):
                 self._note(
-                    'The analyst is busy, so your message goes to the running turn at its next tool call.'
+                    'The Research Analyst is busy, so your message goes to the running turn at its next tool call.'
                 )
             return False
         if event_trigger == self._trigger_id and kind == 'steering':
@@ -233,7 +235,7 @@ class TurnFollower:
             request_ids.append(request.get('request_id'))
         result = {
             'kind': 'result',
-            'analyst': self._analyst_name,
+            'research_analyst': self._research_analyst_name,
             'trigger_id': self._trigger_id,
             'answered_in_trigger_id': self._followed_id,
             'is_error': self._error is not None,
@@ -323,14 +325,14 @@ class TurnFollower:
         if kind == 'permission':
             arguments = json.dumps(content.get('arguments'), ensure_ascii=False)
             lines.append(
-                f'\n  [permission] The analyst wants to run {content.get("tool_name")}({arguments[:200]}).'
+                f'\n  [permission] The Research Analyst wants to run {content.get("tool_name")}({arguments[:200]}).'
             )
         elif kind == 'plan':
             lines.append(
-                f'\n  [plan] The analyst presents a plan: {content.get("title")}'
+                f'\n  [plan] The Research Analyst presents a plan: {content.get("title")}'
             )
         else:
-            lines.append('\n  [question] The analyst asks:')
+            lines.append('\n  [question] The Research Analyst asks:')
             questions = content.get('questions')
             if not isinstance(questions, list):
                 questions = []

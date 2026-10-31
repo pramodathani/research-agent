@@ -2,7 +2,7 @@
 
 A job is either repeating (five cron fields in India time, through `croniter`) or one-off (`run_at`). The next and previous runs come straight from `croniter`, with no filtering.
 
-`catch_up` decides whether a run missed while the gateway was down is made up after a restart: on for user and analyst jobs and the rollover, off for the heartbeat, where an old heartbeat has no value.
+`catch_up` decides whether a run missed while the gateway was down is made up after a restart: on for user and Research Analyst jobs and the rollover, off for the heartbeat, where an old heartbeat has no value.
 
 Jobs are frozen dataclasses checked in `__post_init__`, so an invalid job can never be stored or run; an invalid entry in jobs.json is skipped with a warning.
 

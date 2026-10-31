@@ -19,10 +19,10 @@ _SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect wid
 
 
 class _Project:
-    """An analyst folder and a project folder holding code, noise and a binary file.
+    """A Research Analyst folder and a project folder holding code, noise and a binary file.
 
     Attributes:
-        analyst: The analyst folder.
+        research_analyst: The Research Analyst folder.
         project: The project folder.
         policy: The file rules over both.
     """
@@ -33,8 +33,8 @@ class _Project:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        self.analyst = tmp_path / 'analysts' / 'momentum'
-        (self.analyst / 'scratch').mkdir(parents=True)
+        self.research_analyst = tmp_path / 'research_analysts' / 'momentum'
+        (self.research_analyst / 'scratch').mkdir(parents=True)
         self.project = tmp_path / 'projects' / 'momentum'
         (self.project / 'src').mkdir(parents=True)
         (self.project / 'src' / 'study.py').write_text(
@@ -50,7 +50,9 @@ class _Project:
             '<html><body style="background:#1e2129"><h1 style="color:white">Momentum</h1></body></html>',
             encoding='utf-8',
         )
-        self.policy = path_policy.PathPolicy(self.analyst, [], self.project)
+        self.policy = path_policy.PathPolicy(
+            self.research_analyst, [], self.project
+        )
 
 
 class TestCodeSearch:
@@ -113,7 +115,9 @@ class TestPictures:
         project = _Project(tmp_path)
         tool = view_image_tool.ViewImageTool(
             project.policy,
-            conversion_directory=project.analyst / 'scratch' / 'screenshots',
+            conversion_directory=project.research_analyst
+            / 'scratch'
+            / 'screenshots',
         )
 
         result = asyncio.run(
@@ -142,7 +146,7 @@ class TestPictures:
         project = _Project(tmp_path)
         tool = screenshot_page_tool.ScreenshotPageTool(
             project.policy,
-            project.analyst / 'scratch' / 'screenshots',
+            project.research_analyst / 'scratch' / 'screenshots',
         )
 
         shown = asyncio.run(
@@ -164,7 +168,9 @@ class TestPictures:
 
         assert not shown.is_error
         assert shown.image is not None
-        assert shown.picture_analyst_path.startswith('scratch/screenshots/')
+        assert shown.picture_research_analyst_path.startswith(
+            'scratch/screenshots/'
+        )
         assert refused.is_error
         assert 'not on this machine' in refused.text
 
@@ -186,7 +192,7 @@ class TestSecretsStayHidden:
         secret.write_text('SECRET=hunter2\n', encoding='utf-8')
         (project.project / 'link.txt').symlink_to(secret)
         project.policy = path_policy.PathPolicy(
-            project.analyst,
+            project.research_analyst,
             [
                 secret,
             ],

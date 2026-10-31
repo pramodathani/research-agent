@@ -1,10 +1,10 @@
-"""Snapshots of an analyst's own files, so any change the analyst makes can be undone.
+"""Snapshots of a Research Analyst's own files, so any change the Research Analyst makes can be undone.
 
-Each analyst gets its own git repository in `workspace/.checkpoints/<analyst>.git`, kept apart from the project's git. Its working tree is the analyst folder, but only Memory.md, memory/, notes/ and skills/agent/ are tracked; everything else in the folder is ignored. A snapshot is taken before every write the analyst makes, so each checkpoint is the state just before one change.
+Each Research Analyst gets its own git repository in `workspace/.checkpoints/<research_analyst>.git`, kept apart from the project's git. Its working tree is the Research Analyst folder, but only Memory.md, memory/, notes/ and skills/agent/ are tracked; everything else in the folder is ignored. A snapshot is taken before every write the Research Analyst makes, so each checkpoint is the state just before one change.
 
 Typical usage example:
 
-  checkpoints = Checkpoints(Path('workspace/.checkpoints/main.git'), Path('workspace/analysts/main'))
+  checkpoints = Checkpoints(Path('workspace/.checkpoints/main.git'), Path('workspace/research_analysts/main'))
   checkpoints.snapshot('before write_file Memory.md')
   checkpoints.restore('3f2a9c1')
 """
@@ -55,26 +55,28 @@ class Checkpoint:
 
 
 class Checkpoints:
-    """The checkpoint repository of one analyst.
+    """The checkpoint repository of one Research Analyst.
 
     Attributes:
         repository_directory: The git directory that holds the snapshots.
-        analyst_directory: The analyst folder whose files are snapshotted.
+        research_analyst_directory: The Research Analyst folder whose files are snapshotted.
     """
 
-    def __init__(self, repository_directory: Path, analyst_directory: Path):
+    def __init__(
+        self, repository_directory: Path, research_analyst_directory: Path
+    ):
         """Describes the repository without touching the disk.
 
         Args:
             repository_directory (Path): The git directory, such as workspace/.checkpoints/main.git.
-            analyst_directory (Path): The analyst folder.
+            research_analyst_directory (Path): The Research Analyst folder.
         """
         self.repository_directory = repository_directory
-        self.analyst_directory = analyst_directory
+        self.research_analyst_directory = research_analyst_directory
         self._lock = threading.Lock()
 
     def snapshot(self, reason: str) -> str | None:
-        """Records the analyst's files as they are now, if they changed since the last snapshot.
+        """Records the Research Analyst's files as they are now, if they changed since the last snapshot.
 
         Args:
             reason (str): What is about to happen, kept as the snapshot's message.
@@ -123,7 +125,7 @@ class Checkpoints:
         return checkpoints
 
     def restore(self, checkpoint_id: str) -> str:
-        """Puts the analyst's files back as they were at a checkpoint.
+        """Puts the Research Analyst's files back as they were at a checkpoint.
 
         The current files are snapshotted first, so a restore can itself be undone. Files created after the checkpoint are removed; files outside Memory.md, memory/, notes/ and skills/agent/ are never touched.
 
@@ -192,7 +194,7 @@ class Checkpoints:
         """
         if not (self.repository_directory / 'HEAD').is_file():
             self.repository_directory.parent.mkdir(parents=True, exist_ok=True)
-            self.analyst_directory.mkdir(parents=True, exist_ok=True)
+            self.research_analyst_directory.mkdir(parents=True, exist_ok=True)
             self._git('init', '--quiet')
         exclude_file = self.repository_directory / 'info' / 'exclude'
         wanted = '\n'.join(_EXCLUDE_LINES) + '\n'
@@ -238,7 +240,7 @@ class Checkpoints:
         command = [
             'git',
             f'--git-dir={self.repository_directory.resolve()}',
-            f'--work-tree={self.analyst_directory.resolve()}',
+            f'--work-tree={self.research_analyst_directory.resolve()}',
             '-c',
             'user.name=research-agent',
             '-c',
@@ -250,7 +252,7 @@ class Checkpoints:
         try:
             completed = subprocess.run(
                 command,
-                cwd=self.analyst_directory,
+                cwd=self.research_analyst_directory,
                 env=environment,
                 capture_output=True,
                 text=True,

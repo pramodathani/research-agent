@@ -1,6 +1,6 @@
 """Builds the bwrap command line that runs the agent's bash terminal in a sandbox.
 
-Inside the sandbox the whole filesystem is visible but read-only, except the analyst's scratch folder, its project folder and a private /tmp. The terminal starts in the project folder when there is one. Files that hold secrets are replaced by empty ones, the environment starts empty, and the sandbox has its own process list, so it cannot see or signal the gateway. The network is shared, so the agent can reach the internet; the local databases and UBI it can reach all require credentials that are hidden.
+Inside the sandbox the whole filesystem is visible but read-only, except the Research Analyst's scratch folder, its project folder and a private /tmp. The terminal starts in the project folder when there is one. Files that hold secrets are replaced by empty ones, the environment starts empty, and the sandbox has its own process list, so it cannot see or signal the gateway. The network is shared, so the agent can reach the internet; the local databases and UBI it can reach all require credentials that are hidden.
 
 Typical usage example:
 
@@ -18,12 +18,12 @@ _SANDBOX_PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
 
 
 class BashSandbox:
-    """The sandbox for one analyst's terminal.
+    """The sandbox for one Research Analyst's terminal.
 
     Attributes:
         scratch_directory: A folder of the real filesystem the sandbox can write to, holding HOME.
         home_directory: The sandbox's HOME, inside the scratch folder.
-        project_directory: The analyst's project folder, which the sandbox can also write to and starts in, or None.
+        project_directory: The Research Analyst's project folder, which the sandbox can also write to and starts in, or None.
     """
 
     def __init__(
@@ -37,10 +37,10 @@ class BashSandbox:
         """Describes the sandbox without starting anything.
 
         Args:
-            scratch_directory (Path): The analyst's scratch folder.
+            scratch_directory (Path): The Research Analyst's scratch folder.
             hidden_path_patterns (Sequence[str]): Files and folders to hide; "~" and "*" are expanded.
             passed_variable_names (Sequence[str]): Environment variables the user chose to pass from the gateway into the sandbox, such as an API key a skill's script needs.
-            project_directory (Path | None): The analyst's project folder, writable and the starting folder, or None.
+            project_directory (Path | None): The Research Analyst's project folder, writable and the starting folder, or None.
             fixed_environment (Mapping[str, str] | None): Variables set in every sandbox whatever the gateway's environment, such as git's author name, or None.
         """
         self.scratch_directory = scratch_directory.resolve()

@@ -5,17 +5,17 @@ import { platform } from './platform';
 
 const ANDROID_CHANNEL = 'research';
 
-type OpenListener = (analystName: string) => void;
+type OpenListener = (researchAnalystName: string) => void;
 
 /**
- * Registers the Android app for push notifications and reports which analyst a tapped notification belongs to.
+ * Registers the Android app for push notifications and reports which Research Analyst a tapped notification belongs to.
  *
- * The gateway sends notifications through Firebase Cloud Messaging; each one carries its analyst, so a tap opens that analyst's chat.
+ * The gateway sends notifications through Firebase Cloud Messaging; each one carries its Research Analyst, so a tap opens that Research Analyst's chat.
  */
 export class PushRegistration {
   private listenersAdded = false;
   private openListener: OpenListener | null = null;
-  private waitingAnalyst: string | null = null;
+  private waitingResearchAnalyst: string | null = null;
 
   /**
    * Asks for permission to show notifications, then registers this phone with the gateway; does nothing in a browser.
@@ -36,8 +36,8 @@ export class PushRegistration {
       }
       await PushNotifications.createChannel({
         id: ANDROID_CHANNEL,
-        name: 'Analysts',
-        description: 'Messages and requests from the analysts',
+        name: 'Research Analysts',
+        description: 'Messages and requests from the Research Analysts',
         importance: 4,
         visibility: 1,
         vibration: true,
@@ -51,15 +51,15 @@ export class PushRegistration {
 
   /**
    * Sets what happens when a notification is tapped; a tap that arrived before this was set is passed on at once.
-   * @param listener Receives the analyst's name.
+   * @param listener Receives the Research Analyst's name.
    * @returns A function that removes the listener.
    */
   onOpen(listener: OpenListener): () => void {
     this.openListener = listener;
-    if (this.waitingAnalyst !== null) {
-      const analystName = this.waitingAnalyst;
-      this.waitingAnalyst = null;
-      listener(analystName);
+    if (this.waitingResearchAnalyst !== null) {
+      const researchAnalystName = this.waitingResearchAnalyst;
+      this.waitingResearchAnalyst = null;
+      listener(researchAnalystName);
     }
     return () => {
       if (this.openListener === listener) {
@@ -79,15 +79,15 @@ export class PushRegistration {
     });
     await PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
       const data = action.notification.data as Record<string, string> | undefined;
-      const analystName = data?.analyst ?? '';
-      if (!analystName) {
+      const researchAnalystName = data?.research_analyst ?? '';
+      if (!researchAnalystName) {
         return;
       }
       if (this.openListener !== null) {
-        this.openListener(analystName);
+        this.openListener(researchAnalystName);
         return;
       }
-      this.waitingAnalyst = analystName;
+      this.waitingResearchAnalyst = researchAnalystName;
     });
   }
 

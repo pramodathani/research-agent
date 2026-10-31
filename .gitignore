@@ -13,26 +13,26 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 
-# Agent workspace: of the analysts, only general's own files are tracked
-workspace/analysts/*/
-!workspace/analysts/general/
-workspace/analysts/general/*.tmp
+# Agent workspace: of the research_analysts, only general's own files are tracked
+workspace/research_analysts/*/
+!workspace/research_analysts/general/
+workspace/research_analysts/general/*.tmp
 workspace/projects/
 workspace/shared/tradingmachine_gaps.md
-workspace/analysts/*/scratch/
-workspace/analysts/*/uploads/
-workspace/analysts/*/proposals/
-workspace/analysts/*/Memory.md
-workspace/analysts/*/notes/
-workspace/analysts/*/memory/
-workspace/analysts/*/browser_profile/
-workspace/analysts/*/journal/
+workspace/research_analysts/*/scratch/
+workspace/research_analysts/*/uploads/
+workspace/research_analysts/*/proposals/
+workspace/research_analysts/*/Memory.md
+workspace/research_analysts/*/notes/
+workspace/research_analysts/*/memory/
+workspace/research_analysts/*/browser_profile/
+workspace/research_analysts/*/journal/
 workspace/journal/
 workspace/shared/knowledge.db
-workspace/analysts/*/sessions/
-workspace/analysts/*/skills/
-workspace/analysts/*/cron/
-workspace/analysts/*/requests/
+workspace/research_analysts/*/sessions/
+workspace/research_analysts/*/skills/
+workspace/research_analysts/*/cron/
+workspace/research_analysts/*/requests/
 workspace/shared/telegram_pairing.json
 workspace/shared/phone_devices.json
 workspace/shared/permission_grants.json

@@ -1,4 +1,4 @@
-"""Checks that the shared backtesting engine is installed, because the run_backtest tool and the analysts' studies use it.
+"""Checks that the shared backtesting engine is installed, because the run_backtest tool and the Research Analysts' studies use it.
 
 The engine is the data_and_analytics.backtesting package of the data-and-analytics project beside this one.
 

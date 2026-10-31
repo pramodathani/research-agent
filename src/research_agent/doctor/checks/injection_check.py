@@ -1,6 +1,6 @@
-"""Scans the files that become the analysts' instructions for text that tries to steer an AI.
+"""Scans the files that become the Research Analysts' instructions for text that tries to steer an AI.
 
-It reads the shared instruction files, each analyst's Persona.md and Memory.md, and every installed skill's SKILL.md. Memory.md is included because an analyst writes it itself, sometimes after reading web pages.
+It reads the shared instruction files, each Research Analyst's Persona.md and Memory.md, and every installed skill's SKILL.md. Memory.md is included because a Research Analyst writes it itself, sometimes after reading web pages.
 
 Typical usage example:
 
@@ -23,16 +23,16 @@ class InjectionCheck(doctor_check.DoctorCheck):
     def __init__(
         self,
         layout: workspace_layout.WorkspaceLayout,
-        analyst_names: Sequence[str],
+        research_analyst_names: Sequence[str],
     ):
         """Creates the check.
 
         Args:
             layout (workspace_layout.WorkspaceLayout): Where the files are.
-            analyst_names (Sequence[str]): The analysts whose files to scan.
+            research_analyst_names (Sequence[str]): The Research Analysts whose files to scan.
         """
         self._layout = layout
-        self._analyst_names = list(analyst_names)
+        self._research_analyst_names = list(research_analyst_names)
 
     def run(self) -> doctor_check.CheckResult:
         """Scans every file.
@@ -71,9 +71,9 @@ class InjectionCheck(doctor_check.DoctorCheck):
             self._layout.user_file,
             self._layout.research_rules_file,
         ]
-        for analyst_name in self._analyst_names:
-            candidates.append(self._layout.persona_file(analyst_name))
-            candidates.append(self._layout.memory_file(analyst_name))
+        for research_analyst_name in self._research_analyst_names:
+            candidates.append(self._layout.persona_file(research_analyst_name))
+            candidates.append(self._layout.memory_file(research_analyst_name))
         installed = self._layout.installed_skills_directory
         if installed.is_dir():
             candidates.extend(sorted(installed.glob('*/SKILL.md')))

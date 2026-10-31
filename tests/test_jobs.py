@@ -18,8 +18,8 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-class _RecordingAnalyst:
-    """Stands in for a running analyst and records the triggers it is given.
+class _RecordingResearchAnalyst:
+    """Stands in for a running Research Analyst and records the triggers it is given.
 
     Attributes:
         triggers: The triggers submitted, in order.
@@ -39,7 +39,7 @@ class _RecordingAnalyst:
 
 
 class _Folders:
-    """An analyst's scratch, project and jobs folders, and a way to build its runner.
+    """A Research Analyst's scratch, project and jobs folders, and a way to build its runner.
 
     Attributes:
         scratch: The scratch folder.
@@ -70,7 +70,7 @@ class _Folders:
             project_directory=self.project,
         )
         return job_runner.JobRunner(
-            'test-analyst',
+            'test-research-analyst',
             sandbox,
             job_store.JobStore(self.jobs),
             self.scratch,
@@ -104,20 +104,20 @@ class TestJobs:
     """Jobs run under systemd, report how they ended, and can be stopped."""
 
     def test_finished_job_is_reported_once(self, tmp_path: Path) -> None:
-        """A job runs in the project folder, its exit status and output are kept, and the analyst is told once.
+        """A job runs in the project folder, its exit status and output are kept, and the Research Analyst is told once.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
         folders = _Folders(tmp_path)
         runner = folders.runner()
-        analyst = _RecordingAnalyst()
+        research_analyst = _RecordingResearchAnalyst()
         watcher = job_watcher.JobWatcher(
             {
-                'test-analyst': analyst,
+                'test-research-analyst': research_analyst,
             },
             {
-                'test-analyst': runner,
+                'test-research-analyst': runner,
             },
         )
 
@@ -125,7 +125,7 @@ class TestJobs:
             """Starts a job, waits for it, and checks twice.
 
             Returns:
-                tuple[job_store.JobRecord, int, int]: The ended job, and how many analysts each check told.
+                tuple[job_store.JobRecord, int, int]: The ended job, and how many Research Analysts each check told.
             """
             started = await runner.start(
                 'Write a file', 'pwd; echo made > made.txt; exit 3'
@@ -143,8 +143,11 @@ class TestJobs:
         )
         assert first == 1
         assert second == 0
-        assert analyst.triggers[0].source == trigger_module.TriggerSource.JOB
-        assert 'exit status 3' in analyst.triggers[0].text
+        assert (
+            research_analyst.triggers[0].source
+            == trigger_module.TriggerSource.JOB
+        )
+        assert 'exit status 3' in research_analyst.triggers[0].text
 
     def test_job_outlives_its_runner_and_can_be_stopped(
         self, tmp_path: Path

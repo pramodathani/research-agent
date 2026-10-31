@@ -8,7 +8,7 @@ from research_agent.configuration import configuration_loader
 
 _VALID_CONFIGURATION = '\n'.join(
     [
-        '[analysts]',
+        '[research_analysts]',
         'backend_order = ["gemma"]',
         '',
         '[backends.gemma]',
@@ -48,11 +48,13 @@ class TestConfigurationLoader:
         configuration = configuration_loader.ConfigurationLoader(path).load()
 
         assert configuration.tradingmachine_environment_file is None
-        assert configuration.analysts.rollover_time == '23:30'
-        assert configuration.analysts.sleep_after_minutes == 30
-        assert configuration.analysts.maximum_running is None
-        assert configuration.analysts.first_analyst == 'general'
-        assert configuration.telegram.default_analyst == 'general'
+        assert configuration.research_analysts.rollover_time == '23:30'
+        assert configuration.research_analysts.sleep_after_minutes == 30
+        assert configuration.research_analysts.maximum_running is None
+        assert (
+            configuration.research_analysts.first_research_analyst == 'general'
+        )
+        assert configuration.telegram.default_research_analyst == 'general'
         assert configuration.gateway.host == '127.0.0.1'
         assert configuration.backends['gemma'].context_window == 32768
 
@@ -116,17 +118,17 @@ class TestConfigurationLoader:
         ):
             configuration_loader.ConfigurationLoader(path).load()
 
-    def test_analysts_listed_in_the_file_are_refused(
+    def test_research_analysts_listed_in_the_file_are_refused(
         self, tmp_path: Path
     ) -> None:
-        """A [[analysts]] list, as research_agent.toml held before analysts moved to their own folders, is rejected.
+        """A [[research_analysts]] list, as research_agent.toml held before Research Analysts moved to their own folders, is rejected.
 
         Args:
             tmp_path (Path): A temporary directory from pytest.
         """
         text = _VALID_CONFIGURATION.replace(
-            '[analysts]\nbackend_order = ["gemma"]',
-            '[[analysts]]\nname = "main"',
+            '[research_analysts]\nbackend_order = ["gemma"]',
+            '[[research_analysts]]\nname = "main"',
         )
         path = self._write(tmp_path, text)
 
@@ -168,7 +170,7 @@ class TestConfigurationLoader:
         ):
             configuration_loader.ConfigurationLoader(path).load()
 
-    def test_load_analyst_with_unknown_backend_raises(
+    def test_load_research_analyst_with_unknown_backend_raises(
         self, tmp_path: Path
     ) -> None:
         """A default backend order that names a backend missing from [backends] is rejected.

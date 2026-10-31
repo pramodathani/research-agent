@@ -4,20 +4,20 @@ import { apiClient } from '../api/apiClient';
 import type { Exchange, SearchHit } from '../api/types';
 import { Loadable } from '../components/Loadable';
 import { usePolled } from '../hooks/usePolled';
-import { useSelectedAnalyst } from '../layout/selectedAnalystStore';
+import { useSelectedResearchAnalyst } from '../layout/selectedResearchAnalystStore';
 import { formatter } from '../utilities/formatter';
 
 const REFRESH_MILLISECONDS = 30000;
 
 /**
- * The chosen analyst's memory: its sessions, daily summaries and notes, and a search over all of them.
+ * The chosen Research Analyst's memory: its sessions, daily summaries and notes, and a search over all of them.
  * @returns The page.
  */
 export function SessionsPage() {
-  const analystName = useSelectedAnalyst();
-  const sessions = usePolled(() => apiClient.sessions(analystName), REFRESH_MILLISECONDS, analystName);
-  const summaries = usePolled(() => apiClient.summaries(analystName), REFRESH_MILLISECONDS, analystName);
-  const notes = usePolled(() => apiClient.notes(analystName), REFRESH_MILLISECONDS, analystName);
+  const researchAnalystName = useSelectedResearchAnalyst();
+  const sessions = usePolled(() => apiClient.sessions(researchAnalystName), REFRESH_MILLISECONDS, researchAnalystName);
+  const summaries = usePolled(() => apiClient.summaries(researchAnalystName), REFRESH_MILLISECONDS, researchAnalystName);
+  const notes = usePolled(() => apiClient.notes(researchAnalystName), REFRESH_MILLISECONDS, researchAnalystName);
   const [openSession, setOpenSession] = useState<string | null>(null);
   const [exchanges, setExchanges] = useState<Exchange[] | null>(null);
   const [keywords, setKeywords] = useState('');
@@ -29,7 +29,7 @@ export function SessionsPage() {
     setOpenSession(null);
     setHits(null);
   }, [
-    analystName,
+    researchAnalystName,
   ]);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export function SessionsPage() {
     }
     let cancelled = false;
     apiClient
-      .session(analystName, openSession)
+      .session(researchAnalystName, openSession)
       .then((document) => {
         if (!cancelled) {
           setExchanges(document.exchanges);
@@ -54,7 +54,7 @@ export function SessionsPage() {
       cancelled = true;
     };
   }, [
-    analystName,
+    researchAnalystName,
     openSession,
   ]);
 
@@ -69,7 +69,7 @@ export function SessionsPage() {
     }
     setSearchError(null);
     try {
-      const result = await apiClient.search(analystName, keywords.trim());
+      const result = await apiClient.search(researchAnalystName, keywords.trim());
       setHits(result.hits);
       setEveryWord(result.matched_every_word);
     } catch (failure) {
@@ -80,11 +80,11 @@ export function SessionsPage() {
   return (
     <div className="page">
       <div className="page-header">
-        <h1>Sessions of {analystName}</h1>
-        <p className="muted">What the analyst said and remembered: one session per day, the summary written at each rollover, and its notes.</p>
+        <h1>Sessions of {researchAnalystName}</h1>
+        <p className="muted">What the Research Analyst said and remembered: one session per day, the summary written at each rollover, and its notes.</p>
       </div>
       <section className="panel">
-        <h2>Search the analyst&apos;s memory</h2>
+        <h2>Search the research_analyst&apos;s memory</h2>
         <form className="filters" onSubmit={search}>
           <input value={keywords} onChange={(change) => setKeywords(change.target.value)} placeholder="For example: NIFTY gap down" aria-label="Keywords" />
           <button className="primary" type="submit" disabled={!keywords.trim()}>
@@ -98,7 +98,7 @@ export function SessionsPage() {
             {hits.length === 0 && <p className="muted">Nothing found.</p>}
             {hits.map((hit, index) => (
               <div key={`${hit.day}-${index}`} className="search-hit">
-                <span className="mono muted">{hit.day}</span> <span className="analyst-chip">{hit.kind}</span>
+                <span className="mono muted">{hit.day}</span> <span className="research-analyst-chip">{hit.kind}</span>
                 <pre>{hit.snippet}</pre>
               </div>
             ))}
@@ -163,7 +163,7 @@ export function SessionsPage() {
       </section>
       <section className="panel">
         <h2>Notes</h2>
-        <p className="muted small">The one to three lessons the analyst writes after its turns; they are folded into Memory.md at the close.</p>
+        <p className="muted small">The one to three lessons the research_analyst writes after its turns; they are folded into Memory.md at the close.</p>
         <Loadable data={notes.data} error={notes.error}>
           {(document) => (
             <>

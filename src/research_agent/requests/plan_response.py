@@ -1,4 +1,4 @@
-"""The user's decision on an analyst's plan: approve it, or ask for changes with feedback.
+"""The user's decision on a Research Analyst's plan: approve it, or ask for changes with feedback.
 
 Typical usage example:
 
@@ -60,7 +60,7 @@ class PlanResponse:
         }
 
     def message(self) -> str:
-        """The message the analyst receives.
+        """The message the Research Analyst receives.
 
         Returns:
             str: The decision, with the feedback.

@@ -6,15 +6,15 @@ from pathlib import Path
 import fastapi
 import fastapi.testclient
 
-from research_agent.analysts import analyst_store
-from research_agent.analysts import project_stage_keeper
-from research_agent.analysts import project_stages
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway.routes import project_routes
 from research_agent.requests import user_request_responder
 from research_agent.requests import user_request_store
+from research_agent.research_analysts import project_stage_keeper
+from research_agent.research_analysts import project_stages
+from research_agent.research_analysts import research_analyst_store
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
@@ -57,15 +57,15 @@ class _ModelRecordingRunner(turn_runner.TurnRunner):
         self.model = model
 
 
-class _StandInAnalyst:
-    """An analyst that keeps the messages it is sent.
+class _StandInResearchAnalyst:
+    """A Research Analyst that keeps the messages it is sent.
 
     Attributes:
         triggers: The triggers submitted.
     """
 
     def __init__(self):
-        """Creates the analyst."""
+        """Creates the Research Analyst."""
         self.triggers: list[trigger_module.Trigger] = []
 
     def submit(self, trigger: trigger_module.Trigger) -> None:
@@ -81,63 +81,63 @@ class _StandInRegistry:
     """The registry parts the project routes use.
 
     Attributes:
-        store: The analyst store.
+        store: The Research Analyst store.
     """
 
-    def __init__(self, store: analyst_store.AnalystStore):
+    def __init__(self, store: research_analyst_store.ResearchAnalystStore):
         """Creates the registry.
 
         Args:
-            store (analyst_store.AnalystStore): The analyst store.
+            store (research_analyst_store.ResearchAnalystStore): The Research Analyst store.
         """
         self.store = store
 
     def names(self) -> list[str]:
-        """The running analysts.
+        """The running Research Analysts.
 
         Returns:
-            list[str]: Every analyst in the store.
+            list[str]: Every Research Analyst in the store.
         """
         names = []
         for record in self.store.records():
             names.append(record.name)
         return names
 
-    def records(self) -> list[agent_configuration.AnalystConfiguration]:
+    def records(self) -> list[agent_configuration.ResearchAnalystConfiguration]:
         """Every record.
 
         Returns:
-            list[agent_configuration.AnalystConfiguration]: The records.
+            list[agent_configuration.ResearchAnalystConfiguration]: The records.
         """
         return self.store.records()
 
     def record(
         self, name: str
-    ) -> agent_configuration.AnalystConfiguration | None:
+    ) -> agent_configuration.ResearchAnalystConfiguration | None:
         """One record.
 
         Args:
-            name (str): The analyst.
+            name (str): The Research Analyst.
 
         Returns:
-            agent_configuration.AnalystConfiguration | None: The record.
+            agent_configuration.ResearchAnalystConfiguration | None: The record.
         """
         return self.store.find(name)
 
 
 class _Setup:
-    """A workspace with the general analyst and one project analyst, a keeper, the tool and the responder.
+    """A workspace with the general Research Analyst and one project Research Analyst, a keeper, the tool and the responder.
 
     Attributes:
         layout: The workspace layout.
-        store: The analyst store.
+        store: The Research Analyst store.
         event_bus: The event bus.
         requests: The request store.
         keeper: The stage keeper.
-        router: The project analyst's model router.
+        router: The project Research Analyst's model router.
         claude: The router's Claude backend.
-        analyst: The stand-in project analyst.
-        tool: complete_stage for the project analyst.
+        research_analyst: The stand-in project Research Analyst.
+        tool: complete_stage for the project Research Analyst.
         responder: The request responder.
     """
 
@@ -148,7 +148,7 @@ class _Setup:
             directory (Path): The scratch folder.
         """
         self.layout = workspace_layout.WorkspaceLayout(directory)
-        defaults = agent_configuration.AnalystsConfiguration(
+        defaults = agent_configuration.ResearchAnalystsConfiguration(
             backend_order=[
                 'claude',
                 'deepseek',
@@ -171,10 +171,12 @@ class _Setup:
                 context_window=200000,
             ),
         }
-        self.store = analyst_store.AnalystStore(self.layout, defaults)
+        self.store = research_analyst_store.ResearchAnalystStore(
+            self.layout, defaults
+        )
         self.store.ensure_first()
         self.store.create(
-            analyst_store.NewAnalyst(
+            research_analyst_store.NewResearchAnalyst(
                 name='momentum',
                 project='Jegadeesh and Titman (1993) on NSE shares',
             )
@@ -198,7 +200,7 @@ class _Setup:
             self.event_bus,
         )
         self.keeper.register_router('momentum', self.router)
-        self.analyst = _StandInAnalyst()
+        self.research_analyst = _StandInResearchAnalyst()
         self.tool = complete_stage_tool.CompleteStageTool(
             self.keeper,
             self.requests,
@@ -209,7 +211,7 @@ class _Setup:
             self.requests,
             self.event_bus,
             {
-                'momentum': self.analyst,
+                'momentum': self.research_analyst,
             },
             stage_keeper=self.keeper,
         )
@@ -254,7 +256,7 @@ class TestStageKeeper:
     def test_new_project_starts_at_intake_and_general_has_none(
         self, tmp_path: Path
     ) -> None:
-        """A new project analyst is at intake with the planning model; general has no stage and no stage section.
+        """A new project Research Analyst is at intake with the planning model; general has no stage and no stage section.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -287,7 +289,7 @@ class TestStageKeeper:
             'reading',
             'adapt',
         ]
-        assert history[0]['by'] == 'analyst'
+        assert history[0]['by'] == 'research_analyst'
         assert published.kind == event_module.EventKind.PROJECT_STAGE
         assert published.payload['to_stage'] == 'reading'
 
@@ -318,7 +320,7 @@ class TestStageKeeper:
 
         setup.responder.decide_plan(card.request_id, 'approve', 'Go', 'web')
 
-        message = setup.analyst.triggers[-1].text
+        message = setup.research_analyst.triggers[-1].text
         assert setup.keeper.stage('momentum').name == 'data'
         assert 'The project is now in Data' in message
         assert 'They added: Go' in message
@@ -326,7 +328,7 @@ class TestStageKeeper:
         assert setup.claude.model == 'claude-sonnet-5-5'
 
     def test_revised_gate_stays(self, tmp_path: Path) -> None:
-        """Asking for changes at a gate keeps the project there and tells the analyst to rework it.
+        """Asking for changes at a gate keeps the project there and tells the Research Analyst to rework it.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -341,7 +343,10 @@ class TestStageKeeper:
         )
 
         assert setup.keeper.stage('momentum').name == 'adapt'
-        assert 'call complete_stage again' in setup.analyst.triggers[-1].text
+        assert (
+            'call complete_stage again'
+            in setup.research_analyst.triggers[-1].text
+        )
 
     def test_adapt_needs_a_tradeable_verdict(self, tmp_path: Path) -> None:
         """Finishing Adapt to India without saying whether the paper is tradeable is refused, and no gate card is sent.
@@ -421,10 +426,10 @@ class TestStageKeeper:
         assert chosen == 'claude-fable-5-1'
         assert setup.claude.model == 'claude-sonnet-5-5'
 
-    def test_general_analyst_cannot_complete_a_stage(
+    def test_general_research_analyst_cannot_complete_a_stage(
         self, tmp_path: Path
     ) -> None:
-        """complete_stage refuses for an analyst without a project.
+        """complete_stage refuses for a Research Analyst without a project.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -446,10 +451,10 @@ class TestStageKeeper:
 
 
 class TestProjectRoutes:
-    """GET /api/projects and POST /api/projects/{analyst}/stage."""
+    """GET /api/projects and POST /api/projects/{research_analyst}/stage."""
 
     def test_projects_and_stage_change(self, tmp_path: Path) -> None:
-        """The list shows the project analyst only, with its waiting gate card, and the user can move it.
+        """The list shows the project Research Analyst only, with its waiting gate card, and the user can move it.
 
         Args:
             tmp_path (Path): A temporary folder from pytest.
@@ -489,7 +494,9 @@ class TestProjectRoutes:
         )
 
         assert len(listed['stages']) == 10
-        assert [project['analyst'] for project in listed['projects']] == [
+        assert [
+            project['research_analyst'] for project in listed['projects']
+        ] == [
             'momentum',
         ]
         assert listed['projects'][0]['waiting_gate_request'] is not None

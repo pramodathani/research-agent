@@ -1,8 +1,8 @@
 # trigger.py
 
-A trigger is one reason to wake an analyst: a user message, a cron job, a heartbeat, a webhook, a rollover, a compression flush or a subagent task.
+A trigger is one reason to wake a Research Analyst: a user message, a cron job, a heartbeat, a webhook, a rollover, a compression flush or a subagent task.
 
-On 2026-10-18, when trading-agent was turned into research-agent, the `market_watcher` source was removed together with the market watcher, which had woken analysts on fills and price alerts.
+On 2026-10-18, when trading-agent was turned into research-agent, the `market_watcher` source was removed together with the market watcher, which had woken Research Analysts on fills and price alerts.
 
 ## Attachments, since 2026-10-17
 
@@ -12,4 +12,4 @@ On 2026-10-18, when trading-agent was turned into research-agent, the `market_wa
 
 `images` is a property rather than a stored field because it is a cheap filter of `attachments` and would otherwise have to be kept in step with it.
 
-The `job` source was added on 2026-10-18 (Phase 2), for the message saying one of the analyst's long jobs ended.
+The `job` source was added on 2026-10-18 (Phase 2), for the message saying one of the Research Analyst's long jobs ended.

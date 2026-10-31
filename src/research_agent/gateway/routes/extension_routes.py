@@ -1,11 +1,11 @@
 """Routes for the extensions: skills, subagents, MCP servers, packages and checkpoints.
 
-  GET  /api/analysts/{analyst}/skills                         the analyst's usable skills with their usage, and the hidden ones
+  GET  /api/research-analysts/{research_analyst}/skills                         the Research Analyst's usable skills with their usage, and the hidden ones
   GET  /api/subagents                                   the subagent definitions, and the files that could not be read
   GET  /api/mcp                                         each MCP server's state and tools
   GET  /api/packages                                    the installed packages
-  GET  /api/analysts/{analyst}/checkpoints                    the snapshots of the analyst's own files
-  POST /api/analysts/{analyst}/checkpoints/{checkpoint}/restore  put the analyst's files back as they were
+  GET  /api/research-analysts/{research_analyst}/checkpoints                    the snapshots of the Research Analyst's own files
+  POST /api/research-analysts/{research_analyst}/checkpoints/{checkpoint}/restore  put the Research Analyst's files back as they were
 
 Typical usage example:
 
@@ -34,7 +34,7 @@ class ExtensionRoutes(route_group.RouteGroup):
     def __init__(
         self,
         guard: access_guard.AccessGuard,
-        parts: Mapping[str, gateway_parts.AnalystParts],
+        parts: Mapping[str, gateway_parts.ResearchAnalystParts],
         shared: gateway_parts.SharedParts,
         manager: mcp_client_manager.McpClientManager,
     ):
@@ -42,7 +42,7 @@ class ExtensionRoutes(route_group.RouteGroup):
 
         Args:
             guard (access_guard.AccessGuard): Checks the access token.
-            parts (Mapping[str, gateway_parts.AnalystParts]): Each analyst's skills and checkpoints.
+            parts (Mapping[str, gateway_parts.ResearchAnalystParts]): Each Research Analyst's skills and checkpoints.
             shared (gateway_parts.SharedParts): The layout, subagents and packages.
             manager (mcp_client_manager.McpClientManager): The MCP connections.
         """
@@ -58,34 +58,38 @@ class ExtensionRoutes(route_group.RouteGroup):
             router (fastapi.APIRouter): The router.
         """
         router.add_api_route(
-            '/api/analysts/{analyst_name}/skills', self.skills, methods=['GET']
+            '/api/research-analysts/{research_analyst_name}/skills',
+            self.skills,
+            methods=['GET'],
         )
         router.add_api_route('/api/subagents', self.subagents, methods=['GET'])
         router.add_api_route('/api/mcp', self.mcp_servers, methods=['GET'])
         router.add_api_route('/api/packages', self.packages, methods=['GET'])
         router.add_api_route(
-            '/api/analysts/{analyst_name}/checkpoints',
+            '/api/research-analysts/{research_analyst_name}/checkpoints',
             self.checkpoints,
             methods=['GET'],
         )
         router.add_api_route(
-            '/api/analysts/{analyst_name}/checkpoints/{checkpoint_id}/restore',
+            '/api/research-analysts/{research_analyst_name}/checkpoints/{checkpoint_id}/restore',
             self.restore_checkpoint,
             methods=['POST'],
         )
 
-    def skills(self, analyst_name: str) -> dict[str, Any]:
-        """The analyst's skills.
+    def skills(self, research_analyst_name: str) -> dict[str, Any]:
+        """The Research Analyst's skills.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: The usable skills with where they come from and how often they were used, and the hidden skills with what they miss.
         """
-        parts = self._find(self._parts, analyst_name, 'analyst')
+        parts = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        )
         statistics = skill_usage.SkillUsageReader(
-            self._shared.layout.skill_usage_file(analyst_name)
+            self._shared.layout.skill_usage_file(research_analyst_name)
         ).statistics()
         available = []
         for skill in parts.skills.available():
@@ -203,11 +207,11 @@ class ExtensionRoutes(route_group.RouteGroup):
             'packages': packages,
         }
 
-    def checkpoints(self, analyst_name: str) -> dict[str, Any]:
-        """The analyst's snapshots, newest first.
+    def checkpoints(self, research_analyst_name: str) -> dict[str, Any]:
+        """The Research Analyst's snapshots, newest first.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
 
         Returns:
             dict[str, Any]: Each snapshot's identifier, time and reason.
@@ -215,7 +219,9 @@ class ExtensionRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: git failed (status 500).
         """
-        parts = self._find(self._parts, analyst_name, 'analyst')
+        parts = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        )
         try:
             snapshots = parts.checkpoints.list(_CHECKPOINTS_LISTED)
         except checkpoints_module.CheckpointError as error:
@@ -237,13 +243,13 @@ class ExtensionRoutes(route_group.RouteGroup):
 
     def restore_checkpoint(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         checkpoint_id: str = fastapi.Path(pattern=_CHECKPOINT_PATTERN),
     ) -> dict[str, Any]:
-        """Restores the analyst's files from a snapshot.
+        """Restores the Research Analyst's files from a snapshot.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             checkpoint_id (str): The snapshot.
 
         Returns:
@@ -252,7 +258,9 @@ class ExtensionRoutes(route_group.RouteGroup):
         Raises:
             fastapi.HTTPException: The snapshot could not be restored (status 400).
         """
-        parts = self._find(self._parts, analyst_name, 'analyst')
+        parts = self._find(
+            self._parts, research_analyst_name, 'research_analyst'
+        )
         try:
             undo_checkpoint_id = parts.checkpoints.restore(checkpoint_id)
         except checkpoints_module.CheckpointError as error:

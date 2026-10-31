@@ -1,4 +1,4 @@
-"""Reads mcp_servers.json, which lists the MCP servers every analyst can use.
+"""Reads mcp_servers.json, which lists the MCP servers every Research Analyst can use.
 
 The file uses the "mcpServers" format of Claude Code and Claude Desktop, so a server can be copied from their documentation unchanged:
 
@@ -55,7 +55,7 @@ class McpServerConfiguration(pydantic.BaseModel):
         cwd: The folder to start it in, for stdio, or None for the gateway's folder.
         url: The endpoint, for http.
         headers: HTTP headers sent with every request, for http.
-        disabled_tools: Tools of the server that analysts are not given, such as one that reads the live account; research-agent's own addition to Claude Code's format.
+        disabled_tools: Tools of the server that Research Analysts are not given, such as one that reads the live account; research-agent's own addition to Claude Code's format.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')

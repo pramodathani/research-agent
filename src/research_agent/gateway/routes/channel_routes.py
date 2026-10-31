@@ -91,7 +91,7 @@ class ChannelRoutes(route_group.RouteGroup):
                 'state': state,
                 'error': error,
                 'username': username,
-                'default_analyst': self._configuration.default_analyst,
+                'default_research_analyst': self._configuration.default_research_analyst,
                 'notifications': self._configuration.notifications,
                 'paired': paired,
                 'pending': pending,
@@ -115,7 +115,7 @@ class ChannelRoutes(route_group.RouteGroup):
                 chat = await self._channel.approve(code)
             else:
                 chat = self._store.approve(
-                    code, self._configuration.default_analyst
+                    code, self._configuration.default_research_analyst
                 )
         except pairing_store_module.PairingError as error:
             raise fastapi.HTTPException(

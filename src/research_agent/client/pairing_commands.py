@@ -19,18 +19,18 @@ class PairingCommands:
     def __init__(
         self,
         store: pairing_store_module.PairingStore,
-        default_analyst: str,
+        default_research_analyst: str,
         output: TextIO = sys.stdout,
     ):
         """Creates the commands.
 
         Args:
             store (pairing_store_module.PairingStore): The pairing file.
-            default_analyst (str): The analyst a newly paired chat talks to.
+            default_research_analyst (str): The Research Analyst a newly paired chat talks to.
             output (TextIO): Where to print.
         """
         self._store = store
-        self._default_analyst = default_analyst
+        self._default_research_analyst = default_research_analyst
         self._output = output
 
     def list(self) -> int:
@@ -44,7 +44,7 @@ class PairingCommands:
             self._print('No chat is paired.')
         for chat in chats:
             self._print(
-                f'paired: {chat.name or "(no name)"}, chat {chat.chat_id}, analyst {chat.analyst}, since {chat.paired_at}'
+                f'paired: {chat.name or "(no name)"}, chat {chat.chat_id}, Research Analyst {chat.research_analyst}, since {chat.paired_at}'
             )
         for pending in self._store.pending():
             self._print(
@@ -62,12 +62,12 @@ class PairingCommands:
             int: 0 when paired, 1 when no valid code matches.
         """
         try:
-            chat = self._store.approve(code, self._default_analyst)
+            chat = self._store.approve(code, self._default_research_analyst)
         except pairing_store_module.PairingError as error:
             self._print(str(error))
             return 1
         self._print(
-            f'Paired {chat.name or "the chat"} (chat {chat.chat_id}); it talks to {chat.analyst}. Send the bot any message to start.'
+            f'Paired {chat.name or "the chat"} (chat {chat.chat_id}); it talks to {chat.research_analyst}. Send the bot any message to start.'
         )
         return 0
 

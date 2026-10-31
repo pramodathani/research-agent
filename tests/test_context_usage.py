@@ -17,7 +17,7 @@ from research_agent.agent import prompt_builder
 from research_agent.backends import backend
 from research_agent.backends import model_router
 from research_agent.gateway import access_guard
-from research_agent.gateway.routes import analyst_routes
+from research_agent.gateway.routes import research_analyst_routes
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -173,27 +173,27 @@ class _ReportingClient:
         return _CLAUDE_REPORT
 
 
-class _StandInAnalyst:
-    """Stands in for an analyst runtime, holding only its turn runner.
+class _StandInResearchAnalyst:
+    """Stands in for a Research Analyst runtime, holding only its turn runner.
 
     Attributes:
-        turn_runner: The analyst's runner.
+        turn_runner: The Research Analyst's runner.
     """
 
     def __init__(self, runner: turn_runner.TurnRunner):
-        """Creates the analyst.
+        """Creates the Research Analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The analyst's runner.
+            runner (turn_runner.TurnRunner): The Research Analyst's runner.
         """
         self.turn_runner = runner
 
 
 class _StandInParts:
-    """Stands in for an analyst's parts, holding only its tools.
+    """Stands in for a Research Analyst's parts, holding only its tools.
 
     Attributes:
-        tools: The analyst's tool registry.
+        tools: The Research Analyst's tool registry.
     """
 
     def __init__(self):
@@ -410,24 +410,24 @@ class TestRunnerSnapshots:
 
 
 class TestContextRoute:
-    """Tests for GET /api/analysts/{analyst}/context."""
+    """Tests for GET /api/research-analysts/{research_analyst}/context."""
 
     def _client(
         self, runner: turn_runner.TurnRunner
     ) -> fastapi.testclient.TestClient:
-        """Builds a client for the analyst routes with one analyst.
+        """Builds a client for the Research Analyst routes with one Research Analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The analyst's runner.
+            runner (turn_runner.TurnRunner): The Research Analyst's runner.
 
         Returns:
             fastapi.testclient.TestClient: The client, sending the access token.
         """
         application = fastapi.FastAPI()
         application.include_router(
-            analyst_routes.AnalystRoutes(
+            research_analyst_routes.ResearchAnalystRoutes(
                 {
-                    'main': _StandInAnalyst(runner),
+                    'main': _StandInResearchAnalyst(runner),
                 },
                 access_guard.AccessGuard(_TOKEN),
                 {
@@ -443,10 +443,10 @@ class TestContextRoute:
         )
 
     def test_snapshot_and_tools_are_returned(self) -> None:
-        """The route gives the runner's snapshot and the analyst's tool names."""
+        """The route gives the runner's snapshot and the Research Analyst's tool names."""
         client = self._client(_SnapshotRunner('claude', available=True))
 
-        answer = client.get('/api/analysts/main/context')
+        answer = client.get('/api/research-analysts/main/context')
 
         assert answer.status_code == 200
         body = answer.json()
@@ -459,12 +459,15 @@ class TestContextRoute:
         """A runner with no snapshot gives null usage."""
         client = self._client(turn_runner.TurnRunner())
 
-        body = client.get('/api/analysts/main/context').json()
+        body = client.get('/api/research-analysts/main/context').json()
 
         assert body['usage'] is None
 
-    def test_unknown_analyst_is_not_found(self) -> None:
-        """An unknown analyst answers 404."""
+    def test_unknown_research_analyst_is_not_found(self) -> None:
+        """An unknown Research Analyst answers 404."""
         client = self._client(turn_runner.TurnRunner())
 
-        assert client.get('/api/analysts/nobody/context').status_code == 404
+        assert (
+            client.get('/api/research-analysts/nobody/context').status_code
+            == 404
+        )

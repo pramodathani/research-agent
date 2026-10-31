@@ -39,7 +39,7 @@ class SettingsScreen(page_screen.PageScreen):
         """
         with containers.VerticalScroll(classes='page-body'):
             yield widgets.Static(
-                '[b]Standing permissions[/b] [dim]tools an analyst may call without asking · delete revokes[/dim]',
+                '[b]Standing permissions[/b] [dim]tools a Research Analyst may call without asking · delete revokes[/dim]',
                 classes='page-heading',
             )
             yield widgets.DataTable(id='settings-grants', cursor_type='row')
@@ -52,7 +52,7 @@ class SettingsScreen(page_screen.PageScreen):
     def on_mount(self) -> None:
         """Sets up the table, then reads the settings."""
         self.table('settings-grants').add_columns(
-            'Analyst', 'Tool', 'Allowed since'
+            'Research Analyst', 'Tool', 'Allowed since'
         )
         super().on_mount()
 
@@ -71,10 +71,10 @@ class SettingsScreen(page_screen.PageScreen):
         table.clear()
         for grant in grants:
             table.add_row(
-                str(grant.get('analyst', '')),
+                str(grant.get('research_analyst', '')),
                 str(grant.get('tool_name', '')),
                 clock.day_time(str(grant.get('granted_at', ''))),
-                key=f'{grant.get("analyst")}|{grant.get("tool_name")}',
+                key=f'{grant.get("research_analyst")}|{grant.get("tool_name")}',
             )
         if not grants:
             table.add_row('—', 'none: every tool in [approvals] asks first', '')
@@ -95,21 +95,25 @@ class SettingsScreen(page_screen.PageScreen):
         key = self.selected_key('settings-grants')
         if key is None or '|' not in key:
             return
-        analyst, tool_name = key.split('|', 1)
-        self._revoke(analyst, tool_name)
+        research_analyst, tool_name = key.split('|', 1)
+        self._revoke(research_analyst, tool_name)
 
     @work(group='action')
-    async def _revoke(self, analyst: str, tool_name: str) -> None:
-        """Makes an analyst ask again before calling a tool.
+    async def _revoke(self, research_analyst: str, tool_name: str) -> None:
+        """Makes a Research Analyst ask again before calling a tool.
 
         Args:
-            analyst (str): The analyst.
+            research_analyst (str): The Research Analyst.
             tool_name (str): The tool.
         """
         try:
-            await self.app.gateway.revoke_permission(analyst, tool_name)
+            await self.app.gateway.revoke_permission(
+                research_analyst, tool_name
+            )
         except gateway_client.GatewayError as error:
             self.problem(error.message)
             return
-        self.notify(f'{analyst} will ask again before {tool_name}.', timeout=3)
+        self.notify(
+            f'{research_analyst} will ask again before {tool_name}.', timeout=3
+        )
         self.refresh_page()

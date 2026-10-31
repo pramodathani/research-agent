@@ -12,7 +12,7 @@ The first version read exchanges from the session logs (`sessions/*.jsonl`) and 
 
 Plain case-insensitive substring matching. A record matches when it contains every keyword; if none does, records with some keywords are returned with a note saying so. Results are ordered by number of keywords matched, then newest day first. The tool description asks for keywords, not a question, because words such as "what" and "did" would match everything.
 
-There is no stemming: "refused" does not match "refusal". In practice exchanges carry the words a model will search for, because the tool results and the analyst's own answers are written in plain words. (The example in trading-agent was the risk engine's events, which said `"approved": false` while the tool result and the analyst's answer said "refused"; the risk engine was removed on 2026-10-18.) Meaning-based search with embeddings is in the backlog.
+There is no stemming: "refused" does not match "refusal". In practice exchanges carry the words a model will search for, because the tool results and the Research Analyst's own answers are written in plain words. (The example in trading-agent was the risk engine's events, which said `"approved": false` while the tool result and the Research Analyst's answer said "refused"; the risk engine was removed on 2026-10-18.) Meaning-based search with embeddings is in the backlog.
 
 ## Speed
 

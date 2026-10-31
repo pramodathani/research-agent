@@ -1,13 +1,13 @@
-"""Keeps the files the user sends with messages, in each analyst's uploads folder.
+"""Keeps the files the user sends with messages, in each Research Analyst's uploads folder.
 
 Each upload gets its own folder, named by its identifier, under the India date it arrived:
 
-  analysts/<analyst>/uploads/2026-10-17/3f9a1c2b7d4e/
+  research_analysts/<research_analyst>/uploads/2026-10-17/3f9a1c2b7d4e/
     report.pdf        the file as it was sent
     text.txt          for a document, its text, labelled as data from outside research-agent
     attachment.json   what the store knows about it
 
-A picture is checked to be a real PNG, JPEG, WebP or GIF by its contents. A document is turned into text once, when it arrives, so every model reads the same text and nothing has to be parsed again. The text file starts and ends with the same marker lines that label web pages, because a document can come from anywhere and must not be able to give the analyst instructions. Uploads are kept: the analyst can come back to a document weeks later.
+A picture is checked to be a real PNG, JPEG, WebP or GIF by its contents. A document is turned into text once, when it arrives, so every model reads the same text and nothing has to be parsed again. The text file starts and ends with the same marker lines that label web pages, because a document can come from anywhere and must not be able to give the Research Analyst instructions. Uploads are kept: the Research Analyst can come back to a document weeks later.
 
 Typical usage example:
 
@@ -58,11 +58,11 @@ class AttachmentRefusedError(ValueError):
 
 
 class AttachmentNotFoundError(LookupError):
-    """No upload has that identifier on that analyst."""
+    """No upload has that identifier on that Research Analyst."""
 
 
 class AttachmentStore:
-    """Every analyst's uploads."""
+    """Every Research Analyst's uploads."""
 
     def __init__(
         self,
@@ -75,7 +75,7 @@ class AttachmentStore:
         """Creates the store.
 
         Args:
-            layout (workspace_layout.WorkspaceLayout): Where the analyst folders are.
+            layout (workspace_layout.WorkspaceLayout): Where the Research Analyst folders are.
             image_preparer (image_preparer_module.ImagePreparer | None): Checks pictures; None for a new one.
             readers (Sequence[text_reader.TextReader] | None): The document readers; None for PDF, Word, Excel and plain text.
             untrusted_text (untrusted_text_module.UntrustedText | None): Labels document text as data; None for a new one.
@@ -111,14 +111,14 @@ class AttachmentStore:
 
     def save(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         file_name: str,
         data: bytes,
     ) -> attachment_module.Attachment:
         """Stores one upload, and reads a document's text.
 
         Args:
-            analyst_name (str): The analyst it is for.
+            research_analyst_name (str): The Research Analyst it is for.
             file_name (str): The file's name as the user sent it.
             data (bytes): The file's contents.
 
@@ -134,12 +134,12 @@ class AttachmentStore:
         is_image = Path(safe_name).suffix.lower() in IMAGE_EXTENSIONS
         if not is_image and reader is None:
             raise AttachmentRefusedError(
-                f'{file_name} is not a type the analysts can use. Send a picture or one of: {", ".join(self.accepted_extensions())}.'
+                f'{file_name} is not a type the Research Analysts can use. Send a picture or one of: {", ".join(self.accepted_extensions())}.'
             )
         now = self._clock()
         attachment_id = uuid.uuid4().hex[:12]
         folder = (
-            self._layout.uploads_directory(analyst_name)
+            self._layout.uploads_directory(research_analyst_name)
             / f'{now.astimezone(_INDIA):%Y-%m-%d}'
             / attachment_id
         )
@@ -148,11 +148,16 @@ class AttachmentStore:
         stored.write_bytes(data)
         if is_image:
             attachment = self._image_attachment(
-                analyst_name, file_name, attachment_id, stored, len(data), now
+                research_analyst_name,
+                file_name,
+                attachment_id,
+                stored,
+                len(data),
+                now,
             )
         else:
             attachment = self._document_attachment(
-                analyst_name,
+                research_analyst_name,
                 file_name,
                 attachment_id,
                 stored,
@@ -167,40 +172,42 @@ class AttachmentStore:
 
     def find(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         attachment_id: str,
     ) -> attachment_module.Attachment:
-        """Finds one of an analyst's uploads.
+        """Finds one of a Research Analyst's uploads.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             attachment_id (str): The upload's identifier.
 
         Returns:
             attachment_module.Attachment: The upload.
 
         Raises:
-            AttachmentNotFoundError: The analyst has no upload with that identifier.
+            AttachmentNotFoundError: The Research Analyst has no upload with that identifier.
         """
         if not _IDENTIFIER_PATTERN.match(attachment_id):
             raise AttachmentNotFoundError(
                 f'{attachment_id!r} is not an upload identifier'
             )
-        uploads = self._layout.uploads_directory(analyst_name)
-        analyst_directory = self._layout.analyst_directory(analyst_name)
+        uploads = self._layout.uploads_directory(research_analyst_name)
+        research_analyst_directory = self._layout.research_analyst_directory(
+            research_analyst_name
+        )
         for record in uploads.glob(f'*/{attachment_id}/{_RECORD_FILE_NAME}'):
             dictionary = json.loads(record.read_text(encoding='utf-8'))
             dictionary['path'] = str(
-                analyst_directory / dictionary['analyst_path']
+                research_analyst_directory / dictionary['research_analyst_path']
             )
             return attachment_module.Attachment.from_json_dictionary(dictionary)
         raise AttachmentNotFoundError(
-            f'The {analyst_name} analyst has no upload {attachment_id}'
+            f'The {research_analyst_name} Research Analyst has no upload {attachment_id}'
         )
 
     def _image_attachment(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         file_name: str,
         attachment_id: str,
         stored: Path,
@@ -210,7 +217,7 @@ class AttachmentStore:
         """Checks a stored picture and describes it.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             file_name (str): The name the user sent.
             attachment_id (str): The upload's identifier.
             stored (Path): The stored file.
@@ -230,14 +237,16 @@ class AttachmentStore:
             raise AttachmentRefusedError(f'{file_name}: {error}.') from error
         return attachment_module.Attachment(
             attachment_id=attachment_id,
-            analyst=analyst_name,
+            research_analyst=research_analyst_name,
             kind=attachment_module.AttachmentKind.IMAGE,
             file_name=file_name,
             media_type=media_type,
             size_bytes=size_bytes,
             path=str(stored),
-            analyst_path=self._analyst_path(analyst_name, stored),
-            text_analyst_path=None,
+            research_analyst_path=self._research_analyst_path(
+                research_analyst_name, stored
+            ),
+            text_research_analyst_path=None,
             text_characters=None,
             page_count=None,
             problem='',
@@ -246,7 +255,7 @@ class AttachmentStore:
 
     def _document_attachment(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         file_name: str,
         attachment_id: str,
         stored: Path,
@@ -255,10 +264,10 @@ class AttachmentStore:
     ) -> attachment_module.Attachment:
         """Reads a stored document's text into text.txt and describes it.
 
-        A document whose text cannot be read is still kept, with the reason, so the analyst can tell the user what went wrong.
+        A document whose text cannot be read is still kept, with the reason, so the Research Analyst can tell the user what went wrong.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             file_name (str): The name the user sent.
             attachment_id (str): The upload's identifier.
             stored (Path): The stored file.
@@ -268,7 +277,7 @@ class AttachmentStore:
         Returns:
             attachment_module.Attachment: The document.
         """
-        text_analyst_path = None
+        text_research_analyst_path = None
         text_characters = None
         page_count = None
         problem = ''
@@ -287,20 +296,24 @@ class AttachmentStore:
                     ),
                     encoding='utf-8',
                 )
-                text_analyst_path = self._analyst_path(analyst_name, text_file)
+                text_research_analyst_path = self._research_analyst_path(
+                    research_analyst_name, text_file
+                )
                 text_characters = len(text)
             else:
                 problem = _NO_TEXT_PROBLEM
         return attachment_module.Attachment(
             attachment_id=attachment_id,
-            analyst=analyst_name,
+            research_analyst=research_analyst_name,
             kind=attachment_module.AttachmentKind.DOCUMENT,
             file_name=file_name,
             media_type=reader.media_type,
             size_bytes=stored.stat().st_size,
             path=str(stored),
-            analyst_path=self._analyst_path(analyst_name, stored),
-            text_analyst_path=text_analyst_path,
+            research_analyst_path=self._research_analyst_path(
+                research_analyst_name, stored
+            ),
+            text_research_analyst_path=text_research_analyst_path,
             text_characters=text_characters,
             page_count=page_count,
             problem=problem,
@@ -322,7 +335,7 @@ class AttachmentStore:
         if len(data) > MAXIMUM_BYTES:
             megabytes = len(data) / (1024 * 1024)
             raise AttachmentRefusedError(
-                f'{file_name} is {megabytes:.1f} MB; the most an analyst takes is 20 MB.'
+                f'{file_name} is {megabytes:.1f} MB; the most a Research Analyst takes is 20 MB.'
             )
 
     def _reader_for(self, file_name: str) -> text_reader.TextReader | None:
@@ -382,18 +395,20 @@ class AttachmentStore:
                 return True
         return False
 
-    def _analyst_path(self, analyst_name: str, path: Path) -> str:
-        """A stored file's path relative to the analyst folder, as the analyst's tools take it.
+    def _research_analyst_path(
+        self, research_analyst_name: str, path: Path
+    ) -> str:
+        """A stored file's path relative to the Research Analyst folder, as the Research Analyst's tools take it.
 
         Args:
-            analyst_name (str): The analyst.
+            research_analyst_name (str): The Research Analyst.
             path (Path): The file.
 
         Returns:
             str: The relative path with forward slashes.
         """
         return path.relative_to(
-            self._layout.analyst_directory(analyst_name)
+            self._layout.research_analyst_directory(research_analyst_name)
         ).as_posix()
 
     def _real_now(self) -> datetime.datetime:

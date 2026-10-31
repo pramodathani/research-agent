@@ -1,6 +1,6 @@
 # Research rules
 
-These are the house rules every research project follows. They are yours to edit; an analyst may only propose changes.
+These are the house rules every research project follows. They are yours to edit; a Research Analyst may only propose changes.
 
 ## Sources
 

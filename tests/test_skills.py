@@ -53,13 +53,13 @@ def _write_skill(
 
 
 class _Skills:
-    """An installed folder, an analyst folder, a library, checkpoints and a writer.
+    """An installed folder, a Research Analyst folder, a library, checkpoints and a writer.
 
     Attributes:
         installed: The installed skills folder.
-        analyst_directory: The analyst folder.
+        research_analyst_directory: The Research Analyst folder.
         library: The library.
-        checkpoints: The analyst's checkpoints.
+        checkpoints: The Research Analyst's checkpoints.
         ledger: The ledger file.
         writer: The writer.
     """
@@ -71,22 +71,24 @@ class _Skills:
             root (Path): The scratch folder.
         """
         self.installed = root / 'shared' / 'skills' / 'installed'
-        self.analyst_directory = root / 'analyst'
+        self.research_analyst_directory = root / 'research_analyst'
         self.installed.mkdir(parents=True)
-        self.analyst_directory.mkdir()
+        self.research_analyst_directory.mkdir()
         self.library = skill_library.SkillLibrary(
             self.installed,
-            self.analyst_directory / 'skills' / 'agent',
+            self.research_analyst_directory / 'skills' / 'agent',
             program_finder=self._find_program,
             environment={
                 'PRESENT_KEY': 'x',
             },
         )
         self.checkpoints = checkpoints_module.Checkpoints(
-            root / 'analyst.git',
-            self.analyst_directory,
+            root / 'research_analyst.git',
+            self.research_analyst_directory,
         )
-        self.ledger = self.analyst_directory / 'skills' / 'ledger.jsonl'
+        self.ledger = (
+            self.research_analyst_directory / 'skills' / 'ledger.jsonl'
+        )
         self.writer = skill_writer.SkillWriter(
             self.library,
             self.checkpoints,
@@ -183,7 +185,7 @@ class TestSkillLibrary:
         self,
         tmp_path: Path,
     ) -> None:
-        """The index shows the installed skill once, the analyst's own marked, and no broken skill.
+        """The index shows the installed skill once, the Research Analyst's own marked, and no broken skill.
 
         Args:
             tmp_path (Path): A scratch folder.
@@ -191,19 +193,21 @@ class TestSkillLibrary:
         skills = _Skills(tmp_path)
         _write_skill(skills.installed, 'gap-playbook', 'Installed version.')
         _write_skill(
-            skills.library.agent_directory, 'gap-playbook', 'Analyst copy.'
+            skills.library.agent_directory,
+            'gap-playbook',
+            'Research Analyst copy.',
         )
         _write_skill(skills.library.agent_directory, 'my-routine', 'Mine.')
         (skills.library.agent_directory / 'broken').mkdir()
         index = skills.library.index_text()
         assert '- gap-playbook: Installed version.' in index
-        assert 'Analyst copy.' not in index
+        assert 'Research Analyst copy.' not in index
         assert '- my-routine (your own): Mine.' in index
         assert 'broken' not in index
 
 
 class TestSkillWriter:
-    """The analyst creates, patches and archives its own skills."""
+    """The Research Analyst creates, patches and archives its own skills."""
 
     def test_create_patch_and_archive_are_snapshotted_and_recorded(
         self,

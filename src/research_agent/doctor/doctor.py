@@ -43,18 +43,18 @@ class Doctor:
         self,
         configuration: agent_configuration.AgentConfiguration,
         secrets: secrets_module.Secrets,
-        analyst_names: Sequence[str] = (),
+        research_analyst_names: Sequence[str] = (),
     ):
         """Creates the doctor.
 
         Args:
             configuration (agent_configuration.AgentConfiguration): The agent's configuration.
             secrets (secrets_module.Secrets): The secrets read from the environment and .env.
-            analyst_names (Sequence[str]): The analysts whose files the injection check reads.
+            research_analyst_names (Sequence[str]): The Research Analysts whose files the injection check reads.
         """
         self._configuration = configuration
         self._secrets = secrets
-        self._analyst_names = list(analyst_names)
+        self._research_analyst_names = list(research_analyst_names)
 
     def run(self) -> int:
         """Runs every check, prints one line per check, and a summary.
@@ -143,7 +143,7 @@ class Doctor:
                 workspace_layout.WorkspaceLayout(
                     self._configuration.workspace_directory
                 ),
-                self._analyst_names,
+                self._research_analyst_names,
             )
         )
         checks.append(

@@ -1,5 +1,5 @@
 [Unit]
-Description=research-agent, an always-on multi-analyst AI research agent
+Description=research-agent, an always-on harness of AI Research Analysts
 Wants=network-online.target
 After=network-online.target
 

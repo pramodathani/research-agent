@@ -1,4 +1,4 @@
-"""Tests for choosing an analyst's first model through POST /api/analysts/{analyst}/model."""
+"""Tests for choosing a Research Analyst's first model through POST /api/research-analysts/{research_analyst}/model."""
 
 import fastapi
 import fastapi.testclient
@@ -6,7 +6,7 @@ import fastapi.testclient
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
-from research_agent.gateway.routes import analyst_routes
+from research_agent.gateway.routes import research_analyst_routes
 from research_agent.runtime import event_bus as event_bus_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -62,11 +62,11 @@ class _AnsweringRunner(turn_runner.TurnRunner):
         return turn_runner.TurnResult(text='answered')
 
 
-class _StandInAnalyst:
-    """Stands in for an analyst runtime with the fields the analyst summary reads.
+class _StandInResearchAnalyst:
+    """Stands in for a Research Analyst runtime with the fields the Research Analyst summary reads.
 
     Attributes:
-        name: The analyst's name.
+        name: The Research Analyst's name.
         state: Its state.
         paused: Whether it is paused.
         queued_count: How many triggers wait.
@@ -74,10 +74,10 @@ class _StandInAnalyst:
     """
 
     def __init__(self, runner: turn_runner.TurnRunner):
-        """Creates the analyst.
+        """Creates the Research Analyst.
 
         Args:
-            runner (turn_runner.TurnRunner): The analyst's runner.
+            runner (turn_runner.TurnRunner): The Research Analyst's runner.
         """
         self.name = 'main'
         self.state = 'idle'
@@ -103,19 +103,19 @@ def _router() -> model_router.ModelRouter:
 
 
 def _client(runner: turn_runner.TurnRunner) -> fastapi.testclient.TestClient:
-    """Builds a client for the analyst routes with one analyst.
+    """Builds a client for the Research Analyst routes with one Research Analyst.
 
     Args:
-        runner (turn_runner.TurnRunner): The analyst's runner.
+        runner (turn_runner.TurnRunner): The Research Analyst's runner.
 
     Returns:
         fastapi.testclient.TestClient: The client, sending the access token.
     """
     application = fastapi.FastAPI()
     application.include_router(
-        analyst_routes.AnalystRoutes(
+        research_analyst_routes.ResearchAnalystRoutes(
             {
-                'main': _StandInAnalyst(runner),
+                'main': _StandInResearchAnalyst(runner),
             },
             access_guard.AccessGuard(_TOKEN),
             backend_configurations={
@@ -145,15 +145,15 @@ def _client(runner: turn_runner.TurnRunner) -> fastapi.testclient.TestClient:
 
 
 class TestModelChoiceRoute:
-    """Tests for POST /api/analysts/{analyst}/model and the backends in the analyst summary."""
+    """Tests for POST /api/research-analysts/{research_analyst}/model and the backends in the Research Analyst summary."""
 
     def test_summary_lists_backends_with_their_models(self) -> None:
-        """The analyst summary names each backend and its model, in order."""
+        """The Research Analyst summary names each backend and its model, in order."""
         client = _client(_router())
 
-        body = client.get('/api/analysts').json()
+        body = client.get('/api/research-analysts').json()
 
-        assert body['analysts'][0]['backends'] == [
+        assert body['research_analysts'][0]['backends'] == [
             {
                 'name': 'claude',
                 'kind': 'claude_code',
@@ -178,33 +178,33 @@ class TestModelChoiceRoute:
         client = _client(router)
 
         chosen = client.post(
-            '/api/analysts/main/model', json={'backend': 'qwen'}
+            '/api/research-analysts/main/model', json={'backend': 'qwen'}
         )
 
         assert chosen.status_code == 200
         assert chosen.json()['preferred_model'] == 'qwen'
         assert router.preferred_backend_name == 'qwen'
         cleared = client.post(
-            '/api/analysts/main/model', json={'backend': None}
+            '/api/research-analysts/main/model', json={'backend': None}
         )
         assert cleared.json()['preferred_model'] is None
 
     def test_unknown_backend_is_refused(self) -> None:
-        """A backend the analyst does not have answers 400."""
+        """A backend the Research Analyst does not have answers 400."""
         client = _client(_router())
 
         answer = client.post(
-            '/api/analysts/main/model', json={'backend': 'gpt'}
+            '/api/research-analysts/main/model', json={'backend': 'gpt'}
         )
 
         assert answer.status_code == 400
 
-    def test_analyst_without_models_is_refused(self) -> None:
-        """An analyst whose runner is not a model router answers 409."""
+    def test_research_analyst_without_models_is_refused(self) -> None:
+        """A Research Analyst whose runner is not a model router answers 409."""
         client = _client(_AnsweringRunner())
 
         answer = client.post(
-            '/api/analysts/main/model', json={'backend': 'qwen'}
+            '/api/research-analysts/main/model', json={'backend': 'qwen'}
         )
 
         assert answer.status_code == 409
@@ -215,10 +215,12 @@ class TestModelChoiceRoute:
         client = _client(router)
 
         chosen = client.post(
-            '/api/analysts/main/model',
+            '/api/research-analysts/main/model',
             json={'backend': 'claude', 'model': 'claude-haiku-5-5'},
         )
-        auto = client.post('/api/analysts/main/model', json={'backend': None})
+        auto = client.post(
+            '/api/research-analysts/main/model', json={'backend': None}
+        )
 
         assert chosen.status_code == 200
         assert (
@@ -232,7 +234,7 @@ class TestModelChoiceRoute:
         client = _client(_router())
 
         answer = client.post(
-            '/api/analysts/main/model',
+            '/api/research-analysts/main/model',
             json={'backend': 'claude', 'model': 'claude-unknown'},
         )
 

@@ -1,6 +1,6 @@
-"""Limits how many analysts run a model turn at the same time, when the user sets a limit.
+"""Limits how many Research Analysts run a model turn at the same time, when the user sets a limit.
 
-Every analyst shares one TurnSlots. With no limit, which is the default, every turn starts at once. With a limit, a turn beyond it waits until another analyst's turn ends, in the order the turns asked.
+Every Research Analyst shares one TurnSlots. With no limit, which is the default, every turn starts at once. With a limit, a turn beyond it waits until another Research Analyst's turn ends, in the order the turns asked.
 
 Typical usage example:
 

@@ -1,6 +1,6 @@
-"""The shared register of gaps in tradingmachine, which every analyst reads and adds to.
+"""The shared register of gaps in tradingmachine, which every Research Analyst reads and adds to.
 
-Each study finds things tradingmachine and UBI cannot do, and the Jegadeesh and Titman study kept them in its own file. Kept per study, the same gap would be found and worked around again by every analyst. The register is one Markdown table in the workspace's shared folder, started from the study's 22 gaps. Analysts read it with read_file and add a row with record_gap; they cannot edit it directly, because it is outside their writable folders, so earlier rows stay as written.
+Each study finds things tradingmachine and UBI cannot do, and the Jegadeesh and Titman study kept them in its own file. Kept per study, the same gap would be found and worked around again by every Research Analyst. The register is one Markdown table in the workspace's shared folder, started from the study's 22 gaps. Research Analysts read it with read_file and add a row with record_gap; they cannot edit it directly, because it is outside their writable folders, so earlier rows stay as written.
 
 Typical usage example:
 
@@ -37,7 +37,7 @@ class GapRegister:
 
     def add(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         gap: str,
         workaround: str,
         possible_fix: str,
@@ -45,7 +45,7 @@ class GapRegister:
         """Appends one gap as the next numbered row.
 
         Args:
-            analyst_name (str): The analyst that found it.
+            research_analyst_name (str): The Research Analyst that found it.
             gap (str): What was missing.
             workaround (str): How the study got around it.
             possible_fix (str): What a change to tradingmachine might look like.
@@ -60,7 +60,7 @@ class GapRegister:
             cells = [
                 str(number),
                 self._cell(gap),
-                f'{analyst_name}, {today}',
+                f'{research_analyst_name}, {today}',
                 self._cell(workaround),
                 self._cell(possible_fix),
             ]

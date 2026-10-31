@@ -1,4 +1,4 @@
-"""Groups one analyst's events into chat turns, one per trigger, as the web page does.
+"""Groups one Research Analyst's events into chat turns, one per trigger, as the web page does.
 
 It follows the rules of the web page's chatTurnBuilder.ts and eventSocket.ts, but it is fed one event at a time, and each call says which item changed, so a screen only redraws that item.
 
@@ -34,7 +34,7 @@ ChatItem: TypeAlias = chat_items.ChatTurn | chat_items.LooseEvent
 
 
 class ChatTranscript:
-    """The chat of one analyst, built from its events.
+    """The chat of one Research Analyst, built from its events.
 
     Attributes:
         items: The turns and loose events, oldest first.
@@ -57,7 +57,7 @@ class ChatTranscript:
         An event already added, such as one read from the journal and received live too, is ignored.
 
         Args:
-            event (dict[str, Any]): The event, with kind, analyst, payload and created_at.
+            event (dict[str, Any]): The event, with kind, research_analyst, payload and created_at.
 
         Returns:
             ChatItem | None: The turn or loose event that changed or was added, or None when nothing shown changed.
@@ -169,8 +169,8 @@ class ChatTranscript:
         trigger_id = payload.get('trigger_id')
         if not isinstance(trigger_id, str):
             trigger_id = ''
-        analyst = event.get('analyst') or ''
-        return f'{event.get("created_at", "")}|{event.get("kind", "")}|{analyst}|{trigger_id}|{call_id}'
+        research_analyst = event.get('research_analyst') or ''
+        return f'{event.get("created_at", "")}|{event.get("kind", "")}|{research_analyst}|{trigger_id}|{call_id}'
 
     def _shown_item(
         self,

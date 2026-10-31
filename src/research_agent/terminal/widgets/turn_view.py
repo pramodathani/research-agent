@@ -1,4 +1,4 @@
-"""One turn in the chat: what woke the analyst, its steps, the text it is writing, and its answer.
+"""One turn in the chat: what woke the Research Analyst, its steps, the text it is writing, and its answer.
 
 The steps of a turn are only ever added at the end, and only the last tool run grows, so the view updates its step views by position and mounts views for new ones.
 
@@ -17,10 +17,10 @@ from textual.content import Content
 from research_agent.terminal import chat_items
 from research_agent.terminal import event_describer
 from research_agent.terminal import formatter
-from research_agent.terminal.widgets import analyst_message_view
 from research_agent.terminal.widgets import event_step_view
 from research_agent.terminal.widgets import picture_view
 from research_agent.terminal.widgets import request_step_view
+from research_agent.terminal.widgets import research_analyst_message_view
 from research_agent.terminal.widgets import steering_view
 from research_agent.terminal.widgets import tool_run_view
 
@@ -32,16 +32,16 @@ class TurnView(containers.Vertical):
         trigger_id: The trigger the turn belongs to.
     """
 
-    def __init__(self, analyst_name: str, turn: chat_items.ChatTurn):
+    def __init__(self, research_analyst_name: str, turn: chat_items.ChatTurn):
         """Creates the view.
 
         Args:
-            analyst_name (str): The analyst the turn belongs to, for its pictures.
+            research_analyst_name (str): The Research Analyst the turn belongs to, for its pictures.
             turn (chat_items.ChatTurn): The turn.
         """
         super().__init__(classes='turn')
         self.trigger_id = turn.trigger_id
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._user_pictures = containers.Vertical(classes='turn-pictures')
         self._shown_user_pictures: set[str] = set()
         self._turn = turn
@@ -141,7 +141,7 @@ class TurnView(containers.Vertical):
                     view,
                     (
                         event_step_view.EventStepView,
-                        analyst_message_view.AnalystMessageView,
+                        research_analyst_message_view.ResearchAnalystMessageView,
                     ),
                 ):
                     continue
@@ -161,14 +161,16 @@ class TurnView(containers.Vertical):
             Any: Its view.
         """
         if isinstance(segment, chat_items.ToolRun):
-            return tool_run_view.ToolRunView(self._analyst_name, segment)
+            return tool_run_view.ToolRunView(
+                self._research_analyst_name, segment
+            )
         if isinstance(segment, chat_items.SteeringStep):
             return steering_view.SteeringView(segment)
         if isinstance(segment, chat_items.RequestStep):
             return request_step_view.RequestStepView(segment)
         if segment.event.get('kind') == 'message':
-            return analyst_message_view.AnalystMessageView(
-                self._analyst_name, segment.event
+            return research_analyst_message_view.ResearchAnalystMessageView(
+                self._research_analyst_name, segment.event
             )
         return event_step_view.EventStepView(segment.event)
 
@@ -187,12 +189,12 @@ class TurnView(containers.Vertical):
             self._shown_user_pictures.add(attachment_id)
             self._user_pictures.mount(
                 picture_view.PictureView(
-                    self._analyst_name, attachment=attachment
+                    self._research_analyst_name, attachment=attachment
                 )
             )
 
     def _heading_content(self, turn: chat_items.ChatTurn) -> Content:
-        """The line above the message: who or what woke the analyst, and when.
+        """The line above the message: who or what woke the Research Analyst, and when.
 
         Args:
             turn (chat_items.ChatTurn): The turn.
@@ -202,7 +204,7 @@ class TurnView(containers.Vertical):
         """
         who = 'You'
         if turn.request_id is not None:
-            who = 'Your response went to the analyst'
+            who = 'Your response went to the Research Analyst'
         elif turn.source != 'user_message':
             who = event_describer.EventDescriber().source_words(turn.source)
         return Content.from_markup(

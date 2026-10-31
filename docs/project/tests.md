@@ -12,8 +12,8 @@ The tests use stand-ins for models, Telegram and systemd, so they need no GPU, n
 
 | Area | Files |
 |---|---|
-| The analysts and the workspace | `test_analysts.py`, `test_workspace.py`, `test_configuration.py` |
-| The agent | `test_agent_loop.py`, `test_context_compression.py`, `test_context_usage.py`, `test_steering.py`, `test_analyst_runtime.py`, `test_slash_commands.py`, `test_side_questions.py` |
+| The Research Analysts and the workspace | `test_research_analysts.py`, `test_workspace.py`, `test_configuration.py` |
+| The agent | `test_agent_loop.py`, `test_context_compression.py`, `test_context_usage.py`, `test_steering.py`, `test_research_analyst_runtime.py`, `test_slash_commands.py`, `test_side_questions.py` |
 | Models | `test_model_router.py`, `test_fallback_order.py`, `test_model_choice_route.py`, `test_claude_code_backend.py`, `test_deepseek_backend.py`, `test_ollama_backend.py`, `test_openai_compatible_backend.py` |
 | Questions and permissions | `test_user_requests.py`, `test_permissions.py`, `test_telegram_requests.py`, `test_telegram_approvals.py` |
 | Pictures and documents | `test_attachments.py`, `test_pictures.py` |

@@ -18,13 +18,13 @@ At up to 760 pixels wide, the web page switches to a phone layout, so the same l
 
 | Part | On the phone |
 |---|---|
-| Header | ☰ on the left, the analyst's name in the centre (tap it to switch analysts), the connection dot, and the details button |
+| Header | ☰ on the left, the Research Analyst's name in the centre (tap it to switch Research Analysts), the connection dot, and the details button |
 | ☰ menu | A drawer that slides in from the left with every page, the theme switch and **Forget token** |
-| Chat | Your messages on the right in bubbles, the analyst's answers full width, as in the Claude app |
+| Chat | Your messages on the right in bubbles, the Research Analyst's answers full width, as in the Claude app |
 | Message box | A rounded card at the bottom: the text on top, then **+** to attach, the model chip, the microphone and a round send button. Enter adds a new line; the send button sends |
-| Details | The side panel's cards (analyst, model, context, tools, outputs) slide up as a sheet from the bottom |
+| Details | The side panel's cards (Research Analyst, model, context, tools, outputs) slide up as a sheet from the bottom |
 | Back button | Closes the drawer or the sheet first, then goes back a page; from the chat it puts the app in the background |
-| Files and links | A document or picture from an analyst opens in the phone's viewer for its type; a link opens in an in-app browser sheet |
+| Files and links | A document or picture from a Research Analyst opens in the phone's viewer for its type; a link opens in an in-app browser sheet |
 
 The app opens on the chat. The microphone uses Android's speech recognizer, which on most phones is Google's speech service: the words appear in the box as you speak, and listening stops when you pause or tap the microphone again. Android asks for the microphone the first time.
 
@@ -95,16 +95,16 @@ Open **Research Agent** on the phone. The first page asks for the gateway's Tail
 
 | Name | What is pushed |
 |---|---|
-| `model_switches` | An analyst moved to another model |
+| `model_switches` | A Research Analyst moved to another model |
 | `job_results` | A scheduled job finished |
-| `analyst_reports` | What an analyst said when it woke on its own, such as at a scheduled check or when one of its long jobs ended |
-| `messages` | An analyst's `send_message`, marked when urgent |
+| `research_analyst_reports` | What a Research Analyst said when it woke on its own, such as at a scheduled check or when one of its long jobs ended |
+| `messages` | A Research Analyst's `send_message`, marked when urgent |
 | `errors` | A turn failed |
-| `requests` | An analyst asks a question or presents a plan, or an action waits for your permission |
+| `requests` | A Research Analyst asks a question or presents a plan, or an action waits for your permission |
 
 The app shows every notification in an Android notification channel whose id is `research`. The gateway's Firebase sender names the same id, so the two must always be changed together.
 
-Each notification is titled with its analyst, and tapping it opens that analyst's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
+Each notification is titled with its Research Analyst, and tapping it opens that Research Analyst's chat. A permission request lapses after `[approvals] expiry_minutes`, so its notification is the one to act on quickly.
 
 **Settings → Phones** lists the registered phones, each with **Send test** and **Remove**. A phone that uninstalls the app is removed by itself the next time Firebase reports its token as gone.
 

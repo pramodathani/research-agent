@@ -28,7 +28,7 @@ class _Paper:
     """A two-page PDF in a project folder, a hidden PDF beside it, and the read rules over them.
 
     Attributes:
-        analyst: The analyst folder.
+        research_analyst: The Research Analyst folder.
         paper: The readable PDF.
         hidden: A PDF the rules hide.
         policy: The read rules.
@@ -40,8 +40,8 @@ class _Paper:
         Args:
             tmp_path (Path): A temporary folder from pytest.
         """
-        self.analyst = tmp_path / 'analysts' / 'momentum'
-        (self.analyst / 'scratch').mkdir(parents=True)
+        self.research_analyst = tmp_path / 'research_analysts' / 'momentum'
+        (self.research_analyst / 'scratch').mkdir(parents=True)
         project = tmp_path / 'projects' / 'momentum'
         (project / 'paper').mkdir(parents=True)
         pages = []
@@ -70,7 +70,7 @@ class _Paper:
         self.hidden = project / 'paper' / 'private.pdf'
         shutil.copy(self.paper, self.hidden)
         self.policy = path_policy.PathPolicy(
-            self.analyst,
+            self.research_analyst,
             [
                 self.hidden,
             ],
@@ -143,7 +143,7 @@ class TestReadingPapers:
         """
         paper = _Paper(tmp_path)
         tool = view_paper_page_tool.ViewPaperPageTool(
-            paper.policy, paper.analyst / 'scratch' / 'screenshots'
+            paper.policy, paper.research_analyst / 'scratch' / 'screenshots'
         )
 
         drawn = asyncio.run(
@@ -163,7 +163,8 @@ class TestReadingPapers:
 
         assert drawn.image is not None
         assert (
-            drawn.picture_analyst_path == 'scratch/screenshots/jt93-page-2.png'
+            drawn.picture_research_analyst_path
+            == 'scratch/screenshots/jt93-page-2.png'
         )
         assert missing.is_error
 

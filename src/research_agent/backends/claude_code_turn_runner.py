@@ -1,6 +1,6 @@
-"""Runs an analyst's turns on Claude through Claude Code and the Max subscription.
+"""Runs a Research Analyst's turns on Claude through Claude Code and the Max subscription.
 
-Claude Code runs the agent loop itself, so this is a turn runner rather than a ModelBackend. It keeps one Claude Code session per analyst, so Claude remembers earlier turns. It is set up so that it never stops for a human:
+Claude Code runs the agent loop itself, so this is a turn runner rather than a ModelBackend. It keeps one Claude Code session per Research Analyst, so Claude remembers earlier turns. It is set up so that it never stops for a human:
 
 - permission_mode is bypassPermissions and setting_sources is empty, so no "ask" rule from any settings file applies;
 - the subscription token from `claude setup-token` is passed as CLAUDE_CODE_OAUTH_TOKEN;
@@ -55,7 +55,7 @@ class ClaudeCodeSettings:
     """The settings of one Claude Code session that do not come from the backend's table.
 
     Attributes:
-        prompt_builder: Builds the analyst's instructions before every turn.
+        prompt_builder: Builds the Research Analyst's instructions before every turn.
         oauth_token: The subscription token from `claude setup-token`.
         working_directory: The folder Claude Code runs in.
         maximum_rounds: The most model calls one turn may make.
@@ -74,7 +74,7 @@ class ClaudeCodeSettings:
 
 
 class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
-    """One analyst's Claude Code session.
+    """One Research Analyst's Claude Code session.
 
     Attributes:
         session_id: Claude Code's session identifier, known after the first turn.
@@ -82,7 +82,7 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
 
     def __init__(
         self,
-        analyst_name: str,
+        research_analyst_name: str,
         backend_name: str,
         backend_configuration: agent_configuration.BackendConfiguration,
         bridge: claude_tool_bridge.ClaudeToolBridge,
@@ -93,15 +93,15 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         """Creates the runner without starting Claude Code.
 
         Args:
-            analyst_name (str): The analyst the session belongs to.
+            research_analyst_name (str): The Research Analyst the session belongs to.
             backend_name (str): The backend's name in research_agent.toml.
             backend_configuration (agent_configuration.BackendConfiguration): Its settings, of kind "claude_code".
-            bridge (claude_tool_bridge.ClaudeToolBridge): The analyst's tools, as Claude Code sees them.
+            bridge (claude_tool_bridge.ClaudeToolBridge): The Research Analyst's tools, as Claude Code sees them.
             event_bus (event_bus_module.EventBus): Where every step is published.
             settings (ClaudeCodeSettings): The prompt, token, folder and round limit.
-            steering_inbox (steering_inbox_module.SteeringInbox | None): The analyst's mid-turn messages, handed to Claude after each tool call, or None.
+            steering_inbox (steering_inbox_module.SteeringInbox | None): The Research Analyst's mid-turn messages, handed to Claude after each tool call, or None.
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         self._backend_name = backend_name
         self._model = backend_configuration.model
         self._model_override: str | None = None
@@ -164,9 +164,9 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
             ) from error
 
     async def side_question(self, question: str) -> str:
-        """Answers a question in a throwaway fork of the session, so the analyst's own session is not changed.
+        """Answers a question in a throwaway fork of the session, so the Research Analyst's own session is not changed.
 
-        The fork runs in its own short-lived Claude Code process, beside any turn the analyst is running. Its session file is deleted afterwards.
+        The fork runs in its own short-lived Claude Code process, beside any turn the Research Analyst is running. Its session file is deleted afterwards.
 
         Args:
             question (str): The user's question.
@@ -213,7 +213,7 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
     ) -> claude_agent_sdk.ClaudeAgentOptions:
         """Builds the options for a side question: a fork of the session in which every tool call is refused.
 
-        The analyst's tools stay defined, because a session whose history holds tool calls cannot be continued without them, but an empty allowlist refuses each call.
+        The Research Analyst's tools stay defined, because a session whose history holds tool calls cannot be continued without them, but an empty allowlist refuses each call.
 
         Args:
             prompt_text (str): The system prompt.
@@ -434,7 +434,7 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         """
         flush_trigger = trigger_module.Trigger.now(
             trigger_module.TriggerSource.COMPRESSION,
-            self._analyst_name,
+            self._research_analyst_name,
             context_compressor.FLUSH_REQUEST,
         )
         self._bridge.current_trigger = flush_trigger
@@ -612,7 +612,7 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
             allowed_tool_names
         )
         pre_compact_hook = claude_pre_compact_hook.ClaudePreCompactHook(
-            self._analyst_name,
+            self._research_analyst_name,
             self._backend_name,
             self._event_bus,
             self.note_compaction,
@@ -676,7 +676,7 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         """The hooks that run after each tool call.
 
         Returns:
-            list[claude_steering_hook.ClaudeSteeringHook]: The steering hook, or nothing when the analyst has no steering inbox.
+            list[claude_steering_hook.ClaudeSteeringHook]: The steering hook, or nothing when the Research Analyst has no steering inbox.
         """
         if self._steering_inbox is None:
             return []
@@ -903,9 +903,9 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
             return False
         if not self._session_file_exists(session_id):
             _LOGGER.warning(
-                'Claude Code no longer has session %s; analyst %s starts a new one',
+                'Claude Code no longer has session %s; Research Analyst %s starts a new one',
                 session_id,
-                self._analyst_name,
+                self._research_analyst_name,
             )
             return False
         await self._disconnect()
@@ -939,11 +939,11 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         self._context_usage = None
 
     async def release(self) -> None:
-        """Stops Claude Code while the analyst sleeps; the next turn starts a process that resumes the same session."""
+        """Stops Claude Code while the Research Analyst sleeps; the next turn starts a process that resumes the same session."""
         await self._disconnect()
 
     async def close(self) -> None:
-        """Stops the analyst's Claude Code process when the analyst stops."""
+        """Stops the Research Analyst's Claude Code process when the Research Analyst stops."""
         await self._disconnect()
 
     async def _disconnect(self) -> None:
@@ -966,12 +966,12 @@ class ClaudeCodeTurnRunner(turn_runner.TurnRunner):
         _LOGGER.debug('claude code: %s', line.rstrip())
 
     def _publish(self, kind: event_module.EventKind, payload: dict) -> None:
-        """Publishes an event from this analyst.
+        """Publishes an event from this Research Analyst.
 
         Args:
             kind (event_module.EventKind): What happened.
             payload (dict): The event's details.
         """
         self._event_bus.publish(
-            event_module.Event.now(kind, self._analyst_name, payload)
+            event_module.Event.now(kind, self._research_analyst_name, payload)
         )

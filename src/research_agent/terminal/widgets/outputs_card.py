@@ -1,4 +1,4 @@
-"""The side panel's Outputs card: pictures and documents the analyst sent today, newest first.
+"""The side panel's Outputs card: pictures and documents the Research Analyst sent today, newest first.
 
 Choosing one downloads it and opens it with the desktop's default program.
 
@@ -41,16 +41,18 @@ class OutputsCard(side_card.SideCard):
         self._opener = opener
         self._formatter = formatter.Formatter()
         self._outputs: list[dict[str, Any]] = []
-        self._analyst_name = ''
+        self._research_analyst_name = ''
 
-    def show(self, analyst_name: str, events: Sequence[dict[str, Any]]) -> None:
-        """Lists the files in the analyst's messages of today.
+    def show(
+        self, research_analyst_name: str, events: Sequence[dict[str, Any]]
+    ) -> None:
+        """Lists the files in the Research Analyst's messages of today.
 
         Args:
-            analyst_name (str): The analyst.
-            events (Sequence[dict[str, Any]]): The analyst's events of today.
+            research_analyst_name (str): The Research Analyst.
+            events (Sequence[dict[str, Any]]): The Research Analyst's events of today.
         """
-        self._analyst_name = analyst_name
+        self._research_analyst_name = research_analyst_name
         outputs = []
         for event in events:
             if event.get('kind') != 'message':
@@ -75,7 +77,7 @@ class OutputsCard(side_card.SideCard):
         if not outputs:
             self.show_body(
                 self.note(
-                    'Pictures and documents the analyst sends appear here.'
+                    'Pictures and documents the Research Analyst sends appear here.'
                 )
             )
         else:
@@ -118,7 +120,7 @@ class OutputsCard(side_card.SideCard):
         """
         try:
             path = await self._opener.save_attachment(
-                self._analyst_name, attachment
+                self._research_analyst_name, attachment
             )
         except (gateway_client.GatewayError, OSError) as error:
             self.notify(str(error), title='Could not open', severity='error')

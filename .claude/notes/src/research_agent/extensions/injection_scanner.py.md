@@ -14,7 +14,7 @@ The patterns need an instruction-like phrase, not single words: a news paragraph
 
 ## Limits
 
-Pattern matching cannot catch every phrasing. The main defence is the label every piece of outside text carries (`untrusted_text.py`), the sandbox and path policy that limit what any tool can reach whatever the model was persuaded of, and the analysts' instructions. (In trading-agent the risk engine, which checked every order in code, was part of this defence.) The scanner makes attacks visible to the model and the user.
+Pattern matching cannot catch every phrasing. The main defence is the label every piece of outside text carries (`untrusted_text.py`), the sandbox and path policy that limit what any tool can reach whatever the model was persuaded of, and the Research Analysts' instructions. (In trading-agent the risk engine, which checked every order in code, was part of this defence.) The scanner makes attacks visible to the model and the user.
 
 ## A bug this file had
 

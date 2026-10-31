@@ -33,30 +33,30 @@ class GatewayConfiguration(pydantic.BaseModel):
 
 
 _CLOCK_PATTERN = r'^([01][0-9]|2[0-3]):[0-5][0-9]$'
-ANALYST_NAME_PATTERN = r'^[a-z][a-z0-9_-]{0,39}$'
+RESEARCH_ANALYST_NAME_PATTERN = r'^[a-z][a-z0-9_-]{0,39}$'
 
 
-class AnalystConfiguration(pydantic.BaseModel):
-    """One analyst, which is one independent agent working on one project, as kept in its analyst.toml.
+class ResearchAnalystConfiguration(pydantic.BaseModel):
+    """One Research Analyst, which is one independent agent working on one project, as kept in its research_analyst.toml.
 
     Attributes:
-        name: The analyst's name, used in folder names and the web interface: lower-case letters, digits, hyphens and underscores, starting with a letter.
-        project: What the analyst works on, in a sentence or two.
+        name: The Research Analyst's name, used in folder names and the web interface: lower-case letters, digits, hyphens and underscores, starting with a letter.
+        project: What the Research Analyst works on, in a sentence or two.
         source: The paper, link or title the project starts from, or an empty string.
-        created_at: When the analyst was created, as an ISO 8601 string, or an empty string for one made before records kept it.
-        retired: Whether the analyst has been retired; a retired analyst keeps its files but does not run.
-        backend_order: The backends the analyst may use, most preferred first, by their names in [backends].
+        created_at: When the Research Analyst was created, as an ISO 8601 string, or an empty string for one made before records kept it.
+        retired: Whether the Research Analyst has been retired; a retired Research Analyst keeps its files but does not run.
+        backend_order: The backends the Research Analyst may use, most preferred first, by their names in [backends].
         heartbeat_minutes: Minutes between heartbeats, or None for no heartbeat; each heartbeat is a model turn.
-        rollover_time: The India time each day, as HH:MM, when the analyst's session rolls over with a summary.
-        scheduled_checks: India times each day, as HH:MM, when the analyst is woken to do what its Persona.md says for that time of day.
-        stage: The project's stage, by its short name in project_stages, or None for an analyst without a project of its own, such as general.
+        rollover_time: The India time each day, as HH:MM, when the Research Analyst's session rolls over with a summary.
+        scheduled_checks: India times each day, as HH:MM, when the Research Analyst is woken to do what its Persona.md says for that time of day.
+        stage: The project's stage, by its short name in project_stages, or None for a Research Analyst without a project of its own, such as general.
         stage_started_at: When the project entered its stage, as an ISO 8601 string, or an empty string.
-        tradeable: Whether the paper can become a trading or investment strategy, as the analyst decided at the Adapt to India stage, or None before it decided; a project that is not tradeable skips the Hand-off stage.
+        tradeable: Whether the paper can become a trading or investment strategy, as the Research Analyst decided at the Adapt to India stage, or None before it decided; a project that is not tradeable skips the Hand-off stage.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
-    name: str = pydantic.Field(pattern=ANALYST_NAME_PATTERN)
+    name: str = pydantic.Field(pattern=RESEARCH_ANALYST_NAME_PATTERN)
     project: str = ''
     source: str = ''
     created_at: str = ''
@@ -78,16 +78,16 @@ class AnalystConfiguration(pydantic.BaseModel):
     tradeable: bool | None = None
 
 
-class AnalystsConfiguration(pydantic.BaseModel):
-    """How analysts are made and run; the analysts themselves are kept in workspace/analysts/<name>/analyst.toml.
+class ResearchAnalystsConfiguration(pydantic.BaseModel):
+    """How Research Analysts are made and run; the Research Analysts themselves are kept in workspace/research_analysts/<name>/research_analyst.toml.
 
     Attributes:
-        backend_order: The backends a new analyst may use, most preferred first.
-        heartbeat_minutes: A new analyst's minutes between heartbeats, or None for no heartbeat.
-        rollover_time: A new analyst's daily rollover time in India time, as HH:MM.
-        first_analyst: The analyst created when the workspace has none.
-        sleep_after_minutes: How long an analyst may sit idle before it stops its model processes, or 0 to keep them running; it wakes on its next trigger.
-        maximum_running: The most analysts that may run a model turn at the same time, or None for no limit.
+        backend_order: The backends a new Research Analyst may use, most preferred first.
+        heartbeat_minutes: A new Research Analyst's minutes between heartbeats, or None for no heartbeat.
+        rollover_time: A new Research Analyst's daily rollover time in India time, as HH:MM.
+        first_research_analyst: The Research Analyst created when the workspace has none.
+        sleep_after_minutes: How long a Research Analyst may sit idle before it stops its model processes, or 0 to keep them running; it wakes on its next trigger.
+        maximum_running: The most Research Analysts that may run a model turn at the same time, or None for no limit.
         planning_model: The model for planning stages, such as reading and adapting to India, or None for each backend's configured model.
         coding_model: The model for coding stages, such as data and building, or None for each backend's configured model.
         upkeep_schedule: The cron expression, in India time, of the monthly refresh a project gets when it reaches the Upkeep stage.
@@ -101,9 +101,9 @@ class AnalystsConfiguration(pydantic.BaseModel):
         default='23:30',
         pattern=_CLOCK_PATTERN,
     )
-    first_analyst: str = pydantic.Field(
+    first_research_analyst: str = pydantic.Field(
         default='general',
-        pattern=ANALYST_NAME_PATTERN,
+        pattern=RESEARCH_ANALYST_NAME_PATTERN,
     )
     sleep_after_minutes: int = pydantic.Field(default=30, ge=0)
     maximum_running: int | None = pydantic.Field(default=None, ge=1)
@@ -119,7 +119,7 @@ class AgentLoopConfiguration(pydantic.BaseModel):
         maximum_rounds: The most model calls one turn may make before it is stopped.
         maximum_identical_tool_calls: How many times one tool may be called with the same arguments in a turn.
         tool_timeout_seconds: How long one tool call may run before it is stopped.
-        compression_threshold: The share of a model's context window at which, before the next turn, the analyst saves what matters and its conversation is compressed into a summary.
+        compression_threshold: The share of a model's context window at which, before the next turn, the Research Analyst saves what matters and its conversation is compressed into a summary.
         emergency_compression_threshold: The higher share at which a conversation is compressed in the middle of a long turn, without the memory flush.
     """
 
@@ -212,10 +212,10 @@ class WebConfiguration(pydantic.BaseModel):
 
 
 class WorkbenchConfiguration(pydantic.BaseModel):
-    """How analysts work in their project folders.
+    """How Research Analysts work in their project folders.
 
     Attributes:
-        git_author_name: The name on the commits analysts make in their studies, or an empty string to leave it to each repository.
+        git_author_name: The name on the commits Research Analysts make in their studies, or an empty string to leave it to each repository.
         git_author_email: The email on those commits, or an empty string.
     """
 
@@ -226,10 +226,10 @@ class WorkbenchConfiguration(pydantic.BaseModel):
 
 
 class SkillsConfiguration(pydantic.BaseModel):
-    """How the analysts' skills are kept.
+    """How the Research Analysts' skills are kept.
 
     Attributes:
-        archive_after_days: How many days an analyst's own skill may go unused before the daily curator archives it.
+        archive_after_days: How many days a Research Analyst's own skill may go unused before the daily curator archives it.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -238,10 +238,10 @@ class SkillsConfiguration(pydantic.BaseModel):
 
 
 class BrowserConfiguration(pydantic.BaseModel):
-    """How each analyst's Chrome browser runs.
+    """How each Research Analyst's Chrome browser runs.
 
     Attributes:
-        headless: Whether Chrome runs without a window. Turn it off to watch an analyst browse.
+        headless: Whether Chrome runs without a window. Turn it off to watch a Research Analyst browse.
         navigation_timeout_seconds: How long opening or changing a page may take.
         maximum_elements: The most clickable elements one snapshot lists.
         maximum_text_characters: How much of a page's visible text one snapshot returns.
@@ -256,7 +256,7 @@ class BrowserConfiguration(pydantic.BaseModel):
 
 
 class BackendConfiguration(pydantic.BaseModel):
-    """One model backend that an analyst can use.
+    """One model backend that a Research Analyst can use.
 
     Attributes:
         kind: How the model is reached: "ollama", "openai_compatible", "deepseek" or "claude_code".
@@ -324,7 +324,7 @@ class BackendConfiguration(pydantic.BaseModel):
 TELEGRAM_NOTIFICATIONS = (
     'model_switches',
     'job_results',
-    'analyst_reports',
+    'research_analyst_reports',
     'messages',
     'errors',
     'daily_summaries',
@@ -333,7 +333,7 @@ TELEGRAM_NOTIFICATIONS = (
 PUSH_NOTIFICATIONS = (
     'model_switches',
     'job_results',
-    'analyst_reports',
+    'research_analyst_reports',
     'messages',
     'errors',
     'requests',
@@ -373,10 +373,10 @@ class ResearchAnalystDatabasesConfiguration(pydantic.BaseModel):
 
 
 class ApprovalConfiguration(pydantic.BaseModel):
-    """Which of the analysts' actions wait for the user's permission.
+    """Which of the Research Analysts' actions wait for the user's permission.
 
     Attributes:
-        tools: The tools whose every call by an analyst or subagent waits for the user's permission; empty for none.
+        tools: The tools whose every call by a Research Analyst or subagent waits for the user's permission; empty for none.
         expiry_minutes: How long a permission request stays open before it lapses and the action is not run.
         publishing_expiry_minutes: How long a request to publish to GitHub or install into trading-agent stays open, longer than expiry_minutes because nothing in it goes stale in minutes, as an order's price does.
     """
@@ -423,7 +423,7 @@ class PublishingConfiguration(pydantic.BaseModel):
 
 
 class TestOrderConfiguration(pydantic.BaseModel):
-    """The limits on the real test orders an analyst may place, each only after the user approves it.
+    """The limits on the real test orders a Research Analyst may place, each only after the user approves it.
 
     Attributes:
         maximum_order_value: The most one order may be worth, in rupees, valued at its limit price or else the last price.
@@ -441,17 +441,17 @@ class TelegramConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway talks to Telegram; it also needs RESEARCH_AGENT_TELEGRAM_BOT_TOKEN in .env.
-        default_analyst: The analyst a paired chat talks to until it chooses another with /analyst.
-        notifications: What is pushed to every paired chat without being asked: model_switches, job_results, analyst_reports, messages, errors and daily_summaries.
+        default_research_analyst: The Research Analyst a paired chat talks to until it chooses another with /research_analyst.
+        notifications: What is pushed to every paired chat without being asked: model_switches, job_results, research_analyst_reports, messages, errors and daily_summaries.
         poll_seconds: How long one long-poll request to Telegram waits for new messages before asking again.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
 
     enabled: bool = False
-    default_analyst: str = pydantic.Field(
+    default_research_analyst: str = pydantic.Field(
         default='general',
-        pattern=ANALYST_NAME_PATTERN,
+        pattern=RESEARCH_ANALYST_NAME_PATTERN,
     )
     notifications: list[str] = list(TELEGRAM_NOTIFICATIONS)
     poll_seconds: int = pydantic.Field(default=30, ge=1, le=50)
@@ -485,7 +485,7 @@ class PushConfiguration(pydantic.BaseModel):
 
     Attributes:
         enabled: Whether the gateway sends notifications; it also needs RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE in .env.
-        notifications: What is pushed to every registered phone: model_switches, job_results, analyst_reports, messages, errors and requests (permissions, questions and plans waiting for the user).
+        notifications: What is pushed to every registered phone: model_switches, job_results, research_analyst_reports, messages, errors and requests (permissions, questions and plans waiting for the user).
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -521,18 +521,18 @@ class AgentConfiguration(pydantic.BaseModel):
     """Everything in research_agent.toml.
 
     Attributes:
-        workspace_directory: The folder holding the analysts' files, memory and journals.
+        workspace_directory: The folder holding the Research Analysts' files, memory and journals.
         tradingmachine_environment_file: The .env file that tradingmachine reads its UBI and database settings from, whose secrets are masked in the journal, or None.
-        mcp_servers_file: The JSON file listing the MCP servers every analyst can use.
+        mcp_servers_file: The JSON file listing the MCP servers every Research Analyst can use.
         gateway: Where the web server listens.
-        analysts: How analysts are made and run.
-        backends: The model backends, keyed by the name analysts refer to them by.
+        research_analysts: How Research Analysts are made and run.
+        backends: The model backends, keyed by the name Research Analysts refer to them by.
         agent: The limits of the agent loop.
         sandbox: How the bash terminal's sandbox is built.
         web: Where web search goes and how pages are fetched.
-        browser: How each analyst's Chrome browser runs.
-        skills: How the analysts' skills are kept.
-        workbench: How analysts work in their project folders.
+        browser: How each Research Analyst's Chrome browser runs.
+        skills: How the Research Analysts' skills are kept.
+        workbench: How Research Analysts work in their project folders.
         telegram: The Telegram channel.
         push: Push notifications to the Android app.
         approvals: Which actions wait for the user's permission.
@@ -547,7 +547,9 @@ class AgentConfiguration(pydantic.BaseModel):
     tradingmachine_environment_file: Path | None = None
     mcp_servers_file: Path = Path('mcp_servers.json')
     gateway: GatewayConfiguration = GatewayConfiguration()
-    analysts: AnalystsConfiguration = AnalystsConfiguration()
+    research_analysts: ResearchAnalystsConfiguration = (
+        ResearchAnalystsConfiguration()
+    )
     backends: dict[str, BackendConfiguration] = {}
     agent: AgentLoopConfiguration = AgentLoopConfiguration()
     sandbox: SandboxConfiguration = SandboxConfiguration()
@@ -581,7 +583,7 @@ class AgentConfiguration(pydantic.BaseModel):
 
     @pydantic.model_validator(mode='after')
     def _require_known_backends(self) -> AgentConfiguration:
-        """Checks that every backend in [analysts] backend_order is defined in [backends].
+        """Checks that every backend in [research_analysts] backend_order is defined in [backends].
 
         Returns:
             AgentConfiguration: This configuration, unchanged.
@@ -589,9 +591,9 @@ class AgentConfiguration(pydantic.BaseModel):
         Raises:
             ValueError: The order names a backend that does not exist.
         """
-        for backend_name in self.analysts.backend_order:
+        for backend_name in self.research_analysts.backend_order:
             if backend_name not in self.backends:
                 raise ValueError(
-                    f'[analysts] backend_order names unknown backend {backend_name!r}'
+                    f'[research_analysts] backend_order names unknown backend {backend_name!r}'
                 )
         return self

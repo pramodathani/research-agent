@@ -32,13 +32,13 @@ class AppsScreen(page_screen.PageScreen):
         binding.Binding('e', 'restart', 'Restart'),
     ]
 
-    def __init__(self, analyst_name: str):
+    def __init__(self, research_analyst_name: str):
         """Creates the page.
 
         Args:
-            analyst_name (str): The analyst the chat shows.
+            research_analyst_name (str): The Research Analyst the chat shows.
         """
-        super().__init__(analyst_name)
+        super().__init__(research_analyst_name)
         self._apps: list[dict[str, Any]] = []
 
     def compose_page(self):

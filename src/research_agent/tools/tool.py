@@ -29,13 +29,13 @@ class ToolResult:
         text: The output the model reads.
         is_error: Whether the tool failed, so the model knows to change course.
         image: A picture for the model to look at, such as a screenshot, or None.
-        picture_analyst_path: Where that picture is saved, relative to the analyst folder, so the web page can show it in the tool's card; None when it is not saved in the analyst folder.
+        picture_research_analyst_path: Where that picture is saved, relative to the Research Analyst folder, so the web page can show it in the tool's card; None when it is not saved in the Research Analyst folder.
     """
 
     text: str
     is_error: bool = False
     image: messages.MessageImage | None = None
-    picture_analyst_path: str | None = None
+    picture_research_analyst_path: str | None = None
 
     @classmethod
     def success(cls, text: str) -> Self:

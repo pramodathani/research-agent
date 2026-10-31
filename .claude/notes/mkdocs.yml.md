@@ -8,7 +8,7 @@ The guide that code refers to by path, docs/telegram_setup.md, stays at that pat
 
 ## research-agent's site, since 2026-10-18
 
-The site was copied from trading-agent's. On 2026-10-18 its description was rewritten for research, and the nav lost the pages of removed trading features: docs/going_live.md, analysts/risk-engine.md and analysts/orders.md, which were deleted. The "Analysts and risk" tab became "The analysts", and "Scheduling and watching" became "Scheduling and webhooks", because the market watcher was removed. `site_url` and `repo_url` name pramodathani/research-agent with the site path /research-agent/, which, like trading-agent's, will work once that GitHub repository exists.
+The site was copied from trading-agent's. On 2026-10-18 its description was rewritten for research, and the nav lost the pages of removed trading features: docs/going_live.md, research_analysts/risk-engine.md and research_analysts/orders.md, which were deleted. The "Research Analysts and risk" tab became "The Research Analysts", and "Scheduling and watching" became "Scheduling and webhooks", because the market watcher was removed. `site_url` and `repo_url` name pramodathani/research-agent with the site path /research-agent/, which, like trading-agent's, will work once that GitHub repository exists.
 
 ## Why `navigation.instant` is off, since 2026-10-17
 
@@ -20,4 +20,4 @@ Writing the dots as `<mpath xlink:href=...>` also avoids the error, because Mate
 
 ## Research tools, Phase 3, 2026-10-18
 
-The nav gained Research tools, `agent/research-tools.md`, right after The workbench, because the research tools are the next layer of what an analyst works with.
+The nav gained Research tools, `agent/research-tools.md`, right after The workbench, because the research tools are the next layer of what a Research Analyst works with.

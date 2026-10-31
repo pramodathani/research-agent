@@ -9,9 +9,9 @@ from research_agent.agent import messages
 from research_agent.backends import claude_steering_hook
 from research_agent.backends import model_router
 from research_agent.configuration import agent_configuration
-from research_agent.runtime import analyst_runtime
 from research_agent.runtime import event as event_module
 from research_agent.runtime import event_bus as event_bus_module
+from research_agent.runtime import research_analyst_runtime
 from research_agent.runtime import steering_inbox as steering_inbox_module
 from research_agent.runtime import trigger as trigger_module
 from research_agent.runtime import turn_runner
@@ -24,7 +24,7 @@ _STEERING_TEXT = 'Actually, only look at INFY.'
 
 
 def _message(text: str) -> trigger_module.Trigger:
-    """Builds a user message for the main analyst.
+    """Builds a user message for the main Research Analyst.
 
     Args:
         text (str): The message.
@@ -49,7 +49,7 @@ class _MessageArrivesTool(tool.Tool):
         """Creates the tool.
 
         Args:
-            inbox (steering_inbox_module.SteeringInbox): The analyst's steering inbox.
+            inbox (steering_inbox_module.SteeringInbox): The Research Analyst's steering inbox.
         """
         self._inbox = inbox
 
@@ -115,34 +115,34 @@ class _WaitingTurnRunner(turn_runner.TurnRunner):
         return f'side: {question}'
 
 
-class _AnalystScenario:
-    """An analyst with a waiting turn runner, and every event it published."""
+class _ResearchAnalystScenario:
+    """A Research Analyst with a waiting turn runner, and every event it published."""
 
     def __init__(self, routed: bool = False):
-        """Builds the analyst.
+        """Builds the Research Analyst.
 
         Args:
-            routed (bool): True to put the runner behind a model router, as real analysts have, which /btw needs.
+            routed (bool): True to put the runner behind a model router, as real Research Analysts have, which /btw needs.
         """
         self.event_bus = event_bus_module.EventBus()
         self.runner = _WaitingTurnRunner()
-        analyst_runner = self.runner
+        research_analyst_runner = self.runner
         if routed:
-            analyst_runner = model_router.ModelRouter(
+            research_analyst_runner = model_router.ModelRouter(
                 'main',
                 [
                     model_router.BackendRoute('claude', self.runner),
                 ],
                 self.event_bus,
             )
-        self.analyst = analyst_runtime.AnalystRuntime(
-            agent_configuration.AnalystConfiguration(name='main'),
+        self.research_analyst = research_analyst_runtime.ResearchAnalystRuntime(
+            agent_configuration.ResearchAnalystConfiguration(name='main'),
             self.event_bus,
-            analyst_runner,
+            research_analyst_runner,
         )
         self.events: list[event_module.Event] = []
         self.queued_while_busy = -1
-        self.state_after = analyst_runtime.AnalystState.STOPPED
+        self.state_after = research_analyst_runtime.ResearchAnalystState.STOPPED
 
     async def collect(
         self,
@@ -167,11 +167,11 @@ class _AnalystScenario:
     async def steer_then_finish(self) -> None:
         """Starts a turn, sends a message during it, then lets the turn end without a tool round."""
         with self.event_bus.subscribe() as subscription:
-            task = asyncio.create_task(self.analyst.run())
-            self.analyst.submit(_message('scan the market'))
+            task = asyncio.create_task(self.research_analyst.run())
+            self.research_analyst.submit(_message('scan the market'))
             await self.runner.started.wait()
-            self.analyst.submit(_message(_STEERING_TEXT))
-            self.queued_while_busy = self.analyst.queued_count
+            self.research_analyst.submit(_message(_STEERING_TEXT))
+            self.queued_while_busy = self.research_analyst.queued_count
             self.runner.release.set()
             await self.collect(subscription, 2)
             task.cancel()
@@ -183,12 +183,12 @@ class _AnalystScenario:
             stop_text (str): The stop message to send, such as "/stop now".
         """
         with self.event_bus.subscribe() as subscription:
-            task = asyncio.create_task(self.analyst.run())
-            self.analyst.submit(_message('think for a long time'))
+            task = asyncio.create_task(self.research_analyst.run())
+            self.research_analyst.submit(_message('think for a long time'))
             await self.runner.started.wait()
-            self.analyst.submit(_message(stop_text))
+            self.research_analyst.submit(_message(stop_text))
             await self.collect(subscription, 2)
-            self.state_after = self.analyst.state
+            self.state_after = self.research_analyst.state
             task.cancel()
 
     async def ask_during_turn(
@@ -201,15 +201,17 @@ class _AnalystScenario:
             from_thread (bool): True to submit from a worker thread, as the gateway's web routes do.
         """
         with self.event_bus.subscribe() as subscription:
-            task = asyncio.create_task(self.analyst.run())
-            self.analyst.submit(_message('scan the market'))
+            task = asyncio.create_task(self.research_analyst.run())
+            self.research_analyst.submit(_message('scan the market'))
             await self.runner.started.wait()
             if from_thread:
-                await asyncio.to_thread(self.analyst.submit, _message(command))
+                await asyncio.to_thread(
+                    self.research_analyst.submit, _message(command)
+                )
                 await asyncio.sleep(0)
             else:
-                self.analyst.submit(_message(command))
-            self.queued_while_busy = self.analyst.queued_count
+                self.research_analyst.submit(_message(command))
+            self.queued_while_busy = self.research_analyst.queued_count
             finished_before_release = 0
             if self.queued_while_busy == 0:
                 finished_before_release = 1
@@ -221,11 +223,11 @@ class _AnalystScenario:
     async def two_side_questions(self) -> None:
         """Sends two side questions while the first is held, then lets the first finish."""
         with self.event_bus.subscribe() as subscription:
-            task = asyncio.create_task(self.analyst.run())
+            task = asyncio.create_task(self.research_analyst.run())
             self.runner.side_release.clear()
-            self.analyst.submit(_message('/btw first'))
+            self.research_analyst.submit(_message('/btw first'))
             await asyncio.sleep(0)
-            self.analyst.submit(_message('/btw second'))
+            self.research_analyst.submit(_message('/btw second'))
             await self.collect(subscription, 1)
             self.runner.side_release.set()
             await self.collect(subscription, 1)
@@ -240,7 +242,7 @@ class _AnalystScenario:
         return [published.kind for published in self.events]
 
     def texts(self) -> list[str]:
-        """The answers the analyst published, in order.
+        """The answers the Research Analyst published, in order.
 
         Returns:
             list[str]: The texts of the text events.
@@ -354,7 +356,7 @@ class TestSteering:
 
     def test_message_during_a_turn_is_not_queued(self) -> None:
         """A user message sent while a turn runs goes to the inbox, not the queue."""
-        scenario = _AnalystScenario()
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.steer_then_finish())
 
@@ -368,7 +370,7 @@ class TestSteering:
 
     def test_undelivered_message_becomes_its_own_turn(self) -> None:
         """A message the turn never picked up is run as the next turn, so it is not lost."""
-        scenario = _AnalystScenario()
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.steer_then_finish())
 
@@ -383,12 +385,12 @@ class TestSteering:
 
     def test_commands_are_not_steering(self) -> None:
         """A slash command sent during a turn waits in the queue as before."""
-        scenario = _AnalystScenario()
-        scenario.analyst._running_trigger_id = 'running-turn'
+        scenario = _ResearchAnalystScenario()
+        scenario.research_analyst._running_trigger_id = 'running-turn'
 
-        scenario.analyst.submit(_message('/status'))
+        scenario.research_analyst.submit(_message('/status'))
 
-        assert scenario.analyst.queued_count == 1
+        assert scenario.research_analyst.queued_count == 1
 
     def test_claude_hook_hands_over_waiting_messages(self) -> None:
         """The Claude hook returns waiting messages as additional context, once."""
@@ -411,8 +413,8 @@ class TestStop:
     """Tests for /stop."""
 
     def test_stop_cancels_the_running_turn(self) -> None:
-        """/stop ends a turn that would otherwise never finish, and the analyst is idle again."""
-        scenario = _AnalystScenario()
+        """/stop ends a turn that would otherwise never finish, and the Research Analyst is idle again."""
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.stop_running_turn())
 
@@ -421,7 +423,10 @@ class TestStop:
         assert any(
             text.startswith('Stopped by the user') for text in scenario.texts()
         )
-        assert scenario.state_after == analyst_runtime.AnalystState.IDLE
+        assert (
+            scenario.state_after
+            == research_analyst_runtime.ResearchAnalystState.IDLE
+        )
 
     def test_stop_with_words_or_a_bot_name(self) -> None:
         """/stop followed by words, or with the @botname Telegram adds in groups, still stops the turn at once."""
@@ -429,19 +434,19 @@ class TestStop:
             '/stop now please',
             '/stop@test_bot',
         ):
-            scenario = _AnalystScenario()
+            scenario = _ResearchAnalystScenario()
 
             asyncio.run(scenario.stop_running_turn(stop_text))
 
             assert 'Stopping the running turn.' in scenario.texts()
 
     def test_stop_with_nothing_running(self) -> None:
-        """/stop on an idle analyst says there is nothing to stop and queues nothing."""
-        scenario = _AnalystScenario()
+        """/stop on an idle Research Analyst says there is nothing to stop and queues nothing."""
+        scenario = _ResearchAnalystScenario()
 
-        scenario.analyst.submit(_message('/stop'))
+        scenario.research_analyst.submit(_message('/stop'))
 
-        assert scenario.analyst.queued_count == 0
+        assert scenario.research_analyst.queued_count == 0
 
     def test_stopped_tool_call_gets_a_result(self) -> None:
         """A tool call cut short by /stop gets a result, so the next model call is valid."""
@@ -464,12 +469,12 @@ class TestInstantCommands:
 
     def test_status_answers_while_a_turn_runs(self) -> None:
         """/status is answered before the running turn ends, and is not queued behind it."""
-        scenario = _AnalystScenario()
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.ask_during_turn('/status'))
 
         texts = scenario.texts()
-        assert 'Analyst: main' in texts[0]
+        assert 'Research Analyst: main' in texts[0]
         assert 'State: busy' in texts[0]
         assert texts[1] == 'done'
         assert scenario.queued_while_busy == 0
@@ -477,7 +482,7 @@ class TestInstantCommands:
 
     def test_side_question_answers_while_a_turn_runs(self) -> None:
         """/btw is answered before the running turn ends, and is not queued behind it."""
-        scenario = _AnalystScenario(routed=True)
+        scenario = _ResearchAnalystScenario(routed=True)
 
         asyncio.run(scenario.ask_during_turn('/btw how is it going?'))
 
@@ -489,7 +494,7 @@ class TestInstantCommands:
 
     def test_one_side_question_at_a_time(self) -> None:
         """A second /btw while the first is still running is told to wait, and the first still gets its answer."""
-        scenario = _AnalystScenario(routed=True)
+        scenario = _ResearchAnalystScenario(routed=True)
 
         asyncio.run(scenario.two_side_questions())
 
@@ -501,8 +506,8 @@ class TestInstantCommands:
         assert texts[1].endswith('side: first')
 
     def test_status_from_a_web_route_thread_answers_at_once(self) -> None:
-        """/status submitted from a worker thread, as a web route does, is handed to the analyst's loop and still answered before the turn ends."""
-        scenario = _AnalystScenario()
+        """/status submitted from a worker thread, as a web route does, is handed to the Research Analyst's loop and still answered before the turn ends."""
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.ask_during_turn('/status', from_thread=True))
 
@@ -511,8 +516,8 @@ class TestInstantCommands:
         assert texts[1] == 'done'
 
     def test_changing_commands_still_wait_for_the_turn(self) -> None:
-        """/new changes the analyst, so it waits in the queue until the running turn ends."""
-        scenario = _AnalystScenario()
+        """/new changes the Research Analyst, so it waits in the queue until the running turn ends."""
+        scenario = _ResearchAnalystScenario()
 
         asyncio.run(scenario.ask_during_turn('/new'))
 

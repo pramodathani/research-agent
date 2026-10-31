@@ -1,4 +1,4 @@
-"""Saves the analysts' requests to the user, one JSON file each in the analyst's requests folder.
+"""Saves the Research Analysts' requests to the user, one JSON file each in the Research Analyst's requests folder.
 
 Typical usage example:
 
@@ -26,7 +26,7 @@ class UserRequestStore:
         """Creates the store.
 
         Args:
-            layout (workspace_layout.WorkspaceLayout): The workspace whose analysts' requests folders hold the requests.
+            layout (workspace_layout.WorkspaceLayout): The workspace whose Research Analysts' requests folders hold the requests.
         """
         self._layout = layout
 
@@ -36,7 +36,7 @@ class UserRequestStore:
         Args:
             request (user_request_module.UserRequest): The request.
         """
-        directory = self._layout.requests_directory(request.analyst)
+        directory = self._layout.requests_directory(request.research_analyst)
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f'{request.request_id}.json'
         path.write_text(
@@ -45,9 +45,9 @@ class UserRequestStore:
         )
 
     def all(self) -> list[user_request_module.UserRequest]:
-        """Every request from every analyst, oldest first, with lapsed ones shown as expired.
+        """Every request from every Research Analyst, oldest first, with lapsed ones shown as expired.
 
-        A lapsed request is only shown as expired here; expire_lapsed saves the change, so that the analyst is told exactly once.
+        A lapsed request is only shown as expired here; expire_lapsed saves the change, so that the Research Analyst is told exactly once.
 
         Returns:
             list[user_request_module.UserRequest]: The requests.
@@ -145,7 +145,7 @@ class UserRequestStore:
         """
         requests = []
         for path in sorted(
-            self._layout.root.glob('analysts/*/requests/*.json')
+            self._layout.root.glob('research_analysts/*/requests/*.json')
         ):
             dictionary = json.loads(path.read_text(encoding='utf-8'))
             requests.append(

@@ -1,6 +1,6 @@
 """The github_push tool: pushes one commit of the study to its GitHub repository, after the user approves.
 
-The approval card shows every commit and file the push sends, after a secret scan of every line those commits add; a push with a finding is refused before the user is asked. The analyst names the exact commit to push, and the gateway pushes that commit, so commits made after the card was shown are not sent with it.
+The approval card shows every commit and file the push sends, after a secret scan of every line those commits add; a push with a finding is refused before the user is asked. The Research Analyst names the exact commit to push, and the gateway pushes that commit, so commits made after the card was shown are not sent with it.
 
 Typical usage example:
 
@@ -51,7 +51,7 @@ class GitHubPushTool(tool.Tool):
         Args:
             client (github_client_module.GitHubClient): Runs git with the user's login.
             preview (push_preview_module.PushPreview): Works out and scans what a push sends.
-            project_directory (Path): The analyst's project folder.
+            project_directory (Path): The Research Analyst's project folder.
         """
         self._client = client
         self._preview = preview
