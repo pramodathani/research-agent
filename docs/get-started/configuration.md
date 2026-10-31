@@ -131,7 +131,7 @@ These settings shape the analysts' bash sandbox.
 |---|---|---|
 | `command_timeout_seconds` | `120` | How long one bash command may run |
 | `maximum_output_characters` | `20000` | How much of a command's output the model sees |
-| `hidden_paths` | the credential folders, every `.env` under `~/Projects`, UBI's folder and Docker's socket | Replaced by empty ones inside the sandbox |
+| `hidden_paths` | the credential folders, the projects' key folders under `~/.config` (research-agent's, data-and-analytics', trading-agent's, moksha's and moksha-linux's), every `.env` under `~/Projects`, UBI's folder and Docker's socket | Replaced by empty ones inside the sandbox |
 | `passed_environment` | `[]` | Environment variables passed into the sandbox, which otherwise starts empty |
 
 ### [workbench]
