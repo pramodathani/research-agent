@@ -1,5 +1,5 @@
 site_name: research-agent
-site_description: An always-on harness of AI research research_analysts that study published quantitative-finance research and recreate it for Indian markets with tested code.
+site_description: An always-on harness of AI Research Analysts that study published quantitative-finance research and recreate it for Indian markets with tested code.
 site_author: Pramod Athani
 copyright: Copyright &copy; Pramod Athani
 site_url: https://pramodathani.github.io/research-agent/
@@ -155,12 +155,12 @@ nav:
       - The web page: using/web-page.md
       - The terminal program: using/terminal.md
       - The Android app: using/android-app.md
-      - Talking to an research_analyst: using/chat.md
+      - Talking to a Research Analyst: using/chat.md
       - Pictures and documents: using/pictures-and-documents.md
       - Questions, plans and permissions: using/questions-and-permissions.md
       - Telegram: telegram_setup.md
       - Commands: using/commands.md
-  - The research_analysts:
+  - The Research Analysts:
       - research_analysts/index.md
       - Your files: research_analysts/your-files.md
       - Projects and stages: research_analysts/projects.md

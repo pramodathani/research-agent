@@ -1,5 +1,5 @@
 name = "general"
-project = "None of its own. This is the general research_analyst, for trying research-agent out, answering research questions, and planning new projects before each gets an research_analyst of its own."
+project = "None of its own. This is the general Research Analyst, for trying research-agent out, answering research questions, and planning new projects before each gets a Research Analyst of its own."
 source = ""
 created_at = ""
 retired = false
