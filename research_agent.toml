@@ -95,3 +95,12 @@ maximum_daily_value = 5000
 [approvals]
 tools = []
 expiry_minutes = 5
+
+[research_analyst_databases]
+enabled = true
+host = "127.0.0.1"
+timescaledb_port = 5005
+mongodb_port = 5003
+chromadb_port = 5004
+database_name = "research_analysts"
+writer_username = "research_analyst_writer"

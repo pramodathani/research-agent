@@ -61,3 +61,7 @@ git's credential cache helper (`credential.helper cache`, set on this machine) k
 ## A leading ~ in the two outside paths
 
 `tradingmachine_environment_file` and `[publishing] trading_agent_command` expand a leading `~`, so the tracked research_agent.toml can name `~/Projects/...` instead of one user's home folder before research-agent is published. The systemd user service has HOME set, so the expansion gives the same path there as in a terminal. mcp_servers.json needs no code change for the same purpose, because its reader already replaces `${HOME}` in a server's command and cwd.
+
+## [research_analyst_databases]
+
+The section names where the Research Analysts' databases listen; the writer's passwords stay in `.env`. `database_name` and `writer_username` are restricted to lower-case identifiers because they are written into addresses and must match `docker-compose.yml`. Switching `enabled` off gives the sandboxes no addresses and hides the skill.

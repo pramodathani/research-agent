@@ -29,6 +29,7 @@ from research_agent.backends import model_router
 from research_agent.backends import ollama_backend
 from research_agent.backends import openai_compatible_backend
 from research_agent.configuration import agent_configuration
+from research_agent.configuration import research_analyst_database_addresses
 from research_agent.configuration import secrets as secrets_module
 from research_agent.extensions import installed_packages
 from research_agent.extensions import mcp_client_manager
@@ -291,12 +292,12 @@ class AnalystBuilder:
             self._configuration.sandbox.hidden_paths,
             self._configuration.sandbox.passed_environment,
             project_directory,
-            self._git_environment(),
+            self._sandbox_fixed_environment(),
         )
         library = skill_library.SkillLibrary(
             self._layout.installed_skills_directory,
             self._layout.agent_skills_directory(analyst_name),
-            environment=sandbox.passed_environment(),
+            environment=sandbox.environment(),
             package_skill_roots=self._packages.skill_roots,
         )
         self._skill_libraries[analyst_name] = library
@@ -392,6 +393,20 @@ class AnalystBuilder:
         if settings.git_author_email:
             environment['GIT_AUTHOR_EMAIL'] = settings.git_author_email
             environment['GIT_COMMITTER_EMAIL'] = settings.git_author_email
+        return environment
+
+    def _sandbox_fixed_environment(self) -> dict[str, str]:
+        """The variables every sandbox is given whatever the gateway's environment: git's author and the Research Analysts' database addresses.
+
+        Returns:
+            dict[str, str]: Each variable's name and value.
+        """
+        environment = self._git_environment()
+        addresses = research_analyst_database_addresses.ResearchAnalystDatabaseAddresses(
+            self._configuration.research_analyst_databases,
+            self._secrets,
+        )
+        environment.update(addresses.sandbox_environment())
         return environment
 
     def _sleep_after_seconds(self) -> float | None:

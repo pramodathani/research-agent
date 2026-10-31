@@ -22,6 +22,7 @@ from research_agent.doctor.checks import mcp_servers_check
 from research_agent.doctor.checks import ollama_backend_check
 from research_agent.doctor.checks import openai_compatible_backend_check
 from research_agent.doctor.checks import python_version_check
+from research_agent.doctor.checks import research_analyst_databases_check
 from research_agent.doctor.checks import searxng_check
 from research_agent.doctor.checks import service_check
 from research_agent.doctor.checks import telegram_check
@@ -125,6 +126,12 @@ class Doctor:
             searxng_check.SearxngCheck(self._configuration.web.searxng_base_url)
         )
         checks.append(backtesting_engine_check.BacktestingEngineCheck())
+        checks.append(
+            research_analyst_databases_check.ResearchAnalystDatabasesCheck(
+                self._configuration.research_analyst_databases,
+                self._secrets,
+            )
+        )
         checks.append(
             telegram_check.TelegramCheck(
                 self._configuration.telegram,

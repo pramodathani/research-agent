@@ -9,9 +9,10 @@ Typical usage example:
 """
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from pathlib import Path
 from typing import Any, Self
+from urllib import parse
 
 import dotenv
 
@@ -50,12 +51,14 @@ class SecretRedactor:
         cls,
         secrets: secrets_module.Secrets,
         tradingmachine_environment_file: Path | None,
+        other_environment_files: Sequence[Path] = (),
     ) -> Self:
-        """Builds a redactor that knows the agent's secrets and tradingmachine's.
+        """Builds a redactor that knows the agent's secrets, tradingmachine's, and those in other `.env` files.
 
         Args:
             secrets (secrets_module.Secrets): The agent's own secrets.
             tradingmachine_environment_file (Path | None): tradingmachine's `.env`, or None; its values whose names contain PASSWORD, SECRET, TOKEN or KEY are masked.
+            other_environment_files (Sequence[Path]): More `.env` files read the same way, such as research-agent's own. Each masked value is also masked in its percent-encoded form, as it appears inside a database address.
 
         Returns:
             SecretRedactor: The redactor.
@@ -67,15 +70,19 @@ class SecretRedactor:
             secrets.webhook_token,
             secrets.telegram_bot_token,
         ]
-        if (
-            tradingmachine_environment_file is not None
-            and tradingmachine_environment_file.is_file()
-        ):
-            for name, value in dotenv.dotenv_values(
-                tradingmachine_environment_file
-            ).items():
+        environment_files = []
+        if tradingmachine_environment_file is not None:
+            environment_files.append(tradingmachine_environment_file)
+        environment_files.extend(other_environment_files)
+        for environment_file in environment_files:
+            if not environment_file.is_file():
+                continue
+            for name, value in dotenv.dotenv_values(environment_file).items():
                 if value and _SECRET_NAME_PATTERN.search(name):
                     values.append(value)
+                    encoded = parse.quote(value, safe='')
+                    if encoded != value:
+                        values.append(encoded)
         return cls(values)
 
     def contains_known_secret(self, text: str) -> bool:

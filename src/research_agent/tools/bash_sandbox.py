@@ -65,6 +65,16 @@ class BashSandbox:
                 environment[name] = value
         return environment
 
+    def environment(self) -> dict[str, str]:
+        """Every variable the sandbox starts with: the fixed ones, then the passed ones that are set.
+
+        Returns:
+            dict[str, str]: Each variable's name and value; a passed variable wins over a fixed one of the same name.
+        """
+        variables = dict(self._fixed_environment)
+        variables.update(self.passed_environment())
+        return variables
+
     def hidden_paths(self) -> list[Path]:
         """Expands the hidden path patterns into the paths that exist now.
 
@@ -165,9 +175,7 @@ class BashSandbox:
                 str(starting_directory),
             ]
         )
-        variables = dict(self._fixed_environment)
-        variables.update(self.passed_environment())
-        for name, value in variables.items():
+        for name, value in self.environment().items():
             arguments.extend(
                 [
                     '--setenv',

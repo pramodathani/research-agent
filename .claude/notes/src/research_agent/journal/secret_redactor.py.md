@@ -15,3 +15,7 @@ The Telegram bot token was added to the masked values in milestone 19.
 ## Optional tradingmachine `.env`, since 2026-10-18
 
 When trading-agent was turned into research-agent on 2026-10-18, `tradingmachine_environment_file` became optional in the configuration, so `from_files` now accepts `None` and then masks only the agent's own secrets and the shapes above.
+
+## Other .env files and percent-encoded secrets
+
+`from_files` takes further `.env` files, and the application passes research-agent's own, so the Research Analysts' database passwords are masked like tradingmachine's. A password inside a database address is percent-encoded, so each masked value is also masked in its encoded form when that differs. The parameter has a default so the existing callers and tests did not change.

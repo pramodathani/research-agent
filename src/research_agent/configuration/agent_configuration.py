@@ -335,6 +335,38 @@ PUSH_NOTIFICATIONS = (
 )
 
 
+class ResearchAnalystDatabasesConfiguration(pydantic.BaseModel):
+    """The Research Analysts' own TimescaleDB, MongoDB and ChromaDB, which their code may write to.
+
+    The writer's passwords are not kept here but in .env, as RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD and RESEARCH_ANALYST_MONGODB_WRITER_PASSWORD.
+
+    Attributes:
+        enabled: Whether every sandbox is given the addresses of the three databases.
+        host: The address the three containers listen on.
+        timescaledb_port: TimescaleDB's port on that address.
+        mongodb_port: MongoDB's port on that address.
+        chromadb_port: ChromaDB's port on that address.
+        database_name: The TimescaleDB database and the MongoDB database the writer owns.
+        writer_username: The limited login the Research Analysts' code connects as, in both TimescaleDB and MongoDB.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    enabled: bool = True
+    host: str = '127.0.0.1'
+    timescaledb_port: int = pydantic.Field(default=5005, gt=0, lt=65536)
+    mongodb_port: int = pydantic.Field(default=5003, gt=0, lt=65536)
+    chromadb_port: int = pydantic.Field(default=5004, gt=0, lt=65536)
+    database_name: str = pydantic.Field(
+        default='research_analysts',
+        pattern=r'^[a-z][a-z0-9_]*$',
+    )
+    writer_username: str = pydantic.Field(
+        default='research_analyst_writer',
+        pattern=r'^[a-z][a-z0-9_]*$',
+    )
+
+
 class ApprovalConfiguration(pydantic.BaseModel):
     """Which of the analysts' actions wait for the user's permission.
 
@@ -501,6 +533,7 @@ class AgentConfiguration(pydantic.BaseModel):
         approvals: Which actions wait for the user's permission.
         publishing: GitHub and the hand-off to trading-agent.
         test_orders: The limits on real test orders.
+        research_analyst_databases: The Research Analysts' own TimescaleDB, MongoDB and ChromaDB.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -522,6 +555,9 @@ class AgentConfiguration(pydantic.BaseModel):
     approvals: ApprovalConfiguration = ApprovalConfiguration()
     publishing: PublishingConfiguration = PublishingConfiguration()
     test_orders: TestOrderConfiguration = TestOrderConfiguration()
+    research_analyst_databases: ResearchAnalystDatabasesConfiguration = (
+        ResearchAnalystDatabasesConfiguration()
+    )
 
     @pydantic.field_validator('tradingmachine_environment_file')
     @classmethod
