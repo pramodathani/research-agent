@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { apiClient } from '../api/apiClient';
 import { gatewayAddress } from '../api/gatewayAddress';
-import type { ProjectStageDescription, ProjectSummary } from '../api/types';
+import type { ProjectStageDescription, ProjectSummary, WebsiteSummary } from '../api/types';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useLiveEvents } from '../hooks/useLiveEvents';
 import { usePolled } from '../hooks/usePolled';
@@ -51,6 +51,7 @@ export function ProjectsPage() {
         <h1>Projects</h1>
         <p className="muted">Every project moves through ten stages. The Research Analyst works on its own between them, and waits for your approval at the three gates: the India plan, publishing and the hand-off to trading-agent.</p>
       </div>
+      {projects.data.website !== null && <WebsitePanel website={projects.data.website} />}
       {active.length === 0 && <p className="muted">No project yet. Create a Research Analyst for a paper on the Research Analysts page, and its project starts here at Intake.</p>}
       <div className="project-list">
         {active.map((project) => (
@@ -74,6 +75,41 @@ export function ProjectsPage() {
       )}
       {projects.error !== null && <p className="error-text small">Could not read the projects: {projects.error}</p>}
     </div>
+  );
+}
+
+/** What the website panel is given. */
+interface WebsitePanelProperties {
+  website: WebsiteSummary;
+}
+
+/**
+ * The user's own website: its address, how many studies it has, and the private visitor report.
+ * @param properties - The website.
+ * @returns The panel.
+ */
+function WebsitePanel({ website }: WebsitePanelProperties) {
+  const paperWords = website.paper_count === 1 ? '1 published study' : `${website.paper_count} published studies`;
+  return (
+    <section className="panel website-panel">
+      <h2>Your website</h2>
+      <p className="small">
+        <a href={website.address} target="_blank" rel="noreferrer">
+          {website.address}
+        </a>{' '}
+        <span className="muted">has {paperWords}.</span>
+      </p>
+      {website.visitors_path !== null ? (
+        <p className="small">
+          <a className="button-link" href={gatewayAddress.url(website.visitors_path)} target="_blank" rel="noreferrer">
+            Visitors
+          </a>{' '}
+          {website.visitors_updated_at !== null && <span className="muted">updated {formatter.dayTime(website.visitors_updated_at)}</span>}
+        </p>
+      ) : (
+        <p className="small muted">The visitor report appears here once the web server has logged its first visit.</p>
+      )}
+    </section>
   );
 }
 
@@ -161,6 +197,11 @@ function ProjectCard(properties: ProjectCardProperties) {
         {project.preview_path !== null && (
           <a className="button-link" href={gatewayAddress.url(project.preview_path)} target="_blank" rel="noreferrer">
             Site preview
+          </a>
+        )}
+        {project.published_address !== null && (
+          <a className="button-link" href={project.published_address} target="_blank" rel="noreferrer">
+            Published page
           </a>
         )}
         <span className="spacer" />

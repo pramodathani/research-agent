@@ -78,6 +78,50 @@ services:
     networks:
       - research_analysts
 
+  website:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    user: "1000:1000"
+    environment:
+      WEBSITE_DOMAIN: ${RESEARCH_AGENT_WEBSITE_DOMAIN:-tradingmachine.co.in}
+      XDG_DATA_HOME: /state/data
+      XDG_CONFIG_HOME: /state/config
+    ports:
+      - ${RESEARCH_AGENT_WEBSITE_ADDRESS:-192.168.1.2}:80:80
+      - ${RESEARCH_AGENT_WEBSITE_ADDRESS:-192.168.1.2}:443:443
+    volumes:
+      - ./deploy/website/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./workspace/website/public:/srv/website:ro
+      - ${HOME}/.local/state/research-agent/website/caddy:/state
+      - ${HOME}/.local/state/research-agent/website/logs:/var/log/website
+
+  website_visitors:
+    image: allinurl/goaccess:1.9.3
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint:
+      - /bin/sh
+      - /report_visitors.sh
+    environment:
+      WEBSITE_DOMAIN: ${RESEARCH_AGENT_WEBSITE_DOMAIN:-tradingmachine.co.in}
+    volumes:
+      - ./deploy/website/report_visitors.sh:/report_visitors.sh:ro
+      - ${HOME}/.local/state/research-agent/website/logs:/var/log/website:ro
+      - ${HOME}/.local/state/research-agent/website/locations:/locations:ro
+      - ${HOME}/.local/state/research-agent/website/visitors/database:/var/lib/goaccess
+      - ${HOME}/.local/state/research-agent/website/visitors/report:/report
+
+  website_locations:
+    image: curlimages/curl:8.10.1
+    restart: unless-stopped
+    user: "1000:1000"
+    entrypoint:
+      - /bin/sh
+      - /update_locations.sh
+    volumes:
+      - ./deploy/website/update_locations.sh:/update_locations.sh:ro
+      - ${HOME}/.local/state/research-agent/website/locations:/locations
+
 volumes:
   research_analyst_timescaledb:
   research_analyst_mongodb:

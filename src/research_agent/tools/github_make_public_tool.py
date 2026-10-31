@@ -96,7 +96,7 @@ class GitHubMakePublicTool(tool.Tool):
             return tool.ToolResult.error(str(error))
         del commit_count
         return tool.ToolResult.success(
-            f'{self._client.repository_url(repository)} is now public. Turn on its companion page with github_enable_pages.'
+            f"{self._client.repository_url(repository)} is now public. Publish its companion page on the user's website with publish_site."
         )
 
     async def _checked(

@@ -47,10 +47,12 @@ from research_agent.orders import test_order
 from research_agent.orders import test_order_ledger
 from research_agent.publishing import github_client
 from research_agent.publishing import handoff_package_checker
+from research_agent.publishing import published_website
 from research_agent.publishing import push_preview
 from research_agent.publishing import secret_scanner
 from research_agent.publishing import site_previews
 from research_agent.publishing import stage_requirement
+from research_agent.publishing import visitor_report
 from research_agent.requests import permission_gate
 from research_agent.requests import permission_grants
 from research_agent.requests import user_request_store
@@ -105,7 +107,6 @@ from research_agent.tools import export_prices_tool
 from research_agent.tools import find_files_tool
 from research_agent.tools import get_time_tool
 from research_agent.tools import github_create_repository_tool
-from research_agent.tools import github_enable_pages_tool
 from research_agent.tools import github_make_public_tool
 from research_agent.tools import github_push_tool
 from research_agent.tools import install_into_trading_agent_tool
@@ -120,6 +121,7 @@ from research_agent.tools import present_plan_tool
 from research_agent.tools import preview_site_tool
 from research_agent.tools import preview_test_order_tool
 from research_agent.tools import propose_file_change_tool
+from research_agent.tools import publish_site_tool
 from research_agent.tools import read_file_tool
 from research_agent.tools import read_paper_tool
 from research_agent.tools import record_gap_tool
@@ -259,6 +261,13 @@ class ResearchAnalystBuilder:
         )
         self.site_previews = site_previews.SitePreviews(
             self._layout, secrets.gateway_access_token
+        )
+        self.published_website = published_website.PublishedWebsite(
+            self._layout.website_directory, configuration.website
+        )
+        self.visitor_report = visitor_report.VisitorReport(
+            configuration.website.visitor_report_file,
+            secrets.gateway_access_token,
         )
 
     def build(
@@ -980,7 +989,7 @@ class ResearchAnalystBuilder:
         sandbox: bash_sandbox.BashSandbox,
         policy: path_policy.PathPolicy,
     ) -> list[tool_module.Tool]:
-        """Builds the tools that take a study off the machine: site previews, GitHub, the trading-agent hand-off and test orders.
+        """Builds the tools that take a study off the machine: site previews, GitHub, the user's website, the trading-agent hand-off and test orders.
 
         Args:
             research_analyst_name (str): The Research Analyst.
@@ -1012,8 +1021,10 @@ class ResearchAnalystBuilder:
                 project_directory,
                 research_analyst_name,
             ),
-            github_enable_pages_tool.GitHubEnablePagesTool(
+            publish_site_tool.PublishSiteTool(
+                self.published_website,
                 self._github_client,
+                self._secret_scanner,
                 self._stage_requirement,
                 project_directory,
                 research_analyst_name,

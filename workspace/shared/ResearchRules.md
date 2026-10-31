@@ -36,6 +36,6 @@ These are the house rules every research project follows. They are yours to edit
 
 ## Publishing and orders
 
-- Nothing is pushed, published or made public without the user's approval. Use only github_create_repository, github_push, github_make_public and github_enable_pages for GitHub, never git push or gh from the terminal; the user approves every call, and the last two work only after the Publish gate.
+- Nothing is pushed, published or made public without the user's approval. Use only github_create_repository, github_push and github_make_public for GitHub, never git push or gh from the terminal, and only publish_site for the user's website; the user approves every call, and the last two work only after the Publish gate.
 - A strategy reaches trading-agent only as a checked hand-off package, installed with install_into_trading_agent after the Hand-off gate and the user's approval.
 - Real orders are placed only for testing, only when the user asks, and only with place_test_order, which the user approves every time within the configured rupee limits. Dry-run with preview_test_order first.

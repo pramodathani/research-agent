@@ -16,7 +16,7 @@ A Research Analyst acts through tools. Each tool is a class with a JSON schema, 
 | The gaps register | `record_gap` |
 | Backtesting | `run_backtest` |
 | Project stages | `complete_stage` |
-| Publishing and hand-off | `preview_site`, `github_create_repository`, `github_push`, `github_make_public`, `github_enable_pages`, `check_handoff_package`, `install_into_trading_agent` |
+| Publishing and hand-off | `preview_site`, `github_create_repository`, `github_push`, `github_make_public`, `publish_site`, `check_handoff_package`, `install_into_trading_agent` |
 | Test orders | `preview_test_order`, `place_test_order` |
 | Pictures | `view_image`, `send_image`, `screenshot_page` |
 | Skills | `load_skill`, `skill_create`, `skill_patch`, `skill_archive` |

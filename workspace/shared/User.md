@@ -16,7 +16,7 @@
 
 ## Publishing
 
-Each study is its own public GitHub repository with a paper-style companion site on GitHub Pages, published only after Pramod approves.
+Each study is its own public GitHub repository with a paper-style companion site on Pramod's own website, https://tradingmachine.co.in/papers/<study>/, published only after Pramod approves.
 
 - Name to use as author: Pramod Athani.
 - Email: pramod.athani@gmail.com.

@@ -88,6 +88,12 @@ default_research_analyst = "general"
 github_owner = "pramodathani"
 trading_agent_command = "~/Projects/trading-agent/bin/trading-agent"
 
+[website]
+domain = "tradingmachine.co.in"
+title = "Research papers"
+author = "Pramod Athani"
+local_address = "192.168.1.2"
+
 [test_orders]
 maximum_order_value = 2000
 maximum_daily_value = 5000

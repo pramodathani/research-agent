@@ -165,6 +165,7 @@ nav:
       - Your files: research_analysts/your-files.md
       - Projects and stages: research_analysts/projects.md
       - Publishing, hand-off and test orders: research_analysts/publishing.md
+      - Your website: research_analysts/website.md
   - The agent:
       - agent/index.md
       - Models: agent/models.md
