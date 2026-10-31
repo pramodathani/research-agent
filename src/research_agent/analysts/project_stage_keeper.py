@@ -2,6 +2,8 @@
 
 The stage lives in the analyst's analyst.toml, so it survives restarts, and every move is appended to the analyst's stage_history.jsonl with who made it and why. A move is published on the event bus, so the web page and Telegram see it at once.
 
+A project whose paper cannot become a trading or investment strategy, as the analyst says when it finishes the Adapt to India stage, skips the Hand-off stage and goes from Publish straight to Upkeep. The user can still put it in Hand-off by hand.
+
 Entering Upkeep adds a monthly upkeep job to the analyst's schedule, at [analysts] upkeep_schedule in India time.
 
 Planning stages use the planning model and coding stages the coding model, both from the [analysts] table of research_agent.toml. A stage's model is given to every backend of the analyst that offers it, and only while the user has not chosen a model with /model.
@@ -36,6 +38,7 @@ HISTORY_FILE_NAME = 'stage_history.jsonl'
 ANALYST = 'analyst'
 USER = 'user'
 UPKEEP_STAGE = 'upkeep'
+HANDOFF_STAGE = 'handoff'
 UPKEEP_JOB_NAME = 'Monthly upkeep'
 UPKEEP_MESSAGE = '[Monthly upkeep] Refresh the study as your Upkeep stage says: fetch the new month of data, rerun the tests and the results, rebuild the site snapshot and the target portfolios, commit, and push only with github_push after the user approves. Then tell the user in a few lines what changed in the results and anything that went wrong.'
 
@@ -132,7 +135,7 @@ class ProjectStageKeeper:
             raise StageError(
                 f"{current.title} is a gate: it needs the user's approval, which complete_stage asks for"
             )
-        following = self._stages.following(current.name)
+        following = self._next_stage(analyst_name, current.name)
         if following is None:
             raise StageError(
                 f'{current.title} is the last stage; it does not finish'
@@ -162,7 +165,7 @@ class ProjectStageKeeper:
         current = self._current(analyst_name)
         if current.name != gate_name or not current.gate:
             return None
-        following = self._stages.following(current.name)
+        following = self._next_stage(analyst_name, current.name)
         if following is None:
             return None
         reason = 'Approved by the user'
@@ -170,6 +173,22 @@ class ProjectStageKeeper:
             reason = f'{reason}: {note}'
         self._move(analyst_name, current, following, USER, reason)
         return following
+
+    def record_tradeable(self, analyst_name: str, tradeable: bool) -> None:
+        """Records whether the project's paper can become a trading or investment strategy.
+
+        Args:
+            analyst_name (str): The analyst.
+            tradeable (bool): The analyst's verdict.
+
+        Raises:
+            StageError: The analyst does not exist.
+        """
+        with self._lock:
+            record = self._store.find(analyst_name)
+            if record is None:
+                raise StageError(f'No analyst named {analyst_name!r}')
+            self._store.save(record.model_copy(update={'tradeable': tradeable}))
 
     def set_stage(
         self,
@@ -259,6 +278,8 @@ class ProjectStageKeeper:
             finishing,
             'Work only on the current stage. The user may move the project to another stage at any time; this section always shows where it stands. Planning stages run on the stronger model and coding stages on the faster one, unless the user has chosen a model.',
             '',
+            self._tradeable_text(record.tradeable),
+            '',
             'The stages, with the three gates that wait for the user:',
             '',
         ]
@@ -266,6 +287,8 @@ class ProjectStageKeeper:
             marker = ''
             if each.name == stage.name:
                 marker = ' (you are here)'
+            elif each.name == HANDOFF_STAGE and record.tradeable is False:
+                marker = ' (skipped, because the paper cannot become a trading or investment strategy)'
             gate = ''
             if each.gate:
                 gate = ', a gate'
@@ -303,6 +326,41 @@ class ProjectStageKeeper:
             if backend.model == model or model in backend.other_models:
                 models[backend_name] = model
         return models
+
+    def _tradeable_text(self, tradeable: bool | None) -> str:
+        """Says what the analyst decided about turning the paper into a strategy.
+
+        Args:
+            tradeable (bool | None): The analyst's verdict, or None before it decided.
+
+        Returns:
+            str: One sentence for the system prompt.
+        """
+        if tradeable is None:
+            return "You have not yet said whether the paper can become a trading or investment strategy; say so with complete_stage's tradeable argument when you finish the Adapt to India stage."
+        if tradeable:
+            return 'You decided the paper can become a trading or investment strategy, so the project goes through the Hand-off stage.'
+        return 'You decided the paper cannot become a trading or investment strategy, so the project skips the Hand-off stage and goes from Publish to Upkeep.'
+
+    def _next_stage(
+        self, analyst_name: str, stage_name: str
+    ) -> project_stages.ProjectStage | None:
+        """Gives the stage a project moves to next, stepping over Hand-off when the paper is not tradeable.
+
+        Args:
+            analyst_name (str): The analyst.
+            stage_name (str): The stage it is leaving.
+
+        Returns:
+            project_stages.ProjectStage | None: The next stage, or None after the last.
+        """
+        following = self._stages.following(stage_name)
+        if following is None or following.name != HANDOFF_STAGE:
+            return following
+        record = self._store.find(analyst_name)
+        if record is not None and record.tradeable is False:
+            return self._stages.following(HANDOFF_STAGE)
+        return following
 
     def _current(self, analyst_name: str) -> project_stages.ProjectStage:
         """The project's stage, which must exist.

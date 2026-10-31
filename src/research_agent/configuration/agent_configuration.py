@@ -51,6 +51,7 @@ class AnalystConfiguration(pydantic.BaseModel):
         scheduled_checks: India times each day, as HH:MM, when the analyst is woken to do what its Persona.md says for that time of day.
         stage: The project's stage, by its short name in project_stages, or None for an analyst without a project of its own, such as general.
         stage_started_at: When the project entered its stage, as an ISO 8601 string, or an empty string.
+        tradeable: Whether the paper can become a trading or investment strategy, as the analyst decided at the Adapt to India stage, or None before it decided; a project that is not tradeable skips the Hand-off stage.
     """
 
     model_config = pydantic.ConfigDict(extra='forbid')
@@ -74,6 +75,7 @@ class AnalystConfiguration(pydantic.BaseModel):
     ] = []
     stage: str | None = None
     stage_started_at: str = ''
+    tradeable: bool | None = None
 
 
 class AnalystsConfiguration(pydantic.BaseModel):

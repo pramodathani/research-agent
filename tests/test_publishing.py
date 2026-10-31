@@ -440,6 +440,8 @@ class _HandoffPackage:
             body = f'Details of the {title.lower()} for the six-month momentum strategy on the 500 most traded NSE shares.'
             if title == 'Monthly target command':
                 body = 'Run python scripts/build_targets.py targets.csv on the first trading day of the month.'
+            if title == 'Strategy':
+                body = 'Buy the 50 shares with the best six-month return and hold them for six months; the full brief is in references/strategy_brief.md.'
             sections.append(f'## {title}\n\n{body}\n')
         (self.skill / 'SKILL.md').write_text(
             '---\nname: jt-momentum-six-six\ndescription: Six-month momentum on liquid NSE shares, rebalanced monthly.\n---\n\n'
@@ -448,6 +450,21 @@ class _HandoffPackage:
         )
         (self.skill / 'scripts' / 'build_targets.py').write_text(
             'print("symbol,weight")\n', encoding='utf-8'
+        )
+        brief_sections = []
+        for title in handoff_package_checker.BRIEF_SECTIONS:
+            brief_sections.append(
+                f'## {title}\n\nThe {title.lower()} of the six-month momentum strategy on the 500 most traded NSE shares.\n'
+            )
+        (self.skill / 'references').mkdir()
+        (self.skill / 'references' / 'strategy_brief.md').write_text(
+            '# Six-month momentum on NSE shares\n\n'
+            + '\n'.join(brief_sections),
+            encoding='utf-8',
+        )
+        (self.skill / 'references' / 'strategy_brief.html').write_text(
+            '<!doctype html>\n<html><head><title>Six-month momentum</title></head><body><h1>Six-month momentum</h1></body></html>\n',
+            encoding='utf-8',
         )
 
 
@@ -481,6 +498,45 @@ class TestHandoff:
         assert clean.name == 'jt-momentum'
         assert any('Capital minimum' in problem for problem in broken.problems)
         assert any('place_order' in problem for problem in broken.problems)
+
+    def test_strategy_brief_is_required_in_both_forms(
+        self, tmp_path: Path
+    ) -> None:
+        """A brief missing a section, an HTML page loading a remote script, or a missing HTML page are each named.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        package = _HandoffPackage(tmp_path)
+        checker = handoff_package_checker.HandoffPackageChecker(
+            secret_scanner.SecretScanner()
+        )
+        brief = package.skill / 'references' / 'strategy_brief.md'
+        page = package.skill / 'references' / 'strategy_brief.html'
+
+        brief.write_text(
+            brief.read_text(encoding='utf-8').replace('## Signal', '## Idea'),
+            encoding='utf-8',
+        )
+        page.write_text(
+            '<!doctype html><html><script src="https://cdn.example.com/chart.js"></script></html>',
+            encoding='utf-8',
+        )
+        with_remote_script = checker.check(package.folder)
+        page.unlink()
+        without_page = checker.check(package.folder)
+
+        assert any(
+            '"## Signal"' in problem for problem in with_remote_script.problems
+        )
+        assert any(
+            'loads a script from another site' in problem
+            for problem in with_remote_script.problems
+        )
+        assert any(
+            'strategy_brief.html' in problem and 'has no' in problem
+            for problem in without_page.problems
+        )
 
     def test_install_waits_for_the_gate_then_runs_trading_agent(
         self, tmp_path: Path

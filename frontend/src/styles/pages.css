@@ -1083,6 +1083,11 @@
   color: var(--color-text-secondary);
 }
 
+.stage-step.skipped {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
 .stage-step.current {
   border: 2px solid var(--color-accent);
   background: var(--color-accent-tint);

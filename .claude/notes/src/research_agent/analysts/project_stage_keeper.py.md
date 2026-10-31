@@ -23,3 +23,9 @@ A threading lock covers read-modify-write of analyst.toml and the history append
 ## Two AnalystStore objects
 
 The builder creates the keeper with its own AnalystStore over the same workspace. The store holds no state of its own; every read goes to disk and every write replaces the file in one step, so two instances are safe.
+
+## Skipping Hand-off for papers that cannot be traded
+
+On 31 October 2026 the user asked that only papers which can become a trading or investment strategy be handed to trading-agent. The analyst gives its verdict with complete_stage's `tradeable` argument when it finishes Adapt to India, and `record_tradeable` saves it in analyst.toml. `_next_stage` steps over Hand-off when the verdict is false, for both `advance` and `pass_gate`, so the Publish gate's approval leads straight to Upkeep.
+
+The verdict is asked for at Adapt to India rather than at Results because that is where the analyst plans what the study produces, and the user approves it together with the India plan. It can be revised later, because results sometimes show a strategy is or is not practical. `set_stage` ignores the verdict on purpose: the user can always put a project in Hand-off by hand. A verdict of None, which every project made before this rule has, keeps the old behaviour of going through Hand-off.

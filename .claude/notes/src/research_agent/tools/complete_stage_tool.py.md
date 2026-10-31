@@ -11,3 +11,7 @@ If the analyst calls complete_stage again while its gate card is still waiting, 
 ## Why the analyst does not wait
 
 Like every request, the gate does not block the tool call. The analyst ends its turn and uses nothing until the user's decision arrives as a message, as the plan's "waiting analysts use nothing" requires.
+
+## The tradeable verdict
+
+Finishing Adapt to India without `tradeable` is refused before any gate card is sent, so the user never approves a plan without seeing the verdict. The verdict is appended to the card's text rather than shown as a separate field, so the web page, Telegram and the terminal all show it without changes to how they draw plan cards. It is recorded as soon as complete_stage is called, before the user approves, because asking for changes keeps the project at the gate and the next call records the revised verdict anyway.

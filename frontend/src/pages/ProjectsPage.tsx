@@ -124,8 +124,12 @@ function ProjectCard(properties: ProjectCardProperties) {
           } else if (position === project.position) {
             state = 'current';
           }
+          const skipped = stage.name === 'handoff' && project.tradeable === false && state !== 'current';
+          if (skipped) {
+            state = 'skipped';
+          }
           return (
-            <li key={stage.name} className={`stage-step ${state}${stage.gate ? ' gate' : ''}`} title={`${position}. ${stage.title}: ${stage.summary}${stage.gate ? ' (a gate: waits for your approval)' : ''}`}>
+            <li key={stage.name} className={`stage-step ${state}${stage.gate ? ' gate' : ''}`} title={`${position}. ${stage.title}: ${stage.summary}${stage.gate ? ' (a gate: waits for your approval)' : ''}${skipped ? ' (skipped: the paper cannot become a trading or investment strategy)' : ''}`}>
               <span className="stage-number">{position}</span>
               <span className="stage-name">{stage.title}</span>
             </li>
@@ -136,6 +140,11 @@ function ProjectCard(properties: ProjectCardProperties) {
         Stage {project.position ?? '?'} of {stages.length}, <strong>{project.stage_title ?? project.stage}</strong>
         {current && <span className="muted">: {current.summary}, {current.work_kind === 'planning' ? 'a planning stage' : 'a coding stage'}</span>}
         {project.stage_started_at && <span className="muted">, since {formatter.dayTime(project.stage_started_at)}</span>}
+      </p>
+      <p className="small muted">
+        {project.tradeable === null && 'Whether the paper can become a trading or investment strategy is decided at the Adapt to India stage.'}
+        {project.tradeable === true && 'The paper can become a trading or investment strategy, so the project goes through Hand-off to trading-agent.'}
+        {project.tradeable === false && 'The paper cannot become a trading or investment strategy, so the project skips Hand-off.'}
       </p>
       {project.waiting_gate_request !== null && (
         <div className="notice gate-notice">
