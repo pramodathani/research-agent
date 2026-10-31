@@ -9,6 +9,7 @@ The workspace has a shared part that belongs to the user, and one folder per Res
     shared/agents/   the user's subagent definitions, starting with three starters
     shared/hooks/<event>/   the user's hook scripts
     shared/packages/<package>/   installed packages
+    website/public/   the user's own website, written only by publish_site
     research_analysts/<research_analyst>/   Persona.md  Memory.md  notes/  sessions/  skills/  proposals/  requests/  scratch/  uploads/
     .checkpoints/<research_analyst>.git   snapshots of each Research Analyst's own files
 
@@ -90,6 +91,11 @@ class WorkspaceLayout:
     def projects_directory(self) -> Path:
         """The folder holding one project folder per Research Analyst, where each study's own repository lives."""
         return self.root / 'projects'
+
+    @property
+    def website_directory(self) -> Path:
+        """The user's own website: public/ is what the web server serves, and the rest is publish_site's bookkeeping."""
+        return self.root / 'website'
 
     def project_directory(self, research_analyst_name: str) -> Path:
         """The Research Analyst's project folder: the study's code, tests, data and results.

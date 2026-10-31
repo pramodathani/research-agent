@@ -6,6 +6,17 @@ The image is pinned to `searxng/searxng:2026.10.2-19ffbcd30`, a release two week
 
 Firecrawl was considered for page fetching and left out for now: on 2026-10-17 plain fetching with trafilatura read three of six Indian finance sites, the other three either needed JavaScript (MSN) or answered HTTP 403 (Moneycontrol, Zee Business). Self-hosted Firecrawl would render JavaScript but has none of the hosted service's anti-bot features, so it would not fix the 403s. On the same sites the browser tools of milestone 7 (headless Chrome with an ordinary identity) read all three, so Firecrawl was not added.
 
+## The website (2026-10-31)
+
+On 31 October 2026 the user asked to serve companion sites from this machine at tradingmachine.co.in instead of GitHub Pages, keeping the same page design, and to see how many people visit and who they are, which GitHub Pages could not show. Three services do this, described in docs/research_analysts/website.md: `website` (Caddy), `website_visitors` (GoAccess) and `website_locations` (curl).
+
+- Caddy was chosen over nginx because it obtains and renews Let's Encrypt certificates by itself, with no certbot and no sudo. Its first certificates were issued within seconds of starting, which showed that the router already forwarded the ports.
+- The ports are bound to `192.168.1.2`, not to every address, because tailscaled already listens on 443 of its own address (`tailscale serve` for trading-agent), and Docker could not bind `0.0.0.0:443` beside it ("address already in use", tried on 31 October 2026).
+- All three run as user 1000:1000, the user's own, so the files they write in `~/.local/state/research-agent/website` belong to the user, and Caddy's 0600 log files are readable by GoAccess. Docker sets `net.ipv4.ip_unprivileged_port_start=0` inside containers, so Caddy can bind 80 and 443 without root.
+- The state folder is outside the workspace and in the sandbox's hidden paths, because it holds the certificates' private keys and visitors' IP addresses.
+- The location databases are downloaded by a separate curl container because the GoAccess image's busybox wget does not check TLS certificates ("TLS certificate validation not implemented", seen on 31 October 2026). DB-IP Lite needs no account, unlike MaxMind GeoLite2, and is licensed CC BY 4.0, which the private report satisfies by naming DB-IP in the docs.
+- The images are pinned: `caddy:2.8.4-alpine`, `allinurl/goaccess:1.9.3` (built with `--enable-geoip=mmdb`) and `curlimages/curl:8.10.1`.
+
 ## The Research Analysts' databases (2026-10-31)
 
 On 31 October 2026 the user asked for research-agent's own database containers to store the Research Analysts' data, findings and results, and chose all three of MongoDB, TimescaleDB and ChromaDB. The set-up is ported from data-and-analytics' data analysts' databases (its commits f00d198, 2081679 and 0294cc5), which the user had approved there, rather than designed afresh.

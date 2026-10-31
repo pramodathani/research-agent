@@ -38,6 +38,7 @@ workspace/shared/phone_devices.json
 workspace/shared/permission_grants.json
 workspace/shared/test_orders.jsonl
 workspace/shared/packages/
+workspace/website/
 workspace/.checkpoints/
 
 # Documentation

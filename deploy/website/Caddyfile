@@ -1,0 +1,34 @@
+{
+	admin off
+}
+
+{$WEBSITE_DOMAIN} {
+	root * /srv/website
+	encode zstd gzip
+	file_server
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@always_fresh path / *.html */ *.json *.css *.js
+	header @always_fresh Cache-Control "no-cache"
+
+	log {
+		output file /var/log/website/access.log {
+			roll_size 100MiB
+			roll_keep 20
+			roll_keep_for 8760h
+		}
+		format json
+	}
+}
+
+www.{$WEBSITE_DOMAIN} {
+	redir https://{$WEBSITE_DOMAIN}{uri} permanent
+}

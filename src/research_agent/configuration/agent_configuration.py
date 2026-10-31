@@ -172,6 +172,7 @@ _DEFAULT_HIDDEN_PATHS = [
     '/var/run/docker.sock',
     '/run/docker.sock',
     '/run/user',
+    '~/.local/state/research-agent',
 ]
 
 
@@ -422,6 +423,55 @@ class PublishingConfiguration(pydantic.BaseModel):
         return command.expanduser()
 
 
+class WebsiteConfiguration(pydantic.BaseModel):
+    """The user's own website, where published studies are served from this machine.
+
+    Attributes:
+        domain: The domain the website answers on; each study is served at https://<domain>/papers/<study>/.
+        title: The heading of the website's home page, which lists every published study.
+        author: The name shown under the home page's heading.
+        state_directory: The web server's private files: its certificates, the visitor log and the visitor report. It is hidden from the sandbox, because the log holds visitors' addresses.
+        local_address: The address on the home network that the web server listens on and the router forwards ports 80 and 443 to, used to check the website from this machine.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    domain: str = pydantic.Field(
+        default='tradingmachine.co.in',
+        pattern=r'^[a-z0-9]+([.-][a-z0-9]+)*\.[a-z]{2,}$',
+    )
+    title: str = 'Research papers'
+    author: str = 'Pramod Athani'
+    state_directory: Path = pydantic.Field(
+        default=Path('~/.local/state/research-agent/website'),
+        validate_default=True,
+    )
+    local_address: str = '192.168.1.2'
+
+    @pydantic.field_validator('state_directory')
+    @classmethod
+    def _expand_home(cls, directory: Path) -> Path:
+        """Expands a leading ~ to the user's home folder.
+
+        Args:
+            directory (Path): The folder as written in the settings.
+
+        Returns:
+            Path: The folder with ~ expanded.
+        """
+        return directory.expanduser()
+
+    @property
+    def address(self) -> str:
+        """The website's home page address, such as https://tradingmachine.co.in/."""
+        return f'https://{self.domain}/'
+
+    @property
+    def visitor_report_file(self) -> Path:
+        """The visitor report that GoAccess writes and the gateway serves."""
+        return self.state_directory / 'visitors' / 'report' / 'index.html'
+
+
 class TestOrderConfiguration(pydantic.BaseModel):
     """The limits on the real test orders a Research Analyst may place, each only after the user approves it.
 
@@ -537,6 +587,7 @@ class AgentConfiguration(pydantic.BaseModel):
         push: Push notifications to the Android app.
         approvals: Which actions wait for the user's permission.
         publishing: GitHub and the hand-off to trading-agent.
+        website: The user's own website, where published studies are served.
         test_orders: The limits on real test orders.
         research_analyst_databases: The Research Analysts' own TimescaleDB, MongoDB and ChromaDB.
     """
@@ -561,6 +612,7 @@ class AgentConfiguration(pydantic.BaseModel):
     push: PushConfiguration = PushConfiguration()
     approvals: ApprovalConfiguration = ApprovalConfiguration()
     publishing: PublishingConfiguration = PublishingConfiguration()
+    website: WebsiteConfiguration = WebsiteConfiguration()
     test_orders: TestOrderConfiguration = TestOrderConfiguration()
     research_analyst_databases: ResearchAnalystDatabasesConfiguration = (
         ResearchAnalystDatabasesConfiguration()
