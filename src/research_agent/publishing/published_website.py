@@ -299,10 +299,34 @@ class PublishedWebsite:
             author=html.escape(self._configuration.author),
             description=html.escape(description),
             papers=self._paper_list(entries),
+            profile_links=self._profile_links(),
             updated=self._day(self._now().isoformat()),
         )
         self._write_file(self.public_directory / 'style.css', stylesheet)
         self._write_file(self.public_directory / 'index.html', text)
+
+    def _profile_links(self) -> str:
+        """Builds the row of links to the author's profiles.
+
+        Returns:
+            str: The links' HTML, or an empty string when there are none.
+        """
+        links = self._configuration.profile_links
+        if not links:
+            return ''
+        items = []
+        for link in links:
+            name = html.escape(link.name)
+            address = html.escape(link.address)
+            items.append(
+                f'<li><a class="chip" href="{address}" rel="me noopener">{name}</a></li>'
+            )
+        label = html.escape(f"{self._configuration.author}'s profiles")
+        return (
+            f'<ul class="profile-links" aria-label="{label}">\n'
+            + '\n'.join(items)
+            + '\n</ul>'
+        )
 
     def _paper_list(self, entries: list[dict[str, str]]) -> str:
         """Builds the home page's list of studies.

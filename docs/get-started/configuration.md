@@ -199,7 +199,8 @@ These settings describe your own website, where published studies are served fro
 |---|---|---|
 | `domain` | `tradingmachine.co.in` | The domain the website answers on; each study is at `https://<domain>/papers/<study>/` |
 | `title` | `Research papers` | The heading of the home page that lists every study |
-| `author` | `Pramod Athani` | The name under that heading |
+| `author` | `Pramod Athani` | The name in the home page's top bar |
+| `profile_links` | none | Your profiles, each a `[[website.profile_links]]` table with a `name` and an `https://` `address`, shown as links under the heading in the order written; this machine lists GitHub, LinkedIn, ORCID and SSRN |
 | `state_directory` | `~/.local/state/research-agent/website` | The web server's certificates, the visitor log and the visitor report, hidden from the sandbox |
 | `local_address` | `192.168.1.2` | The home network address the web server listens on, and that the router forwards ports 80 and 443 to |
 

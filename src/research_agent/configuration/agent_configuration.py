@@ -423,13 +423,28 @@ class PublishingConfiguration(pydantic.BaseModel):
         return command.expanduser()
 
 
+class WebsiteLink(pydantic.BaseModel):
+    """One of the author's profiles, linked from the website's home page.
+
+    Attributes:
+        name: The label shown on the link, such as "GitHub".
+        address: The profile's https address.
+    """
+
+    model_config = pydantic.ConfigDict(extra='forbid')
+
+    name: str = pydantic.Field(min_length=1, max_length=40)
+    address: str = pydantic.Field(pattern=r'^https://[^\s"<>]+$')
+
+
 class WebsiteConfiguration(pydantic.BaseModel):
     """The user's own website, where published studies are served from this machine.
 
     Attributes:
         domain: The domain the website answers on; each study is served at https://<domain>/papers/<study>/.
         title: The heading of the website's home page, which lists every published study.
-        author: The name shown under the home page's heading.
+        author: The name shown in the home page's top bar.
+        profile_links: The author's profiles, such as GitHub and ORCID, linked from the home page in this order.
         state_directory: The web server's private files: its certificates, the visitor log and the visitor report. It is hidden from the sandbox, because the log holds visitors' addresses.
         local_address: The address on the home network that the web server listens on and the router forwards ports 80 and 443 to, used to check the website from this machine.
     """
@@ -442,6 +457,7 @@ class WebsiteConfiguration(pydantic.BaseModel):
     )
     title: str = 'Research papers'
     author: str = 'Pramod Athani'
+    profile_links: list[WebsiteLink] = []
     state_directory: Path = pydantic.Field(
         default=Path('~/.local/state/research-agent/website'),
         validate_default=True,
