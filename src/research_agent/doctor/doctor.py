@@ -27,6 +27,7 @@ from research_agent.doctor.checks import searxng_check
 from research_agent.doctor.checks import service_check
 from research_agent.doctor.checks import telegram_check
 from research_agent.doctor.checks import telegram_pairing_check
+from research_agent.doctor.checks import website_check
 from research_agent.workspace import workspace_layout
 
 _STATUS_LABELS = {
@@ -126,6 +127,7 @@ class Doctor:
             searxng_check.SearxngCheck(self._configuration.web.searxng_base_url)
         )
         checks.append(backtesting_engine_check.BacktestingEngineCheck())
+        checks.append(website_check.WebsiteCheck(self._configuration.website))
         checks.append(
             research_analyst_databases_check.ResearchAnalystDatabasesCheck(
                 self._configuration.research_analyst_databases,

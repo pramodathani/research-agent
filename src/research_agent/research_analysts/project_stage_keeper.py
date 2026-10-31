@@ -42,7 +42,7 @@ USER = 'user'
 UPKEEP_STAGE = 'upkeep'
 HANDOFF_STAGE = 'handoff'
 UPKEEP_JOB_NAME = 'Monthly upkeep'
-UPKEEP_MESSAGE = '[Monthly upkeep] Refresh the study as your Upkeep stage says: fetch the new month of data, rerun the tests and the results, rebuild the site snapshot and the target portfolios, commit, and push only with github_push after the user approves. Then tell the user in a few lines what changed in the results and anything that went wrong.'
+UPKEEP_MESSAGE = '[Monthly upkeep] Refresh the study as your Upkeep stage says: fetch the new month of data, rerun the tests and the results, rebuild the site snapshot and the target portfolios, commit, push only with github_push after the user approves, and republish the site with publish_site, which the user approves too. Then tell the user in a few lines what changed in the results and anything that went wrong.'
 
 
 class StageError(ValueError):

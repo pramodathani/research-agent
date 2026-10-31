@@ -111,17 +111,6 @@ class GitHubClient:
         """
         return f'https://github.com/{self.owner}/{name}'
 
-    def pages_url(self, name: str) -> str:
-        """The GitHub Pages address of one of the owner's repositories.
-
-        Args:
-            name (str): The repository's name.
-
-        Returns:
-            str: The address.
-        """
-        return f'https://{self.owner.lower()}.github.io/{name}/'
-
     async def origin_repository(self, project_directory: Path) -> str | None:
         """Finds which of the owner's repositories a study's origin remote points to.
 
@@ -274,33 +263,18 @@ class GitHubClient:
         self._raise_on_failure(outcome, 'reading the repository')
         return outcome.output.strip()
 
-    async def enable_pages(self, name: str) -> str:
-        """Turns on GitHub Pages built by a workflow, and sets the repository's homepage to the Pages address.
+    async def set_homepage(self, name: str, address: str) -> None:
+        """Sets a repository's homepage, the address GitHub shows beside its description.
 
         Args:
             name (str): The repository's name.
-
-        Returns:
-            str: The Pages address.
+            address (str): The homepage, such as the study's page on the user's website.
 
         Raises:
-            GitHubError: gh refused for a reason other than Pages being on already.
+            GitHubError: gh refused.
         """
         self.check_name(name)
         outcome = await self.run_gh(
-            [
-                'api',
-                '-X',
-                'POST',
-                f'repos/{self.owner}/{name}/pages',
-                '-f',
-                'build_type=workflow',
-            ]
-        )
-        if outcome.exit_status != 0 and 'already' not in outcome.output:
-            self._raise_on_failure(outcome, 'turning on Pages')
-        address = self.pages_url(name)
-        homepage = await self.run_gh(
             [
                 'repo',
                 'edit',
@@ -309,8 +283,7 @@ class GitHubClient:
                 address,
             ]
         )
-        self._raise_on_failure(homepage, 'setting the homepage')
-        return address
+        self._raise_on_failure(outcome, 'setting the homepage')
 
     async def run_git(
         self, project_directory: Path, arguments: list[str]

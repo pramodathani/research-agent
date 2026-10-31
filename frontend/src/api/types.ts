@@ -122,12 +122,22 @@ export interface ProjectSummary {
   waiting_gate_request: string | null;
   history: StageChange[];
   preview_path: string | null;
+  published_address: string | null;
+}
+
+/** The user's own website, as GET /api/projects describes it. */
+export interface WebsiteSummary {
+  address: string;
+  paper_count: number;
+  visitors_path: string | null;
+  visitors_updated_at: string | null;
 }
 
 /** The answer of GET /api/projects. */
 export interface ProjectsDocument {
   stages: ProjectStageDescription[];
   projects: ProjectSummary[];
+  website: WebsiteSummary | null;
 }
 
 /** The answer of GET /api/research-analyst-records. */

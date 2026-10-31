@@ -16,7 +16,9 @@ import pydantic
 from research_agent.configuration import agent_configuration
 from research_agent.gateway import access_guard
 from research_agent.gateway.routes import route_group
+from research_agent.publishing import published_website as website_module
 from research_agent.publishing import site_previews as site_previews_module
+from research_agent.publishing import visitor_report as visitor_report_module
 from research_agent.requests import (
     user_request_store as user_request_store_module,
 )
@@ -54,6 +56,8 @@ class ProjectRoutes(route_group.RouteGroup):
         keeper: keeper_module.ProjectStageKeeper,
         requests: user_request_store_module.UserRequestStore,
         previews: site_previews_module.SitePreviews | None = None,
+        website: website_module.PublishedWebsite | None = None,
+        visitors: visitor_report_module.VisitorReport | None = None,
     ):
         """Creates the routes.
 
@@ -63,12 +67,16 @@ class ProjectRoutes(route_group.RouteGroup):
             keeper (keeper_module.ProjectStageKeeper): Keeps each project's stage.
             requests (user_request_store_module.UserRequestStore): The requests, to find waiting gate cards.
             previews (site_previews_module.SitePreviews | None): The site previews, whose addresses the projects show, or None.
+            website (website_module.PublishedWebsite | None): The user's website, whose addresses the projects show, or None.
+            visitors (visitor_report_module.VisitorReport | None): The website's visitor report, linked from the Projects page, or None.
         """
         super().__init__(guard)
         self._registry = registry
         self._keeper = keeper
         self._requests = requests
         self._previews = previews
+        self._website = website
+        self._visitors = visitors
         self._stages = project_stages.ProjectStages()
 
     def _add_routes(self, router: fastapi.APIRouter) -> None:
@@ -90,7 +98,7 @@ class ProjectRoutes(route_group.RouteGroup):
         """The stages and every project.
 
         Returns:
-            dict[str, Any]: stages, each with name, title, summary, gate and work_kind; and projects, oldest first, for every Research Analyst with a stage, retired ones included.
+            dict[str, Any]: stages, each with name, title, summary, gate and work_kind; projects, oldest first, for every Research Analyst with a stage, retired ones included; and website, the user's website, or None when there is none.
         """
         stages = []
         for stage in self._stages.all():
@@ -113,6 +121,29 @@ class ProjectRoutes(route_group.RouteGroup):
         return {
             'stages': stages,
             'projects': projects,
+            'website': self._website_document(),
+        }
+
+    def _website_document(self) -> dict[str, Any] | None:
+        """Describes the user's website for the Projects page.
+
+        Returns:
+            dict[str, Any] | None: address, paper_count, visitors_path (the visitor report's private address, or None before the first report) and visitors_updated_at; or None when there is no website.
+        """
+        if self._website is None:
+            return None
+        visitors_path = None
+        visitors_updated_at = None
+        if self._visitors is not None:
+            updated = self._visitors.updated_at()
+            if updated is not None:
+                visitors_path = self._visitors.path()
+                visitors_updated_at = updated.isoformat(timespec='seconds')
+        return {
+            'address': self._website.address,
+            'paper_count': self._website.paper_count(),
+            'visitors_path': visitors_path,
+            'visitors_updated_at': visitors_updated_at,
         }
 
     def set_stage(
@@ -163,7 +194,7 @@ class ProjectRoutes(route_group.RouteGroup):
             waiting (dict[str, str]): Waiting gate cards' request ids, keyed by Research Analyst.
 
         Returns:
-            dict[str, Any]: Research Analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, tradeable (True, False or None before the Research Analyst decided), waiting_gate_request (a request id or None), history, and preview_path (the site preview's address or None).
+            dict[str, Any]: Research Analyst, project, source, retired, running, stage, stage_title, position, gate, stage_started_at, tradeable (True, False or None before the Research Analyst decided), waiting_gate_request (a request id or None), history, preview_path (the site preview's address or None), and published_address (the study's address on the user's website, or None).
         """
         stage = self._keeper.stage(record.name)
         return {
@@ -183,6 +214,9 @@ class ProjectRoutes(route_group.RouteGroup):
             'waiting_gate_request': waiting.get(record.name),
             'history': self._keeper.history(record.name),
             'preview_path': self._preview_path(record.name),
+            'published_address': None
+            if self._website is None
+            else self._website.published_address(record.name),
         }
 
     def _preview_path(self, research_analyst_name: str) -> str | None:

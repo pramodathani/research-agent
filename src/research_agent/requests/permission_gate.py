@@ -32,7 +32,7 @@ ALWAYS_ASKED_TOOLS = frozenset(
         'github_create_repository',
         'github_push',
         'github_make_public',
-        'github_enable_pages',
+        'publish_site',
         'install_into_trading_agent',
         'place_test_order',
     }

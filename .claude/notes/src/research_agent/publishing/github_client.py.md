@@ -8,9 +8,9 @@ The plan's safety rule: "GitHub access uses a token kept in the gateway, not in 
 
 `push_commit` pushes `<commit>:refs/heads/<branch>` rather than the branch, so a Research Analyst that commits again after the approval card was shown cannot slip the new commits into an approved push.
 
-## Pages address
+## Homepage instead of Pages
 
-`pages_url` lower-cases the owner, because GitHub Pages addresses are lower case (pramodathani.github.io).
+On 31 October 2026 the user moved companion sites from GitHub Pages to their own website, so `pages_url` and `enable_pages` were removed. `set_homepage` keeps the one useful part of `enable_pages`: the repository's homepage, shown beside its description on GitHub, points at the study's page on tradingmachine.co.in. `publish_site` treats a failure here as a warning, because the page is already live by then.
 
 ## The Research Paper prefix
 

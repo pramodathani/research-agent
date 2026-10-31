@@ -1,6 +1,6 @@
 ---
 name: companion-site
-description: How to build a study's companion web page, the static, paper-styled interactive page the user chose for every study, published on GitHub Pages after approval. Use it at the Companion site stage.
+description: How to build a study's companion web page, the static, paper-styled interactive page the user chose for every study, published on the user's own website, https://tradingmachine.co.in, after approval. Use it at the Companion site stage.
 ---
 
 # Companion site
@@ -9,7 +9,9 @@ Every study gets a companion web page: a static page that reads like a research 
 
 ## What the page is
 
-- **It is a static page.** It is not Streamlit and has no server. It is served from GitHub Pages, which needs a public repository.
+- **It is a static page.** It is not Streamlit and has no server of its own. It is served from the user's own website, at `https://tradingmachine.co.in/papers/<study>/`, where `<study>` is the repository's name without `Research-Paper-`, in lower case. The website's home page lists every published study.
+- **Its links are relative**, such as `data/snapshot.json` and `style.css`, never starting with `/`, because the page lives in a sub-folder of the website.
+- **Its `<head>` has a `<title>` and a `<meta name="description">`.** The home page lists the study by its title, with the description, one or two sentences, underneath. `publish_site` refuses a page without a title.
 - **It shows every variant the study has.** It leaves out the user's own holdings and account details.
 - **It reads like a research paper**, with these parts in order:
   1. a centred title and the author block from the author-identity skill;
@@ -21,7 +23,7 @@ Every study gets a companion web page: a static page that reads like a research 
 - **Tables** look like a journal's, with horizontal rules only: 2px at the top and bottom, 1px under the header, and no vertical lines. Numbers are right-aligned with a fixed number of decimals, and a t-statistic sits in brackets under its estimate.
 - **Typography:** Times New Roman, falling back to Tinos from Google Fonts and then Liberation Serif. Share symbols use JetBrains Mono. The text column is 760px wide, with 17px body text and justified paragraphs.
 - **Controls** sit in a sticky, boxed "specification" panel near the top, with one control per choice the study varies, such as the ranking period, the holding period, the universe, and before or after costs.
-- **The page is light only.** Write no `prefers-color-scheme: dark` block. If the user reports a dark page, it is a cached stylesheet, because Pages caches for 10 minutes: ask them to hard-refresh with Ctrl+Shift+R before changing anything.
+- **The page is light only.** Write no `prefers-color-scheme: dark` block. If the user reports a dark page, it is probably a cached stylesheet from an old version: ask them to hard-refresh with Ctrl+Shift+R before changing anything.
 - **It works on a phone.** At 400px wide the column fills the screen, wide tables scroll sideways inside their own box, and the specification panel stops being sticky.
 
 ## The files
@@ -36,7 +38,6 @@ src/<package>/
 ├── <topic>/site_snapshot.py    one class that turns the study's results into the snapshot
 ├── scripts/build_snapshot.py   the program that writes site/data/
 └── site_server.py              serves site/ locally for the console script
-.github/workflows/pages.yml     builds GitHub Pages from src/<package>/site
 ```
 
 - **`index.html`** holds all the prose, so the page reads well even before the data loads. Tables and charts are empty elements with ids, such as `<table id="table-headline">`, that `app.js` fills.
@@ -67,41 +68,9 @@ The charts a study usually needs are the growth of the headline strategy against
 
 Publishing happens only after the user passes the Publish gate, and every step below is approved by the user on a card.
 
-1. Add `.github/workflows/pages.yml` to the study before the gate:
+1. Make the repository public with `github_make_public`, so the page's "data and code availability" section can link to it.
+2. Publish the site with `publish_site`, giving the `site` folder. It checks every file for links, credential files and secrets, copies the site to `https://tradingmachine.co.in/papers/<study>/`, adds it to the website's home page, and sets the repository's homepage to the page's address. The page is live as soon as the call returns.
+3. Tell the user the address.
+4. At each monthly upkeep, after rebuilding the snapshot, call `publish_site` again. It replaces the earlier version at the same address.
 
-   ```yaml
-   name: Pages
-   on:
-     push:
-       branches:
-         - main
-       paths:
-         - src/<package>/site/**
-         - .github/workflows/pages.yml
-     workflow_dispatch:
-   permissions:
-     contents: read
-     pages: write
-     id-token: write
-   concurrency:
-     group: pages
-     cancel-in-progress: true
-   jobs:
-     deploy:
-       runs-on: ubuntu-latest
-       environment:
-         name: github-pages
-         url: ${{ steps.deployment.outputs.page_url }}
-       steps:
-         - uses: actions/checkout@v4
-         - uses: actions/configure-pages@v5
-         - uses: actions/upload-pages-artifact@v3
-           with:
-             path: src/<package>/site
-         - id: deployment
-           uses: actions/deploy-pages@v4
-   ```
-
-2. Make the repository public with `github_make_public`.
-3. Turn on Pages with `github_enable_pages`, which also sets the repository's homepage to the page's address and starts the first build.
-4. When the build has had a few minutes, fetch the live address with `web_fetch` and check that it shows a string from your latest change. Tell the user the address.
+Check the same folder with `screenshot_page` and `preview_site` before publishing; the website serves exactly those files. After publishing, `web_fetch` on the live address should show a string from your latest change.
