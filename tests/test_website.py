@@ -6,6 +6,7 @@ from pathlib import Path
 
 import fastapi
 import fastapi.testclient
+import pydantic
 import pytest
 
 from research_agent.configuration import agent_configuration
@@ -251,6 +252,45 @@ class TestPublishedWebsite:
 
         assert '<script>' not in home
         assert '&lt;script&gt;' in home
+
+    def test_profile_links_are_listed_in_order_and_escaped(
+        self, tmp_path: Path
+    ) -> None:
+        """Each profile becomes a chip in the configured order, and markup in a name is shown as text.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        configuration = agent_configuration.WebsiteConfiguration(
+            profile_links=[
+                agent_configuration.WebsiteLink(
+                    name='GitHub',
+                    address='https://github.com/pramodathani',
+                ),
+                agent_configuration.WebsiteLink(
+                    name='<b>ORCID</b>',
+                    address='https://orcid.org/0009-0002-0270-7045',
+                ),
+            ]
+        )
+        website = published_website.PublishedWebsite(tmp_path, configuration)
+
+        website.write_home_page()
+        home = (website.public_directory / 'index.html').read_text(
+            encoding='utf-8'
+        )
+
+        assert home.index('github.com/pramodathani') < home.index('orcid.org')
+        assert 'rel="me noopener"' in home
+        assert '&lt;b&gt;ORCID&lt;/b&gt;' in home
+        assert '<b>ORCID</b>' not in home
+
+    def test_profile_link_addresses_must_be_https(self) -> None:
+        """A profile address that is not https is refused when the settings are read."""
+        with pytest.raises(pydantic.ValidationError):
+            agent_configuration.WebsiteLink(
+                name='GitHub', address='javascript:alert(1)'
+            )
 
 
 class TestPublishSiteTool:

@@ -299,10 +299,34 @@ class PublishedWebsite:
             author=html.escape(self._configuration.author),
             description=html.escape(description),
             papers=self._paper_list(entries),
+            profile_links=self._profile_links(),
             updated=self._day(self._now().isoformat()),
         )
         self._write_file(self.public_directory / 'style.css', stylesheet)
         self._write_file(self.public_directory / 'index.html', text)
+
+    def _profile_links(self) -> str:
+        """Builds the row of links to the author's profiles.
+
+        Returns:
+            str: The links' HTML, or an empty string when there are none.
+        """
+        links = self._configuration.profile_links
+        if not links:
+            return ''
+        items = []
+        for link in links:
+            name = html.escape(link.name)
+            address = html.escape(link.address)
+            items.append(
+                f'<li><a class="chip" href="{address}" rel="me noopener">{name}</a></li>'
+            )
+        label = html.escape(f"{self._configuration.author}'s profiles")
+        return (
+            f'<ul class="profile-links" aria-label="{label}">\n'
+            + '\n'.join(items)
+            + '\n</ul>'
+        )
 
     def _paper_list(self, entries: list[dict[str, str]]) -> str:
         """Builds the home page's list of studies.
@@ -314,7 +338,7 @@ class PublishedWebsite:
             str: The list's HTML.
         """
         if not entries:
-            return '<p class="empty">No study has been published yet.</p>'
+            return '<p class="empty-state">No study has been published yet.</p>'
         items = []
         for entry in entries:
             title = html.escape(entry['title'] or entry['name'])
@@ -323,19 +347,25 @@ class PublishedWebsite:
             last = self._day(entry['last_published'])
             dates = f'Published {first}'
             if last != first:
-                dates = f'{dates}, updated {last}'
+                dates = f'{dates} · Updated {last}'
             repository = html.escape(entry['repository'])
             item = [
-                '<li class="paper">',
-                f'<p class="paper-title"><a href="{address}">{title}</a></p>',
+                '<li class="paper-card">',
+                f'<h3 class="paper-title">{title}</h3>',
             ]
             if entry['description']:
                 item.append(
                     f'<p class="paper-summary">{html.escape(entry["description"])}</p>'
                 )
+            item.append(f'<p class="paper-dates">{dates}</p>')
+            item.append('<div class="paper-actions">')
             item.append(
-                f'<p class="paper-dates">{dates}. <a href="{repository}">Code and data sources</a>.</p>'
+                f'<a class="button button-filled" href="{address}">Read the paper</a>'
             )
+            item.append(
+                f'<a class="button button-text" href="{repository}">Code and data sources</a>'
+            )
+            item.append('</div>')
             item.append('</li>')
             items.append('\n'.join(item))
         return '<ul class="paper-list">\n' + '\n'.join(items) + '\n</ul>'

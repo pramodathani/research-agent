@@ -3,30 +3,37 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="light dark">
 <title>$title</title>
 <meta name="description" content="$description">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&amp;family=Google+Sans+Text:wght@400;500&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-<header class="title-block">
-<h1>$title</h1>
-<p class="author">$author</p>
-<p class="lead">$description</p>
+<header class="top-app-bar">
+<div class="top-app-bar-content">
+<span class="site-name">$author</span>
+</div>
 </header>
-<section>
-<h2>Published studies</h2>
+<main>
+<section class="hero">
+<h1>$title</h1>
+<p class="hero-lead">$description</p>
+$profile_links
+</section>
+<section aria-labelledby="studies-heading">
+<h2 id="studies-heading">Published studies</h2>
 $papers
 </section>
+</main>
 <footer>
+<div class="footer-content">
 <p>Each study is a reproduction of a published paper, adapted to Indian markets, with its code and data sources linked from its own page. Nothing here is investment advice.</p>
 <p>This website keeps a standard server log, including each visitor's IP address, browser and the pages read, to count visits. The log is not shared with anyone.</p>
 <p>Last updated $updated.</p>
+</div>
 </footer>
-</main>
 </body>
 </html>
