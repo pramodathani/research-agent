@@ -59,10 +59,11 @@ class TestWorkspaceLayout:
             'author-identity',
             'companion-site',
             'nse-market-data',
+            'research-analyst-databases',
             'study-template',
             'trading-agent-handoff',
         ]
-        assert len(created) == 14
+        assert len(created) == 15
         assert created_again == []
         assert (
             layout.user_file.read_text(encoding='utf-8') == 'edited by the user'

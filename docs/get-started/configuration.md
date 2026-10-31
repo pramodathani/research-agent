@@ -16,6 +16,9 @@ Each secret can also be given as an environment variable of the same name, which
 | `RESEARCH_AGENT_TELEGRAM_BOT_TOKEN` | The bot token from BotFather | For Telegram |
 | `RESEARCH_AGENT_FIREBASE_SERVICE_ACCOUNT_FILE` | The path of the Firebase service-account key that lets the gateway send notifications to the Android app; keep the file outside the repository | For app notifications |
 | `RESEARCH_AGENT_SEARXNG_SECRET` | SearXNG's own secret, read by docker-compose | For web search |
+| `RESEARCH_ANALYST_TIMESCALEDB_WRITER_PASSWORD` | The password of `research_analyst_writer` in the Research Analysts' TimescaleDB, put into every sandbox inside `RESEARCH_ANALYST_TIMESCALEDB_URL` | For the Research Analysts' databases |
+| `RESEARCH_ANALYST_MONGODB_WRITER_PASSWORD` | The password of `research_analyst_writer` in the Research Analysts' MongoDB, put into every sandbox inside `RESEARCH_ANALYST_MONGODB_URL` | For the Research Analysts' databases |
+| `RESEARCH_ANALYST_TIMESCALEDB_ADMIN_PASSWORD`, `RESEARCH_ANALYST_MONGODB_ADMIN_PASSWORD` | The administrator passwords, read only by docker-compose when it creates the two databases | For the Research Analysts' databases |
 
 ## research_agent.toml
 
@@ -71,6 +74,9 @@ Each analyst's own settings live in `workspace/analysts/<name>/analyst.toml`. Th
 | `heartbeat_minutes` | Minutes between heartbeats, from 1 to 240, or left out for none |
 | `rollover_time` | The India time each day when the session is summarised and a new one starts |
 | `scheduled_checks` | India times each day when the analyst is woken to do what its Persona.md says for that time |
+| `stage` | The project's stage by its short name, such as `adapt`; left out for general, which has no project |
+| `stage_started_at` | When the project entered its stage, in India time |
+| `tradeable` | Whether the paper can become a trading or investment strategy, as the analyst decided at the Adapt to India stage; `false` makes the project skip Hand-off, and it is left out until the analyst decides |
 
 The record of general on this machine is shown below.
 
@@ -193,6 +199,20 @@ These settings limit the real test orders the analysts may place, each only afte
 |---|---|---|
 | `maximum_order_value` | `2000` | The most one order may be worth, in rupees, at its limit price or else the last price |
 | `maximum_daily_value` | `5000` | The most all real test orders on one India day may be worth together, in rupees |
+
+### [research_analyst_databases]
+
+These settings say where the Research Analysts' own TimescaleDB, MongoDB and ChromaDB listen, as [The Research Analysts' databases](../agent/databases.md) describes. The writer's passwords are in `.env`, not here.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `enabled` | `true` | Whether every sandbox is given the three database addresses |
+| `host` | `"127.0.0.1"` | The address the three containers listen on |
+| `timescaledb_port` | `5005` | TimescaleDB's port |
+| `mongodb_port` | `5003` | MongoDB's port |
+| `chromadb_port` | `5004` | ChromaDB's port |
+| `database_name` | `"research_analysts"` | The TimescaleDB database and the MongoDB database the writer owns; it must match `docker-compose.yml` |
+| `writer_username` | `"research_analyst_writer"` | The limited login the Research Analysts' code connects as; it must match `docker-compose.yml` |
 
 ### [approvals]
 

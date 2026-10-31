@@ -76,7 +76,7 @@ The terminal's `bin/research-agent analysts list` also prints each project's sta
 
 ## Starter skills
 
-Five starter skills give the analysts what you decided during the Jegadeesh and Titman study. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
+Six starter skills give the analysts what you decided during the Jegadeesh and Titman study, and how to use their own databases. They are written to `workspace/shared/skills/installed/` the first time the gateway starts, every analyst can read them, and you can edit or delete them. The table below lists them.
 
 | Skill | What it holds | Used at |
 |---|---|---|
@@ -85,3 +85,4 @@ Five starter skills give the analysts what you decided during the Jegadeesh and 
 | `companion-site` | The paper-styled static page, its typography and charts, how it is checked, and the publishing steps that worked | Companion site and Publish |
 | `author-identity` | Your name, email, ORCID, SSRN ID, LinkedIn and GitHub, and how to show them in `CITATION.cff`, `pyproject.toml` and the page | Whenever writing anything that names you |
 | `trading-agent-handoff` | The hand-off package's layout, its five required sections, the strategy brief in Markdown and HTML, and the rules for the target script, added in Phase 6 | Hand-off |
+| `research-analyst-databases` | Which of the Research Analysts' own TimescaleDB, MongoDB and ChromaDB to use for what, the shared strategy-returns table and findings collections every study writes to, and how to connect; shown only when the sandbox has the databases' addresses | Data, Build and test, Results and Upkeep |

@@ -51,6 +51,6 @@ The table below lists the packages under `src/research_agent/` and what each hol
 | `doctor` | The doctor and its checks |
 | `client` | The subcommands that are not `serve`, and the client behind `send` and `-p` |
 | `terminal` | The terminal program: the gateway client, the event stream, the chat transcript, the chat screen with its side panel and request dock, and one screen per page |
-| `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview, the four starter subagents, the five starter skills and the starting copy of the gaps register), proposals, and the gap register, which writes the live register from its template and appends `record_gap`'s numbered rows under a lock |
+| `workspace` | The workspace layout, the templates (Agents.md, User.md, ResearchRules.md, Persona.md, Memory.md, the first-run interview, the four starter subagents, the six starter skills and the starting copy of the gaps register), proposals, and the gap register, which writes the live register from its template and appends `record_gap`'s numbered rows under a lock |
 
 `application.py` holds the `Application` class that `__main__.py` runs, and `analyst_builder.py` builds each analyst from its record. The [API reference](../reference/research_agent/index.md) has one page per module.
