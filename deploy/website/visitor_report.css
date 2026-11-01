@@ -517,6 +517,63 @@ html.dark .label-info {
   font-feature-settings: 'liga';
 }
 
+.report-pages {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 4px;
+}
+
+.report-page,
+.report-page:visited {
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  color: var(--md-sys-color-on-surface-variant);
+  font: 500 14px/30px var(--md-ref-typeface-brand);
+  letter-spacing: 0.1px;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: background var(--md-sys-motion-duration-short2) var(--md-sys-motion-easing-standard);
+}
+
+.report-page:hover,
+.report-page:focus {
+  background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 8%, transparent);
+  color: var(--md-sys-color-on-surface);
+  text-decoration: none;
+}
+
+.report-page.selected {
+  padding-left: 8px;
+  border-color: transparent;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.report-page.selected::before {
+  content: 'check';
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: -4px;
+  font-family: 'Material Symbols Outlined';
+  font-size: 18px;
+  font-weight: 400;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+}
+
 .wrap-general {
   background: var(--md-sys-color-surface-container-lowest);
   border-radius: var(--md-sys-shape-corner-large);

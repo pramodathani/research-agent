@@ -28,6 +28,14 @@ GoAccess draws icons with an embedded Font Awesome 4 subset called `fa`. Each `.
 - The tile colours map GoAccess's colour classes onto tonal containers: black to secondary, green to tertiary, red to error, blue to primary and gray to surface container.
 - The two chart series use the guide's first two chart colours: blue `#0B57D0` for hits and orange `#E8710A` for visitors, with lighter versions in dark mode.
 
+## The page chips
+
+`.report-pages` is the row of filter chips that `report_visitors.sh` adds under the title: "All pages", "Home page" and one per study, with the current report ticked in `secondary-container`, as the guide's selected filter chip. The row has `order: 3` and a full-width basis so it wraps onto its own line in the flex page header. The chips are `inline-block`, not flex, because `text-overflow: ellipsis` only works on a block that holds the text directly; a long label then ends in an ellipsis instead of being clipped.
+
+## The world map
+
+The geolocation map's country colours are set inline by GoAccess's script, from each country's visitor count. An `!important` fill here would beat those inline colours and paint every country the same, which happened in the first version, so the stylesheet sets only the country outlines and leaves the fill to GoAccess.
+
 ## Fonts
 
 The fonts come from Google Fonts through `@import`. The report is opened only over Tailscale by the owner, so the font requests reveal nothing about the site's visitors. If Google Fonts cannot be reached, the text falls back to Roboto or Arial, and the icons show their ligature names as words.
