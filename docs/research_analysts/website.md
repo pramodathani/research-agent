@@ -62,6 +62,8 @@ A visit does not reveal a person's name. The network name is usually the best cl
 
 Search engines and other robots are left out of the counts, and so are visits from the home network and Tailscale, so your own checks do not count. The report keeps its history in its own database, so the numbers survive restarts and the log being rolled over.
 
+The report is styled in Google's Material Design 3 style, like the home page, and follows your device's light or dark setting. GoAccess builds the page, and `deploy/website/visitor_report.css` is copied into it each time it is rebuilt. After changing that file, run `docker compose restart website_visitors` so the next report uses it.
+
 The log and the report name visitors' addresses, which are personal data. They stay on this machine, in `~/.local/state/research-agent/website`, hidden from every Research Analyst's sandbox along with the certificates' private keys. The home page tells visitors that the site keeps a standard server log for counting visits.
 
 ## Running it

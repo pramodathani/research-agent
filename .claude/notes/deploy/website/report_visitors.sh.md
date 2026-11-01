@@ -7,3 +7,5 @@ The loop runs GoAccess every 10 minutes (`REPORT_INTERVAL_SECONDS`) instead of G
 - The excluded ranges are the home network, Docker's networks, Tailscale and localhost, so the user's own checks are not counted.
 - The report is written to `next.html` and renamed, so the gateway never serves half a file. GoAccess picks its output format from the file's extension, which is why the temporary name ends in `.html`.
 - A location database is passed only when it exists, so the first report does not wait for the first download.
+- `--html-prefs` starts the report in GoAccess's light `bright` theme with seven rows per table, because its default `darkGray` theme would fight the Material stylesheet.
+- After GoAccess writes `next.html`, an `awk` program copies `/visitor_report.css` into a `<style>` element just before `</head>`, and only then is the file renamed to `index.html`. `awk` reads the stylesheet with `getline`, so backslashes in the CSS are not treated as escapes, and the page is passed through with `%s`, so a `%` in it is printed as it is. If the stylesheet is missing, the plain GoAccess report is published. See `visitor_report.css.md`.
