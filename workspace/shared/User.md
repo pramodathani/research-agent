@@ -31,3 +31,4 @@ Each study is its own public GitHub repository with a paper-style companion site
 
 - How much detail he wants: plain language first, then the numbers; tables and diagrams where they make the shape clearer.
 - When he wants to hear from the agent: at each approval gate, when a study finishes a stage, and when something fails.
+- At the end of every stage report, show a checklist of all the stages of the project, taken from the project's own stage list (projects may have different stages and a different number of them). Tick ([x]) the completed stages, leave the remaining ones unticked ([ ]), and mark the current one.
