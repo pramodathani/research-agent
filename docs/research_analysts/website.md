@@ -62,6 +62,19 @@ A visit does not reveal a person's name. The network name is usually the best cl
 
 Search engines and other robots are left out of the counts, and so are visits from the home network and Tailscale, so your own checks do not count. The report keeps its history in its own database, so the numbers survive restarts and the log being rolled over.
 
+The report is styled in Google's Material Design 3 style, like the home page, and follows your device's light or dark setting. GoAccess builds the page, and `deploy/website/visitor_report.css` is copied into it each time it is rebuilt. After changing that file, run `docker compose restart website_visitors` so the next report uses it.
+
+### Visitors to one page
+
+A row of chips under the report's title switches between the whole website and a single page: **Home page**, and one chip per published study, labelled with the study's title up to its colon. A page's report has the same panels as the whole website's, counted only from that page's visits, so it shows which countries, networks and referring sites a study's readers come from. Each page report lives at `/visitors/<key>/<page>/`, behind the same key as the main report.
+
+| Page | What its report counts |
+|---|---|
+| Home page | Requests for the home page itself, `/` |
+| A study | Every request under `/papers/<study>/`, including the page's own images and scripts |
+
+A new study gets its own chip at the next report after it is published, within about 10 minutes, and a study that is taken down loses its chip. The page reports count every log file the web server keeps, which is up to a year of visits; the main report keeps its history in its own database.
+
 The log and the report name visitors' addresses, which are personal data. They stay on this machine, in `~/.local/state/research-agent/website`, hidden from every Research Analyst's sandbox along with the certificates' private keys. The home page tells visitors that the site keeps a standard server log for counting visits.
 
 ## Running it

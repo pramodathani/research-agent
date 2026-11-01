@@ -106,6 +106,9 @@ services:
       WEBSITE_DOMAIN: ${RESEARCH_AGENT_WEBSITE_DOMAIN:-tradingmachine.co.in}
     volumes:
       - ./deploy/website/report_visitors.sh:/report_visitors.sh:ro
+      - ./deploy/website/visitor_report.css:/visitor_report.css:ro
+      - ./deploy/website/finish_report.awk:/finish_report.awk:ro
+      - ./workspace/website/public:/website:ro
       - ${HOME}/.local/state/research-agent/website/logs:/var/log/website:ro
       - ${HOME}/.local/state/research-agent/website/locations:/locations:ro
       - ${HOME}/.local/state/research-agent/website/visitors/database:/var/lib/goaccess

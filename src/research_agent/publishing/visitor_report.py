@@ -11,14 +11,17 @@ Typical usage example:
 import datetime
 import hashlib
 import hmac
+import re
 from pathlib import Path
+
+_PAGE_NAME = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 
 
 class VisitorReport:
-    """The visitor report file and its private address.
+    """The visitor report file, the reports for single pages, and their private addresses.
 
     Attributes:
-        report_file: The HTML report that GoAccess rewrites every few minutes.
+        report_file: The HTML report for the whole website that GoAccess rewrites every few minutes.
     """
 
     def __init__(self, report_file: Path, access_token: str):
@@ -62,6 +65,19 @@ class VisitorReport:
             str: Such as /visitors/<key>/.
         """
         return f'/visitors/{self.key()}/'
+
+    def page_file(self, page: str) -> Path | None:
+        """The report for one page of the website, such as home or one study.
+
+        Args:
+            page (str): The page's name: home for the home page, or a study's folder name under papers/.
+
+        Returns:
+            Path | None: Where the page's report is written, or None when the name is not a plain page name made of lower-case letters, digits and single hyphens.
+        """
+        if len(page) > 200 or not _PAGE_NAME.match(page):
+            return None
+        return self.report_file.parent / 'pages' / f'{page}.html'
 
     def updated_at(self) -> datetime.datetime | None:
         """When GoAccess last wrote the report.

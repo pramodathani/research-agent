@@ -428,3 +428,59 @@ class TestVisitorReport:
             report.key()
             != visitor_report.VisitorReport(report_file, 'another-token').key()
         )
+
+    def test_page_route_serves_plain_page_names_with_the_key_only(
+        self,
+        tmp_path: Path,
+    ) -> None:
+        """A page's report is served under the report's key; a wrong key, an odd name and a missing page get 404.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        report_file = tmp_path / 'report' / 'index.html'
+        report = visitor_report.VisitorReport(report_file, 'the-access-token')
+        pages_folder = tmp_path / 'report' / 'pages'
+        pages_folder.mkdir(parents=True)
+        page_name = 'jegadeesh-titman-momentum-india'
+        (pages_folder / f'{page_name}.html').write_text(
+            '<h1>Visitors to one paper</h1>',
+            encoding='utf-8',
+        )
+        application = fastapi.FastAPI()
+        application.include_router(
+            visitor_report_routes.VisitorReportRoutes(report).router()
+        )
+        client = fastapi.testclient.TestClient(application)
+
+        page = client.get(f'{report.path()}{page_name}/')
+        wrong_key = client.get('/visitors/' + '0' * 32 + f'/{page_name}/')
+        missing = client.get(f'{report.path()}home/')
+        odd_name = client.get(f'{report.path()}..%2Findex/')
+        upper_case = client.get(f'{report.path()}Home/')
+
+        assert page.status_code == 200
+        assert 'one paper' in page.text
+        assert page.headers['cache-control'] == 'no-store'
+        assert wrong_key.status_code == 404
+        assert missing.status_code == 404
+        assert odd_name.status_code == 404
+        assert upper_case.status_code == 404
+
+    def test_page_file_accepts_only_plain_names(self, tmp_path: Path) -> None:
+        """Page names are lower-case letters, digits and single hyphens, so they cannot leave the pages folder.
+
+        Args:
+            tmp_path (Path): A temporary folder from pytest.
+        """
+        report_file = tmp_path / 'report' / 'index.html'
+        report = visitor_report.VisitorReport(report_file, 'the-access-token')
+
+        home = report.page_file('home')
+
+        assert home == tmp_path / 'report' / 'pages' / 'home.html'
+        assert report.page_file('../index') is None
+        assert report.page_file('a--b') is None
+        assert report.page_file('-home') is None
+        assert report.page_file('') is None
+        assert report.page_file('a' * 201) is None
