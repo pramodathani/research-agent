@@ -1048,13 +1048,13 @@ html.dark .chart-tooltip th {
 
 .country,
 html.dark .country {
-  fill: var(--md-sys-color-surface-container-highest) !important;
   stroke: var(--md-sys-color-surface-container-lowest) !important;
 }
 
 .country:hover,
 html.dark .country:hover {
-  fill: var(--md-sys-color-outline-variant) !important;
+  stroke: var(--md-sys-color-on-surface) !important;
+  stroke-width: 1px;
 }
 
 @media (max-width: 767px) {
