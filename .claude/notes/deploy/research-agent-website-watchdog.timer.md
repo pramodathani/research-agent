@@ -1,0 +1,3 @@
+# deploy/research-agent-website-watchdog.timer
+
+Runs `research-agent-website-watchdog.service`, which runs `deploy/website/watch_website.sh` (see its note for why the watchdog exists). The first check is two minutes after boot, giving Docker time to start its containers, and later checks follow every five minutes, so an outage like the one on 22 November 2026 lasts at most about seven minutes. It is a systemd user timer, like the `research-agent` service, and is installed with `systemctl --user link` on both unit files followed by `systemctl --user enable --now research-agent-website-watchdog.timer`. User timers run at boot only while lingering is on for the user, which the `research-agent` service already depends on.

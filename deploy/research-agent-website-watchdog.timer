@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the tradingmachine.co.in website every five minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

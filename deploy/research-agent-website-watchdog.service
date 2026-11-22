@@ -1,0 +1,9 @@
+[Unit]
+Description=Recreate the tradingmachine.co.in website container if it stops answering
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/research-agent
+ExecStart=/bin/sh %h/Projects/research-agent/deploy/website/watch_website.sh
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+SyslogIdentifier=research-agent-website-watchdog

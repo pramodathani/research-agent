@@ -90,6 +90,22 @@ docker compose stop website website_visitors website_locations
 
 `research-agent doctor` has a **Website** check, which fetches the home page with a full certificate check and looks at the visitor report's age.
 
+### The watchdog
+
+On 22 November 2026 the web server came back after a reboot looking healthy, but its container had no network, so the website was unreachable for about six hours. A watchdog now guards against this. Two minutes after boot, and every five minutes after that, a systemd user timer runs `deploy/website/watch_website.sh`. If the website container is running but nothing answers on `http://192.168.1.2/`, the script recreates the container. A container you stopped on purpose is left alone.
+
+```bash
+systemctl --user list-timers research-agent-website-watchdog.timer
+journalctl --user -u research-agent-website-watchdog
+```
+
+On a new machine it is installed like the main service:
+
+```bash
+systemctl --user link $PWD/deploy/research-agent-website-watchdog.service $PWD/deploy/research-agent-website-watchdog.timer
+systemctl --user enable --now research-agent-website-watchdog.timer
+```
+
 !!! note "Opening the website from home"
 
     Home devices reach the website by its name because the router's **NAT loopback** is on: a request from inside the home to the public address is turned around to this machine. Without it, `tradingmachine.co.in` led to the router's own login page from inside the home, while visitors on the internet were not affected. It was switched on on 31 October 2026, under Network Setting → NAT → General → "Enable NAT loopback". If it is ever switched off again, a line `192.168.1.2 tradingmachine.co.in www.tradingmachine.co.in` in `/etc/hosts` has the same effect for one computer.
